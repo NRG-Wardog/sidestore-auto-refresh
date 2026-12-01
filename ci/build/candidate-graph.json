@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "ca62086fa4bd0c08d84581587eee38578e07f701"
+      "a4a8f28bd3b8c168145b21a016cbc54e4e1dc304"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -93,7 +93,7 @@
         ".ci/cold-vpn-observation/cases.swift": "62e36ca29e24fb68e489fb0a64265616cc00c731",
         ".ci/cold-vpn-observation/test_contract.py": "ff29fdfb2367fe4dc93b149172b9b9ffd74b7ee2",
         ".ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "9bb194cb86c7368966db0844aaebf01ec4dd57f4",
-        ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "a820c5a52ec1cca830d9be445bc04133fd97ffd1",
+        ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "22288d95d5da4048539a662c02eef9e812efaa17",
         ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "055bdd8bced3dc5c24dac71ccafee0f8031f8e06",
         ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "fa8b73983a98d9fe5706ecaf8cfbc87e9e6f7b98",
         ".ci/comprehensive-diagnostics/refresh_failure_harness.swift": "602c362d23a76150c62b39b7d6cc2c882f787696",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "d1cd01663d34816ec3b1f565597361276a3bc49c"
+      "tree": "96e7f8e772d2e26f97e6925eccadb6d85f7a6ae3"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
