@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "ba92b596eb5292ca8843aa2ac5041cbd8da58213"
+      "ca62086fa4bd0c08d84581587eee38578e07f701"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -102,7 +102,7 @@
         ".ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "b1e1ff62080b80eb0ac343581b0b682d11956000",
         ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "d8635d8b57e5b468fa413b72ebd477d174a34811",
         ".ci/comprehensive-diagnostics/test_refresh_failure_contract.py": "870a7dc7dfbbfe022017e43baaf91ca9bcdc921e",
-        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "894ebaed27afc1c37942685d9ac6e982e6e33f48",
+        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "3e26e6b630f1ba8675fb257799a71e0b6cdd32d1",
         ".ci/early-refresh-boundaries/PROFILE-PRECONDITIONS.md": "3dd0e316ef6de9b81a8bb2c2e307970118246dd6",
         ".ci/early-refresh-boundaries/README.md": "27654d3b5e4db0b7f8df896c6438b8c3cd6471fe",
         ".ci/early-refresh-boundaries/early_cases.swift": "c1c2f4ecc19f7443f2350e120bab86fdb6939175",
@@ -122,9 +122,9 @@
         ".ci/refresh-observations/test_refresh_observations.py": "968cd67a1bb4aa8b9bd6d6887aa1ca6acadbcbc0",
         ".ci/refresh-truth/localization_keys.json": "60c05c699ff307a6ea65fc11c75ba2d286e54dc0",
         ".ci/refresh-truth/notification_cases.swift": "752d5ab00cc311e7787ed2efa5f5321ce025dde2",
-        ".ci/refresh-truth/runtime_cases.swift": "4c01f4a890366af93651f1f73b1b154721b41c3c",
+        ".ci/refresh-truth/runtime_cases.swift": "b43af3f86c232c95529d7d379f4d509e3825ebda",
         ".ci/refresh-truth/test_postdispatch_wire.py": "e42510cb82b961f2fae434b710fd57b0fae9cfaa",
-        ".ci/refresh-truth/test_refresh_truth.py": "08ca52c45181f1166c3a9a790942693ac1264962",
+        ".ci/refresh-truth/test_refresh_truth.py": "4aefad9a83c213db89c72275abcdcdbcb95bed51",
         ".ci/refresh-truth/ticket_module_cases.swift": "2865c901578f0473ebce2609f8f279c9ab5e787b",
         ".ci/setup-connection-evidence/README.md": "26b5967d75d817dbc82ece5c6d2e2c6502e94f33",
         ".ci/setup-connection-evidence/cases.swift": "da8860f28c7ba8c8881ff4f7fac9301aa4ce8df5",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "9b7fc58a91e50bab6cc5e4a948a7e5c4d507deea"
+      "tree": "d1cd01663d34816ec3b1f565597361276a3bc49c"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",

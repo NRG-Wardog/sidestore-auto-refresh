@@ -478,7 +478,7 @@
     "LiveContainer/Resources/Localizable.xcstrings": "b17bcd126f17e1a0696f2e4b710044312b1262fbb416c06afed82b2f08a49d8c",
     "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "76af17a76bcc59a1dc7f4cc5f6d3d79f29dd876a84ce8758e78055d0d46857fb",
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "154c18a26e69a8be402ff61a563f57c28991f48d1fe690a02252406a70874e36",
-    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "1222f013816035a0ec590c6557cb7b07e6a37983d0cb77dd5ecf5ca1f0e1b655",
+    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "c69b89a4c2528228cb944ba2a6766ab55ba4b1384602c0defd17f7a5e83e204b",
     "LiveContainer/.ci/comprehensive-diagnostics/setup_localization_harness.swift": "57a020935f12faa00d9e586dc84b96bd5d7dbf13a259a7838bae89137c598067",
     "LiveContainer/tests/fixtures/russian_reviewed_existing.json": "fd2259f2e1279d713d81dd24908fe1ff158e35ba0427d13a895ac9e5bc67711d"
   }
