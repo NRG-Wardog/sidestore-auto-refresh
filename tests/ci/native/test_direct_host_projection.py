@@ -26,10 +26,10 @@ class DirectHostProjectionTests(unittest.TestCase):
     def test_composed_russian_truth_observation_preservation_chain(self):
         helper=historical.LocalizationSuccessor();helper.setUp();self.addCleanup(helper.doCleanups)
         value=json.loads((historical.HERE/'setup-state-recovery-contract.json').read_text())
+        value['input_sha256'].update(L.PINS)
         for module in (russian,truth,observation):
             extension=module.extension()[0]
             value['input_sha256'].update(extension['candidate_inputs'])
-        value['input_sha256'].update(L.PINS)
         actual=P.specification()['after_sha256']
         value['input_sha256'][P.PATH]=actual
         before=copy.deepcopy(value)
