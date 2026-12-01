@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "3d56f4ac5f8e5785df38721ad3b8ab82f778da1d"
+      "2693058170446121ba17a2117d99ef0eac62ca88"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -384,7 +384,7 @@
         "tests/refresh_recovery/test_ownerless_snapshot.py": "a33c32bbd817e2ec161cf231ff8924f8029306a8",
         "tests/refresh_truth/README.md": "831f437ddba11e9f861e16b7ced3288023295901",
         "tests/refresh_truth/cases.swift": "6aa70dc26215f5589a5fb3cbd950209bfcf6ac5d",
-        "tests/refresh_truth/operation_cases.swift": "81510a23b887c9e8726a0804d4688827cc4f7f40",
+        "tests/refresh_truth/operation_cases.swift": "1eb405dfe374b26cc5158b9cee0e6bfc4d1a321a",
         "tests/refresh_truth/operation_doubles.swift": "d0e256cb1b30bb7741221d6f38a0f41016894e3d",
         "tests/refresh_truth/runtime.swift": "95a6077b14072c6b86ded670ec09db4390c0fc6b",
         "tests/refresh_truth/test_contract.py": "48971fc05422f4f6dae76fb4db51f9476483649e",
@@ -407,7 +407,7 @@
         "tests/vpn_transport_recovery/generate_fixture.py": "3190938fd2c615f80fe983365234b0b2efda5545",
         "tests/vpn_transport_recovery/test_contract.py": "cbb0944b5975911488e726b9d297017158d0ce14"
       },
-      "tree": "f8dac40756cbe45db5effe7cc88a35894bcdb71e"
+      "tree": "386617509e34e1c080aeeef3a3c0770f7bad8ce3"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
