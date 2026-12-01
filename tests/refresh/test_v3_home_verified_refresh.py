@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
+from tests.owner_source import owner_source
 from tests.support.product_sources import read_product_source
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,6 +97,56 @@ struct HomeVerifiedRefreshHarness {
 
 
 class HomeVerifiedRefreshTests(unittest.TestCase):
+    def test_uncertain_refresh_requires_acknowledging_the_exact_run_before_dispatch(self):
+        shell = read_product_source(SHELL)
+        scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
+        marker_check = 'if defaults.string(forKey: "liveContainerAutoRefreshUncertainMutationRunID") != nil'
+        start = shell.index(marker_check)
+        dispatch = shell.index("NotificationCenter.default.post", start)
+        self.assertLess(start, dispatch)
+        self.assertIn("uncertaintyTicket = LiveContainerAutoRefreshScheduler.uncertaintyTicket()", shell)
+        self.assertIn("acknowledgeUncertaintyAfterUserDeviceCheck(ticket)", shell)
+        self.assertIn('"run_id=" + ticket.runID', shell)
+        self.assertIn("orphanedRecordMessage", shell)
+        self.assertIn("No installation was repeated", shell)
+        ack_start = scheduler.index("static func acknowledgeUncertaintyAfterUserDeviceCheck")
+        ack_end = scheduler.index("private static func runLedger", ack_start)
+        acknowledgment = scheduler[ack_start:ack_end]
+        self.assertIn("guard canAcknowledgeUncertainty(ticket)", acknowledgment)
+        self.assertIn("ticket.updatedAt == nil", acknowledgment)
+        self.assertIn("defaults.set(true, forKey: manualOnlyAfterUncertaintyKey)", acknowledgment)
+        self.assertIn("defaults.removeObject(forKey: uncertainMutationKey)", acknowledgment)
+        self.assertIn('"user_acknowledged_uncertainty"', acknowledgment)
+        self.assertNotIn("satisfiedDeadlineKey", acknowledgment)
+        self.assertNotIn("lastDateKey", acknowledgment)
+        self.assertIn("manual || (defaults.string(forKey: uncertainMutationKey) == nil", scheduler)
+
+    def test_setup_assistant_cannot_create_runs_while_uncertainty_is_locked(self):
+        shell = read_product_source(SHELL)
+        scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
+        support = owner_source("SideStoreSupport/SideStore.swift")
+        setup = shell[shell.index("private func startTestRefresh()"):
+                      shell.index("private func coredeviceState()", shell.index("private func startTestRefresh()"))]
+        self.assertIn("uncertaintyAdmission()", setup)
+        self.assertIn("case .acknowledge(let ticket):", setup)
+        self.assertIn("case .blocked:", setup)
+        self.assertIn("setup.runTestRefresh(status: status)", setup)
+        ticket = scheduler[scheduler.index("static func uncertaintyTicket()"):
+                           scheduler.index("static func uncertaintyAdmission()")]
+        self.assertIn("updatedAt = nil", ticket)
+        self.assertIn("record: runLedger()[ticket.runID]", scheduler)
+        execute = scheduler[scheduler.index("private static func execute("):]
+        self.assertLess(execute.index("hasPendingMarker("), execute.index("guard let runID = beginRun("))
+        self.assertNotIn('markFailed(runID: runID.uuidString, source: source, health: "REFRESH_UNCONFIRMED"', execute)
+        save_record = scheduler[scheduler.index("private static func saveRunRecord("):
+                                scheduler.index("private static func recordNetworkPreflight(")]
+        self.assertIn("uncertainID = defaults.string(forKey: uncertainMutationKey)", save_record)
+        self.assertIn("retainsLedgerRecord(", save_record)
+        admission = support[support.index("public enum V3RefreshUncertaintyAdmissionPolicy {"):
+                            support.index("// A historical owned-batch observation")]
+        self.assertIn("guard let marker, !marker.isEmpty else { return .proceed }", admission)
+        self.assertIn("guard let ticket, ticket.runID == marker else { return .blocked }", admission)
+
     def test_home_uses_settled_verification_policy_and_current_ownership(self):
         shell = read_product_source(SHELL)
         source = shell[shell.index("struct V3HomeView"):]

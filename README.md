@@ -49,6 +49,17 @@ For example, only on a `192.168.1.x` network with mask `255.255.255.0`, unused `
 
 **When the Wi-Fi subnet changes, update both addresses before refreshing.**
 
+LocalDevVPN owns its VPN configuration. SSA cannot enable or modify that
+provider-owned profile or launch LocalDevVPN from a background task. If a
+scheduled run has Wi-Fi but no tunnel, it allows SideStore's bounded,
+pre-mutation network-readiness probe to run; that gives iOS an opportunity to
+start an already-configured On-Demand tunnel. This is not a guarantee that
+LocalDevVPN has a matching rule or that iOS will activate it. The refresh still
+fails safely unless SideStore confirms owned CoreDevice readiness. Verify
+On-Demand behavior on your device; until then, leave LocalDevVPN connected for
+scheduled refresh. See Apple's [VPN On Demand rules](https://developer.apple.com/documentation/networkextension/vpn-on-demand-rules)
+and [NETunnelProviderManager ownership](https://developer.apple.com/documentation/networkextension/netunnelprovidermanager).
+
 ### Sign in and refresh
 
 Authentication uses the external Mac anisette provider `mac-ani.jkcoxson.com` and retains its identity in Keychain. This is a third-party network/privacy trust boundary, not entirely local authentication. Review it before signing in; do not publish provider identity material.
@@ -59,7 +70,7 @@ Authentication uses the external Mac anisette provider `mac-ani.jkcoxson.com` an
 4. Only after a manual refresh succeeds, enable automatic refresh in **Refresh** and choose an available six-hour, daily, or weekly schedule.
 5. Enable iOS Background App Refresh and allow notifications if you want refresh and expiration alerts.
 
-After initial setup, the computer should not need to remain connected for the supported refresh path. **Background execution is best-effort:** iOS controls when tasks run. Check the last verified refresh before signing expires; a preferred time is not an exact alarm.
+After initial setup, the computer should not need to remain connected for the supported refresh path. **Background execution is best-effort:** iOS controls when tasks run, and it does not guarantee that a disconnected LocalDevVPN profile will activate for every scheduled run. Check the last verified refresh before signing expires; a preferred time is not an exact alarm.
 
 <a id="updating-without-losing-your-setup"></a>
 ## Update safely

@@ -15,6 +15,16 @@ The supported same-device refresh route is LocalDevVPN, Lockdown,
 CoreDeviceProxy, CDTunnel and RSD. Wi-Fi and device-specific pairing are required;
 a VPN connection alone does not establish that refresh succeeded.
 
+Manual foreground refresh can hand off to LocalDevVPN through its supported URL
+scheme and then recheck connectivity. A background task must not launch a
+separate app or start a provider-owned VPN profile. With Wi-Fi but no tunnel,
+LiveContainer can allow SideStore's bounded, pre-mutation network-readiness probe
+to run, giving iOS an opportunity to start an already-configured On-Demand
+tunnel. This only works if LocalDevVPN has installed a matching rule and iOS
+chooses to activate it; a verified tunnel and owned CoreDevice readiness are
+still required before mutation. See Apple's [VPN On Demand rules](https://developer.apple.com/documentation/networkextension/vpn-on-demand-rules)
+and [NETunnelProviderManager ownership](https://developer.apple.com/documentation/networkextension/netunnelprovidermanager).
+
 ## Repository responsibilities
 
 Application source lives in the component repositories. This repository contains

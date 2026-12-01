@@ -158,10 +158,14 @@ class NetworkPreflightTests(unittest.TestCase):
         self.assertIn("WIFI_UNAVAILABLE", SCHEDULER)
         self.assertIn("VPN_UNAVAILABLE", SCHEDULER)
 
-    def test_background_never_launches_vpn(self):
+    def test_background_defers_to_bounded_owned_readiness_probe(self):
         self.assertIn('manual && source != "vpn_return" && task == nil', SCHEDULER)
         self.assertIn("UIApplication.shared.applicationState == .active", NETWORK)
-        self.assertIn("VPN_UNAVAILABLE_BACKGROUND", NETWORK)
+        self.assertNotIn("VPN_UNAVAILABLE_BACKGROUND", NETWORK)
+        self.assertIn("LOCALDEVVPN_ON_DEMAND_PROBE_START", NETWORK)
+        self.assertIn("LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(", NETWORK)
+        self.assertIn("isBackground: UIApplication.shared.applicationState == .background", NETWORK)
+        self.assertIn("VPN_UNAVAILABLE", SCHEDULER)
 
     def test_return_is_rechecked_not_assumed_ready(self):
         self.assertIn('URLQueryItem(name: "scheme", value: scheme)', NETWORK)

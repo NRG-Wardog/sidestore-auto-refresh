@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "12e77fad6517288de544e766fb0e84594c2a1912"
+      "ba92b596eb5292ca8843aa2ac5041cbd8da58213"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "d0fc537310c921cd5732e16e16f2037d215ecde2"
+      "02d9041901deb23e1e2c3411a14a2c53a49a2499"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -120,30 +120,32 @@
         ".ci/refresh-observations/cases.swift": "4a024c5aa1ab3f705d140401fcfa8f4ead586762",
         ".ci/refresh-observations/localization_keys.json": "2844fee75cebb3434f1fc373b3b52c066673d1dd",
         ".ci/refresh-observations/test_refresh_observations.py": "968cd67a1bb4aa8b9bd6d6887aa1ca6acadbcbc0",
-        ".ci/refresh-truth/localization_keys.json": "be905b6f7662f900fd5f475a91dceef3ae041986",
+        ".ci/refresh-truth/localization_keys.json": "60c05c699ff307a6ea65fc11c75ba2d286e54dc0",
         ".ci/refresh-truth/notification_cases.swift": "752d5ab00cc311e7787ed2efa5f5321ce025dde2",
-        ".ci/refresh-truth/runtime_cases.swift": "b8d77d1515a93cfeedc4c634a7e4159738e76f22",
+        ".ci/refresh-truth/runtime_cases.swift": "4c01f4a890366af93651f1f73b1b154721b41c3c",
         ".ci/refresh-truth/test_postdispatch_wire.py": "e42510cb82b961f2fae434b710fd57b0fae9cfaa",
-        ".ci/refresh-truth/test_refresh_truth.py": "394f4f33ff5c2b6cea610c3184ccdc4da5c7296a",
-        ".ci/refresh-truth/ticket_module_cases.swift": "c09aa8e9a3d66849c8aa3a16e277c57c34859575",
+        ".ci/refresh-truth/test_refresh_truth.py": "08ca52c45181f1166c3a9a790942693ac1264962",
+        ".ci/refresh-truth/ticket_module_cases.swift": "2865c901578f0473ebce2609f8f279c9ab5e787b",
         ".ci/setup-connection-evidence/README.md": "26b5967d75d817dbc82ece5c6d2e2c6502e94f33",
         ".ci/setup-connection-evidence/cases.swift": "da8860f28c7ba8c8881ff4f7fac9301aa4ce8df5",
         ".ci/setup-connection-evidence/generate_fixture.py": "b6d909411f49273648950022f488271e1b47cbb7",
         ".ci/vpn-refresh-recovery/PlatformDoubles.swift": "1e773086bfdc8f4d7d50fe55b3bc0ac233fb4e28",
-        ".ci/vpn-refresh-recovery/cases.swift": "efddf643ba7710b88b0848f419147e88ecd4826f",
+        ".ci/vpn-refresh-recovery/README.md": "d7b2d9873336cf6e57e42b5958a7512ee4c3a6e6",
+        ".ci/vpn-refresh-recovery/cases.swift": "af4a08b16fcd8f6e229b8912f8058474a8ef9e5f",
         ".ci/vpn-refresh-recovery/cold-peer-source.json": "d5979feca26c824928a8b4c9375ed27de03dfa14",
-        ".ci/vpn-refresh-recovery/generate_fixture.py": "2a7da99bbd579666ef471735cc5b5eded96cf48a",
+        ".ci/vpn-refresh-recovery/generate_fixture.py": "295efb2ce7a25eef7a02ea07cbad6bb41cc15e2f",
         ".ci/vpn-refresh-recovery/test_classifier_dependency.py": "e72b0c7631abb653cc339388aa870ceec6fc1554",
         ".github/build_github.sh": "c72215f59f04248d6ca0e700bd950823eacad886",
         ".github/workflows/authentication-contract.yml": "971beb4ab70ab0d220028310ff2bfe21a23a0779",
         ".github/workflows/build.yml": "b9f033f81681b7d845f604605f760cf945860688",
         ".github/workflows/native-app-compile.yml": "704a7faf9d48b8b586a70f0c2d935aa35ba85d80",
         ".github/workflows/package-diagnostic.yml": "fe77d4c7665195b7703dd05d65fdb8f081261eae",
+        ".github/workflows/refresh-recovery-native.yml": "7ac65cf50f4575a59f6a6a9ba24d61a1999f9cb7",
         ".github/workflows/reviewed-branch-cleanup.yml": "ca5bbae8d856a8bc28b7899ac02e3790faa708ee",
         ".github/workflows/scheduler-preflight-regression.yml": "b1acb621318d11e31b1210926dc0c289c04802b3",
         "LiveContainer.xcodeproj/project.pbxproj": "15db64d7850e96db256404bc1693c2c24e03b1be",
         "LiveContainer/Localization.m": "de9b74a6e6d7b5d93b19021e9d18cbdd6b7892b5",
-        "LiveContainerSwiftUI/App/AppDelegate.swift": "b8e8eb59139ba35eeae4865df27b5220b166bd99",
+        "LiveContainerSwiftUI/App/AppDelegate.swift": "c862c779cecfc46e7bddcee0227f2a54fdd7b66b",
         "LiveContainerSwiftUI/Models/LCAppModel.swift": "077602c3435020a433dfdcca7d36b44b1a88d3da",
         "LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift": "d6d9308e42c7919cea916b1f0b150cfd035fd597",
         "LiveContainerSwiftUI/Utilities/LCUtils.h": "f82918ca85707d68d220fc9dce411ce9c03b698d",
@@ -161,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "1d471e3d70db4501a9fb6c85b9f01416b5a860cc",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "28ce2d6621a5a9512b07da9a79f2336e4ccb36b8",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "8dfe20afb067a9c4d7c3c25e3afdba27bc525b6f",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "51b5a01480a143e733f5e20fb2a474b1399efa74",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -172,9 +174,9 @@
         "MultitaskSupport/UIKitHooks.m": "9def2e0164f2b3d9910461206bcfffcc18035688",
         "MultitaskSupport/VirtualWindowsHostView.h": "079cb3f2bf679a3a9e96f395920448ea4902e2b3",
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
-        "Resources/Localizable.xcstrings": "37bf8c267e1c2ccc422e027ca3889e845d0d18b0",
+        "Resources/Localizable.xcstrings": "52615bac06a373701eeacde59eb8cb25f5c40f7c",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "db4a86a8fb101368d3ab7d457cf46dbffd23a2b8",
+        "SideStoreSupport/SideStore.swift": "85f7fd64bc654f61ed997e59b50acbac80e6b72d",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -217,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "5686dce86a03519a9774ef4b484f125857d6bb95"
+      "tree": "9b7fc58a91e50bab6cc5e4a948a7e5c4d507deea"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -249,6 +251,7 @@
         ".github/workflows/health-snapshot-contract.yml": "a4eba0ef9297e5a67fc97acd60bbb225f228d2a9",
         ".github/workflows/nightly.yml": "0a4831356302661ed391de04eb400ba01fad8570",
         ".github/workflows/pr.yml": "123661b48aa10f534d99bc4ad6d12f5b3ebdbc78",
+        ".github/workflows/profile-selection-native.yml": "dd14d90f76449a1a0005ab43698895335d0ad1cc",
         ".github/workflows/reviewed-branch-cleanup.yml": "3c84d751489af85c66ac56f934b557fc083ac6d8",
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
@@ -275,7 +278,7 @@
         "SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift": "e32caa58c468caa2b2018afdb01831c5cb0fb85c",
         "SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift": "464b23b254c88f0f06448e3474402a02ca89000f",
         "SideStore/Core/Operations/PipelineOperations/PreservedProfileDecoder.swift": "52cd939d430e7f9686e89dde4b29c5fb2eb37425",
-        "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "fb79b3c1fdc35ec7fc553a2d7d2b3ad6847491b5",
+        "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "1f77a90b7a30b43a141b9204312e9ad732746d13",
         "SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift": "6b08794d18a5807c40fb2663d458dd63cd2ddf3d",
         "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift": "77ee14d6bad55ff8567b6fc7ea7ee38645c6e5b3",
         "SideStore/Core/Operations/PipelineOperations/SendAppOperation.swift": "0f968c425515329982e77635c877839aa399e74e",
@@ -381,10 +384,10 @@
         "tests/refresh_recovery/test_ownerless_snapshot.py": "a33c32bbd817e2ec161cf231ff8924f8029306a8",
         "tests/refresh_truth/README.md": "831f437ddba11e9f861e16b7ced3288023295901",
         "tests/refresh_truth/cases.swift": "6aa70dc26215f5589a5fb3cbd950209bfcf6ac5d",
-        "tests/refresh_truth/operation_cases.swift": "7f1ae7c83c350e9ee7b92a1c0f672cdffadb0582",
+        "tests/refresh_truth/operation_cases.swift": "26590b2af920facfdbcd8300cb42617e32bf0cde",
         "tests/refresh_truth/operation_doubles.swift": "d0e256cb1b30bb7741221d6f38a0f41016894e3d",
         "tests/refresh_truth/runtime.swift": "95a6077b14072c6b86ded670ec09db4390c0fc6b",
-        "tests/refresh_truth/test_contract.py": "70a8b9c14d50d268ad998588547f6f0f6ad6aceb",
+        "tests/refresh_truth/test_contract.py": "538ca4aa1c18f45f912cd41aba263232105b5661",
         "tests/reuse_main/ExplanationCases.swift": "5a5e49951b1e5e38b466f8b9d3336afd71cfdded",
         "tests/reuse_main/Lifecycle.swift": "b4c1a1f4699176ce31a7ee1faefdeaa3593a454e",
         "tests/reuse_main/PRODUCER-CONSUMER.md": "5ab9f491eb4c60be68cd43ab95c5b7c52763000d",
@@ -401,10 +404,10 @@
         "tests/upstream_sync/test_bridge_api_compatibility.py": "c4047f5af17d0f03ee6755cb587eef73683c5fca",
         "tests/upstream_sync/test_iloader_submit_route.py": "89740faba3efc4f71125e560fdf3ef5e6ad29a8d",
         "tests/upstream_sync/test_maintenance_preservation.py": "0c8e82583b707475b858521027b9d06a0b02387e",
-        "tests/vpn_transport_recovery/generate_fixture.py": "ac0087b25c74408501b324f5e7675cfb0f884858",
+        "tests/vpn_transport_recovery/generate_fixture.py": "3190938fd2c615f80fe983365234b0b2efda5545",
         "tests/vpn_transport_recovery/test_contract.py": "cbb0944b5975911488e726b9d297017158d0ce14"
       },
-      "tree": "591524246c81a3518961fd656e2f70678f5153fd"
+      "tree": "3764c531c9209199261d27929ae42df2a43ffa04"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
