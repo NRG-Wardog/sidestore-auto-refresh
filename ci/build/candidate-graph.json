@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "02d9041901deb23e1e2c3411a14a2c53a49a2499"
+      "4adeeb13a7c1ecfc6a06e7da538ee2b1f0def1cf"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -30,7 +30,7 @@
     ],
     "SideStore/Dependencies/minimuxer": [
       "NRG-Wardog/minimuxer",
-      "49c430dc46d87a330b45fa07d467b821983ccbfd"
+      "254097c229ccbe7b37c8b64c055ecfb68243ab4f"
     ],
     "idevice": [
       "NRG-Wardog/idevice",
@@ -262,7 +262,7 @@
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
         "AltStore/Intents/App Intents/RefreshAllAppsIntent.swift": "06f691fd6788b30f9fec1e3126a0e24997837835",
         "Dependencies/SideSign": "3036cfb7803844842d604d17d9697ddbbbc4d50f",
-        "Dependencies/minimuxer": "49c430dc46d87a330b45fa07d467b821983ccbfd",
+        "Dependencies/minimuxer": "254097c229ccbe7b37c8b64c055ecfb68243ab4f",
         "Makefile": "7dd3d09d57c12e733bfcb0f2de343854e1dd9ee5",
         "SideStore/Core/Anisette/AnisetteProvider.swift": "9899b064e45a6d8f005c000f15453b3b11730452",
         "SideStore/Core/Anisette/V3DiagnosticProviderSequence.swift": "1231ef0579f1915823cbc8b7f2cf7cdc268ebea9",
@@ -407,7 +407,7 @@
         "tests/vpn_transport_recovery/generate_fixture.py": "3190938fd2c615f80fe983365234b0b2efda5545",
         "tests/vpn_transport_recovery/test_contract.py": "cbb0944b5975911488e726b9d297017158d0ce14"
       },
-      "tree": "3764c531c9209199261d27929ae42df2a43ffa04"
+      "tree": "97dd7a2faded26e9c49231993c8b3dbe901b4c0d"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
@@ -461,11 +461,11 @@
     "SideStore/Dependencies/minimuxer": {
       "baseline": "4ca3af5270de8aa48e8bc100eadf1b3550260ea2",
       "files": {
-        ".ci/owned-readiness/fixture.swift": "aaaebb52800bf5897acab95df6daf192a6ffecca",
+        ".ci/owned-readiness/fixture.swift": "9376e2871f2486c3f09068d87a84ec0cb4cb7cbf",
         ".ci/profile-readback/README.md": "447a9fcc08cc61137d9a073ec2e40feb847fd1b6",
         ".ci/profile-readback/ffi-fixture.swift": "a681c1102c0d648d5f532a3d0cac5e6280cb9a05",
         ".ci/profile-readback/policy-fixture.swift": "0c2e79fc266cb6afbcc6a19d8fc4e2fffc14a5c4",
-        ".ci/test-owned-readiness.py": "40d5cf0f059ed1021c938a1034a218bf4ddeaab6",
+        ".ci/test-owned-readiness.py": "4cfaf93b5c82f16cf8939eab7a835cc056f69555",
         ".ci/test-profile-readback.py": "61e92c8c5483e0c3f9b3fbab34ebc96bcc5b0615",
         ".ci/verify-upstream-sync.py": "6359aca0f6ab81731b3bdbb5af2f363741e9ad82",
         "DeviceGateway/DeviceGatewayAPI.swift": "9d870f41c3a1fb5f0f25d8ec0e446c82c9a04981",
@@ -480,7 +480,7 @@
         "DeviceGateway/libimobiledevice/ProvisioningCMSVerifier.swift": "09d1194a664fcf6bd1eb07efa73ed179c9587999",
         "Sources/DeviceProvider.swift": "734bcc3cff9efb3b0377f98db9c1e70593fa385a",
         "Sources/MinimuxerApi.swift": "355456fb25deb64bb133aa995196778a93a9e03f",
-        "Sources/MinimuxerImpl.swift": "863ac25b103959b0a992d7bd9a7a6dc2eb6598fb",
+        "Sources/MinimuxerImpl.swift": "e85bd5f84ef3194a6a49d6d144ab13482521f299",
         "Sources/ProfileCMSVerifier.swift": "49805f9869a4078ecd0b96f4e7d7cdbb3d317c5d",
         "Sources/Services/DeviceConnectionManager.swift": "f125bc11240a642070ea044f53667febb3abf4cd",
         "Sources/Services/EndpointRefreshTransaction.swift": "6fff7080160f41eeb60cfd39b81a18fc5401a8d5",
@@ -495,7 +495,7 @@
         "TestsCMS/verify_profile_cms.c": "5991d3df20146a87c37dbf9012198cbae872e3a6",
         "docs/integration/GENERATED_PAIRING_CRYPTO.md": "63cbe29c876d99f2471811310d0f6ec1a3bce7ef"
       },
-      "tree": "7f3f0df58e2978f2aba5cc6dc26fc93f339db615"
+      "tree": "763b2a0e78ba6368735bf67dda0a58fbbf187a7d"
     },
     "idevice": {
       "baseline": "774f02a6d29777c85400f4ba7fa69c12b4227fb3",
