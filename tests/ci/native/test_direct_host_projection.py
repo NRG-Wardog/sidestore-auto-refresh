@@ -31,9 +31,10 @@ class DirectHostProjectionTests(unittest.TestCase):
             extension=module.extension()[0]
             value['input_sha256'].update(extension['candidate_inputs'])
         actual=P.specification()['after_sha256']
-        value['input_sha256'][P.PATH]=actual
         before=copy.deepcopy(value)
-        composed=L.add(observation.add(truth.add(russian.add(value))))
+        observed=observation.add(truth.add(russian.add(value)))
+        observed['input_sha256'][P.PATH]=actual
+        composed=L.add(observed)
         self.assertEqual(value,before)
         self.assertEqual(L.variant(composed),L.CURRENT)
         self.assertEqual(composed['input_sha256'][P.PATH],actual)
