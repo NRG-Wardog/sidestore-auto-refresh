@@ -12,9 +12,9 @@ class GraceProjectionTests(unittest.TestCase):
         self.new=P.add(self.old)
     def test_exact_source_bound_addition_preserves_historical(self):
         self.assertEqual(P.count(self.old),89)
-        self.assertEqual(P.count(self.new),105)
+        self.assertEqual(P.count(self.new),110)
         self.assertEqual(self.new['case_names']['vpn-refresh-recovery'][:89],P.historical())
-        self.assertEqual(len(set(P.expected_names())),105)
+        self.assertEqual(len(set(P.expected_names())),110)
         self.assertNotIn(P.KEY,self.old)
         with self.assertRaises(ValueError):P.add(self.new)
     def test_previous97_exact_order_is_immutable(self):
