@@ -114,7 +114,7 @@
     "tests/ci/build/test_retired_entries.py": "a7be84daa8c01d158a92cf01d1e736d754ec9fbae24f93a2915361409aec3199",
     "tests/ci/build/test_workflow_jobs.py": "90c889ba53c1caefe4a92f7e9f59ef1f01c4555f8db8826d5bc7bbe2d5901ac1",
     "tests/ci/integrity/test_integrity.py": "9402adf7e16ca6de482f30b599d92ee46395ad1a32c0b44af9d9db80b550b941",
-    "tests/ci/native/test_owner_fixes_projection.py": "d6f41dbe38cb2debe34f59115c64756617cde8453ffa944a87a8c12a991f2943",
+    "tests/ci/native/test_owner_fixes_projection.py": "eab39af0559df11ad25ee10e6568780778475fd1d729b60a054e1a200f8c7c78",
     "tests/ci/native/test_packaging_workspace.py": "dc697d74108ae2b83a372a797b0ffa5cc0c982b49fcb3a96454a00405fc36ae2",
     "tests/ci/zopfli/test_artifact_transport.py": "51839fbf242f6b479f0b2f8264ac0d29671214b38ff4a221fb44eef678b3265c",
     "tests/ci/zopfli/test_pinned_native_admission.py": "9b395e6205f959d16d8757cc230d762ec0021ce3dfdc5ab0ac64da82f33b8b56",
