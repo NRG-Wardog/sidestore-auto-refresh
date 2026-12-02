@@ -1,130 +1,210 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "c862c779cecfc46e7bddcee0227f2a54fdd7b66b",
-      "after_commit": "453a8b9f4e1717f98869fc07a6b4d5ab8f75c4d2",
-      "after_sha256": "4747f9b086772a47db32c860bd54120ee3b626c1b2632dfdc60db66f8393aa66",
+      "after_blob": "a42a8cfdea43f1c530ef190d2606e37a46c1a06e",
+      "after_commit": "7a4e8f786005b98c6f7a3412278d8a48c6fc74d2",
+      "after_sha256": "1b5669aceffee0213b67ba212b9a9561eb7318b1c805a73dcf3d365dba95a9c9",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
       "edits": [
         {
-          "after": "    }\n}\n\nenum LiveContainerVPNOnDemandReadinessPolicy {\n    static func shouldDeferToOwnedProbe(isBackground: Bool, tunnelPresent: Bool,\n                                       foregroundActivationAllowed: Bool) -> Bool {\n        isBackground && !tunnelPresent && !foregroundActivationAllowed\n",
+          "after": "enum LiveContainerVPNOnDemandReadinessPolicy {\n    static func shouldDeferToOwnedProbe(isBackground: Bool, tunnelPresent: Bool,\n                                       foregroundActivationAllowed: Bool) -> Bool {\n        isBackground && !tunnelPresent && !foregroundActivationAllowed\n    }\n}\n\n",
           "after_lines": [
-            366,
-            373
+            369,
+            376
+          ],
+          "before": ""
+        },
+        {
+          "after": "    enum Disposition {\n        case tunnelInterfaceObserved(activationAttempted: Bool)\n        case deferredToOwnedProbe\n\n        var activationAttempted: Bool {\n            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }\n            return false\n        }\n\n        var ledgerStatus: String {\n            switch self {\n            case .tunnelInterfaceObserved: return \"passed\"\n            case .deferredToOwnedProbe: return \"deferred_to_owned_probe\"\n            }\n        }\n    }\n\n    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {\n",
+          "after_lines": [
+            609,
+            628
+          ],
+          "before": "    static func check(allowForegroundActivation: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {\n"
+        },
+        {
+          "after": "        guard ownsRun() else { throw CancellationError() }\n",
+          "after_lines": [
+            634,
+            635
           ],
           "before": ""
         },
         {
           "after": "        var tunnelPresent = hasTunnelInterface()\n        if !tunnelPresent, allowForegroundActivation {\n",
           "after_lines": [
-            619,
-            621
+            637,
+            639
           ],
           "before": "        if !hasTunnelInterface(), allowForegroundActivation {\n"
         },
         {
-          "after": "            tunnelPresent = hasTunnelInterface()\n        }\n        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(\n            isBackground: UIApplication.shared.applicationState == .background,\n            tunnelPresent: tunnelPresent,\n            foregroundActivationAllowed: allowForegroundActivation) {\n            guard ownsRun() else { throw CancellationError() }\n            print(\"[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\\(runID)\")\n            return false\n        }\n        guard tunnelPresent else {\n",
+          "after": "            tunnelPresent = hasTunnelInterface()\n",
           "after_lines": [
-            625,
-            636
-          ],
-          "before": "        }\n        guard hasTunnelInterface() else {\n            if !allowForegroundActivation { print(\"[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND\") }\n"
-        },
-        {
-          "after": "              UUID(uuidString: runID)?.uuidString == runID else { return nil }\n        let record = runLedger()[runID]\n        let updatedAt: Double?\n        if let record {\n            guard let updated = record[\"updated_at\"] as? NSNumber,\n                  CFGetTypeID(updated) != CFBooleanGetTypeID(), updated.doubleValue.isFinite else { return nil }\n            updatedAt = updated.doubleValue\n        } else {\n            updatedAt = nil\n        }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)\n",
-          "after_lines": [
-            846,
-            857
-          ],
-          "before": "              let record = runLedger()[runID], let updated = record[\"updated_at\"] as? NSNumber,\n              CFGetTypeID(updated) != CFBooleanGetTypeID() else { return nil }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)\n"
-        },
-        {
-          "after": "    }\n    static func uncertaintyAdmission() -> V3RefreshUncertaintyAdmissionPolicy.Decision {\n        let marker = defaults.string(forKey: uncertainMutationKey)\n        let ticket = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(marker) ? uncertaintyTicket() : nil\n        return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)\n",
-          "after_lines": [
-            858,
-            863
+            643,
+            644
           ],
           "before": ""
         },
         {
+          "after": "        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(\n            isBackground: scheduledBackground,\n            tunnelPresent: tunnelPresent,\n            foregroundActivationAllowed: allowForegroundActivation) {\n            guard ownsRun() else { throw CancellationError() }\n            print(\"[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\\(runID)\")\n            return .deferredToOwnedProbe\n        }\n        guard tunnelPresent else {\n",
+          "after_lines": [
+            645,
+            654
+          ],
+          "before": "        guard hasTunnelInterface() else {\n            if !allowForegroundActivation { print(\"[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND\") }\n"
+        },
+        {
+          "after": "        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)\n",
+          "after_lines": [
+            659,
+            660
+          ],
+          "before": "        return activationAttempted\n"
+        },
+        {
+          "after": "              UUID(uuidString: runID)?.uuidString == runID else { return nil }\n        let record = runLedger()[runID]\n        let updatedAt: Double?\n        if let record {\n            guard let updated = record[\"updated_at\"] as? NSNumber,\n                  CFGetTypeID(updated) != CFBooleanGetTypeID(), updated.doubleValue.isFinite else { return nil }\n            updatedAt = updated.doubleValue\n        } else {\n            updatedAt = nil\n        }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)\n",
+          "after_lines": [
+            864,
+            875
+          ],
+          "before": "              let record = runLedger()[runID], let updated = record[\"updated_at\"] as? NSNumber,\n              CFGetTypeID(updated) != CFBooleanGetTypeID() else { return nil }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)\n"
+        },
+        {
+          "after": "    static func uncertaintyAdmission() -> V3RefreshUncertaintyAdmissionPolicy.Decision {\n        let marker = defaults.string(forKey: uncertainMutationKey)\n        let ticket = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(marker) ? uncertaintyTicket() : nil\n        return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)\n    }\n",
+          "after_lines": [
+            877,
+            882
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // A crashed direct caller can leave an expired claim behind. Waiting\n        // for beginRun to reap it deadlocks recovery: the uncertainty lock is\n        // checked before beginRun. Use the same live-owner test as admission.\n        let directClaim = defaults.dictionary(forKey: directRunClaimKey)\n        let liveDirectClaim = V3DirectRefreshRunClaimPolicy.isActive(\n            runID: directClaim?[\"run_id\"] as? String, deadline: directClaim?[\"deadline\"] as? Date)\n        return V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n",
+          "after_lines": [
+            883,
+            890
+          ],
+          "before": "        V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n"
+        },
+        {
+          "after": "            directClaimPresent: liveDirectClaim)\n",
+          "after_lines": [
+            893,
+            894
+          ],
+          "before": "            directClaimPresent: defaults.dictionary(forKey: directRunClaimKey) != nil)\n"
+        },
+        {
           "after": "            detail: ticket.updatedAt == nil\n                ? \"The user checked device status for marked run \\(ticket.runID), but its terminal record was unavailable. This is not verified renewal; no installation was repeated.\"\n                : \"The user acknowledged marked run \\(ticket.runID) after checking device status. This is not verified renewal; no installation was repeated.\")\n",
           "after_lines": [
-            881,
-            884
+            905,
+            908
           ],
           "before": "            detail: \"The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.\")\n"
         },
         {
           "after": "            let uncertainID = defaults.string(forKey: uncertainMutationKey)\n",
           "after_lines": [
-            938,
-            939
+            962,
+            963
           ],
           "before": ""
         },
         {
           "after": "                guard !V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(\n                    runID: key, activeRunID: activeID, uncertainMutationRunID: uncertainID) else { return nil }\n",
           "after_lines": [
-            940,
-            942
+            964,
+            966
           ],
           "before": "                guard key != activeID else { return nil }\n"
         },
         {
           "after": "        if native.domain == \"LiveContainerRefresh.Network\", (1...4).contains(native.code) {\n",
           "after_lines": [
-            1175,
-            1176
+            1199,
+            1200
           ],
           "before": "        if native.domain == \"LiveContainerRefresh.Network\" {\n"
         },
         {
           "after": "        if V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(\n            defaults.string(forKey: uncertainMutationKey)) {\n            let detail = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage\n            let uncertainRunID = defaults.string(forKey: uncertainMutationKey)\n            record(source: source, result: \"blocked_unconfirmed_run\", detail: detail)\n            if manual {\n                notify(title: \"Refresh paused\", body: detail, kind: \"uncertainty_blocked\",\n                       runID: uncertainRunID, requestID: manualRequestID, origin: manualOrigin)\n            }\n            print(\"[LIVE_CONTAINER_REFRESH] RUN_BLOCKED reason=uncertain_mutation source=\\(source)\")\n            finish(false)\n            return\n        }\n",
           "after_lines": [
-            1524,
-            1537
+            1548,
+            1561
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            1552,
-            1552
+            1576,
+            1576
           ],
           "before": "        if manual, defaults.string(forKey: uncertainMutationKey) != nil {\n            var blocked = runLedger()[runID.uuidString] ?? [:]\n            blocked[\"uncertainty_blocked\"] = true\n            saveRunRecord(blocked, runID: runID.uuidString)\n            _ = markFailed(runID: runID.uuidString, source: source, health: \"REFRESH_UNCONFIRMED\",\n                failure: CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                    code: .missingResult, id: runID.uuidString, retryable: false),\n                message: V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)\n            finish(false)\n            return\n        }\n"
         },
         {
+          "after": "            let preflight = try await LiveContainerNetworkPreflight.check(\n",
+          "after_lines": [
+            1582,
+            1583
+          ],
+          "before": "            let activationAttempted = try await LiveContainerNetworkPreflight.check(\n"
+        },
+        {
+          "after": "                scheduledBackground: source == \"bgprocessing\" && task is BGProcessingTask,\n",
+          "after_lines": [
+            1584,
+            1585
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordNetworkPreflight(preflight.ledgerStatus, runID: runID.uuidString)\n            let preflightMarker = preflight.ledgerStatus == \"deferred_to_owned_probe\"\n                ? \"NETWORK_PREFLIGHT_DEFERRED\" : \"NETWORK_PREFLIGHT_PASS\"\n            print(\"[LIVE_CONTAINER_REFRESH] \\(preflightMarker) run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n",
+          "after_lines": [
+            1588,
+            1592
+          ],
+          "before": "            recordNetworkPreflight(\"passed\", runID: runID.uuidString)\n            print(\"[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_PASS run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n"
+        },
+        {
+          "after": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,\n",
+          "after_lines": [
+            1593,
+            1594
+          ],
+          "before": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,\n"
+        },
+        {
           "after": "            // Capture ownership before claiming completion; a cancelled or replaced\n            // preflight cannot grant permission to schedule another run.\n            let ownsFailedPreflight = !Task.isCancelled && ownsNetworkPreflight(\n                runID: runID, requestID: correlatedRequestID, source: source,\n                gateFinished: gate.isFinished)\n",
           "after_lines": [
-            1615,
-            1620
+            1642,
+            1647
           ],
           "before": ""
         },
         {
           "after": "            let preflightPending = runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\"\n            if preflightPending {\n",
           "after_lines": [
-            1621,
-            1623
+            1648,
+            1650
           ],
           "before": "            if runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\" {\n"
         },
         {
           "after": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n            // Normalize known preflight errors before deciding whether replay is safe.\n            // A matching NSError after preflight is not evidence of no mutation.\n            let knownPreflightFailure = ownsFailedPreflight && preflightPending && nsError.domain == \"LiveContainerRefresh.Network\" && (1...4).contains(nsError.code)\n            let structured: CombinedFailure? = (error is CombinedFailure || knownPreflightFailure) ? failure : nil\n",
           "after_lines": [
-            1628,
-            1633
+            1655,
+            1660
           ],
           "before": "            let structured = error as? CombinedFailure\n"
         },
         {
           "after": "",
           "after_lines": [
-            1647,
-            1647
+            1674,
+            1674
           ],
           "before": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n"
         }
@@ -132,7 +212,7 @@
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
       "after_blob": "85f7fd64bc654f61ed997e59b50acbac80e6b72d",
-      "after_commit": "453a8b9f4e1717f98869fc07a6b4d5ab8f75c4d2",
+      "after_commit": "7a4e8f786005b98c6f7a3412278d8a48c6fc74d2",
       "after_sha256": "2c61a98d994b3bd60284a2b10873bb9e5742b73c9e68775304a6e8b5c5b7d898",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",

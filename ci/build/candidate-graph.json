@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "453a8b9f4e1717f98869fc07a6b4d5ab8f75c4d2"
+      "7a4e8f786005b98c6f7a3412278d8a48c6fc74d2"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -131,9 +131,9 @@
         ".ci/setup-connection-evidence/generate_fixture.py": "b6d909411f49273648950022f488271e1b47cbb7",
         ".ci/vpn-refresh-recovery/PlatformDoubles.swift": "1e773086bfdc8f4d7d50fe55b3bc0ac233fb4e28",
         ".ci/vpn-refresh-recovery/README.md": "d7b2d9873336cf6e57e42b5958a7512ee4c3a6e6",
-        ".ci/vpn-refresh-recovery/cases.swift": "af4a08b16fcd8f6e229b8912f8058474a8ef9e5f",
+        ".ci/vpn-refresh-recovery/cases.swift": "473dfcbc627209c03d0237e7eb11e8e5c8cee7a6",
         ".ci/vpn-refresh-recovery/cold-peer-source.json": "d5979feca26c824928a8b4c9375ed27de03dfa14",
-        ".ci/vpn-refresh-recovery/generate_fixture.py": "295efb2ce7a25eef7a02ea07cbad6bb41cc15e2f",
+        ".ci/vpn-refresh-recovery/generate_fixture.py": "db399e40e2d7a58a0e6b4d81fe2f78f6a8780a16",
         ".ci/vpn-refresh-recovery/test_classifier_dependency.py": "e72b0c7631abb653cc339388aa870ceec6fc1554",
         ".github/build_github.sh": "c72215f59f04248d6ca0e700bd950823eacad886",
         ".github/workflows/authentication-contract.yml": "971beb4ab70ab0d220028310ff2bfe21a23a0779",
@@ -145,7 +145,7 @@
         ".github/workflows/scheduler-preflight-regression.yml": "b1acb621318d11e31b1210926dc0c289c04802b3",
         "LiveContainer.xcodeproj/project.pbxproj": "15db64d7850e96db256404bc1693c2c24e03b1be",
         "LiveContainer/Localization.m": "de9b74a6e6d7b5d93b19021e9d18cbdd6b7892b5",
-        "LiveContainerSwiftUI/App/AppDelegate.swift": "c862c779cecfc46e7bddcee0227f2a54fdd7b66b",
+        "LiveContainerSwiftUI/App/AppDelegate.swift": "a42a8cfdea43f1c530ef190d2606e37a46c1a06e",
         "LiveContainerSwiftUI/Models/LCAppModel.swift": "077602c3435020a433dfdcca7d36b44b1a88d3da",
         "LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift": "d6d9308e42c7919cea916b1f0b150cfd035fd597",
         "LiveContainerSwiftUI/Utilities/LCUtils.h": "f82918ca85707d68d220fc9dce411ce9c03b698d",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "d7b59f967104bd60efc4728e90346790b449b11b",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "28ce2d6621a5a9512b07da9a79f2336e4ccb36b8",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "51b5a01480a143e733f5e20fb2a474b1399efa74",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "ed3c221b2fc30b9626fc75d82bdd1880aa7590df",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "a2622abde09e832617be1bbff48af237811936a5"
+      "tree": "18f145569a9af7704e42d872a86b0c8c61ebee81"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",

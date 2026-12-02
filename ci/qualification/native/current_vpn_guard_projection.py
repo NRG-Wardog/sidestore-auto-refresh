@@ -10,7 +10,7 @@ GENERATOR='LiveContainer/.ci/vpn-refresh-recovery/generate_fixture.py'
 KEY='reviewed_current_vpn_guard'
 EXPECTED={
  'source_receipt_sha256':'eb5a2849d2d0d131e72b75d0395595d7c545f2dff2294da858ab8433a61f420e',
- 'generator_sha256':'bde3b70f7d5dc25ce67fa9ec98b30e6deebc07d71975128b9161902b688e926a',
+ 'generator_sha256':'455aaa2de48c9c2c862d992b8df000dbd8e834159a2c5a4ae4202cd3ae710b87',
  'guard_sha256':'5760310dd524f8109519f692dae0dae8b0b1a68b5f13bc44c6b6ef052d2018f9',
  'forwarding_sha256':'295ff7a4c7651ca457fc033f2d8cd87c595b35c31c1030ef8e98c7809afd35b8',
  'baseline_classifier_sha256':'11317ac8513b261a85ab7b61f38d543f87aa2e4b9fab014e163e0e0303bc5f81'}

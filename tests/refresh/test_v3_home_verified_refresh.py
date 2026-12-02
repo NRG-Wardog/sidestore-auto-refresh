@@ -165,6 +165,29 @@ class HomeVerifiedRefreshTests(unittest.TestCase):
         self.assertIn("return", action[start:dispatch])
         self.assertIn("guard !manualRefreshBlocked", action[start:dispatch])
 
+    def test_expired_direct_claim_does_not_strand_exact_run_acknowledgment(self):
+        scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
+        admission = scheduler[scheduler.index("private static func canAcknowledgeUncertainty"):
+                              scheduler.index("static func acknowledgeUncertaintyAfterUserDeviceCheck")]
+        self.assertIn("V3DirectRefreshRunClaimPolicy.isActive(", admission)
+        self.assertIn('deadline: directClaim?["deadline"] as? Date', admission)
+        self.assertIn("directClaimPresent: liveDirectClaim", admission)
+        self.assertNotIn("dictionary(forKey: directRunClaimKey) != nil", admission)
+
+    def test_service_reconciliation_can_clear_only_the_prompted_scheduler_ticket(self):
+        shell = read_product_source(SHELL)
+        action = shell[shell.index("func reconcileLostRefreshAfterDeviceCheck()"):
+                       shell.index("func inspectDirectRecovery()")]
+        ticket = action.index("let schedulerTicket = LiveContainerAutoRefreshScheduler.uncertaintyTicket()")
+        request = action.index('request(operation: "refreshAdmissionReconcile"')
+        backend_proof = action.index('V3ServiceBridge.strictBool(reply["reconciled"]) == true')
+        exact_run = action.index("schedulerTicket.runID == runID")
+        acknowledgment = action.index("acknowledgeUncertaintyAfterUserDeviceCheck(schedulerTicket)")
+        self.assertLess(ticket, request)
+        self.assertLess(backend_proof, exact_run)
+        self.assertLess(exact_run, acknowledgment)
+        self.assertNotIn("LiveContainerAutoRefreshRunNow", action)
+
     def test_home_uses_settled_verification_policy_and_current_ownership(self):
         shell = read_product_source(SHELL)
         source = shell[shell.index("struct V3HomeView"):]

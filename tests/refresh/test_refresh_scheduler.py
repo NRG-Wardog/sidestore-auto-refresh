@@ -164,7 +164,11 @@ class NetworkPreflightTests(unittest.TestCase):
         self.assertNotIn("VPN_UNAVAILABLE_BACKGROUND", NETWORK)
         self.assertIn("LOCALDEVVPN_ON_DEMAND_PROBE_START", NETWORK)
         self.assertIn("LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(", NETWORK)
-        self.assertIn("isBackground: UIApplication.shared.applicationState == .background", NETWORK)
+        self.assertIn("isBackground: scheduledBackground", NETWORK)
+        self.assertIn('scheduledBackground: source == "bgprocessing" && task is BGProcessingTask', SCHEDULER)
+        self.assertIn("return .deferredToOwnedProbe", NETWORK)
+        self.assertIn('recordNetworkPreflight(preflight.ledgerStatus', SCHEDULER)
+        self.assertIn('"NETWORK_PREFLIGHT_DEFERRED" : "NETWORK_PREFLIGHT_PASS"', SCHEDULER)
         self.assertIn("VPN_UNAVAILABLE", SCHEDULER)
 
     def test_return_is_rechecked_not_assumed_ready(self):

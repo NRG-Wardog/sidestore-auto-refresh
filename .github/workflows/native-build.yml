@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/native-build.yml
+      - ci/build/candidate-graph.json
 permissions:
   contents: read
 concurrency:
