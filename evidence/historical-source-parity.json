@@ -1,0 +1,44 @@
+{
+  "owners": {
+    "SideStore/Dependencies/minimuxer": {
+      "expected_tree": "31cc39b5b6de3896e96ae977f1ea7c835effb76b",
+      "followup_parent": {
+        "commit": "1d033920660c6f50b8f30c4c333f025867cd9e96",
+        "required_commit_parents": [
+          "48419a2d24bd74efcee6dc80552ea89e85dafdee"
+        ],
+        "tree": "cb4b239ebf9f3720f8998dc1debd71b3e6debd27"
+      },
+      "merge_anchor": {
+        "commit": "48419a2d24bd74efcee6dc80552ea89e85dafdee",
+        "merge_base": "98c3c79982f813878e922ab42f9545314a700f0c",
+        "required_commit_parents": [
+          "efbcab05d7d636aa37c6bf6c7f364d122c5610f6",
+          "12be70dc2627307a16bfd2dc7a009080d5bec909"
+        ],
+        "tree": "7b920eec7784a282b018637375e877e0ebfcb557"
+      },
+      "metadata_sha256": {
+        ".ci/source-parity.json": "a4cfda96e90fef6280b2d3d153dc355949a944a9ef2bd30792e059146a3df9d3",
+        ".ci/source-parity.py": "6da771ad7ae62ec056a8b919159f6a208c1afc2a3cb7632866c5bbd00d49c152"
+      },
+      "parents": [
+        "1d033920660c6f50b8f30c4c333f025867cd9e96"
+      ],
+      "parity_result": {
+        "behavior_changes": [
+          "A proven localVPN/no usable utun decision now returns existing noVPN instead of invalidVPN, enabling the existing bounded host recovery. Configuration, pairing and unsupported-backend policy failures remain invalidVPN."
+        ],
+        "fork_commit": "4ca3af5270de8aa48e8bc100eadf1b3550260ea2",
+        "migrated_files": 17,
+        "owner": "minimuxer",
+        "product_files_verified": 41,
+        "status": "exact_frozen_source_pass",
+        "submodules": [],
+        "upstream_base": "12be70dc2627307a16bfd2dc7a009080d5bec909"
+      }
+    }
+  },
+  "status": "STARTED_NOT_PASSED",
+  "target_native_executed": false
+}
