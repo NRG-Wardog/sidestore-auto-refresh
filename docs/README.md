@@ -16,14 +16,36 @@ CoreDeviceProxy, CDTunnel and RSD. Wi-Fi and device-specific pairing are require
 a VPN connection alone does not establish that refresh succeeded.
 
 Manual foreground refresh can hand off to LocalDevVPN through its supported URL
-scheme and then recheck connectivity. A background task must not launch a
-separate app or start a provider-owned VPN profile. With Wi-Fi but no tunnel,
-LiveContainer can allow SideStore's bounded, pre-mutation network-readiness probe
-to run, giving iOS an opportunity to start an already-configured On-Demand
-tunnel. This only works if LocalDevVPN has installed a matching rule and iOS
-chooses to activate it; a verified tunnel and owned CoreDevice readiness are
-still required before mutation. See Apple's [VPN On Demand rules](https://developer.apple.com/documentation/networkextension/vpn-on-demand-rules)
-and [NETunnelProviderManager ownership](https://developer.apple.com/documentation/networkextension/netunnelprovidermanager).
+scheme and recheck connectivity on return. Background refresh cannot launch a
+separate app or modify a VPN profile owned by its provider. The
+[LocalDevVPN source](https://github.com/jkcoxson/LocalDevVPN/blob/ea9a6f496fd2708f2b7924a890ad0fddf20c6de7/LocalDevVPN/ContentView.swift#L305-L313)
+installs On Demand rules separate from its launch-time auto-connect setting.
+The current cold readiness path scans only the explicitly configured SideStore
+peer override. With no override, it has no destination when no tunnel is
+available. Apple's [On Demand matching documentation](https://developer.apple.com/documentation/networkextension/neevaluateconnectionrule/matchdomains)
+does not establish that a numeric socket probe will activate the App Store
+provider. A host preflight admission log alone is not proof of CoreDevice
+readiness or a verified refresh.
+
+<a id="85-device-qualification"></a>
+### #85 device qualification
+
+1. Record the candidate IPA SHA-256, LocalDevVPN version, device and iOS version.
+   First verify an ordinary scheduled run with the VPN connected and PC/USB
+   disconnected.
+2. Configure the same Device IP as SideStore's explicit peer override and use
+   a provider profile with On Demand enabled. Start disconnected on the same
+   Wi-Fi and wait for an actual iOS background run without opening either app.
+   Correlate the trigger, readiness probe, provider connection, owned
+   CoreDevice readiness and independently confirmed expiration advance.
+3. Check no override, disabled or mismatched rule, missing Wi-Fi, a changed
+   subnet with invalid peer, an unrelated VPN interface, unreachable peer,
+   and iOS expiry before readiness. Require safe stop before mutation when
+   readiness cannot be established. If iOS does not launch the task, record
+   it as not exercised, not an activation failure.
+4. Verify the foreground handoff still rechecks connectivity. Keep evidence
+   redacted; never capture pairing data, credentials or exact addresses in a
+   public report. No automatic VPN teardown is promised.
 
 ## Repository responsibilities
 

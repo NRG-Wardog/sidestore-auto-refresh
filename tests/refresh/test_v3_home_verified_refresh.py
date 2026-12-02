@@ -147,6 +147,24 @@ class HomeVerifiedRefreshTests(unittest.TestCase):
         self.assertIn("guard let marker, !marker.isEmpty else { return .proceed }", admission)
         self.assertIn("guard let ticket, ticket.runID == marker else { return .blocked }", admission)
 
+    def test_refresh_settings_can_acknowledge_without_dispatching(self):
+        settings = owner_source("LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift")
+        dialog = settings[settings.index('.confirmationDialog("Acknowledge this uncertain attempt?'):
+                          settings.index('.confirmationDialog("Clear all refresh history?')]
+        self.assertIn("acknowledgeUncertaintyAfterUserDeviceCheck(ticket)", dialog)
+        self.assertNotIn("LiveContainerAutoRefreshRunNow", dialog)
+        review = settings[settings.index("private func reviewUncertainty()"):
+                          settings.index("private func notifyManualRefresh()")]
+        self.assertIn("case .acknowledge(let ticket)", review)
+        self.assertIn("showUncertaintyAcknowledgment = true", review)
+        action = settings[settings.index("private func notifyManualRefresh()"):
+                          settings.index("private func deleteHistoryEntry")]
+        start = action.index("guard case .proceed = LiveContainerAutoRefreshScheduler.uncertaintyAdmission()")
+        dispatch = action.index("LiveContainerAutoRefreshRunNow")
+        self.assertIn("reviewUncertainty()", action[start:dispatch])
+        self.assertIn("return", action[start:dispatch])
+        self.assertIn("guard !manualRefreshBlocked", action[start:dispatch])
+
     def test_home_uses_settled_verification_policy_and_current_ownership(self):
         shell = read_product_source(SHELL)
         source = shell[shell.index("struct V3HomeView"):]

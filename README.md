@@ -49,16 +49,15 @@ For example, only on a `192.168.1.x` network with mask `255.255.255.0`, unused `
 
 **When the Wi-Fi subnet changes, update both addresses before refreshing.**
 
-LocalDevVPN owns its VPN configuration. SSA cannot enable or modify that
-provider-owned profile or launch LocalDevVPN from a background task. If a
-scheduled run has Wi-Fi but no tunnel, it allows SideStore's bounded,
-pre-mutation network-readiness probe to run; that gives iOS an opportunity to
-start an already-configured On-Demand tunnel. This is not a guarantee that
-LocalDevVPN has a matching rule or that iOS will activate it. The refresh still
-fails safely unless SideStore confirms owned CoreDevice readiness. Verify
-On-Demand behavior on your device; until then, leave LocalDevVPN connected for
-scheduled refresh. See Apple's [VPN On Demand rules](https://developer.apple.com/documentation/networkextension/vpn-on-demand-rules)
-and [NETunnelProviderManager ownership](https://developer.apple.com/documentation/networkextension/netunnelprovidermanager).
+LocalDevVPN owns its VPN profile. SSA cannot start, edit, or stop it directly
+from a background task. With Wi-Fi but no tunnel, SSA can run a bounded,
+pre-mutation scan only when an explicit SideStore peer override is configured
+to the same Device IP as LocalDevVPN. A peer learned from a live tunnel does
+not establish cold-start eligibility. Apple's On Demand rule documentation
+does not guarantee that a numeric TCP probe will activate that profile.
+Until the exact versions and configuration pass the
+[device checks](docs/README.md#85-device-qualification), leave LocalDevVPN
+connected for scheduled refresh. A readiness scan is not verified refresh.
 
 ### Sign in and refresh
 
