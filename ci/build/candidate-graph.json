@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "7a4e8f786005b98c6f7a3412278d8a48c6fc74d2"
+      "0b1c10bfb656578e05d34bfe44e9966271338986"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "b39028710573955e07b917054da66f695ba4ccc2"
+      "4a3c36c578259b8454d5ace6da6177866ba59f34"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -124,7 +124,7 @@
         ".ci/refresh-truth/notification_cases.swift": "752d5ab00cc311e7787ed2efa5f5321ce025dde2",
         ".ci/refresh-truth/runtime_cases.swift": "b43af3f86c232c95529d7d379f4d509e3825ebda",
         ".ci/refresh-truth/test_postdispatch_wire.py": "e42510cb82b961f2fae434b710fd57b0fae9cfaa",
-        ".ci/refresh-truth/test_refresh_truth.py": "4aefad9a83c213db89c72275abcdcdbcb95bed51",
+        ".ci/refresh-truth/test_refresh_truth.py": "26f3233787e13e188729ff82ecdeffb6800bdfcc",
         ".ci/refresh-truth/ticket_module_cases.swift": "2865c901578f0473ebce2609f8f279c9ab5e787b",
         ".ci/setup-connection-evidence/README.md": "26b5967d75d817dbc82ece5c6d2e2c6502e94f33",
         ".ci/setup-connection-evidence/cases.swift": "da8860f28c7ba8c8881ff4f7fac9301aa4ce8df5",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "18f145569a9af7704e42d872a86b0c8c61ebee81"
+      "tree": "580400a181f458248c572b2b46e726670b237352"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -404,10 +404,11 @@
         "tests/upstream_sync/test_bridge_api_compatibility.py": "c4047f5af17d0f03ee6755cb587eef73683c5fca",
         "tests/upstream_sync/test_iloader_submit_route.py": "89740faba3efc4f71125e560fdf3ef5e6ad29a8d",
         "tests/upstream_sync/test_maintenance_preservation.py": "0c8e82583b707475b858521027b9d06a0b02387e",
-        "tests/vpn_transport_recovery/generate_fixture.py": "3190938fd2c615f80fe983365234b0b2efda5545",
-        "tests/vpn_transport_recovery/test_contract.py": "cbb0944b5975911488e726b9d297017158d0ce14"
+        "tests/vpn_transport_recovery/generate_fixture.py": "697a914875b8507e6134a9dd9e8d19ab75b44dcc",
+        "tests/vpn_transport_recovery/policy_cases.swift": "2501ce4135c59f57db67d106d1b355cfb2cdb5ef",
+        "tests/vpn_transport_recovery/test_contract.py": "0942eba00c02c93786ad9413110960548e8a4d65"
       },
-      "tree": "e261c51ad2702479088dec15df971b8382d1a1fd"
+      "tree": "359e298e015ddf724f51c8cc61ae7f166738ad95"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
