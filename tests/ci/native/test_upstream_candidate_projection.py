@@ -33,6 +33,24 @@ class ProjectionTests(unittest.TestCase):
   self.assertEqual(len(P.ALLOWED_MM),3);self.assertEqual(len(P.ALLOWED_VPN),7)
   for path in P.ALLOWED_MM|P.ALLOWED_VPN:
    self.assertNotIn('policy_cases.swift',path);self.assertNotIn('Original',path);self.assertNotIn('baseline-receipt',path);self.assertNotIn('interface_doubles',path)
+ def test_exact_cold_fixture_successor_requires_whole_reviewed_pair(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)
+   paths=list(P.REVIEWED_COLD_VPN_FIXTURE)
+   previous={p:P.sha(b'historical fixture') for p in paths}
+   successor={p:P.sha(p.encode()) for p in paths}
+   for name in paths:
+    f=root/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b'historical fixture')
+   with patch.object(P,'REVIEWED_COLD_VPN_FIXTURE',successor):
+    self.assertEqual(P.reviewed_cold_fixture_changes(root,previous),set())
+    (root/paths[0]).write_bytes(paths[0].encode())
+    with self.assertRaisesRegex(ValueError,'Incomplete reviewed cold VPN fixture'):
+     P.reviewed_cold_fixture_changes(root,previous)
+    (root/paths[1]).write_bytes(b'unreviewed')
+    with self.assertRaisesRegex(ValueError,'Unreviewed cold VPN case'):
+     P.reviewed_cold_fixture_changes(root,previous)
+    (root/paths[1]).write_bytes(paths[1].encode())
+    self.assertEqual(P.reviewed_cold_fixture_changes(root,previous),set(paths))
  def test_exact_additive_wifi_role_preserves_original_roles(self):
   original={'producer':{'path':'fixed/producer.swift','sha256':'1'*64}}
   value=P.reviewed_vpn_rows(original)
@@ -117,7 +135,7 @@ class ProjectionTests(unittest.TestCase):
   self.assertIn("if not vpn_changes:require(target['generated_sha256']==frozen",helper)
   self.assertIn("row['path']==original[name]['path']",helper)
   self.assertIn("row['sha256']==vpn[row['path']]",helper)
-  self.assertIn("sha((sources/WIFI_TEST_PATH).read_bytes())==WIFI_TEST_SHA",helper)
+  self.assertIn("sha((sources/WIFI_TEST_PATH).read_bytes()) in (WIFI_TEST_SHA, REVIEWED_COLD_VPN_FIXTURE[WIFI_TEST_PATH])",helper)
   self.assertEqual(P.WIFI_TEST_PATH,'SideStore/tests/vpn_transport_recovery/test_contract.py')
   for workflow, job in (('focused-diagnostics.yml', 'refresh_truth'), ('native-build.yml', None)):
    text=workflow_job((_CIPath(__file__).resolve().parents[3]/'.github/workflows')/workflow, job)

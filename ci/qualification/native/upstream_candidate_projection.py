@@ -42,6 +42,14 @@ def reviewed_vpn_rows(original):
 def validate_observation_dependencies(sources):
  require(sha((sources/SELECTION_PATH).read_bytes())==SELECTION_SHA,'Unreviewed selection fixture dependency bytes')
  require(sha((sources/OBSERVATION_MAPPER).read_bytes())==OBSERVATION_MAPPER_SHA,'Unreviewed observation mapper bytes')
+def reviewed_cold_fixture_changes(sources,vpn_inputs):
+ fixture_changes={path for path in REVIEWED_COLD_VPN_FIXTURE
+                  if sha((sources/path).read_bytes()) != vpn_inputs[path]}
+ if fixture_changes:
+  require(fixture_changes == set(REVIEWED_COLD_VPN_FIXTURE), 'Incomplete reviewed cold VPN fixture change')
+  require(all(sha((sources/path).read_bytes()) == value for path, value in REVIEWED_COLD_VPN_FIXTURE.items()),
+          'Unreviewed cold VPN case or control bytes')
+ return fixture_changes
 def current_spec(sources,graph=None):
  sources=Path(sources).resolve(strict=True);graph=load_candidate_graph() if graph is None else graph
  frozen_path=(HERE.parents[1]/'build/upstream-sync-contract.json');frozen=json.loads(frozen_path.read_text());result=copy.deepcopy(frozen)
@@ -58,12 +66,7 @@ def current_spec(sources,graph=None):
  selection_successor=validate_upstream_dependencies(sources)
  vpn_inputs[WIFI_PATH]=None
  vpn_inputs[SELECTION_PATH]=None
- fixture_changes={path for path in REVIEWED_COLD_VPN_FIXTURE
-                  if sha((sources/path).read_bytes()) != vpn_inputs[path]}
- if fixture_changes:
-  require(fixture_changes == set(REVIEWED_COLD_VPN_FIXTURE), 'Incomplete reviewed cold VPN fixture change')
-  require(all(sha((sources/path).read_bytes()) == value for path, value in REVIEWED_COLD_VPN_FIXTURE.items()),
-          'Unreviewed cold VPN case or control bytes')
+ fixture_changes=reviewed_cold_fixture_changes(sources,vpn_inputs)
  vpn,vpn_changes=bind(vpn_inputs,ALLOWED_VPN|{WIFI_PATH,WIFI_TEST_PATH}|fixture_changes,graph,sources)
  target=result['vpn_transport_regression'];target['source_inputs']=vpn
  generator=sources/'SideStore/tests/vpn_transport_recovery/generate_fixture.py'
