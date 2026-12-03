@@ -7,7 +7,7 @@ if _native_root is not None:
 import copy, hashlib, json
 from pathlib import Path
 KEY = 'reviewed_grace_recovery_cases'
-FILES = {'LiveContainer/.ci/vpn-refresh-recovery/generate_fixture.py': 'be7b3efc7e790764ddf8e1cd051088879847cf6086de72ba5491a954927f4433', 'LiveContainer/.ci/vpn-refresh-recovery/cases.swift': '69830951b0b0fa2ac93658b7610d3ac9f81a0e2905ba29f8a689190165a569a6', 'SideStore/tests/vpn_transport_recovery/generate_fixture.py': 'da2d81a0313beec7cce0cabafbb8b03f94f00da3de200599c3b16eecebf3cec1'}
+FILES = {'LiveContainer/.ci/vpn-refresh-recovery/generate_fixture.py': 'be7b3efc7e790764ddf8e1cd051088879847cf6086de72ba5491a954927f4433', 'LiveContainer/.ci/vpn-refresh-recovery/cases.swift': 'e36fa7680c579ebf72642310496459afcc791eb543548240d5a44b84cb1e5be1', 'SideStore/tests/vpn_transport_recovery/generate_fixture.py': 'da2d81a0313beec7cce0cabafbb8b03f94f00da3de200599c3b16eecebf3cec1'}
 COLD_FIXTURE = 'SideStore/tests/vpn_transport_recovery/generate_fixture.py'
 COLD_FIXTURE_SHA = '419b468ed675484af79bb54aaf0a0b31efacae732c40b3f18e045a9ded8ffe1c'
 

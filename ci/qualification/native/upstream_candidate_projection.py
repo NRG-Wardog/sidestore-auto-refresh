@@ -21,7 +21,7 @@ SELECTION_SHA='f15da0a64815bd181fa80b1f1c2988cc6e4623c1a649f1aa0c107697ec0d89fc'
 SELECTION_ROLE='selection'
 REVIEWED_COLD_VPN_FIXTURE = {
     'SideStore/tests/vpn_transport_recovery/policy_cases.swift':
-        '3e2faae34a572938518652012a1a4aa7b0f5f70ced44087ae58c8363791c4b5f',
+        '5321da1a86515ee8f2c0f3771b9bca6f6b02f55ebaebb743d4b3f5b41a9af868',
     'SideStore/tests/vpn_transport_recovery/test_contract.py':
         '61aa854f323f33d5052373af8560c81a6366228924b276a2aa7a13022918f378',
 }

@@ -454,7 +454,7 @@ SSA_COLD_CASES = (
     'foreground_cold_vpn_does_not_defer',
     'foreground_activation_does_not_defer',
 )
-SSA_COLD_HARNESS_SHA = '69830951b0b0fa2ac93658b7610d3ac9f81a0e2905ba29f8a689190165a569a6'
+SSA_COLD_HARNESS_SHA = 'e36fa7680c579ebf72642310496459afcc791eb543548240d5a44b84cb1e5be1'
 
 
 def localization_variant_and_cases(contract):
