@@ -8,6 +8,6 @@
     "LiveContainer/.ci/setup-connection-evidence/generate_fixture.py": "b364aa6c21675c0bf33bd07b9ec5b10fb641eee6a28f3914b5fd84d26aa6a916",
     "LiveContainer/.ci/setup-connection-evidence/cases.swift": "f6405cd609ac5abc2f5f5666ee63d2659dce66357a474fffa80f78aff49e5497",
     "LiveContainer/.ci/vpn-refresh-recovery/generate_fixture.py": "455aaa2de48c9c2c862d992b8df000dbd8e834159a2c5a4ae4202cd3ae710b87",
-    "LiveContainer/.ci/vpn-refresh-recovery/cases.swift": "e36fa7680c579ebf72642310496459afcc791eb543548240d5a44b84cb1e5be1"
+    "LiveContainer/.ci/vpn-refresh-recovery/cases.swift": "6425415121c90b606e57ffd914251e283acffa5c6ff72cf435c28a2a8b7e2c8d"
   }
 }

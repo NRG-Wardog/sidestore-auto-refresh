@@ -79,6 +79,12 @@ class CurrentBuildTests(unittest.TestCase):
         end=steps.index('      - name: Record candidate harness identity\n',start)
         steps=steps[:start]+steps[end:]
         steps=steps.replace('record.py receipt-current','record.py receipt')
+        control = '          python3 -B harness/tests/ci/native/test_preservation_native_qualification.py'
+        logged = control + ' 2>&1 | tee evidence/native-qualification-controls.log\n'
+        self.assertEqual(steps.count(logged), 1)
+        self.assertIn('          set -euo pipefail\n', steps.split(logged, 1)[0].rsplit(
+            '      - name: Verify exact reviewed delta and separate historical source parity\n', 1)[1])
+        steps=steps.replace(logged, control + '\n', 1)
         self.assertEqual(hashlib.sha256(steps.encode()).hexdigest(),
                          'e1a25c2437f70abe138d8cfd37e3172e23c19babb9e1f47d989075c37b3f93bb')
         added = '          python3 -B harness/tests/ci/native/test_owner_fixes_projection.py --sources sources\n'

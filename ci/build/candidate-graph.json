@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "631902b0ca24550051080ab4029b188f55aaabbf"
+      "a555d707d21244efabd7badcc39312900edd096d"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -131,7 +131,7 @@
         ".ci/setup-connection-evidence/generate_fixture.py": "b6d909411f49273648950022f488271e1b47cbb7",
         ".ci/vpn-refresh-recovery/PlatformDoubles.swift": "1e773086bfdc8f4d7d50fe55b3bc0ac233fb4e28",
         ".ci/vpn-refresh-recovery/README.md": "d7b2d9873336cf6e57e42b5958a7512ee4c3a6e6",
-        ".ci/vpn-refresh-recovery/cases.swift": "e11fddeca90e56ebc8bc75b0a7b3efd2b0126468",
+        ".ci/vpn-refresh-recovery/cases.swift": "02d1d48e70d2e734f3c6523a731d876050db4eb3",
         ".ci/vpn-refresh-recovery/cold-peer-source.json": "d5979feca26c824928a8b4c9375ed27de03dfa14",
         ".ci/vpn-refresh-recovery/generate_fixture.py": "db399e40e2d7a58a0e6b4d81fe2f78f6a8780a16",
         ".ci/vpn-refresh-recovery/test_classifier_dependency.py": "e72b0c7631abb653cc339388aa870ceec6fc1554",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "247276a4db1158c3e1dd135499c20dd038fc92c3"
+      "tree": "56cc017dd16a98736af57fa7db454bb1ef2688af"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
