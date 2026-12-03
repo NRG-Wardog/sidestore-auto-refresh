@@ -72,9 +72,9 @@ class OwnerFixProjectionTests(unittest.TestCase):
     def test_final_host_keeps_full_localization_chain_and_rejects_case_mutation(self):
         helper = old_localization.LocalizationSuccessor(); helper.setUp(); self.addCleanup(helper.doCleanups)
         value = json.loads((old_localization.HERE / 'setup-state-recovery-contract.json').read_text())
+        value['input_sha256'].update(localization.PINS)
         for module in (russian, truth, observation):
             value['input_sha256'].update(module.extension()[0]['candidate_inputs'])
-        value['input_sha256'].update(localization.PINS)
         actual = P.specifications()[host.PATH]['after_sha256']
         value['input_sha256'][host.PATH] = actual
         before = copy.deepcopy(value)

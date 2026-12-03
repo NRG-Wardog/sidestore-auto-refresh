@@ -49,6 +49,16 @@ For example, only on a `192.168.1.x` network with mask `255.255.255.0`, unused `
 
 **When the Wi-Fi subnet changes, update both addresses before refreshing.**
 
+LocalDevVPN owns its VPN profile. SSA cannot start, edit, or stop it directly
+from a background task. With Wi-Fi but no tunnel, SSA can run a bounded,
+pre-mutation scan only when an explicit SideStore peer override is configured
+to the same Device IP as LocalDevVPN. A peer learned from a live tunnel does
+not establish cold-start eligibility. Apple's On Demand rule documentation
+does not guarantee that a numeric TCP probe will activate that profile.
+Until the exact versions and configuration pass the
+[device checks](docs/README.md#85-device-qualification), leave LocalDevVPN
+connected for scheduled refresh. A readiness scan is not verified refresh.
+
 ### Sign in and refresh
 
 Authentication uses the external Mac anisette provider `mac-ani.jkcoxson.com` and retains its identity in Keychain. This is a third-party network/privacy trust boundary, not entirely local authentication. Review it before signing in; do not publish provider identity material.
@@ -59,7 +69,7 @@ Authentication uses the external Mac anisette provider `mac-ani.jkcoxson.com` an
 4. Only after a manual refresh succeeds, enable automatic refresh in **Refresh** and choose an available six-hour, daily, or weekly schedule.
 5. Enable iOS Background App Refresh and allow notifications if you want refresh and expiration alerts.
 
-After initial setup, the computer should not need to remain connected for the supported refresh path. **Background execution is best-effort:** iOS controls when tasks run. Check the last verified refresh before signing expires; a preferred time is not an exact alarm.
+After initial setup, the computer should not need to remain connected for the supported refresh path. **Background execution is best-effort:** iOS controls when tasks run, and it does not guarantee that a disconnected LocalDevVPN profile will activate for every scheduled run. Check the last verified refresh before signing expires; a preferred time is not an exact alarm.
 
 <a id="updating-without-losing-your-setup"></a>
 ## Update safely

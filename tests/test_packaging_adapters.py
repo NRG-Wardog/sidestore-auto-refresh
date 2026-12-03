@@ -25,7 +25,7 @@ class PackagingAdapterTests(unittest.TestCase):
         manifest = json.loads((FIXTURES / 'manifest.json').read_text())
         for row in manifest['revisions']:
             with self.subTest(commit=row['source_commit']):
-                source = (FIXTURES / row['fixture']).read_bytes()
+                source = (FIXTURES / row['fixture']).read_bytes().replace(b'\r\n', b'\n')
                 self.assertEqual(hashlib.sha256(source).hexdigest(), row['source_sha256'])
                 profile = None
                 if 'anchor_profile' in row:
@@ -57,7 +57,9 @@ class PackagingAdapterTests(unittest.TestCase):
         self.assertNotIn('if [ -d .zsign_cache ]', adapted)
         self.assertIn('find Payload -type d -name "_CodeSignature" -prune -exec rm -r {} +', adapted)
         subprocess.run(['bash', '-n'], input=adapted, text=True, check=True)
-        receipt = rehearse_bytes(source.encode(), '12e77fad6517288de544e766fb0e84594c2a1912')
+        graph = json.loads((ROOT / 'ci/build/candidate-graph.json').read_text())
+        source_commit = graph['owners']['LiveContainer'][1]
+        receipt = rehearse_bytes(source.encode(), source_commit)
         self.assertEqual(receipt['source_sha256'], CURRENT_OWNER_PACKAGING_SHA256)
         self.assertEqual(receipt['rules'], patch_surface(CURRENT_OWNER_PACKAGING_RULES))
         self.assertEqual(receipt['adapted_sha256'], hashlib.sha256(adapted.encode()).hexdigest())

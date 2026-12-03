@@ -27,14 +27,14 @@ class LocalizationSuccessor(unittest.TestCase):
     obj=json.loads(data)
     # Model the existing CURRENT candidate-input rebinding, never modify any
     # frozen case, count, key, historical contract byte or prior validator.
-    obj['candidate_inputs']={k:p.PINS.get(k,v) for k,v in obj['candidate_inputs'].items()}
+    obj['candidate_inputs']={k:(v if k==p.direct_host.PATH else p.PINS.get(k,v)) for k,v in obj['candidate_inputs'].items()}
     data=(json.dumps(obj,indent=2)+'\n').encode()
    (root/name).write_bytes(data)
   for module in (russian,truth,observation):
    patcher=patch.object(module,'HERE',root);patcher.start();self.addCleanup(patcher.stop)
   value=json.loads((root/'setup-state-recovery-contract.json').read_text())
-  for name in names[1:]:value['input_sha256'].update(json.loads((root/name).read_text())['candidate_inputs'])
   value['input_sha256'].update(p.PINS)
+  for name in names[1:]:value['input_sha256'].update(json.loads((root/name).read_text())['candidate_inputs'])
   self.base=observation.add(truth.add(russian.add(value)))
  def test_exact_successor_retains_all_unreviewed_prior_cases(self):
   old=copy.deepcopy(self.base);result=p.add(self.base)

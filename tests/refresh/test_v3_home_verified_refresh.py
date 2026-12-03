@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
+from tests.owner_source import owner_source
 from tests.support.product_sources import read_product_source
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,6 +97,97 @@ struct HomeVerifiedRefreshHarness {
 
 
 class HomeVerifiedRefreshTests(unittest.TestCase):
+    def test_uncertain_refresh_requires_acknowledging_the_exact_run_before_dispatch(self):
+        shell = read_product_source(SHELL)
+        scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
+        marker_check = 'if defaults.string(forKey: "liveContainerAutoRefreshUncertainMutationRunID") != nil'
+        start = shell.index(marker_check)
+        dispatch = shell.index("NotificationCenter.default.post", start)
+        self.assertLess(start, dispatch)
+        self.assertIn("uncertaintyTicket = LiveContainerAutoRefreshScheduler.uncertaintyTicket()", shell)
+        self.assertIn("acknowledgeUncertaintyAfterUserDeviceCheck(ticket)", shell)
+        self.assertIn('"run_id=" + ticket.runID', shell)
+        self.assertIn("orphanedRecordMessage", shell)
+        self.assertIn("No installation was repeated", shell)
+        ack_start = scheduler.index("static func acknowledgeUncertaintyAfterUserDeviceCheck")
+        ack_end = scheduler.index("private static func runLedger", ack_start)
+        acknowledgment = scheduler[ack_start:ack_end]
+        self.assertIn("guard canAcknowledgeUncertainty(ticket)", acknowledgment)
+        self.assertIn("ticket.updatedAt == nil", acknowledgment)
+        self.assertIn("defaults.set(true, forKey: manualOnlyAfterUncertaintyKey)", acknowledgment)
+        self.assertIn("defaults.removeObject(forKey: uncertainMutationKey)", acknowledgment)
+        self.assertIn('"user_acknowledged_uncertainty"', acknowledgment)
+        self.assertNotIn("satisfiedDeadlineKey", acknowledgment)
+        self.assertNotIn("lastDateKey", acknowledgment)
+        self.assertIn("manual || (defaults.string(forKey: uncertainMutationKey) == nil", scheduler)
+
+    def test_setup_assistant_cannot_create_runs_while_uncertainty_is_locked(self):
+        shell = read_product_source(SHELL)
+        scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
+        support = owner_source("SideStoreSupport/SideStore.swift")
+        setup = shell[shell.index("private func startTestRefresh()"):
+                      shell.index("private func coredeviceState()", shell.index("private func startTestRefresh()"))]
+        self.assertIn("uncertaintyAdmission()", setup)
+        self.assertIn("case .acknowledge(let ticket):", setup)
+        self.assertIn("case .blocked:", setup)
+        self.assertIn("setup.runTestRefresh(status: status)", setup)
+        ticket = scheduler[scheduler.index("static func uncertaintyTicket()"):
+                           scheduler.index("static func uncertaintyAdmission()")]
+        self.assertIn("updatedAt = nil", ticket)
+        self.assertIn("record: runLedger()[ticket.runID]", scheduler)
+        execute = scheduler[scheduler.index("private static func execute("):]
+        self.assertLess(execute.index("hasPendingMarker("), execute.index("guard let runID = beginRun("))
+        self.assertNotIn('markFailed(runID: runID.uuidString, source: source, health: "REFRESH_UNCONFIRMED"', execute)
+        save_record = scheduler[scheduler.index("private static func saveRunRecord("):
+                                scheduler.index("private static func recordNetworkPreflight(")]
+        self.assertIn("uncertainID = defaults.string(forKey: uncertainMutationKey)", save_record)
+        self.assertIn("retainsLedgerRecord(", save_record)
+        admission = support[support.index("public enum V3RefreshUncertaintyAdmissionPolicy {"):
+                            support.index("// A historical owned-batch observation")]
+        self.assertIn("guard let marker, !marker.isEmpty else { return .proceed }", admission)
+        self.assertIn("guard let ticket, ticket.runID == marker else { return .blocked }", admission)
+
+    def test_refresh_settings_can_acknowledge_without_dispatching(self):
+        settings = owner_source("LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift")
+        dialog = settings[settings.index('.confirmationDialog("Acknowledge this uncertain attempt?'):
+                          settings.index('.confirmationDialog("Clear all refresh history?')]
+        self.assertIn("acknowledgeUncertaintyAfterUserDeviceCheck(ticket)", dialog)
+        self.assertNotIn("LiveContainerAutoRefreshRunNow", dialog)
+        review = settings[settings.index("private func reviewUncertainty()"):
+                          settings.index("private func notifyManualRefresh()")]
+        self.assertIn("case .acknowledge(let ticket)", review)
+        self.assertIn("showUncertaintyAcknowledgment = true", review)
+        action = settings[settings.index("private func notifyManualRefresh()"):
+                          settings.index("private func deleteHistoryEntry")]
+        start = action.index("guard case .proceed = LiveContainerAutoRefreshScheduler.uncertaintyAdmission()")
+        dispatch = action.index("LiveContainerAutoRefreshRunNow")
+        self.assertIn("reviewUncertainty()", action[start:dispatch])
+        self.assertIn("return", action[start:dispatch])
+        self.assertIn("guard !manualRefreshBlocked", action[start:dispatch])
+
+    def test_expired_direct_claim_does_not_strand_exact_run_acknowledgment(self):
+        scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
+        admission = scheduler[scheduler.index("private static func canAcknowledgeUncertainty"):
+                              scheduler.index("static func acknowledgeUncertaintyAfterUserDeviceCheck")]
+        self.assertIn("V3DirectRefreshRunClaimPolicy.isActive(", admission)
+        self.assertIn('deadline: directClaim?["deadline"] as? Date', admission)
+        self.assertIn("directClaimPresent: liveDirectClaim", admission)
+        self.assertNotIn("dictionary(forKey: directRunClaimKey) != nil", admission)
+
+    def test_service_reconciliation_can_clear_only_the_prompted_scheduler_ticket(self):
+        shell = read_product_source(SHELL)
+        action = shell[shell.index("func reconcileLostRefreshAfterDeviceCheck()"):
+                       shell.index("func inspectDirectRecovery()")]
+        ticket = action.index("let schedulerTicket = LiveContainerAutoRefreshScheduler.uncertaintyTicket()")
+        request = action.index('request(operation: "refreshAdmissionReconcile"')
+        backend_proof = action.index('V3ServiceBridge.strictBool(reply["reconciled"]) == true')
+        exact_run = action.index("schedulerTicket.runID == runID")
+        acknowledgment = action.index("acknowledgeUncertaintyAfterUserDeviceCheck(schedulerTicket)")
+        self.assertLess(ticket, request)
+        self.assertLess(backend_proof, exact_run)
+        self.assertLess(exact_run, acknowledgment)
+        self.assertNotIn("LiveContainerAutoRefreshRunNow", action)
+
     def test_home_uses_settled_verification_policy_and_current_ownership(self):
         shell = read_product_source(SHELL)
         source = shell[shell.index("struct V3HomeView"):]

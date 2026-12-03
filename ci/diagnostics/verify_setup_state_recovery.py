@@ -437,9 +437,55 @@ def retained_baseline_copy(contract):
             for key, section in sections.items()}
 
 
+# Match only the reviewed SSA UI and harness revisions. Existing releases
+# keep the exact original inventory and the full source/receipt checks below.
+SSA_ACK_UI = 'LiveContainer/LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift'
+SSA_ACK_UI_SHA = '81ae60a6c898c49974a781c899573fea81088624afcae9478a21138c3635e5b7'
+SSA_ACK_KEYS = (
+    'Acknowledge this uncertain attempt?',
+    'I checked the app and its expiration',
+    'The attempt or operation ownership changed. Nothing was cleared. Reload status before continuing.',
+    'Your device check was acknowledged. No installation was repeated and renewal was not marked verified. '
+    'Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.',
+)
+SSA_COLD_CASES = (
+    'background_cold_vpn_defers_to_owned_probe',
+    'background_tunnel_does_not_defer',
+    'foreground_cold_vpn_does_not_defer',
+    'foreground_activation_does_not_defer',
+)
+SSA_COLD_HARNESS_SHA = '6425415121c90b606e57ffd914251e283acffa5c6ff72cf435c28a2a8b7e2c8d'
+
+
+def localization_variant_and_cases(contract):
+    prior = russian_setup_variant(contract)
+    cases = contract['case_names']['setup-localization']
+    if contract['input_sha256'].get(SSA_ACK_UI) != SSA_ACK_UI_SHA:
+        return prior, cases
+    require(prior == {'keys': 216, 'values': 1080, 'cases': 2079, 'baseline_missing': 504},
+            'SSA acknowledgment copy requires exact prior localization coverage')
+    locales = ('en', 'he', 'ru', 'zh-Hans', 'zh-Hant')
+    prefixes = ('actual-source-copy', 'baseline-reproduces-missing-owned-copy')
+    extra = {f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_ACK_KEYS}
+    extra.update(f'actual-source-copy-{locale}-Cancel' for locale in locales)
+    extra.add('baseline-reproduces-missing-owned-copy-ru-Cancel')
+    require(len(extra) == 46 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
+    return {'keys': 221, 'values': 1105, 'cases': 2125, 'baseline_missing': 525}, sorted([*cases, *extra])
+
+
+def ordered_additive_cases(contract, suite):
+    names = contract['case_names'][suite]
+    if suite != 'vpn-refresh-recovery' or contract['input_sha256'].get(VPN_RECOVERY + '/cases.swift') != SSA_COLD_HARNESS_SHA:
+        return names
+    require(len(names) == 111 and tuple(names[105:109]) == SSA_COLD_CASES and
+            names[109] == 'cold_background_reaches_owned_probe_without_mutating',
+            'SSA cold VPN prior ordered cases differ')
+    return names[105:109] + names[:84] + names[109:110] + names[84:105] + names[110:]
+
+
 def localization_extraction(output, contract):
     root = output / 'setup-localization'
-    variant = russian_setup_variant(contract)
+    variant, names = localization_variant_and_cases(contract)
     value = json.loads(regular(root, 'sources.json').read_text())
     require(value.get('schema') == 'setup-localization-sources-v1' and
             value.get('status') == 'generated_not_compiled', 'Localization extraction status differs')
@@ -452,7 +498,7 @@ def localization_extraction(output, contract):
                                           for n in LOCALIZATION_FILES}, 'Localization fixture hashes differ')
     require(value.get('key_count') == variant.get('keys', LOCALIZATION_KEY_COUNT) and value.get('localized_value_count') == variant['values'] and
             value.get('expected_native_case_count') == variant['cases'] and
-            value.get('expected_case_names') == contract['case_names']['setup-localization'],
+            value.get('expected_case_names') == names,
             'Localization exact case contract differs')
     require(value.get('retained_baseline_copy') == retained_baseline_copy(contract),
             'Inherited baseline copy provenance differs')
@@ -613,7 +659,7 @@ def additive_extraction(output, contract, suite):
             'Additive extraction identity differs: ' + suite)
     for key in ('swift_compiled', 'swift_executed', 'native_provider_executed', 'network_executed'):
         require(value.get(key) is False, 'Unbounded additive generation: ' + key)
-    require(value.get('expected_case_names') == contract['case_names'][suite] and
+    require(value.get('expected_case_names') == ordered_additive_cases(contract, suite) and
             value.get('expected_case_count') == (grace_recovery_count(contract) if suite == 'vpn-refresh-recovery' else connection_count(contract) if suite == 'setup-connection-evidence' else spec['case_count']), 'Additive exact source case closure differs')
     require(value.get('inputs_sha256') == {p: contract['input_sha256'][p] for p in inputs['production']},
             'Additive production source hashes differ')
@@ -679,9 +725,10 @@ def additive_cases(output, contract, suite):
         for key in ('network_executed', 'provider_executed', 'device_executed'):
             require(value.get(key) is False, 'Forbidden host bundle runtime boundary: ' + key)
         return value
+    names = ordered_additive_cases(contract, suite)
     value = exact_cases(regular(output, suite + '/cases.json'), ADDITIVE_SPECS[suite]['cases_schema'],
-                        contract['case_names'][suite], network_executed=False, native_provider_executed=False)
-    require(value['cases'] == contract['case_names'][suite], 'Additive ordered case closure differs')
+                        names, network_executed=False, native_provider_executed=False)
+    require(value['cases'] == names, 'Additive ordered case closure differs')
     if suite == 'cache-compatibility':
         require(value.get('fake_only') is True and value.get('foundation_crypto_real') is True, 'Cache fixture boundary differs')
     return value
@@ -692,7 +739,7 @@ def all_evidence(output, contract):
                 'localization': localization_extraction(output, contract), 'variants': {}, 'cases': {}}
     evidence['cases']['setup-localization'] = exact_cases(
         regular(output, 'setup-localization/cases.json'), 'setup-localization-cases-v1',
-        contract['case_names']['setup-localization'])
+        localization_variant_and_cases(contract)[1])
     early_static = json.loads(regular(output, 'early-refresh-boundaries/contract.json').read_text())
     verify_early_static(early_static, contract)
     portal_static = json.loads(regular(output, 'certificate-portal-evidence/static-controls.json').read_text())
@@ -725,7 +772,7 @@ def all_evidence(output, contract):
 
 
 def markers(contract=None):
-    result = {'localization-run': 'SETUP_LOCALIZATION_RENDERER_PASS cases=' + str(LOCALIZATION_CASE_COUNT if contract is None else russian_setup_variant(contract)['cases']),
+    result = {'localization-run': 'SETUP_LOCALIZATION_RENDERER_PASS cases=' + str(LOCALIZATION_CASE_COUNT if contract is None else localization_variant_and_cases(contract)[0]['cases']),
               'connection-run': 'SETUP_CONNECTION_EVIDENCE_PASS cases=' + str(25 if contract is None else connection_count(contract)),
               'vpn-recovery-run': 'VPN_REFRESH_RECOVERY_PASS cases=' + str(89 if contract is None else grace_recovery_count(contract)),
               'identity-controls': 'OK',

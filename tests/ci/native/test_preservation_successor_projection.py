@@ -86,6 +86,13 @@ class PreservationSelectionSuccessor(unittest.TestCase):
   self.assertEqual(selection.normalized(result),selection.prior.add(self.base(False)))
   self.assertEqual(result['additive_suite_inputs']['vpn-refresh-recovery']['transport_fixture'],['frozen',selection.PATH])
   self.assertEqual(selection.add(self.base(False)),selection.prior.add(self.base(False)))
+ def test_issue84_selection_has_its_own_exact_digest(self):
+  base=self.base();base['input_sha256'][selection.PATH]=selection.ISSUE84_SHA
+  result=selection.add(base)
+  self.assertEqual(result[selection.KEY]['sha256'],selection.ISSUE84_SHA)
+  self.assertEqual(selection.normalized(result),selection.prior.add(self.base(False)))
+  result[selection.KEY]['sha256']=selection.SHA
+  with self.assertRaises(ValueError):selection.normalized(result)
  def test_missing_changed_duplicate_selection_fails(self):
   result=selection.add(self.base())
   for mutate in [lambda c:c[selection.KEY].update(extra=True),lambda c:c['input_sha256'].__setitem__(selection.PATH,'0'*64),lambda c:c['input_sha256'].pop(selection.PATH),lambda c:c.pop(selection.prior.KEY),lambda c:c[selection.prior.KEY].update(sha256='0'*64),lambda c:c['input_sha256'].pop(selection.MAPPER),lambda c:c['input_sha256'].__setitem__(selection.MAPPER,'0'*64)]:

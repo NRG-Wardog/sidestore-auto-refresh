@@ -12,6 +12,7 @@ from ci.build.verify_candidate_graph import load_candidate_graph
 from ci.qualification.native.grace_recovery_projection import expected_names as grace_case_names
 from ci.qualification.native import refresh_truth_flow_projection as truth_flow
 from ci.qualification.native import direct_refresh_projection as direct_refresh
+from ci.diagnostics.verify_setup_state_recovery import ordered_additive_cases
 MM='SideStore/Dependencies/minimuxer'
 SUITES={
  'host':('LiveContainer','.ci/cold-vpn-observation/test_contract.py','REQUIRE_SWIFT_COLD_VPN_TESTS'),
@@ -88,7 +89,10 @@ def expected_vpn_names(sources):
   if actual!=digest:
    require(name==direct_refresh.PATH and digest==direct_refresh.BEFORE and actual==direct_refresh.AFTER,'Refresh flow source differs')
    require(direct_refresh.validate_source(sources),'Direct refresh inverse did not admit successor')
- return grace_case_names()+[truth_flow.ADDED['vpn-refresh-recovery']]
+ suite='vpn-refresh-recovery'
+ contract={'input_sha256':extension['candidate_inputs'],
+           'case_names':{suite:grace_case_names()+[truth_flow.ADDED[suite]]}}
+ return ordered_additive_cases(contract,suite)
 def validate_historical_vpn(sources,cases,definition,text):
  expected=expected_vpn_names(sources);count=len(expected)
  require(cases['schema']=='vpn-refresh-recovery-cases-v1' and cases['status']=='pass','Historical VPN fixture failed')
@@ -110,8 +114,8 @@ def historical_vpn(sources,work):
     print(log.read_text()[-16000:],file=sys.stderr,flush=True)
     raise ValueError('Reviewed VPN fixture failed')
   cases=read(generated/'cases.json');definition=read(generated/'sources.json')
-  validate_historical_vpn(sources,cases,definition,log.read_text())
   for name in ['sources.json','cases.json']:(work/('historical-vpn-'+name)).write_bytes((generated/name).read_bytes())
+  validate_historical_vpn(sources,cases,definition,log.read_text())
  return {name:sha(work/name) for name in ['historical-vpn.log','historical-vpn-sources.json','historical-vpn-cases.json']}
 def run(sources,output):
  sources=sources.resolve(strict=True);output=output.resolve(strict=True)
