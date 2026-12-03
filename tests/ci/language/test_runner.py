@@ -95,6 +95,26 @@ class RunnerTests(unittest.TestCase):
    self.assertLess(len(stream.getvalue()),16100)
    self.assertTrue(stream.getvalue().endswith('synthetic failure\n'))
    R.source_test_result(subprocess.CompletedProcess([],0),log,'synthetic')
+ def test_each_mode_uses_one_distinct_launch_and_same_compiled_binary(self):
+  import plistlib
+  launches=R.SIMULATOR_LAUNCHES
+  self.assertEqual(len(launches),3)
+  self.assertEqual(len({entry[0] for entry in launches.values()}),3)
+  source=(R.HERE/'run_language_switch_tests.py').read_text()
+  self.assertNotIn('--terminate-running-process',source)
+  self.assertEqual(source.count("launch=command(['xcrun','simctl','launch',udid,bundle,*arguments])"),1)
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); original=root/'template.app'; original.mkdir()
+   binary=original/'LanguageSwitchFixture'; binary.write_bytes(b'same native codesign input')
+   for filename,(bundle,_,_) in launches.items():
+    app=root/(bundle+'.app')
+    R.fixture_variant(original,app,{'CFBundleExecutable':binary.name},bundle)
+    self.assertEqual(plistlib.loads((app/'Info.plist').read_bytes())['CFBundleIdentifier'],bundle)
+    self.assertEqual(binary.read_bytes(),(app/binary.name).read_bytes())
+    R.verify_launch(bundle+': 42\n',bundle)
+    for invalid in ('other.bundle: 42',bundle+': 0',bundle+': 42\nextra'):
+     with self.assertRaises(ValueError):R.verify_launch(invalid,bundle)
+    with self.assertRaises(ValueError):R.fixture_variant(original,app,{},bundle)
  def test_counterfactual_observations_never_replace_default_qualification(self):
   runner=(R.HERE/'run_language_switch_tests.py').read_text()
   self.assertIn("('--counterfactual-no-bridge','without')",runner)
