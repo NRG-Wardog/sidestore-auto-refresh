@@ -88,7 +88,7 @@ class CurrentBuildTests(unittest.TestCase):
         cold_control = '          python3 -B harness/tests/ci/vpn/test_runner.py 2>&1 | tee evidence/cold-vpn-runner-controls.log\n'
         self.assertEqual(steps.count(cold_control), 1)
         steps=steps.replace(cold_control, '', 1)
-        language_control = '          python3 -B harness/tests/ci/language/test_runner.py 2>&1 | tee evidence/language-runner-controls.log\n'
+        language_control = '          (python3 -B harness/tests/ci/language/test_runner.py && python3 -B harness/tests/ci/language/test_boot_readiness.py) 2>&1 | tee evidence/language-runner-controls.log\n'
         self.assertEqual(steps.count(language_control), 1)
         steps=steps.replace(language_control, '', 1)
         self.assertEqual(hashlib.sha256(steps.encode()).hexdigest(),

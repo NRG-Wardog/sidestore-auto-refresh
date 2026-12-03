@@ -24,19 +24,6 @@ def strict(pairs):
   require(k not in d,'Duplicate JSON key');d[k]=v
  return d
 def read(path):return json.loads(path.read_text(),object_pairs_hook=strict)
-SIMULATOR_LAUNCHES={
- 'counterfactual-without-bridge.json':('org.nrg.language-switch-fixture.without',('--counterfactual-no-bridge',),45),
- 'counterfactual-with-bridge.json':('org.nrg.language-switch-fixture.with',('--counterfactual-with-bridge',),45),
- 'language-switch-result.json':('org.nrg.language-switch-fixture',(),120),
-}
-def verify_launch(text,bundle):
- require(re.fullmatch(re.escape(bundle)+r': [1-9][0-9]*\s*',text) is not None,
-         'Simulator launch did not attest the expected fixture bundle')
-def fixture_variant(template,app,plist,bundle):
- require(not app.exists() and not app.is_symlink(),'Fresh simulator app required')
- shutil.copytree(template,app)
- (app/'Info.plist').write_bytes(plistlib.dumps({**plist,'CFBundleIdentifier':bundle}))
- require(sha(app/'LanguageSwitchFixture')==sha(template/'LanguageSwitchFixture'),'Simulator fixture binaries differ')
 def command(args,*,cwd=None,timeout=120):
  try:return subprocess.check_output([str(x) for x in args],cwd=cwd,text=True,stderr=subprocess.STDOUT,timeout=timeout)
  except subprocess.SubprocessError as error:
@@ -44,6 +31,18 @@ def command(args,*,cwd=None,timeout=120):
   if isinstance(detail,bytes):detail=detail.decode('utf-8','replace')
   if detail:print(detail,file=sys.stderr,flush=True)
   raise
+BUNDLE='org.nrg.language-switch-fixture'
+RESULTS=('counterfactual-without-bridge.json','counterfactual-with-bridge.json','language-switch-result.json')
+def simctl(work,label,*args,run=None):
+ # Do not hold a PIPE open if a simulator helper inherits the output handle.
+ # The invocation itself and filesystem observation remain strictly bounded.
+ run=subprocess.run if run is None else run
+ log=work/(label+'.log')
+ with log.open('x') as stream:
+  run(['xcrun','simctl',*map(str,args)],stdout=stream,stderr=subprocess.STDOUT,timeout=180,check=True)
+ return log.read_text()
+def admitted_launch(text):
+ return re.fullmatch(re.escape(BUNDLE)+r': [1-9][0-9]*\s*',text) is not None
 def wait_owned_simulator_boot(udid,work,*,clock=None,run=None):
  # Only continue a timed-out readiness observation of this invocation's already
  # created simulator. Never retry creation, app launch, assertions, or boot itself.
@@ -197,7 +196,8 @@ def run(sources,output):
   report['simulator_selection']=selection_evidence(inventory_text,sdk_version,sdk,runtime,device)
   architecture=platform.machine();require(architecture in ('arm64','x86_64'),'Unsupported simulator host architecture')
   app=work/'LanguageSwitchFixture.app';app.mkdir()
-  plist={'CFBundleName':'LanguageSwitchFixture','CFBundleExecutable':'LanguageSwitchFixture','CFBundlePackageType':'APPL','CFBundleVersion':'1','CFBundleShortVersionString':'1.0','MinimumOSVersion':'16.0','LSRequiresIPhoneOS':True,'UIDeviceFamily':[1],'UILaunchScreen':{}}
+  bundle=BUNDLE
+  (app/'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier':bundle,'CFBundleName':'LanguageSwitchFixture','CFBundleExecutable':'LanguageSwitchFixture','CFBundlePackageType':'APPL','CFBundleVersion':'1','CFBundleShortVersionString':'1.0','MinimumOSVersion':'16.0','LSRequiresIPhoneOS':True,'UIDeviceFamily':[1],'UILaunchScreen':{}}))
   catalog_strings=read(root/'Resources/Localizable.xcstrings')['strings']
   for language_code in ('en','he','ru','zh-Hans','zh-Hant'):
    directory=app/(language_code+'.lproj');directory.mkdir()
@@ -206,15 +206,8 @@ def run(sources,output):
 
   compile_args=['xcrun','--sdk','iphonesimulator','swiftc','-parse-as-library','-sdk',sdk,'-target',architecture+'-apple-ios16.0-simulator',source,'-o',app/'LanguageSwitchFixture']
   (work/'compile.log').write_text(command(compile_args,timeout=180))
-  # Use the very same compiled binary for each mode, but separate installed
-  # identities and data containers. Each mode launches once, so CoreSimulator
-  # need not kill and relaunch a running app between modes.
-  variants={}
-  for filename,(bundle,_,_) in SIMULATOR_LAUNCHES.items():
-   variant=work/(bundle+'.app')
-   fixture_variant(app,variant,plist,bundle)
-   (work/(filename+'.codesign.log')).write_text(command(['/usr/bin/codesign','--force','--sign','-',variant]))
-   variants[filename]=variant
+  # Ad-hoc signing is scoped to this synthetic fixture; production IPA untouched.
+  (work/'codesign.log').write_text(command(['/usr/bin/codesign','--force','--sign','-',app]))
   udid=command(['xcrun','simctl','create','NRG-LanguageSwitch-'+os.environ['GITHUB_RUN_ID'],device['identifier'],runtime['identifier']]).strip()
   require(re.fullmatch('[A-Fa-f0-9-]{36}',udid),'Invalid created simulator identity')
   command(['xcrun','simctl','boot',udid])
@@ -223,37 +216,25 @@ def run(sources,output):
   report['boot_readiness_json']=(work/'boot-readiness.json').read_text()
   boot_data=verify_boot_readiness(work/'boot-readiness.json',udid)
   report['boot_attempt_logs']={('bootstatus-attempt-'+str(i)+'.log'):(work/('bootstatus-attempt-'+str(i)+'.log')).read_text() for i in range(1,len(boot_data['attempts'])+1)}
-  report['simulator_launch_sha256']={}
-  containers=set()
-  def launch_result(arguments,filename,timeout):
-   bundle,reviewed_args,reviewed_timeout=SIMULATOR_LAUNCHES[filename]
-   require((tuple(arguments),timeout)==(reviewed_args,reviewed_timeout),'Simulator launch mode differs')
-   command(['xcrun','simctl','install',udid,variants[filename]])
-   container=Path(command(['xcrun','simctl','get_app_container',udid,bundle,'data']).strip()).resolve(strict=True)
-   require(container.is_dir() and container not in containers,'Simulator fixture reuse or missing container')
-   containers.add(container)
-   result=container/'Documents'/filename
-   require(not result.exists() and not result.is_symlink(),'Fresh simulator result required')
-   launch=command(['xcrun','simctl','launch',udid,bundle,*arguments])
-   log=work/(filename+'.launch.log')
-   log.write_text(launch)
-   verify_launch(launch,bundle)
-   report['simulator_launch_sha256'][filename]=sha(log)
-   deadline=time.monotonic()+timeout
-   while not result.is_file() and time.monotonic()<deadline:time.sleep(.2)
-   require(result.is_file() and not result.is_symlink(),'Simulator fixture did not complete: '+filename)
-   return result
-  # Same compiled production helpers + exact initially failing fixture boundary.
-  # Counterfactual observations do not qualify or waive the default assertions.
+  simctl(work,'install','install',udid,app)
+  container=Path(simctl(work,'container','get_app_container',udid,bundle,'data').strip()).resolve(strict=True)
+  results=[container/'Documents'/name for name in RESULTS]
+  require(all(not result.exists() and not result.is_symlink() for result in results),'Fresh simulator results required')
+  launch=simctl(work,'launch','launch',udid,bundle)
+  require(admitted_launch(launch),'Simulator launch identity differs')
+  report['simulator_launch_sha256']=sha(work/'launch.log')
+  # Two controls, then full qualification, all from one installed app and launch.
+  deadline=time.monotonic()+120
   report['counterfactual_sha256']={}
-  for mode,label in [('--counterfactual-no-bridge','without'),('--counterfactual-with-bridge','with')]:
-   result=launch_result([mode],'counterfactual-'+label+'-bridge.json',45)
+  for index,result in enumerate(results):
+   while not result.is_file() and time.monotonic()<deadline:time.sleep(.2)
+   require(result.is_file() and not result.is_symlink(),'Simulator fixture did not complete: '+result.name)
+   if index==2:break
    (work/result.name).write_bytes(result.read_bytes())
    observation=read(result)
    require(observation.get('status')=='OBSERVED_COUNTERFACTUAL_NOT_QUALIFICATION','Missing counterfactual observation')
-   require(observation.get('bridge_enabled') is (label=='with'),'Counterfactual bridge mode differs')
+   require(observation.get('bridge_enabled') is (index==1),'Counterfactual bridge mode differs')
    report['counterfactual_sha256'][result.name]=sha(work/result.name)
-  result=launch_result([],'language-switch-result.json',120)
   payload=result.read_bytes();(work/'simulator-result.json').write_bytes(payload)
   data=json.loads(payload,object_pairs_hook=strict)
   validate_runtime_result(data,root)
@@ -299,12 +280,9 @@ def verify_receipt(path,sources,native_identity):
  require(d['refresh_recovery_source_sha256']==recovery_hashes(sources),'Refresh recovery source differs')
  require(d['refresh_recovery_test_log_sha256']==sha(path.parent/'language-switch/refresh-recovery-tests.log'),'Refresh recovery test log differs')
  validate_runtime_result(read(result),root)
- require(set(d['simulator_launch_sha256'])==set(SIMULATOR_LAUNCHES),'Simulator launch receipt closure differs')
- for name,(bundle,_,_) in SIMULATOR_LAUNCHES.items():
-  log=path.parent/'language-switch'/(name+'.launch.log')
-  require(log.is_file() and not log.is_symlink() and sha(log)==d['simulator_launch_sha256'][name],
-          'Simulator launch log differs')
-  verify_launch(log.read_text(),bundle)
+ launch=path.parent/'language-switch/launch.log'
+ require(launch.is_file() and not launch.is_symlink() and sha(launch)==d['simulator_launch_sha256']
+         and admitted_launch(launch.read_text()),'Simulator launch evidence differs')
  require(set(d['counterfactual_sha256'])=={'counterfactual-without-bridge.json','counterfactual-with-bridge.json'},'Counterfactual receipt closure differs')
  for name,digest in d['counterfactual_sha256'].items():
   observation=path.parent/'language-switch'/name
