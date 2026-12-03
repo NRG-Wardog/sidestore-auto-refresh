@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "e1c28df16789962d314943e5e8ddb2cc5544c893"
+      "c5ee3b0c7dd1d6ce59da983f8ee15875651b6439"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -274,13 +274,13 @@
         "SideStore/Core/Operations/PipelineExecutionHandler.swift": "ad31575fc4526526a63df382d1383a1e3631a1ee",
         "SideStore/Core/Operations/PipelineExecutor.swift": "0f789296d6802a9e2fc1f4f4d07ba301b76678c8",
         "SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift": "4b98335193b3d4fa50136d90c4962cd0f7685f75",
-        "SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOperation.swift": "c66452665bbe83edb4c5b830f413e5bf807094a0",
+        "SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOperation.swift": "6e930001aca17b508c82d14ca6c0c5b1b5736307",
         "SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift": "e32caa58c468caa2b2018afdb01831c5cb0fb85c",
         "SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift": "464b23b254c88f0f06448e3474402a02ca89000f",
         "SideStore/Core/Operations/PipelineOperations/PreservedProfileDecoder.swift": "52cd939d430e7f9686e89dde4b29c5fb2eb37425",
         "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "4d5e8c416d88424bab2b07336096d96b9840154e",
         "SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift": "6b08794d18a5807c40fb2663d458dd63cd2ddf3d",
-        "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift": "77ee14d6bad55ff8567b6fc7ea7ee38645c6e5b3",
+        "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift": "f756065e0606a10f4c1938d9c124067aed90515c",
         "SideStore/Core/Operations/PipelineOperations/SendAppOperation.swift": "0f968c425515329982e77635c877839aa399e74e",
         "SideStore/Core/Operations/PipelineOperations/StageAppOperation.swift": "1fef7635d7ebc94e24b1ce57fd20b852bf424027",
         "SideStore/Core/Operations/PipelineOperations/UpdateAppCertificateOperation.swift": "bdeec5a19253e8b6396c4860b11e525ee87d26b1",
@@ -383,11 +383,11 @@
         "tests/refresh_recovery/README.md": "4e1dda36ace09662ab24b8b6083a4e51cd1472a6",
         "tests/refresh_recovery/test_ownerless_snapshot.py": "a33c32bbd817e2ec161cf231ff8924f8029306a8",
         "tests/refresh_truth/README.md": "831f437ddba11e9f861e16b7ced3288023295901",
-        "tests/refresh_truth/cases.swift": "6aa70dc26215f5589a5fb3cbd950209bfcf6ac5d",
+        "tests/refresh_truth/cases.swift": "2203b7d3f4146fcdae81e61af464b949cf564d0f",
         "tests/refresh_truth/operation_cases.swift": "1f17f23e5bd211390b3014f05ff3be2731104d9f",
         "tests/refresh_truth/operation_doubles.swift": "d0e256cb1b30bb7741221d6f38a0f41016894e3d",
         "tests/refresh_truth/runtime.swift": "95a6077b14072c6b86ded670ec09db4390c0fc6b",
-        "tests/refresh_truth/test_contract.py": "416d9e2f4f810207d428a8dca1fb2c6f8b4a707d",
+        "tests/refresh_truth/test_contract.py": "489fdc9fe72f44ccf61132969fcfda071b9db0d6",
         "tests/reuse_main/ExplanationCases.swift": "5a5e49951b1e5e38b466f8b9d3336afd71cfdded",
         "tests/reuse_main/Lifecycle.swift": "b4c1a1f4699176ce31a7ee1faefdeaa3593a454e",
         "tests/reuse_main/PRODUCER-CONSUMER.md": "5ab9f491eb4c60be68cd43ab95c5b7c52763000d",
@@ -408,7 +408,7 @@
         "tests/vpn_transport_recovery/policy_cases.swift": "dba751f6de898c744b76f4f57afba9abd56bb1fc",
         "tests/vpn_transport_recovery/test_contract.py": "0942eba00c02c93786ad9413110960548e8a4d65"
       },
-      "tree": "2abfad1770a6fa06e64f4cd37e71eac19efa3b1d"
+      "tree": "e5c60692050d525334382b9a65c15e952121653e"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
