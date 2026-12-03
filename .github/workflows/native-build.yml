@@ -197,6 +197,7 @@ jobs:
           python3 -B harness/tests/ci/native/test_profile_transaction_cache_projection.py
           python3 -B harness/tests/ci/native/test_progress_owner_cache_projection.py
           python3 -B harness/tests/ci/native/test_preservation_native_qualification.py 2>&1 | tee evidence/native-qualification-controls.log
+          python3 -B harness/tests/ci/vpn/test_runner.py 2>&1 | tee evidence/cold-vpn-runner-controls.log
           python3 -B sources/LiveContainer/.ci/comprehensive-diagnostics/test_preservation_localization_inventory.py
           python3 -B harness/ci/build/project_candidate_contracts.py
           python3 -B harness/ci/diagnostics/preflight_comprehensive_pairing.py --sources sources --output evidence/comprehensive-pairing-preflight

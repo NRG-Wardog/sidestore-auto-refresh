@@ -54,6 +54,25 @@ class Controls(unittest.TestCase):
     self.assertEqual(len(R.expected_vpn_names(root)),111)
     p.write_text('changed')
     with self.assertRaises(ValueError):R.expected_vpn_names(root)
+ def test_cold_harness_keeps_runtime_order_and_rejects_manifest_order(self):
+  from ci.diagnostics.verify_setup_state_recovery import VPN_RECOVERY, SSA_COLD_HARNESS_SHA
+  path=VPN_RECOVERY+'/cases.swift'
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp).resolve();fixture=root/path;fixture.parent.mkdir(parents=True);fixture.write_text('fixture')
+   extension={'candidate_inputs':{path:SSA_COLD_HARNESS_SHA}}
+   with mock.patch.object(R.truth_flow,'extension',return_value=(extension,'digest')),mock.patch.object(R,'sha',return_value=SSA_COLD_HARNESS_SHA):
+    expected=R.expected_vpn_names(root)
+    self.assertEqual(len(expected),111)
+    self.assertEqual(expected[0],'background_cold_vpn_defers_to_owned_probe')
+    self.assertEqual(expected[88],'cold_background_reaches_owned_probe_without_mutating')
+    stale=R.grace_case_names()+[R.truth_flow.ADDED['vpn-refresh-recovery']]
+    self.assertCountEqual(expected,stale)
+    report={'schema':'vpn-refresh-recovery-cases-v1','status':'pass','case_count':111,'cases':expected,'network_executed':False,'native_provider_executed':False}
+    log='VPN_REFRESH_RECOVERY_PASS cases=111\n'
+    R.validate_historical_vpn(root,report,{'expected_case_names':expected},log)
+    for runtime, definition in [(stale,expected),(expected,stale),(stale,stale)]:
+     with self.assertRaisesRegex(ValueError,'Historical VPN cases differ'):
+      R.validate_historical_vpn(root,{**report,'cases':runtime},{'expected_case_names':definition},log)
  def test_reviewed_direct_generator_requires_exact_inverse(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp).resolve();p=root/R.direct_refresh.PATH;p.parent.mkdir(parents=True);p.write_text('reviewed successor')

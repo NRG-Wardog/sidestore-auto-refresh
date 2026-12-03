@@ -85,6 +85,9 @@ class CurrentBuildTests(unittest.TestCase):
         self.assertIn('          set -euo pipefail\n', steps.split(logged, 1)[0].rsplit(
             '      - name: Verify exact reviewed delta and separate historical source parity\n', 1)[1])
         steps=steps.replace(logged, control + '\n', 1)
+        cold_control = '          python3 -B harness/tests/ci/vpn/test_runner.py 2>&1 | tee evidence/cold-vpn-runner-controls.log\n'
+        self.assertEqual(steps.count(cold_control), 1)
+        steps=steps.replace(cold_control, '', 1)
         self.assertEqual(hashlib.sha256(steps.encode()).hexdigest(),
                          'e1a25c2437f70abe138d8cfd37e3172e23c19babb9e1f47d989075c37b3f93bb')
         added = '          python3 -B harness/tests/ci/native/test_owner_fixes_projection.py --sources sources\n'
