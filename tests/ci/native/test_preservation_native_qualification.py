@@ -148,7 +148,7 @@ class NativeQualificationControls(unittest.TestCase):
         # Shell entries execute their sibling test_contract.py explicitly; the
         # serialization argparse runner must never fabricate a unittest count.
         expected = {
-            'LiveContainer':6, 'LiveContainer-postdispatch-wire':2,
+            'LiveContainer':7, 'LiveContainer-postdispatch-wire':2,
             'LiveContainer-observations':5, 'LiveContainer-legacy':4,
             'SideStore':8, 'SideStore-preservation':5,
             'SideStore-preservation-origin':5, 'SideStore-preservation-der':6,
@@ -159,6 +159,9 @@ class NativeQualificationControls(unittest.TestCase):
             'SideStore-legacy-coordinator':4, 'SideStore/Dependencies/minimuxer':6,
         }
         self.assertEqual({key:spec[1] for key,spec in C.SUITES.items()},expected)
+        lc_log=self.value['parts']['swift']['logs']['LiveContainer']
+        for count in ('Ran 6 tests', 'Ran 8 tests'):
+            self.reject_log('LiveContainer',lc_log.replace('Ran 7 tests',count))
         for owner in ('SideStore-preservation','SideStore-preservation-origin'):
             log=self.value['parts']['swift']['logs'][owner]
             C.suite_tests(owner,log)

@@ -5,7 +5,7 @@
     ".github/workflows/documentation-contract.yml": "396364eca5bb7bccd73fc24b2b7a16d89ce1d3d7bf0b45abae7d365be99c1e1a",
     ".github/workflows/focused-diagnostics.yml": "7cf0037370c590e0c10ab99a048f7877011ffd663f68bb4ec7b213f395bd6e7c",
     ".github/workflows/maintained-localization-contract.yml": "e2f7a129a6a8b68d2ba2d39d2fd0cf82e1e670fe4bcbcf57e99213a03a31023d",
-    ".github/workflows/native-build.yml": "1f85623c4fb752dfa3367a8416b3c37651954c10430fcb07923759d3a99b03eb",
+    ".github/workflows/native-build.yml": "c88d30f508abaec591f75e274cc59cea4c09b71a80f27935521b0e8d4886f7f1",
     ".github/workflows/openssl-size.yml": "95d24ab987af7aadbccb3eec90761c07793c9763fa509147e76603eecfbc0ee5",
     ".github/workflows/openssl-symbols.yml": "db4b12d8915e373414d3ac2eff13e179561ea04e1cd405bf024a33c514b00886",
     ".github/workflows/package-optimization.yml": "555cfc6e86f1b8f01c8abc57c95da11e4ad7babfdc861250556e4a6453ec2891",
