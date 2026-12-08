@@ -109,6 +109,7 @@
     "tests/test_anisette_build_integration.py",
     "tests/test_anisette_evidence.py",
     "tests/test_archive_symbols.py",
+    "tests/test_clone_dependency_closure.py",
     "tests/test_combined_build_evidence.py",
     "tests/test_combined_packaging.py",
     "tests/test_combined_refresh_contract.py",
