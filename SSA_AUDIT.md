@@ -105,8 +105,19 @@ the current source graph.
   `REJECT` with `removed_but_required=["SideStoreSupport.framework"]` on the pin
   and `PASS` on the fixed tree, while both isolation removals remain. 12 controls
   pass (`tests/test_clone_dependency_closure.py`).
-- **Not verified:** native build and clone launch on a device. The pin cannot
-  advance until the component commit is published and CI-qualified.
+- **Packaged artifact evidence:** the successful macOS native build of `40fdccb`
+  produced `LiveContainer-SideStore-issues-experimental.ipa`
+  (`sha256 a6db09873d53f5067824d8f5df40e95c86d530eb4880da9d05c1e5e91c582f43`,
+  matching its published `SHA256SUMS` and provenance; the provenance
+  `source_graph` equals the candidate pins exactly). Mach-O inspection of all 15
+  embedded binaries resolves every required dependency. Emulating the clone
+  removals (`PlugIns`, `SideStore.framework`, `SideStoreApp.framework`) on that
+  real bundle passes with 9 binaries; additionally removing
+  `SideStoreSupport.framework` is rejected for **both** `LiveContainer` and
+  `LiveContainerSwiftUI`, exactly matching the reported dyld crash.
+- **Not verified:** native build and clone launch on a device; the pin's
+  successful native build is tied to `40fdccb` and later tooling commits require
+  requalification.
 
 ### SSA-84 — unexpectedProfileKeys (HIGH, root cause confirmed at source level)
 
@@ -262,3 +273,29 @@ Nothing in this table is claimed beyond its disposition. The assignment's
 native and device objectives cannot be completed on this host; they are the
 macOS workflow and owner device matrix described in
 [SSA_RELEASE_GATES.md](SSA_RELEASE_GATES.md).
+
+### Concrete implementations observed in the pinned sources
+
+These are production-code references (not documentation), demonstrating what
+already exists. Absence of a reference means it was not established, not that it
+is missing from the product.
+
+| Requirement | Observed implementation |
+|---|---|
+| Refresh state / ownership / recovery | `V3OperationRecoveryJournal` with reserve→dispatch→settle and reconciliation (`SideStore/AltStore/AppDelegate.swift`); refresh admission records; `LiveContainerVPNRefreshRecoveryPolicy` (`LiveContainerSwiftUI/App/AppDelegate.swift:304`) |
+| Cancellation | `Task.checkCancellation()` and `withTaskCancellationHandler` in the SideStore pipeline (`AltStore/AppDelegate.swift:8264-8274`); cancellation doubles in owner suites |
+| Background scheduling | `LiveContainerAutoRefreshScheduler` (`LiveContainerSwiftUI/App/AppDelegate.swift:667`), `LiveContainerAutoRefreshAlarmProvider` |
+| Shared refresh state across processes | `V3SharedRefreshStore` (`LiveContainerSwiftUI/Utilities/V3SharedAppGroup.swift:213`) |
+| Refresh history and per-app presentation | `LiveContainerRefreshHistoryEntry` / `LiveContainerRefreshHistoryPresentation` (`LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift:8,70`), including `unconfirmed`, `host_refresh_failed`, `host_verified_batch_unconfirmed` states |
+| Typed failure stages | `CombinedFailure.Stage` and stage-specific presentation (`LiveContainerSwiftUI/Views/V3UnifiedShell.swift:1028+`) |
+| Structured diagnostics | `V3DiagnosticProviderSequence` (both owners), `V3AuthDiagnosticExport` with session IDs and bounded request/provider/login traces, stable registry `ci/diagnostics/error-codes-v1.json` |
+| Privacy-sensitive handling | Redaction suites `tests/test_sidesign_privacy.py`, `tests/test_certificate_serial_log_privacy.py`, `tests/test_v3_exception_log_privacy.py`, `tests/test_v3_account_diagnostics.py` |
+| Accessibility / Dynamic Type | `accessibilityLabel`/`accessibilityHint` in host views, `@ScaledMetric(relativeTo:)` in the app list and storage views |
+| Dark mode | Semantic `.primary`/`.secondary` styles throughout the SwiftUI host |
+| RTL / localization | `@Environment(\.layoutDirection)` in refresh and settings views, forced RTL for right-to-left languages (`V3UnifiedShell.swift:7497`), `Localizable.xcstrings` with en/he/zh-Hans/zh-Hant plus Russian |
+| Setup readiness | `V3SetupSnapshotOutcome` (`V3UnifiedShell.swift:44`) and `V3StatusWriteOutcome` |
+
+Improvement still needed (not established here): real-time stage progress in the
+UI, complete Refresh Center aggregate (success/failed/skipped/unconfirmed), UI
+rendering/contrast/overlap checks, and measured performance. These require a
+simulator or device and are tracked in [SSA_TEST_MATRIX.md](SSA_TEST_MATRIX.md).

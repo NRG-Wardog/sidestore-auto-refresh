@@ -61,31 +61,47 @@ def project_frameworks(project_text: str) -> set[str]:
     return set(_PROJECT_REFERENCE.findall(project_text))
 
 
-def runtime_framework_uses(sources: dict[str, str]) -> dict[str, dict[str, list[str]]]:
-    """Classify ``Frameworks/<name>.framework`` literals by the call using them.
+def _statements(text: str):
+    """Yield (offset, statement) chunks split on top-level ';' or braces."""
+    start = 0
+    for index, character in enumerate(text):
+        if character in ";{}":
+            statement = text[start:index + 1]
+            if statement.strip():
+                yield start, statement
+            start = index + 1
+    tail = text[start:]
+    if tail.strip():
+        yield start, tail
 
-    ``dlopen`` is a hard load: the image must exist at runtime. An existence
-    probe is how clone isolation is decided and never requires the payload.
-    Anything else is retained as ``unclassified`` so callers fail closed.
+
+def runtime_framework_uses(sources: dict[str, str]) -> dict[str, dict[str, list[str]]]:
+    """Classify ``Frameworks/<name>.framework`` literals by their call.
+
+    Classification is per statement, not per line, so a ``dlopen`` whose path
+    argument spans lines is still a hard load. ``dlopen`` is required at runtime;
+    an existence probe is how clone isolation is decided and never requires the
+    payload. Anything else is retained as ``unclassified`` so callers fail closed.
     """
     uses: dict[str, dict[str, list[str]]] = {}
     for path, text in sources.items():
-        for number, line in enumerate(text.splitlines(), 1):
-            lower = line.lower()
-            for name in _RUNTIME_LITERAL.findall(line):
-                if "removeitemat" in lower:
-                    category = "removal"
-                elif "dlopen" in lower:
-                    category = "dlopened"
-                elif "fileexists" in lower:
-                    category = "probed"
-                elif "/system/library/" in lower:
-                    category = "system"
-                elif "appendingpathcomponent" in lower or "bundlepath" in lower:
-                    category = "path"
-                else:
-                    category = "unclassified"
-                uses.setdefault(name, {}).setdefault(category, []).append(f"{path}:{number}")
+        for offset, statement in _statements(text):
+            lower = statement.lower()
+            if "removeitemat" in lower:
+                category = "removal"
+            elif "dlopen" in lower:
+                category = "dlopened"
+            elif "fileexists" in lower:
+                category = "probed"
+            elif "/system/library/" in lower:
+                category = "system"
+            elif "appendingpathcomponent" in lower or "bundlepath" in lower:
+                category = "path"
+            else:
+                category = "unclassified"
+            for name in _RUNTIME_LITERAL.findall(statement):
+                line = text.count("\n", 0, offset) + 1
+                uses.setdefault(name, {}).setdefault(category, []).append(f"{path}:{line}")
     return uses
 
 
