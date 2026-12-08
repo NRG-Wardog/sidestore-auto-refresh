@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
 
 
@@ -322,6 +323,41 @@ class RepositoryTests(unittest.TestCase):
         # Documentation may intentionally use RFC1918 examples such as
         # 10.0.0.x or 192.168.1.x to explain same-subnet LocalDevVPN routing.
         self.assertTrue(public_paths)
+
+    def test_line_ending_policy_makes_checkouts_hash_stable(self):
+        """Canonical LF source must survive a core.autocrlf=true checkout.
+
+        Integrity manifests hash working-tree bytes. Without an explicit eol
+        policy a Windows checkout rewrites text files to CRLF and every pinned
+        digest appears to differ even though the committed source is unchanged.
+        """
+        attributes = (ROOT / ".gitattributes").read_text()
+        self.assertRegex(attributes, r"(?m)^\* text=auto eol=lf$")
+        with tempfile.TemporaryDirectory() as temporary:
+            origin = Path(temporary) / "origin"
+            origin.mkdir()
+            (origin / ".gitattributes").write_text(attributes)
+            text = b"line one\nline two\n"
+            binary = b"\x00\x01binary\r\npayload"
+            (origin / "source.txt").write_bytes(text)
+            (origin / "payload.bin").write_bytes(binary)
+
+            def git(*arguments, config=()):
+                return subprocess.run(["git", "-C", str(origin), *config, *arguments],
+                                      check=True, capture_output=True)
+
+            git("init", "-q")
+            git("config", "user.name", "fixture")
+            git("config", "user.email", "fixture@example.invalid")
+            git("add", ".")
+            git("commit", "-qm", "canonical")
+            for autocrlf in ("false", "true", "input"):
+                with self.subTest(core_autocrlf=autocrlf):
+                    clone = Path(temporary) / ("clone-" + autocrlf)
+                    subprocess.run(["git", "-c", "core.autocrlf=" + autocrlf, "clone", "-q",
+                                    str(origin), str(clone)], check=True, capture_output=True)
+                    self.assertEqual((clone / "source.txt").read_bytes(), text)
+                    self.assertEqual((clone / "payload.bin").read_bytes(), binary)
 
 
 if __name__ == "__main__":
