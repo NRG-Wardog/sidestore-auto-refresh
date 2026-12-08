@@ -6,11 +6,16 @@ characterization of the reviewed LiveContainer candidate.
 import subprocess
 import tempfile
 from pathlib import Path
+import plistlib
+import struct
 import unittest
+import zipfile
 
 from ci.packaging.clone_dependency_closure import (
     _selector_body,
     analyze,
+    ipa_closure,
+    macho_commands,
     project_frameworks,
     removed_frameworks,
     runtime_framework_uses,
@@ -137,7 +142,6 @@ class AnalyzeTests(unittest.TestCase):
 # be gone instead of accepting it forever.
 SSA_88_FIX_COMMIT = "c815cd867ff7b5f9012a9f4641abe171161ffdab"
 
-
 class PinnedCandidateTests(unittest.TestCase):
     """Characterize clone packaging of the exact reviewed candidate source."""
 
@@ -163,6 +167,125 @@ class PinnedCandidateTests(unittest.TestCase):
         self.assertEqual(report["removed_but_required"],
                          [] if fixed else ["SideStoreSupport.framework"])
         self.assertEqual(report["unclassified"], {})
+
+
+MH_MAGIC_64 = 0xFEEDFACF
+ARM64_CPU = 0x0100000C
+LC_LOAD_DYLIB = 0xC
+LC_ID_DYLIB = 0xD
+LC_LOAD_WEAK_DYLIB = 0x80000018
+LC_RPATH = 0x8000001C
+
+
+def _command(command, payload):
+    size = 8 + len(payload)
+    padded = payload + b"\0" * ((8 - size % 8) % 8)
+    return struct.pack("<II", command, 8 + len(padded)) + padded
+
+
+def dylib_command(command, name):
+    return _command(command, struct.pack("<IIII", 24, 0, 0x10000, 0x10000) + name.encode() + b"\0")
+
+
+def rpath_command(path):
+    return _command(LC_RPATH, struct.pack("<I", 12) + path.encode() + b"\0")
+
+
+def macho(*commands):
+    body = b"".join(commands)
+    return struct.pack("<IIIIIIII", MH_MAGIC_64, ARM64_CPU, 0, 6, len(commands), len(body), 0, 0) + body
+
+
+def write_ipa(root, entries):
+    path = Path(root) / "synthetic.ipa"
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return path
+
+
+def app_ipa(root, *, executable_commands, support=True):
+    entries = {
+        "Payload/LiveContainer.app/Info.plist": plistlib.dumps({"CFBundleExecutable": "App"}),
+        "Payload/LiveContainer.app/App": macho(*executable_commands),
+    }
+    if support:
+        entries["Payload/LiveContainer.app/Frameworks/Support.framework/Support"] = macho(
+            dylib_command(LC_ID_DYLIB, "@rpath/Support.framework/Support"))
+    return write_ipa(root, entries)
+
+
+class MachOCommandTests(unittest.TestCase):
+    def test_install_name_dependencies_and_rpaths(self):
+        binary = macho(dylib_command(LC_ID_DYLIB, "@rpath/A.framework/A"),
+                       dylib_command(LC_LOAD_DYLIB, "@rpath/B.framework/B"),
+                       rpath_command("@executable_path/Frameworks"))
+        install, dependencies, rpaths = macho_commands(binary)
+        self.assertEqual(install, "@rpath/A.framework/A")
+        self.assertEqual(dependencies, [("@rpath/B.framework/B", True)])
+        self.assertEqual(rpaths, ["@executable_path/Frameworks"])
+
+    def test_weak_dependency_is_not_required(self):
+        _, dependencies, _ = macho_commands(macho(dylib_command(LC_LOAD_WEAK_DYLIB, "@rpath/W.dylib")))
+        self.assertEqual(dependencies, [("@rpath/W.dylib", False)])
+
+    def test_non_macho_and_truncated_commands_are_distinguished(self):
+        self.assertIsNone(macho_commands(b"# not a binary"))
+        truncated = macho(dylib_command(LC_LOAD_DYLIB, "@rpath/X.framework/X"))[:-4]
+        with self.assertRaises(ValueError):
+            macho_commands(truncated)
+
+
+class IPAArtifactClosureTests(unittest.TestCase):
+    def test_bundle_dependency_resolves_through_executable_rpath(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ipa = app_ipa(tmp, executable_commands=[
+                dylib_command(LC_LOAD_DYLIB, "@rpath/Support.framework/Support"),
+                rpath_command("@executable_path/Frameworks")])
+            report = ipa_closure(ipa)
+        self.assertEqual(report["unresolved"], [])
+        self.assertEqual(report["macho_binaries"], 2)
+
+    def test_removing_a_linked_framework_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ipa = app_ipa(tmp, executable_commands=[
+                dylib_command(LC_LOAD_DYLIB, "@rpath/Support.framework/Support"),
+                rpath_command("@executable_path/Frameworks")])
+            report = ipa_closure(ipa, ("Frameworks/Support.framework",))
+        self.assertEqual([row["dependency"] for row in report["unresolved"]],
+                         ["@rpath/Support.framework/Support"])
+
+    def test_removing_an_unrelated_framework_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ipa = app_ipa(tmp, executable_commands=[
+                dylib_command(LC_LOAD_DYLIB, "@rpath/Support.framework/Support"),
+                rpath_command("@executable_path/Frameworks")])
+            report = ipa_closure(ipa, ("Frameworks/Other.framework",))
+        self.assertEqual(report["unresolved"], [])
+
+    def test_weak_missing_dependency_is_reported_but_not_fatal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ipa = app_ipa(tmp, executable_commands=[
+                dylib_command(LC_LOAD_WEAK_DYLIB, "@rpath/Missing.dylib")])
+            report = ipa_closure(ipa)
+        self.assertEqual(report["unresolved"], [])
+        self.assertEqual([row["dependency"] for row in report["weak_unresolved"]], ["@rpath/Missing.dylib"])
+
+    def test_system_runtime_resolves_but_arbitrary_names_do_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ipa = app_ipa(tmp, executable_commands=[
+                dylib_command(LC_LOAD_DYLIB, "@rpath/libswiftCore.dylib"),
+                dylib_command(LC_LOAD_DYLIB, "@rpath/NotSystem.framework/NotSystem"),
+                rpath_command("/usr/lib/swift")])
+            report = ipa_closure(ipa)
+        self.assertEqual([row["dependency"] for row in report["unresolved"]],
+                         ["@rpath/NotSystem.framework/NotSystem"])
+
+    def test_missing_app_metadata_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ipa = write_ipa(tmp, {"Payload/LiveContainer.app/App": macho()})
+            with self.assertRaises(ValueError):
+                ipa_closure(ipa)
 
 
 if __name__ == "__main__":
