@@ -1,0 +1,26 @@
+# SSA Decisions
+
+| ID | Date | Decision | Rationale | Consequences |
+|---|---|---|---|---|
+| D1 | 2026-12-08 | Materialize exact pinned revisions in isolated `git worktree`s instead of checking out the existing `sources/` trees | Preserve unrelated local state; the workspace checkouts were ahead of the pins | All audits read exact-pin bytes; `sources/` untouched |
+| D2 | 2026-12-08 | Create exact-source worktrees with `core.autocrlf=false` | CRLF changes hash-pinned bytes and produced false failures | Hash-pinned checks are meaningful on Windows |
+| D3 | 2026-12-08 | Triage failures by root category, never by test name or count | Most failures were host/toolchain limitations, not product defects | No test expectation was edited to make Windows green |
+| D4 | 2026-12-08 | Fix #88 in NRG-Wardog/LiveContainer, not by post-processing the clone IPA in SSA | The clone is generated on-device by LiveContainer; SSA cannot intercept it | Component branch `c815cd8`; SSA pin advance required |
+| D5 | 2026-12-08 | Keep `SideStoreSupport.framework`; keep removing `SideStoreApp.framework`/`SideStore.framework` | Support is a hard dyld dependency; `sideStoreExist` keys on SideStoreApp, so isolation is preserved | Clone launches; SideStore UI stays disabled |
+| D6 | 2026-12-08 | Add the clone closure validator to `ci/packaging` and place its dependency-free tests in root discovery | Packaging owns IPA admission; `tests/ci` requires a workflow caller | `ci/packaging/clone_dependency_closure.py` + `tests/test_clone_dependency_closure.py` |
+| D7 | 2026-12-08 | Make the candidate characterization a ratchet keyed to the fix commit | Prevent silent spread of the defect and self-update once the pin contains the fix | `SSA_88_FIX_COMMIT` in the test |
+| D8 | 2026-12-08 | Do not push the unverified native fix or update the candidate pin to an unpublished commit | No macOS build/device verification here; owner approval required; a pin must be acquirable | SSA-88-PIN is `BLOCKED` |
+| D9 | 2026-12-08 | Treat Windows-only suite failures as host limitations | CI is Linux/macOS; failures come from POSIX APIs, symlink privilege, Unix modes, CRLF and path separators | Documented as SSA-WIN-1; not product regressions |
+| D10 | 2026-12-08 | Reconcile historical claims against release provenance and pinned sources | v6.0.1 was built from a different lineage than v6.0.0; journal exists in all revisions | No capability-loss or regression claim is made from topology |
+
+## Rejected alternatives
+
+- **Rewriting test expectations to obtain a green Windows run** — forbidden by
+  the repository's evidence rules and would hide the real product defect.
+- **Deleting the clone-payload removal entirely** (including SideStoreApp) —
+  would leave SideStore active inside clones and violate instance isolation.
+- **Weak-linking SideStoreSupport and neutralizing it at runtime** — larger
+  native change, requires Xcode verification, and provides no benefit over
+  retaining a framework the binaries already link.
+- **Updating `candidate-graph.json` to the local component commit** — CI could
+  not acquire that commit; it would knowingly break reproducibility.

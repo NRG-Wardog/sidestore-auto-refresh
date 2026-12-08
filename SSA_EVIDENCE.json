@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-08",
+  "repository": "NRG-Wardog/sidestore-auto-refresh",
+  "branch": "fix/ssa-84-85-86",
+  "source_commit": "52112cb",
+  "component_fix": {
+    "repository": "NRG-Wardog/LiveContainer",
+    "branch": "fix/ssa-88-clone-framework-closure",
+    "commit": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+    "published": false,
+    "change": "Keep SideStoreSupport.framework in generated LiveContainer clones",
+    "diffstat": "5 insertions, 1 deletion"
+  },
+  "candidate_graph": {
+    "schema_version": 1,
+    "verified_trees": {
+      "LiveContainer": "56cc017dd16a98736af57fa7db454bb1ef2688af",
+      "SideStore": "e5c60692050d525334382b9a65c15e952121653e"
+    },
+    "owners": {
+      "AnisetteKit": "25fc5b5d634c74280ee714c1ed090e3358cde454",
+      "LiveContainer": "a555d707d21244efabd7badcc39312900edd096d",
+      "RemotePairingKit": "e3f70d16c0c551540a533a39d540e78e5b0a60a8",
+      "SideStore": "c5ee3b0c7dd1d6ce59da983f8ee15875651b6439",
+      "SideStore/Dependencies/SideSign": "3036cfb7803844842d604d17d9697ddbbbc4d50f",
+      "SideStore/Dependencies/minimuxer": "254097c229ccbe7b37c8b64c055ecfb68243ab4f",
+      "idevice": "72c0044c62b4b28e813fb6670dfd4651622bf20a",
+      "jktcp": "a46594f6af56b66b6d9342ed9f5ee6d1b7fb9cc9"
+    }
+  },
+  "environment": {
+    "platform": "Windows",
+    "python": "3.12 (py -3.12)",
+    "available": ["git", "node", "gh (read-only use)"],
+    "unavailable": ["Xcode", "Swift", "clang", "cargo", "iOS device", "iOS simulator"],
+    "consequence": "Native builds, IPA packaging, simulator rendering and device validation were not executed."
+  },
+  "evidence": [
+    {
+      "id": "EV-TESTS-WORKSPACE",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest discover -s tests -p 'test_*.py'",
+      "source_identity": "workspace checkouts (not the candidate pins)",
+      "result": {"ran": 1343, "failures": 18, "errors": 791, "skipped": 118},
+      "interpretation": "Invalid for product judgement: 704 errors were 'checkout is not the current pinned owner'.",
+      "log": ".audit/baseline-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TESTS-PINNED-LF",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest discover -s tests -p 'test_*.py' with exact-pin LF worktrees via MAINTAINED_*_TEST_SOURCE",
+      "source_identity": "candidate pins",
+      "result": {"ran": 1407, "failures": 16, "errors": 115, "skipped": 177},
+      "interpretation": "All residual failures triaged to host/toolchain limitations; no product defect demonstrated.",
+      "log": ".audit/pinned-tests-lf.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TESTS-FINAL",
+      "kind": "test_run",
+      "command": "same as EV-TESTS-PINNED-LF after adding the clone closure controls",
+      "source_identity": "candidate pins",
+      "result": {"ran": 1418, "failures": 15, "errors": 115, "skipped": 177},
+      "interpretation": "Adds 11 new tests; no regression introduced by this session's changes.",
+      "log": ".audit/final-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TARGETED-ISSUES",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest -v tests.installation.test_v3_provisioning_extension_identity tests.refresh.test_refresh_scheduler tests.refresh.test_v3_home_verified_refresh tests.ci.native.test_preservation_successor_projection tests.ci.native.test_upstream_candidate_projection tests.ci.native.test_refresh_truth_receipt tests.ci.vpn.test_runner",
+      "source_identity": "candidate pins",
+      "result": {"ran": 83, "failures": 1, "errors": 3, "skipped": 5},
+      "interpretation": "All four non-passing cases are Windows artifacts: symlink privilege, CRLF text-mode writes, chmod no-op.",
+      "log": ".audit/targeted.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-CLONE-CLOSURE-TESTS",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.test_clone_dependency_closure -v",
+      "source_identity": "exact-pin LiveContainer worktree",
+      "result": {"ran": 12, "failures": 0, "errors": 0},
+      "interpretation": "10 synthetic validator controls plus the source-bound candidate characterization."
+    },
+    {
+      "id": "EV-CLONE-VALIDATOR-PIN",
+      "kind": "source_check",
+      "command": "py -3.12 -m ci.packaging.clone_dependency_closure --source <pin>",
+      "source_identity": "a555d707d21244efabd7badcc39312900edd096d",
+      "result": {"status": "REJECT", "removed_but_required": ["SideStoreSupport.framework"], "removed_by_clone_packaging": ["SideStore.framework", "SideStoreApp.framework", "SideStoreSupport.framework"]},
+      "interpretation": "Reproduces SSA-88 statically."
+    },
+    {
+      "id": "EV-CLONE-VALIDATOR-FIXED",
+      "kind": "source_check",
+      "command": "py -3.12 -m ci.packaging.clone_dependency_closure --source <fixed worktree>",
+      "source_identity": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+      "result": {"status": "PASS", "removed_but_required": [], "removed_by_clone_packaging": ["SideStore.framework", "SideStoreApp.framework"]},
+      "interpretation": "Fix removes the required framework deletion while preserving isolation removals."
+    },
+    {
+      "id": "EV-INTEGRATION-CI-DISCOVERY",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.test_integration_contracts.TestSuiteLayoutTests.test_ci_suites_remain_explicitly_discoverable",
+      "result": {"status": "PASS"},
+      "interpretation": "Resolves SSA-CI-1 after moving the new suite to root discovery."
+    },
+    {
+      "id": "EV-V601-ASSET-DIGEST",
+      "kind": "external_verification",
+      "command": "gh release view v6.0.1 --json assets",
+      "result": {"asset": "LiveContainer-SideStore-v6.0.1.ipa", "sha256": "eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3", "readme_claim_matches": true}
+    },
+    {
+      "id": "EV-V600-PROVENANCE",
+      "kind": "external_verification",
+      "command": "gh release download v6.0.0 --pattern release-provenance.json",
+      "result": {"source_graph_equals_candidate_delta_baseline": true}
+    },
+    {
+      "id": "EV-84-ROOT-CAUSE",
+      "kind": "source_diff",
+      "command": "git -C sources/SideStore show <rev>:SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift",
+      "result": {"v6.0.0": "replacingOccurrences(parent→target)", "v6.0.1": "replacingOccurrences(parent→target)", "candidate": "V3ExtensionIdentifier.rebase (leading component only)"},
+      "interpretation": "Long-standing identity-rebase defect fixed by the candidate; specific YouTube device case unverified."
+    },
+    {
+      "id": "EV-JOURNAL-PRESENCE",
+      "kind": "source_check",
+      "command": "git -C sources/SideStore grep -l V3OperationRecoveryJournal <v6.0.0|v6.0.1|candidate>",
+      "result": {"v6.0.0": "present", "v6.0.1": "present", "candidate": "present"},
+      "interpretation": "Corrects an initial single-file check that wrongly suggested absence at v6.0.1."
+    }
+  ],
+  "limitations": [
+    "No native build, IPA artifact, simulator screenshot or device run was produced in this session.",
+    "Windows-only suite failures are host limitations, not product regressions.",
+    "The #88 component fix is unpublished; the candidate pin still points at the defective source.",
+    "PR #87 body is stale relative to the current candidate graph."
+  ]
+}
