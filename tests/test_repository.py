@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -354,8 +355,13 @@ class RepositoryTests(unittest.TestCase):
             for autocrlf in ("false", "true", "input"):
                 with self.subTest(core_autocrlf=autocrlf):
                     clone = Path(temporary) / ("clone-" + autocrlf)
+                    # CI restricts Git transports for untrusted input; this local
+                    # clone needs the file transport and controls its own temp repo.
+                    environment = {key: value for key, value in os.environ.items()
+                                   if key != "GIT_ALLOW_PROTOCOL"}
                     subprocess.run(["git", "-c", "core.autocrlf=" + autocrlf, "clone", "-q",
-                                    str(origin), str(clone)], check=True, capture_output=True)
+                                    str(origin), str(clone)], check=True,
+                                   capture_output=True, env=environment)
                     self.assertEqual((clone / "source.txt").read_bytes(), text)
                     self.assertEqual((clone / "payload.bin").read_bytes(), binary)
 
