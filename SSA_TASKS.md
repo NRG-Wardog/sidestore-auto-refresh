@@ -19,8 +19,12 @@ unpublished).
 | SSA-86 | High | SideStore, LiveContainer | Unconfirmed refresh / persistent recovery lock | TEST_VERIFIED | device for closure |
 | SSA-86-DEVICE | High | Device | Interrupted installation, host replacement, relaunch recovery | BLOCKED | physical device |
 | SSA-88 | High | LiveContainer | LC2/LC3 clones crash: SideStoreSupport.framework deleted | TEST_VERIFIED | pin advance |
-| SSA-88-PIN | High | SSA candidate graph | Advance LiveContainer pin to the fixed commit | BLOCKED | upstream publication + macOS CI |
+| SSA-88-PIN | High | SSA candidate graph | Advance LiveContainer pin to the fixed commit | FIX_IMPLEMENTED | macOS CI |
 | SSA-88-DEVICE | High | Device | Install and launch LiveContainer2 and LiveContainer3 | BLOCKED | physical device |
+| SSA-EOL-1 | Medium | SSA repository | CRLF checkouts make canonical digests appear changed | TEST_VERIFIED | - |
+| SSA-INT-1 | Medium | SSA PR #87 | Reconcile stale PR body with current pins | TEST_VERIFIED | - |
+| SSA-INT-2 | Medium | SSA PR #83 | Reconcile portal-identity validation branch | BLOCKED | rebase + native revalidation |
+| SSA-INT-3 | Low | SSA PR #72 | Reconcile obsolete language-switch recipe retirement | PLATFORM_LIMITATION | owner closure |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
@@ -78,8 +82,30 @@ unpublished).
 - **Acceptance criteria:** clone IPA launches, SideStore UI is absent from the
   clone, and the packaging validator passes for LC2 and LC3.
 - **Evidence:** validator REJECT→PASS; 12 controls pass.
-- **Blocker:** the pin can only advance after the component commit is published
-  and passes the macOS build.
+- **Integration:** component branch pushed to NRG-Wardog/LiveContainer and PR #6
+  opened (base `fix/ssa-vpn-on-demand-uncertainty-recovery`). Root candidate
+  graph advanced to `c815cd8` with its reviewed tree and `LCUtils.m` blob, and
+  every pin-bound record rebound. macOS native build is executing for the
+  integrated commit.
+- **Blocker:** native build and device launch are not yet verified; the
+  LiveContainer repository's own Actions are disabled (HTTP 422), so its
+  component workflows cannot run.
+
+### SSA-EOL-1
+- 787 tracked text files were LF in Git but CRLF in the Windows worktree because
+  no eol policy existed and `core.autocrlf=true`.
+- Root fix: `* text=auto eol=lf` in `.gitattributes`; regression test proves LF,
+  CRLF and input checkout configurations produce identical text bytes and keep
+  binary payloads. The integrity verifier now passes on Windows with the same
+  canonical digests as macOS/Linux (226 reviewed files).
+
+### SSA-INT-1/2/3
+- #87 body replaced with the current pins and verification state.
+- #83 test merge conflicts in `candidate-graph.json`, the integrity manifest,
+  `verify.py`, `presentation-coverage.json` and `patch-surface.json`; it needs a
+  rebase and native revalidation, and was not merged.
+- #72 edits only paths that no longer exist on the candidate branch; it is
+  obsolete and left for owner closure.
 
 ### SSA-CI-1
 - Discovered by the independent review of my first test placement under

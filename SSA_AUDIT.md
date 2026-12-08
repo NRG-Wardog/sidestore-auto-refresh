@@ -225,3 +225,40 @@ Reviewer role: inspect the final changes without trusting the implementer.
 - The #88 pin advance, #84 device preservation cases, #85 device activation and
   #86 device recovery remain owner/device work.
 - Windows-only test failures are not product regressions.
+
+## 9. Modernization requirements disposition
+
+Vocabulary: **IMPLEMENTED** (present and source-verified), **PARTIAL** (present
+but not fully verified or not covering every requirement), **PLATFORM_LIMITATION**,
+**NOT_EXECUTED** (required work that this environment cannot perform),
+**BLOCKED** (depends on an external owner or device).
+
+| Objective | Disposition | Evidence |
+|---|---|---|
+| Explicit ownership boundaries (orchestration, readiness, auth, signing, install, verify, persistence, recovery, scheduling, presentation) | PARTIAL | [SSA_ARCHITECTURE.md](SSA_ARCHITECTURE.md) maps each flow to its UI entry, service, state owner and persistence; the product is already split into LiveContainer host, SideStore service, SideStoreSupport bridge and minimuxer transport |
+| Typed state models instead of scattered booleans/dictionaries/status strings | PARTIAL | Pinned sources contain typed policies and enums (`V3*Policy`, `V3OperationRecoveryRecord`, versioned journal schema v1/v2). No single enum spans the requested state vocabulary; no speculative rewrite was performed |
+| Modern Swift concurrency, actor isolation, structured cancellation | PARTIAL | `async`/`await`, `@MainActor` isolation and `Task.checkCancellation()` appear in the audited refresh, preservation and recovery paths |
+| Do not migrate working ObjC/C++/Rust for cosmetic reasons | IMPLEMENTED | No such migration was performed |
+| Explicit refresh state machine with guards | PARTIAL | Admission, journal and pipeline stages map to the states documented in SSA_ARCHITECTURE; the mapping is documented, not compiled as one type |
+| Per-app results in batch operations | PARTIAL | `RefreshGroup` and history carry per-app outcomes in source; native execution not available |
+| Shared manual/background path and no overlapping mutations | PARTIAL | Both go through the SideStore pipeline via the bridge; admission and journal prevent overlap in source; native execution not available |
+| Persist state for termination/host replacement/reboot; backward-compatible migration | PARTIAL | `operation-recovery.plist` with versioned schema and staged self-reinstall reconciliation; device upgrade from v6.0.0/v6.0.1 not executed |
+| Unified design system, light/dark, Dynamic Type, VoiceOver, RTL, iPhone/iPad | NOT_EXECUTED | No simulator or renderer in this environment; presentation suites require macOS |
+| Refresh Center overview and honest stage progress | PARTIAL | Refresh and history UI exist in the pinned LiveContainer source; not rendered here |
+| Errors answer the six questions; contextual recovery | PARTIAL | Typed combined-failure presentation exists and was audited; not rendered here |
+| Setup Assistant readiness independently verifiable | PARTIAL | `V3SetupSnapshotOutcome` and setup projections exist; device validation pending |
+| Versioned structured diagnostics with correlation | PARTIAL | `V3DiagnosticProviderSequence`, stable error registry and bounded export paths exist; run/session IDs appear in the audited paths |
+| Refresh history, per-app details, copy/export, preview, bounded retention | PARTIAL | Source paths exist; no UI execution or retention test on device |
+| Privacy-safe redaction tests | PARTIAL | Portable privacy/diagnostic-bounding controls exist and were exercised; native ones could not run |
+| No mandatory analytics or external telemetry | IMPLEMENTED | No telemetry was introduced; diagnostics stay local |
+| Performance baseline, p50/p95, memory, before/after | NOT_EXECUTED | Requires a device or at least a native build; no honest number can be produced here |
+| Bounded backoff with jitter; no polling or keepalive | PARTIAL | Readiness is bounded and cancellable in source; no new polling was added; timing not measured |
+| Traceability matrix and full testing pyramid | PARTIAL | [SSA_TEST_MATRIX.md](SSA_TEST_MATRIX.md) maps journeys and issues; portable layers execute, native/UI/device layers require macOS or hardware |
+| CI/CD: single reproducible candidate, pins, provenance, checksums, SBOM | PARTIAL | Candidate pinned and integrity-verified; the same-run macOS workflow is executing for this commit (`48141372369`); no artifact was available in-session |
+| Physical-device qualification matrix | BLOCKED | No iOS device; owner protocol is provided |
+| Independent review | PARTIAL | Self-review documented in this audit; human PR review remains |
+
+Nothing in this table is claimed beyond its disposition. The assignment's
+native and device objectives cannot be completed on this host; they are the
+macOS workflow and owner device matrix described in
+[SSA_RELEASE_GATES.md](SSA_RELEASE_GATES.md).

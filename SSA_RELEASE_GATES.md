@@ -7,9 +7,9 @@ with evidence that corresponds to the exact candidate source tree.
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **NOT MET** | #88 fix is not integrated into the candidate graph; #84–#86 have no device closure; no native build here. |
-| CI_VERIFIED | **NOT ESTABLISHED for this candidate** | PR #87 is open; its own checklist still shows the full test run unchecked. No same-commit macOS workflow result was produced in this session. |
-| NATIVE_BUILD_VERIFIED | **NOT MET** | No Xcode/Swift/macOS toolchain in this environment; no IPA was built. |
+| ENGINEERING_READY | **PARTIAL** | #88 fix is integrated into the candidate pin with a passing local closure validator; #84–#86 have source-level closure but no device closure; no native build result was available in-session. |
+| CI_VERIFIED | **IN FLIGHT** | Same-commit workflows for `40fdccb`: documentation and integration contracts passed; source integrity and the macOS native build were still running when the session ended. No earlier commit's green run is used. |
+| NATIVE_BUILD_VERIFIED | **PENDING** | macOS native build (`48141372369`) was executing on GitHub; no Xcode toolchain exists locally. |
 | DEVICE_VALIDATION_PENDING | **YES** | No iOS device is available. |
 | DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed. |
 | RELEASE_READY | **NOT MET** | Depends on the gates above and owner approval. |

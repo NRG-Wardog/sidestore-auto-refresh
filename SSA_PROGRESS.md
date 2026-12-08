@@ -48,15 +48,44 @@ Component branch: NRG-Wardog/LiveContainer `fix/ssa-88-clone-framework-closure` 
 - New: `SSA-CI-1` (my first test placement had no workflow caller) fixed by
   moving to root discovery.
 
+## M6 - Remote integration
+- Pushed root `da4a028` and then the corrected candidate; pushed component
+  branch `fix/ssa-88-clone-framework-closure` (`c815cd8`) and opened
+  NRG-Wardog/LiveContainer PR #6.
+- The first pushed CI run failed the source-integrity contract because the new
+  product test was not registered in `ci/contracts/product-tests.json`; fixed
+  in `d9ae397`.
+- Advanced the LiveContainer candidate pin to `c815cd8` (tree
+  `d8761758…`, `LCUtils.m` blob `fa467792…`) and rebound multitask source,
+  patch-surface, presentation coverage, owner-fixes delta and the integrity
+  manifest.
+- LiveContainer Actions are disabled for the repository (HTTP 422 on
+  dispatch), so PR #6 cannot run its own workflows. The SSA macOS native build
+  compiles the full pinned graph instead.
+- PR #87 body reconciled; #83 conflicts in the pin-binding chain; #72 is
+  obsolete against the retired layout.
+
+## M7 - Line-ending root cause
+- Data: 787 tracked text files were `i/lf w/crlf`; none were stored CRLF.
+- Added `* text=auto eol=lf`; forced a clean re-checkout; all 806 text files are
+  now `w/lf` on Windows.
+- `ci/contracts/integrity/verify.py` passes: 226 reviewed files and the exact
+  workflow inventory.
+- Regression test covers `core.autocrlf=false/true/input` and binary payloads.
+- The five pin-rebound hashes were confirmed equal to their canonical LF content
+  before the policy change.
+
 ## Current status
-- Tasks completed: SSA-88 (static), SSA-86 (source projections),
-  SSA-84 (root cause), SSA-CI-1.
-- Tasks remaining: SSA-88-PIN, SSA-84-DEVICE, SSA-85-DEVICE, SSA-86-DEVICE,
-  SSA-88-DEVICE.
-- Newly discovered: none open beyond the above.
-- Native build status: not run (no macOS/Xcode).
-- Artifact status: no IPA produced in this session.
-- Blockers: upstream publication + macOS CI for the #88 pin; physical device
-  for #84/#85/#86/#88 closure.
-- Next objective: publish the component fix after macOS CI, advance the pin,
-  and execute the owner device matrix.
+- Tasks completed: SSA-88 (static + integrated pin), SSA-EOL-1, SSA-INT-1,
+  SSA-86 (source projections), SSA-84 (root cause), SSA-CI-1.
+- Tasks remaining: SSA-88-PIN native verification, SSA-88-DEVICE,
+  SSA-84-DEVICE, SSA-85-DEVICE, SSA-86-DEVICE, SSA-INT-2/3.
+- Native build status: running on GitHub for the integrated commit
+  (`native-build` run `48141372369`); no local toolchain.
+- Artifact status: no release-candidate IPA was available in-session; the
+  same-run workflow produces it when it completes.
+- Blockers: LiveContainer Actions disabled; no device; native run not yet
+  complete.
+- Next objective: read the native build result, download and validate the
+  experimental IPA (Mach-O closure, entitlements, signatures, LC2/LC3), then
+  execute the device matrix.

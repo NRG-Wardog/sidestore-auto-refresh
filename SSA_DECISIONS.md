@@ -12,6 +12,10 @@
 | D8 | 2026-12-08 | Do not push the unverified native fix or update the candidate pin to an unpublished commit | No macOS build/device verification here; owner approval required; a pin must be acquirable | SSA-88-PIN is `BLOCKED` |
 | D9 | 2026-12-08 | Treat Windows-only suite failures as host limitations | CI is Linux/macOS; failures come from POSIX APIs, symlink privilege, Unix modes, CRLF and path separators | Documented as SSA-WIN-1; not product regressions |
 | D10 | 2026-12-08 | Reconcile historical claims against release provenance and pinned sources | v6.0.1 was built from a different lineage than v6.0.0; journal exists in all revisions | No capability-loss or regression claim is made from topology |
+| D11 | 2026-12-08 | Advance the LiveContainer pin to `c815cd8` once the component commit was public | The user required the fix to be integrated, and the SSA native build validates the whole graph on macOS | Pin, tree, `LCUtils.m` blob and every bound record updated together |
+| D12 | 2026-12-08 | Declare `* text=auto eol=lf` instead of normalizing hashes inside verifiers | The checkout conversion was the root cause; the verifier's strict byte contract stays intact | All text files check out LF on every platform; binary payloads preserved |
+| D13 | 2026-12-08 | Do not push documentation-only commits while the macOS native build runs | A new push cancels the in-flight same-run build evidence | Doc updates are committed locally and pushed after the build completes |
+| D14 | 2026-12-08 | Comment on PR #83/#72 rather than merge or close them | #83 conflicts in the pin chain and needs revalidation; #72 is obsolete; owner approval is required | No unverified merge; reconciliation recorded on the PRs |
 
 ## Rejected alternatives
 
