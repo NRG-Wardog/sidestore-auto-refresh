@@ -1,6 +1,8 @@
 from tests.support.product_sources import ProductSource
+from tests.owner_source import owner_source
 """Execute crash/recreate and dispatch/terminal operation recovery interleavings."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -119,6 +121,44 @@ class V3OperationRecoveryTests(unittest.TestCase):
         # logged no-op, so a timeout there could be mistaken for stored state.
         self.assertIn("LCSharedKeychainFileLock.withLock(appGroup: installedAppGroup)", keychain)
         self.assertNotIn("wait:", keychain)
+
+    def test_preservation_portal_identity_diagnostics_are_finite_and_row_bounded(self):
+        host = owner_source("SideStoreSupport/SideStore.swift", "LiveContainer")
+        service = owner_source("AltStore/AppDelegate.swift", "SideStore")
+        selection = owner_source("SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift", "SideStore")
+
+        def declaration(text, signature):
+            # A Set literal, not a brace-bodied declaration.
+            start = text.index(signature)
+            return text[start:text.index("]", start) + 1]
+
+        signature = "public static let preservationPortalIdentityKinds: Set<String> = ["
+        host_kinds = declaration(host, signature)
+        service_kinds = declaration(service, signature)
+        self.assertEqual(host_kinds, service_kinds, "host and service portal identity vocabulary drifted")
+        tokens = re.findall(r'"(\w+)"', host_kinds)
+        self.assertEqual(len(tokens), 14)
+        self.assertEqual(len(set(tokens)), len(tokens))
+
+        def portal_block(source):
+            start = source.index("let portalSuffix: String")
+            return source[start:source.index("lines.append", start)]
+
+        def bounded_copy(source):
+            # The reason is only emitted after the finite-vocabulary check.
+            block = portal_block(source)
+            return "preservationPortalIdentityKinds.contains(reason)" in block and \
+                "preservation_portal_identity=" in block
+
+        self.assertTrue(bounded_copy(host))
+        block = portal_block(host)
+        mutated = host.replace(block, block.replace(
+            "preservationPortalIdentityKinds.contains(reason)", "true", 1), 1)
+        self.assertNotEqual(mutated, host)
+        self.assertFalse(bounded_copy(mutated), "an unbounded reason must be rejected")
+
+        self.assertIn("preservationPortalIdentityUnavailable", selection)
+        self.assertIn("reason == .preservationPortalIdentityUnavailable, scope == .nonHost", selection)
 
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")
