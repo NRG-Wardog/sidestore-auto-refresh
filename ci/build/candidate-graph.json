@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "0f455655d30f106c430506e61d99c08676248b57"
+      "7343d3025fa599ef154c9932ac2735e1f30f5b8f"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -93,7 +93,7 @@
         ".ci/cold-vpn-observation/cases.swift": "62e36ca29e24fb68e489fb0a64265616cc00c731",
         ".ci/cold-vpn-observation/test_contract.py": "ff29fdfb2367fe4dc93b149172b9b9ffd74b7ee2",
         ".ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "9bb194cb86c7368966db0844aaebf01ec4dd57f4",
-        ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "22288d95d5da4048539a662c02eef9e812efaa17",
+        ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "89c52b8f693df8ba98323533264ad113774239ec",
         ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "055bdd8bced3dc5c24dac71ccafee0f8031f8e06",
         ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "fa8b73983a98d9fe5706ecaf8cfbc87e9e6f7b98",
         ".ci/comprehensive-diagnostics/refresh_failure_harness.swift": "602c362d23a76150c62b39b7d6cc2c882f787696",
@@ -124,7 +124,7 @@
         ".ci/refresh-truth/notification_cases.swift": "752d5ab00cc311e7787ed2efa5f5321ce025dde2",
         ".ci/refresh-truth/runtime_cases.swift": "b43af3f86c232c95529d7d379f4d509e3825ebda",
         ".ci/refresh-truth/test_postdispatch_wire.py": "e42510cb82b961f2fae434b710fd57b0fae9cfaa",
-        ".ci/refresh-truth/test_refresh_truth.py": "26f3233787e13e188729ff82ecdeffb6800bdfcc",
+        ".ci/refresh-truth/test_refresh_truth.py": "a1eb4ed342cd53f826cf0ebe135e085134530a63",
         ".ci/refresh-truth/ticket_module_cases.swift": "2865c901578f0473ebce2609f8f279c9ab5e787b",
         ".ci/setup-connection-evidence/README.md": "26b5967d75d817dbc82ece5c6d2e2c6502e94f33",
         ".ci/setup-connection-evidence/cases.swift": "da8860f28c7ba8c8881ff4f7fac9301aa4ce8df5",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "5705ea69aa04a866ab23cbd4e4c31ab16c2bcacd"
+      "tree": "88b794e6b4c9d822fc33579e61737ba6f7b802cb"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
