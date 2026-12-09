@@ -167,7 +167,7 @@
     "tests/installation/test_v3_jitless_import_ownership.py": "5fabb02df264bcba3e176fec292be7e139e97dd98376aaeaccc21511db71e377",
     "tests/installation/test_v3_jitless_native_readiness.py": "eae9b506985fbc6e559e05ca864766eea9c99b7aa538fb9c536d428214a7fb3b",
     "tests/installation/test_v3_known_source_policy_execution.py": "b38d511071dc914caa5cf1aa281c1cbcc74b29dd9842c1ac0c39523c0b7bd541",
-    "tests/installation/test_v3_operation_recovery.py": "cd0599b0101397eadc0df722173e9da9a3a907af15916a3a618086ed05dc74e3",
+    "tests/installation/test_v3_operation_recovery.py": "f43fba0b1d5fc4486e747cf3bb96cd8ff0396b426406b173c4d5f788e173f2be",
     "tests/installation/test_v3_operation_ux.py": "8ba9dd4195920c312253f52deea6dad6b5aa486b9ff1f993809259d8363a776f",
     "tests/installation/test_v3_provisioning_extension_identity.py": "ed3a2f7713bcb4cf8262695009205e56f26942ec94efea432626725ef17c9c92",
     "tests/installation/test_v3_provisioning_recovery.py": "baf17f0fc66d562fd5b2051e29f1c67b3036d7e7d67e8e996a497434dc3a8ede",

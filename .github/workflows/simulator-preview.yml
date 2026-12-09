@@ -1,0 +1,76 @@
+name: Simulator UI preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.repository == 'NRG-Wardog/sidestore-auto-refresh'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_ALLOW_PROTOCOL: https
+      GIT_NO_REPLACE_OBJECTS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Acquire the exact candidate graph
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -B ci/build/record.py acquire 2>&1 | tee evidence/acquisition.log
+          python3 -B ci/build/verify_candidate_graph.py 2>&1 | tee evidence/owner-identity.log
+      - name: Build LiveContainer for the iOS Simulator without signing
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          xcodebuild -project sources/LiveContainer/LiveContainer.xcodeproj -scheme LiveContainer \
+            -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/sim-LiveContainer" \
+            -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee evidence/simulator-build.log
+      - name: Launch the production app and capture screenshots
+        run: |
+          set -euo pipefail
+          APP=$(find "$RUNNER_TEMP/sim-LiveContainer/Build/Products" -maxdepth 3 -name 'LiveContainer.app' -type d | head -1)
+          test -n "$APP"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "app=$APP bundle=$BUNDLE_ID" | tee evidence/simulator-identity.txt
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          test -n "$UDID"
+          echo "device=$UDID" | tee -a evidence/simulator-identity.txt
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryLevel 100 2>/dev/null || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" "$BUNDLE_ID" 2>&1 | tee evidence/launch.log || true
+          sleep 20
+          xcrun simctl io "$UDID" screenshot evidence/home.png
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact \
+            --predicate "process == 'LiveContainer'" 2>/dev/null | tail -200 > evidence/runtime.log || true
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl shutdown "$UDID" 2>/dev/null || true
+      - name: Preserve simulator evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: simulator-preview-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
