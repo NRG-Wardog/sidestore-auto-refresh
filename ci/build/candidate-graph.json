@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "5f35a5189d363051fc2efa86383ab786c4d994fe"
+      "c0a7bb2bcd32fcca69719e4dea6ca40b0ba9504a"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -217,10 +217,9 @@
         "tests/test_russian_localization.py": "45fb48a88769803bc693eed63d8d57b45e8f0b4b",
         "tests/test_source_app_presentation.py": "1d754f7ec6b7c740ebd05192b7b5bed80437eaf8",
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
-        "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49",
-        ".ci/comprehensive-diagnostics/__pycache__/generate_wire_fixture.cpython-312.pyc": "4825bee440eff0f267e02dcdad6f0849a1883baf"
+        "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "baa506657f7d4036389c3f202fe7d1ed1612e251"
+      "tree": "873c759d41a09c2b57c7384c2c488ed8dd62c48d"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
