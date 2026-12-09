@@ -2398,7 +2398,7 @@ enum V3HomeRefreshVerificationPolicy {
         }
         // A completed result set can still contain failures. The canonical
         // coverage check above already requires actual plist boolean values.
-        return V3RefreshEvidencePolicy.outcome(manifest, runID: runID).isVerified
+        return results.allSatisfy { $0["success"] as? Bool == true }
     }
 }
 

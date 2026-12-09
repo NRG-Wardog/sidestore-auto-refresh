@@ -445,9 +445,9 @@
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "dbde94bbf99051e89926164fcb4564bb2cc511d7",
-      "after_commit": "d029c91d81f376f65739cb3da94e535e03c43c8c",
-      "after_sha256": "b61bb30e24f0f4ab0c2987402d13241298014c377a977d8eceef0194cc0cdcf8",
+      "after_blob": "9f60a5a56d769cc5bb066f831b1c2b0f84ef345b",
+      "after_commit": "2452e27338107d3ff254291eecc26d1fcad119fb",
+      "after_sha256": "84f5818e76b02ad3c520c888a560263adf58a2efa698911ad8398a74d5e108af",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -467,14 +467,6 @@
             3469
           ],
           "before": ""
-        },
-        {
-          "after": "        return V3RefreshEvidencePolicy.outcome(manifest, runID: runID).isVerified\n",
-          "after_lines": [
-            3536,
-            3537
-          ],
-          "before": "        return results.allSatisfy { $0[\"success\"] as? Bool == true }\n"
         },
         {
           "after": "    private(set) var targets: [V3RefreshAllTargetRow] = []\n    private(set) var counts: V3RefreshAllOutcomeCounts?\n    // The presentation monitor's 600 s window ending is not an operation\n    // failure and does not release the run's ownership.\n    private(set) var monitorExpired = false\n",

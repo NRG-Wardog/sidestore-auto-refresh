@@ -203,6 +203,9 @@ struct RefreshGroup {
 }
 @MainActor final class Operation {
     var installedApps = [InstalledApp()]
+    // The production initializer snapshots pre-refresh expirations from
+    // installedApps; this harness constructs the class directly.
+    var previousExpirations: [String: Date] = [:]
     var refreshIdentifier = UUID().uuidString
     func debugLog(_ message: String) { logs.append(message) }
     func record(_ error: Error) {
