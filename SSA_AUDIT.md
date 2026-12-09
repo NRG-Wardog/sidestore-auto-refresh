@@ -103,7 +103,7 @@ the current source graph.
   `SideStoreApp.framework` remain removed for isolation.
 - **Verification:** the new `ci/packaging/clone_dependency_closure.py` reports
   `REJECT` with `removed_but_required=["SideStoreSupport.framework"]` on the pin
-  and `PASS` on the fixed tree, while both isolation removals remain. 12 controls
+  and `PASS` on the fixed tree, while both isolation removals remain. 21 controls
   pass (`tests/test_clone_dependency_closure.py`).
 - **Packaged artifact evidence:** the successful macOS native build at head
   `6d2be16` (run `48185026974`) produced
@@ -266,9 +266,9 @@ but not fully verified or not covering every requirement), **PLATFORM_LIMITATION
 | Performance baseline, p50/p95, memory, before/after | NOT_EXECUTED | Requires a device or at least a native build; no honest number can be produced here |
 | Bounded backoff with jitter; no polling or keepalive | PARTIAL | Readiness is bounded and cancellable in source; no new polling was added; timing not measured |
 | Traceability matrix and full testing pyramid | PARTIAL | [SSA_TEST_MATRIX.md](SSA_TEST_MATRIX.md) maps journeys and issues; portable layers execute, native/UI/device layers require macOS or hardware |
-| CI/CD: single reproducible candidate, pins, provenance, checksums, SBOM | PARTIAL | Candidate pinned and integrity-verified; the same-run macOS workflow succeeded for `40fdccb` (`48141372369`) and produced the IPA with `SHA256SUMS` and provenance; a requalification run executes for the final head |
+| CI/CD: single reproducible candidate, pins, provenance, checksums, SBOM | PARTIAL | Candidate pinned and integrity-verified; macOS native run `48185026974` succeeded at the final head and produced the validated IPA with `SHA256SUMS` and provenance |
 | Physical-device qualification matrix | BLOCKED | No iOS device; owner protocol is provided |
-| Independent review | PARTIAL | Self-review documented in this audit; delegated source reviews are recorded in the final delivery report; human PR review remains |
+| Independent review | PARTIAL | Two delegated read-only reviews (refresh/signing/VPN/recovery; UI/feedback/diagnostics) found no release-critical defect in the four fixes; UI presentation gaps are recorded as SSA-UI-1..4; human PR review remains |
 
 Nothing in this table is claimed beyond its disposition. The native build is
 executed on GitHub CI, not on this host; device objectives remain the owner

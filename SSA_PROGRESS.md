@@ -111,7 +111,7 @@ Component branch: NRG-Wardog/LiveContainer `fix/ssa-88-clone-framework-closure` 
   SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86 (source projections),
   SSA-84 (root cause), SSA-CI-1.
 - Tasks remaining: SSA-88-DEVICE, SSA-84-DEVICE, SSA-85-DEVICE, SSA-86-DEVICE,
-  SSA-INT-2/3, SSA-84-HOST, SSA-86-LOCK.
+  SSA-INT-2/3, SSA-84-HOST, SSA-86-LOCK, SSA-UI-1..4.
 - Native build status: successful for the integrated graph at the final head
   `6d2be16` (`48185026974`, IPA downloaded and validated); earlier same-graph
   success at `40fdccb` (`48141372369`).

@@ -288,6 +288,17 @@
       "interpretation": "Downloadable experimental IPA for the exact candidate source graph; it requires installer resigning and device acceptance."
     },
     {
+      "id": "EV-INDEPENDENT-REVIEW",
+      "kind": "source_check",
+      "command": "two delegated read-only reviews of the exact-pin sources and tests",
+      "result": {
+        "fixes_review": "no release-critical source defect in #84/#85/#86/#88; pins verified equal to the graph",
+        "ui_review": "success never claimed from start/acknowledgment alone and no fabricated progress; per-app outcomes are not rendered (SSA-UI-1), plus diagnostic and accessibility gaps (SSA-UI-2..4)",
+        "residuals": ["SSA-84-HOST", "SSA-86-LOCK"]
+      },
+      "interpretation": "Findings were dispositioned as tasks; no unverified product-source change was made."
+    },
+    {
       "id": "EV-LC-ACTIONS-DISABLED",
       "kind": "external_verification",
       "command": "gh workflow run build.yml --repo NRG-Wardog/LiveContainer --ref fix/ssa-88-clone-framework-closure",

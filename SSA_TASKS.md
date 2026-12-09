@@ -27,6 +27,10 @@ published as PR #6).
 | SSA-INT-3 | Low | SSA PR #72 | Reconcile obsolete language-switch recipe retirement | PLATFORM_LIMITATION | owner closure |
 | SSA-84-HOST | Low | SideStore | Host-extension original ID still uses global `replacingOccurrences` (`DatabaseManager.swift:409-410`) | DISCOVERED | device/source follow-up |
 | SSA-86-LOCK | Low | SideStore | `V3AppGroupProcessLock` blocks on `flock` without timeout or cancellation (`AppDelegate.swift:7219`) | DISCOVERED | source follow-up |
+| SSA-UI-1 | High | LiveContainer | Refresh All terminal section hides per-app outcomes although `manifest_summary["target_diagnostics"]` exists | DISCOVERED | next UI cycle |
+| SSA-UI-2 | Medium | LiveContainer, SideStore | Refresh feedback truthfulness: 600 s monitor reports "failed" while the run is active; no Refresh All cancel; recovery actions suppressed for non-verified outcomes; history records "completed" for unconfirmed; Error ID truncated | DISCOVERED | next UI cycle |
+| SSA-UI-3 | Medium | LiveContainer, SideStore | Diagnostic completeness: Refresh Manager copy duplicates the label, completed copies omit per-app rows, expiration before/after is dropped, recovery action missing | DISCOVERED | next UI cycle |
+| SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | DISCOVERED | next UI cycle |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
@@ -127,6 +131,38 @@ published as PR #6).
   process death, so it cannot persist across a crash, but a suspended holder
   can delay the service. Not demonstrated as a failure; consider bounded
   acquisition with a typed retryable result.
+
+### SSA-UI-1..4
+- Independent UI/UX review of the pinned sources (V3UnifiedShell,
+  LCEmbeddedSideStoreRefreshView, SideStoreSupport, AppDelegate).
+- **SSA-UI-1 (release-critical):** Refresh All's terminal section renders one
+  sentence plus Copy/Dismiss; the per-target rows already written to
+  `manifest_summary["target_diagnostics"]` are never displayed, so a partial
+  run names no failing app. Implement by rendering one row per target
+  (verified/skipped/failed + reason) in `V3UnifiedShell.swift` around 8224-8262
+  and 2499-2509, reusing the existing rows from `SideStore.swift:464-498`.
+- **SSA-UI-2:** `markTimedOut` after 600 s sets `.failed` while the run stays
+  active (`V3UnifiedShell.swift:8350-8359`, `2522-2526`); Refresh All has no
+  cancel although `opCancel` exists (`SideStore.swift:6002`); `renderFailure`
+  suppresses recovery actions when a non-verified outcome exists
+  (`8399-8408`); per-app history records `"completed"` for unconfirmed renewals
+  (`12047-12055`); `safeMessage` appends the Error ID before a 300-character
+  truncation (`AppDelegate.swift:830-840`, `1333-1334`).
+- **SSA-UI-3:** Refresh Manager's copy passes the label as both visible and
+  technical text (`LCEmbeddedSideStoreRefreshView.swift:177`); completed-run
+  copies have only five fields (`V3UnifiedShell.swift:8382-8391`); expiration
+  before/after is discarded (`AppDelegate.swift:916-956`,
+  `SideStore.swift:461-546`); the recovery action is UI-only.
+- **SSA-UI-4:** one-line fixed-size Refresh All title (`V3UnifiedShell.swift:8209-8211`),
+  missing history/progress accessibility labels (`8216`, `314-324`),
+  install-level service notification wording
+  (`BackgroundRefreshAppsOperation.swift:340-341`), no immediate Refresh
+  Manager acknowledgement (`LCEmbeddedSideStoreRefreshView.swift:201`,
+  `393-406`).
+- **Constraint:** no simulator or device is available here, so these are UI
+  implementation and rendering tasks for a cycle with native rendering. They
+  were not applied to the pinned product source in this candidate because an
+  unverified visual change would invalidate the only verified artifact.
 
 ### SSA-CI-1
 - Discovered by the independent review of my first test placement under
