@@ -11,7 +11,7 @@ import json
 import re
 
 ROOT = (_CIPath(__file__).resolve().parents[3])
-MANIFEST_SHA256 = 'ba242fb294396437077b282d802c92661eebd83507f4a8591fd26db597482a13'
+MANIFEST_SHA256 = '8c62adc8bdb2c7160c7428035e7d7daba130cfe09d52485aa30b278379cbdfa7'
 
 
 def require(ok, message):

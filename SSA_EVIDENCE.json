@@ -299,6 +299,73 @@
       "interpretation": "Findings were dispositioned as tasks; no unverified product-source change was made."
     },
     {
+      "id": "EV-FINAL-COMPONENT-PINS",
+      "kind": "source_check",
+      "command": "git -C <component worktree> rev-parse HEAD; candidate-graph rebind",
+      "source_identity": "final integration round",
+      "result": {
+        "LiveContainer": {"pin": "8b1ba6c9794d90b8cbcfb62e080411a50b1da074", "tree": "b3bba248e87b43b295159dcda0fda750f1598b2d", "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"},
+        "SideStore": {"pin": "c0be3a8a9a5e39554ef927a7dd0f531cd39fd55a", "tree": "4f5e80e7d9a041141085dfbd12bb6bc693bf25b1", "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"}
+      },
+      "interpretation": "Pin-bound records (presentation coverage, patch surface, multitask source, owner-fixes delta, integrity manifest) were rebound to the same exact commits."
+    },
+    {
+      "id": "EV-SWIFT-PARSE",
+      "kind": "test_run",
+      "command": "swiftc -parse (Swift 6.0.3 for Ubuntu 24.04) on every modified Swift file",
+      "result": {
+        "files": 13,
+        "parse_failures": 0
+      },
+      "interpretation": "Real Swift syntax validation on Linux; it caught and corrected a cross-module type dependency that brace checks could not."
+    },
+    {
+      "id": "EV-UI-HARNESS",
+      "kind": "test_run",
+      "command": "swiftc -parse-as-library main-linux.swift wire.swift helper.swift failure.swift shim.swift; ./refresh_all_harness",
+      "source_identity": "new component pins",
+      "result": {
+        "compile": "PASS",
+        "execution": "stopped in a pre-existing Darwin-only Foundation bridging assertion before the new cases; macOS CI is the execution authority"
+      },
+      "interpretation": "The extended harness compiles; no new-case result is claimed from Linux."
+    },
+    {
+      "id": "EV-LOCK-CONTRACT",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.installation.test_v3_operation_recovery -v",
+      "result": {
+        "ran": 5,
+        "skipped": 2,
+        "failures": 0
+      },
+      "interpretation": "The bounded-lock source contract passes; the two native lock/journal executions are skipped without swiftc on Windows and must run in macOS CI."
+    },
+    {
+      "id": "EV-TESTS-M9",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest discover -s tests -p 'test_*.py' with exact new pins via MAINTAINED_*_TEST_SOURCE",
+      "source_identity": "candidate pins after M9",
+      "result": {
+        "ran": 1431,
+        "failures": 12,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "Comparing failing test IDs with the previous exact-pin run: exactly one new failure (a Refresh Manager source assertion caused by this round's button change), corrected and its suite now passes 20/20; two previously failing IDs now pass. The remaining IDs are the documented Windows host/toolchain limitations.",
+      "log": ".audit/final2-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-PR83-RECONCILE",
+      "kind": "source_check",
+      "command": "git rebase fix/ssa-84-85-86 in isolated PR #83 worktree; cherry-pick",
+      "result": {
+        "rebase": "aborted: all nine commits touch pin-bound records whose owner commits are outside the current lineage",
+        "integrated": "d2cf463 -> 157ab35 (tests/test_v3_service.py deterministic prompt-gate scheduling)"
+      },
+      "interpretation": "One pin-independent commit was preserved; the rest needs a deliberate re-pin and native revalidation, not a manifest edit."
+    },
+    {
       "id": "EV-LC-ACTIONS-DISABLED",
       "kind": "external_verification",
       "command": "gh workflow run build.yml --repo NRG-Wardog/LiveContainer --ref fix/ssa-88-clone-framework-closure",

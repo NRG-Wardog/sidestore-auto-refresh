@@ -28,6 +28,27 @@ def swift_declaration(source: str, signature: str) -> str:
     return source[start:declaration_end(source, start)]
 
 
+DATABASE_MANAGER_PATH = "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift"
+HOST_EXTENSION_LOOP = "for appExtension in localAppBundle.appExtensions"
+HOST_EXTENSION_LOOP_END = "installedApp.appExtensions = installedExtensions"
+CANONICAL_HOST_EXTENSION_ID = ("V3ExtensionIdentifier.rebase(resignedBundleID, from: localAppBundle.bundleIdentifier, "
+                               "to: StoreApp.altstoreAppID) ?? resignedBundleID")
+GLOBAL_HOST_EXTENSION_ID = ("resignedBundleID.replacingOccurrences(of: localAppBundle.bundleIdentifier, "
+                            "with: StoreApp.altstoreAppID)")
+
+
+def host_extension_loop() -> str:
+    source = owner_source(DATABASE_MANAGER_PATH, "SideStore")
+    if source.count(HOST_EXTENSION_LOOP) != 1:
+        raise AssertionError("Expected one host-extension identity loop")
+    loop = source[source.index(HOST_EXTENSION_LOOP):]
+    return loop[:loop.index(HOST_EXTENSION_LOOP_END)]
+
+
+def host_extension_identity_is_canonical(snippet: str) -> bool:
+    return CANONICAL_HOST_EXTENSION_ID in snippet and GLOBAL_HOST_EXTENSION_ID not in snippet
+
+
 def harness_source() -> tuple[str, str, str]:
     source = owner_source(SOURCE_PATH, "SideStore")
     production = swift_declaration(source, "    private func provisionAndFetchProfile(")
@@ -63,6 +84,11 @@ class ProvisioningExtensionIdentityTests(unittest.TestCase):
         self.assertIn("lcProvisioningBundleRequest(", generated_method)
         self.assertIn("NSPredicate(", program)
         self.assertIn("DeveloperPortalProxy.shared.downloadProvisioningProfile", generated_method)
+
+    def test_host_extension_original_identity_rebases_only_the_leading_component(self):
+        # Negative control: the historical global-replacement spelling must be rejected.
+        self.assertFalse(host_extension_identity_is_canonical("let originalBundleID = " + GLOBAL_HOST_EXTENSION_ID))
+        self.assertTrue(host_extension_identity_is_canonical(host_extension_loop()))
 
     def test_pinned_and_generated_profile_identity_paths_execute(self):
         compiler = shutil.which("swiftc")

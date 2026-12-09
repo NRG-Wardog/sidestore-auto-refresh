@@ -31,6 +31,21 @@ struct OperationRecoveryJournalHarness {
             }
             return
         }
+        if CommandLine.arguments.count == 5, CommandLine.arguments[1] == "--lock-timeout" {
+            let root = URL(fileURLWithPath: CommandLine.arguments[2])
+            let timeout = TimeInterval(CommandLine.arguments[3]) ?? 0
+            let outcome = URL(fileURLWithPath: CommandLine.arguments[4])
+            do {
+                try V3AppGroupProcessLock.withLock(containerRoot: root,
+                    wait: V3AppGroupProcessLock.WaitPolicy(timeout: timeout)) {
+                    try Data("acquired".utf8).write(to: outcome, options: .atomic)
+                }
+            } catch let error as V3SecretHandoffError where
+                    error.failure == .appGroupLockUnavailable && error.osStatusValue == ETIMEDOUT {
+                try Data("timeout".utf8).write(to: outcome, options: .atomic)
+            }
+            return
+        }
 
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("v3-operation-journal-\(UUID().uuidString)", isDirectory: true)
@@ -49,6 +64,7 @@ struct OperationRecoveryJournalHarness {
         try testPreparedCancellationAndDispatchedProtection(root: root)
         try testStagedIPATokenPersistsUntilSettledTerminal(root: root)
         try testProcessSharedLockWithTemporaryRoot(root: root)
+        try testBoundedProcessLockTimeout(root: root)
         print("V3_OPERATION_RECOVERY_JOURNAL_PASS")
     }
 
@@ -444,6 +460,30 @@ struct OperationRecoveryJournalHarness {
         precondition(child.terminationStatus == 0)
         precondition(FileManager.default.fileExists(atPath: marker.path),
             "the second process acquires the lock after the first releases it")
+    }
+
+    private static func testBoundedProcessLockTimeout(root: URL) throws {
+        let timedOut = root.appendingPathComponent("lock-timeout-outcome")
+        let acquired = root.appendingPathComponent("lock-acquired-outcome")
+        try V3AppGroupProcessLock.withLock(containerRoot: root) {
+            try runLockTimeoutProbe(root: root, timeout: 0.2, outcome: timedOut)
+        }
+        let timedOutResult = try String(contentsOf: timedOut, encoding: .utf8)
+        precondition(timedOutResult == "timeout",
+            "a bounded waiter must report a typed timeout instead of taking over a held lock")
+        try runLockTimeoutProbe(root: root, timeout: 2, outcome: acquired)
+        let acquiredResult = try String(contentsOf: acquired, encoding: .utf8)
+        precondition(acquiredResult == "acquired",
+            "a bounded waiter must acquire after the holder releases")
+    }
+
+    private static func runLockTimeoutProbe(root: URL, timeout: TimeInterval, outcome: URL) throws {
+        let child = Process()
+        child.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+        child.arguments = ["--lock-timeout", root.path, String(timeout), outcome.path]
+        try child.run()
+        child.waitUntilExit()
+        precondition(child.terminationStatus == 0, "bounded lock probe failed")
     }
 
     private static func verifyInFreshProcess(root: URL, sessionID: String, kind: String) throws {

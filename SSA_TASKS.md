@@ -25,12 +25,12 @@ published as PR #6).
 | SSA-INT-1 | Medium | SSA PR #87 | Reconcile stale PR body with current pins | TEST_VERIFIED | - |
 | SSA-INT-2 | Medium | SSA PR #83 | Reconcile portal-identity validation branch | BLOCKED | rebase + native revalidation |
 | SSA-INT-3 | Low | SSA PR #72 | Reconcile obsolete language-switch recipe retirement | PLATFORM_LIMITATION | owner closure |
-| SSA-84-HOST | Low | SideStore | Host-extension original ID still uses global `replacingOccurrences` (`DatabaseManager.swift:409-410`) | DISCOVERED | device/source follow-up |
-| SSA-86-LOCK | Low | SideStore | `V3AppGroupProcessLock` blocks on `flock` without timeout or cancellation (`AppDelegate.swift:7219`) | DISCOVERED | source follow-up |
-| SSA-UI-1 | High | LiveContainer | Refresh All terminal section hides per-app outcomes although `manifest_summary["target_diagnostics"]` exists | DISCOVERED | next UI cycle |
-| SSA-UI-2 | Medium | LiveContainer, SideStore | Refresh feedback truthfulness: 600 s monitor reports "failed" while the run is active; no Refresh All cancel; recovery actions suppressed for non-verified outcomes; history records "completed" for unconfirmed; Error ID truncated | DISCOVERED | next UI cycle |
-| SSA-UI-3 | Medium | LiveContainer, SideStore | Diagnostic completeness: Refresh Manager copy duplicates the label, completed copies omit per-app rows, expiration before/after is dropped, recovery action missing | DISCOVERED | next UI cycle |
-| SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | DISCOVERED | next UI cycle |
+| SSA-84-HOST | Low | SideStore | Host-extension original ID still uses global `replacingOccurrences` (`DatabaseManager.swift:409-410`) | FIX_IMPLEMENTED | native build |
+| SSA-86-LOCK | Low | SideStore | `V3AppGroupProcessLock` blocks on `flock` without timeout or cancellation (`AppDelegate.swift:7219`) | FIX_IMPLEMENTED | native build |
+| SSA-UI-1 | High | LiveContainer | Refresh All terminal section hides per-app outcomes although `manifest_summary["target_diagnostics"]` exists | FIX_IMPLEMENTED | native build |
+| SSA-UI-2 | Medium | LiveContainer, SideStore | Refresh feedback truthfulness: 600 s monitor reports "failed" while the run is active; no Refresh All cancel; recovery actions suppressed for non-verified outcomes; history records "completed" for unconfirmed; Error ID truncated | FIX_IMPLEMENTED | native build |
+| SSA-UI-3 | Medium | LiveContainer, SideStore | Diagnostic completeness: Refresh Manager copy duplicates the label, completed copies omit per-app rows, expiration before/after is dropped, recovery action missing | FIX_IMPLEMENTED | native build |
+| SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | FIX_IMPLEMENTED | native build |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
@@ -110,59 +110,81 @@ published as PR #6).
 
 ### SSA-INT-1/2/3
 - #87 body replaced with the current pins and verification state.
-- #83 test merge conflicts in `candidate-graph.json`, the integrity manifest,
-  `verify.py`, `presentation-coverage.json` and `patch-surface.json`; it needs a
-  rebase and native revalidation, and was not merged.
-- #72 edits only paths that no longer exist on the candidate branch; it is
-  obsolete and left for owner closure.
+- #83 was re-inspected, not abandoned: a rebase onto the current candidate was
+  attempted in an isolated worktree. All nine commits touch pin-bound records,
+  and their owner "after" commits are neither current nor reachable from the
+  candidate in either direction. The one pin-independent commit (`d2cf463`,
+  deterministic prompt-gate scheduling with strict settlement controls) was
+  cherry-picked into the candidate as `157ab35` with all pin-bound records left
+  at the candidate values. The rest (portal identity, preservation evidence,
+  functional recovery projections) needs a deliberate re-pin against the
+  current graph and native revalidation, and remains with the owner.
+- #72 edits retired paths (`language-switch-native.yml`, `ci/source-integrity`,
+  `ci/issue52-integration`) and is obsolete; closure is owner work.
 
 ### SSA-84-HOST
 - Independent review found `AltStore/Core/Model/DatabaseManager/DatabaseManager.swift:409-410`
-  still derives host-extension original IDs with a global
-  `replacingOccurrences(of: localAppBundle.bundleIdentifier, …)`. It is the same
-  defect class as #84 on the host path and is not demonstrated to fail. A
-  future component change should use leading-component mapping or add a
-  regression proving a suffix cannot repeat the parent.
+  used a global `replacingOccurrences(of: localAppBundle.bundleIdentifier, …)`
+  for host-extension original IDs.
+- **Implemented** on SideStore `fix/ssa-ui-host-lock-integration` (commit
+  `def829fa`, PR #5): `V3ExtensionIdentifier.rebase(resignedBundleID, from:to:) ??
+  resignedBundleID`. Shipped extension suffixes cannot repeat the parent today,
+  but the path accepts disk identifiers, so the same defect class as #84 is
+  closed. No identity, authorization or signing check changed.
+- **Regression:** `tests/installation/test_v3_provisioning_extension_identity.py`
+  extracts the production loop and asserts the canonical call while a negative
+  control rejects the historical global-replacement spelling. It fails on the
+  pre-fix pin and passes with the fix.
 
 ### SSA-86-LOCK
-- Independent review found `V3AppGroupProcessLock` acquires a blocking
-  `flock(LOCK_EX)` with no timeout or cancellation
-  (`SideStore/AltStore/AppDelegate.swift:7219`). The kernel releases it on
-  process death, so it cannot persist across a crash, but a suspended holder
-  can delay the service. Not demonstrated as a failure; consider bounded
-  acquisition with a typed retryable result.
+- Independent review found `V3AppGroupProcessLock` acquired a blocking
+  `flock(LOCK_EX)` with no timeout or cancellation.
+- **Implemented** on SideStore `fix/ssa-ui-host-lock-integration` (commit
+  `4822c7d8`, PR #5): opt-in `WaitPolicy` with a monotonic deadline,
+  `LOCK_EX | LOCK_NB` polling, Task cancellation and a typed retryable
+  `appGroupLockUnavailable`/ETIMEDOUT. Timeout throws before the critical
+  section, so it can never run unlocked or take over a live lock; `LOCK_UN` is
+  deferred only after acquisition. The journal and secret-handoff paths opt in;
+  the Keychain file lock keeps the blocking wait because its callers collapse
+  lock errors into missing values.
+- **Tests:** the SSA template lock is mirrored, a source-contract test asserts the
+  bounded API and call sites, and the journal harness gained a `--lock-timeout`
+  child mode (held lock → typed timeout; released → acquired). Native execution
+  requires macOS CI; Windows reports skips, never passes.
 
 ### SSA-UI-1..4
 - Independent UI/UX review of the pinned sources (V3UnifiedShell,
   LCEmbeddedSideStoreRefreshView, SideStoreSupport, AppDelegate).
-- **SSA-UI-1 (release-critical):** Refresh All's terminal section renders one
-  sentence plus Copy/Dismiss; the per-target rows already written to
-  `manifest_summary["target_diagnostics"]` are never displayed, so a partial
-  run names no failing app. Implement by rendering one row per target
-  (verified/skipped/failed + reason) in `V3UnifiedShell.swift` around 8224-8262
-  and 2499-2509, reusing the existing rows from `SideStore.swift:464-498`.
-- **SSA-UI-2:** `markTimedOut` after 600 s sets `.failed` while the run stays
-  active (`V3UnifiedShell.swift:8350-8359`, `2522-2526`); Refresh All has no
-  cancel although `opCancel` exists (`SideStore.swift:6002`); `renderFailure`
-  suppresses recovery actions when a non-verified outcome exists
-  (`8399-8408`); per-app history records `"completed"` for unconfirmed renewals
-  (`12047-12055`); `safeMessage` appends the Error ID before a 300-character
-  truncation (`AppDelegate.swift:830-840`, `1333-1334`).
-- **SSA-UI-3:** Refresh Manager's copy passes the label as both visible and
-  technical text (`LCEmbeddedSideStoreRefreshView.swift:177`); completed-run
-  copies have only five fields (`V3UnifiedShell.swift:8382-8391`); expiration
-  before/after is discarded (`AppDelegate.swift:916-956`,
-  `SideStore.swift:461-546`); the recovery action is UI-only.
-- **SSA-UI-4:** one-line fixed-size Refresh All title (`V3UnifiedShell.swift:8209-8211`),
-  missing history/progress accessibility labels (`8216`, `314-324`),
-  install-level service notification wording
-  (`BackgroundRefreshAppsOperation.swift:340-341`), no immediate Refresh
-  Manager acknowledgement (`LCEmbeddedSideStoreRefreshView.swift:201`,
-  `393-406`).
-- **Constraint:** no simulator or device is available here, so these are UI
-  implementation and rendering tasks for a cycle with native rendering. They
-  were not applied to the pinned product source in this candidate because an
-  unverified visual change would invalidate the only verified artifact.
+- **Implemented** on LiveContainer `fix/ssa-ui-feedback-diagnostics`
+  (`98d11e3`, PR #7) and SideStore `fix/ssa-ui-host-lock-integration`
+  (`c0be3a8a`, PR #5):
+  - UI-1: Refresh All renders one row per target from the bounded
+    `target_presentation` (name, bundle ID, verified/installed/unconfirmed/
+    failed/skipped, reason, observed and previous expiration) plus aggregate
+    counts. A partial batch is orange and never reads as fully verified, and
+    missing per-target data can never look verified.
+  - UI-2: the 600 s monitor window sets a non-terminal `monitorExpired` state
+    with Check Again / Stop Waiting instead of a false failure; Cancel Refresh
+    cancels the in-flight work Task (the same path as the BGTask expiration
+    handler) and states that a dispatched change stays unconfirmed until
+    reconciled; recovery/retry actions are no longer suppressed for non-verified
+    outcomes; history records the renewal outcome; the Error ID survives
+    message bounding.
+  - UI-3: target presentation (including expiration) is merged into copied
+    details, Refresh Manager copies the real run-record detail, completed-run
+    copies include counts and rows, the recovery action is included, and a
+    preview/copy/export sheet was added.
+  - UI-4: the Refresh All title wraps at large Dynamic Type, progress and
+    history rows have accessibility treatment, the background notification is
+    install-level, and Refresh Manager acknowledges a manual request
+    immediately.
+- **Verification:** every modified Swift file passes `swiftc -parse`
+  (Swift 6.0.3 on Linux); the refresh-all harness gained executable cases for
+  full success, partial success, unconfirmed, skipped and missing data plus the
+  monitor timeout. Rendering and native execution are verified by the SSA macOS
+  native build; no screenshot is claimed without a simulator.
+- **Not applied:** translations for the new English presentation strings (the
+  catalog falls back to English unless a key exists).
 
 ### SSA-CI-1
 - Discovered by the independent review of my first test placement under

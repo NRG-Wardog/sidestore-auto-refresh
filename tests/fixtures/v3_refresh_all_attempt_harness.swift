@@ -322,6 +322,99 @@ struct RefreshAllAttemptHarness {
         precondition(validRoundTrip["liveContainerAutoRefreshHostHandoff"] as? Bool == true,
             "a real outer host handoff Boolean must remain valid")
 
+        // UI-1: per-target rows are bounded presentation, never authoritative.
+        func targetRecord(_ request: String, _ run: String, verified: Bool,
+                          rows: [[String: Any]], presentation: [[String: Any]],
+                          skipped: [String] = []) -> [String: Any] {
+            var value = record(request, run, "completed")
+            value["terminal_intent"] = "verified"
+            value["health"] = "REFRESH_SUCCEEDED"
+            value["manifest_run_id"] = run
+            value["manifest_summary"] = [
+                "version": 2, "schema": "LiveContainerRefreshManifestSummaryV2",
+                "run_id": run, "verified": verified,
+                "expected_count": presentation.count, "result_count": presentation.count,
+                "failed_count": 0, "skipped_count": skipped.count,
+                "requested_count": presentation.count + skipped.count,
+                "target_diagnostics": rows, "target_presentation": presentation,
+                "skipped_ids": skipped,
+            ] as [String: Any]
+            return value
+        }
+        func row(_ target: Int, _ operation: String = "completed", renewal: String = "extended",
+                 acknowledged: String = "yes", dispatched: String = "yes",
+                 certificate: String = "valid", guardToken: String = "notRecorded") -> [String: Any] {
+            ["target": target, "renewal": renewal, "acknowledged": acknowledged,
+             "dispatched": dispatched, "certificate": certificate,
+             "guard": guardToken, "failureKind": "notRecorded"]
+        }
+        func presentation(_ target: Int, _ bundle: String, operation: String = "completed") -> [String: Any] {
+            ["target": target, "bundleID": bundle, "name": "App \(target)",
+             "operation": operation, "expiration": "2026-12-16T00:00:00Z",
+             "refreshed": "2026-12-09T00:00:00Z", "previousExpiration": "2026-12-02T00:00:00Z"]
+        }
+
+        let allRequest = UUID().uuidString, allRun = UUID().uuidString
+        var allAttempt = V3RefreshAllAttemptState()
+        allAttempt.begin(requestID: allRequest)
+        precondition(allAttempt.observe(targetRecord(allRequest, allRun, verified: true,
+            rows: [row(1), row(2)], presentation: [presentation(1, "a.app"), presentation(2, "b.app")])))
+        precondition(allAttempt.counts?.isFullyVerified == true && allAttempt.targets.count == 2,
+            "a fully verified batch reports every target as verified")
+
+        let partialRequest = UUID().uuidString, partialRun = UUID().uuidString
+        var partialAttempt = V3RefreshAllAttemptState()
+        partialAttempt.begin(requestID: partialRequest)
+        precondition(partialAttempt.observe(targetRecord(partialRequest, partialRun, verified: false,
+            rows: [row(1), row(2, renewal: "unknown", acknowledged: "no", dispatched: "no", certificate: "unknown")],
+            presentation: [presentation(1, "a.app"), presentation(2, "b.app", operation: "failed")])))
+        precondition(partialAttempt.counts?.isFullyVerified == false &&
+                     partialAttempt.counts?.failed == 1 && partialAttempt.counts?.verified == 1,
+            "a partial batch is never presented as fully verified")
+
+        let unconfirmedRequest = UUID().uuidString, unconfirmedRun = UUID().uuidString
+        var unconfirmedAttempt = V3RefreshAllAttemptState()
+        unconfirmedAttempt.begin(requestID: unconfirmedRequest)
+        precondition(unconfirmedAttempt.observe(targetRecord(unconfirmedRequest, unconfirmedRun, verified: false,
+            rows: [row(1, renewal: "unknown", acknowledged: "no", dispatched: "yes", certificate: "unknown")],
+            presentation: [presentation(1, "a.app")])))
+        precondition(unconfirmedAttempt.targets.first?.outcome == "unconfirmed" &&
+                     unconfirmedAttempt.counts?.unconfirmed == 1,
+            "a dispatched but unacknowledged target is unconfirmed, not completed")
+
+        let skippedRequest = UUID().uuidString, skippedRun = UUID().uuidString
+        var skippedAttempt = V3RefreshAllAttemptState()
+        skippedAttempt.begin(requestID: skippedRequest)
+        precondition(skippedAttempt.observe(targetRecord(skippedRequest, skippedRun, verified: true,
+            rows: [row(1)], presentation: [presentation(1, "a.app")], skipped: ["running.app"])))
+        precondition(skippedAttempt.counts?.skipped == 1 && skippedAttempt.targets.contains { $0.isSkipped },
+            "a skipped app stays visible and counted")
+
+        let missingRequest = UUID().uuidString, missingRun = UUID().uuidString
+        var missingAttempt = V3RefreshAllAttemptState()
+        missingAttempt.begin(requestID: missingRequest)
+        var missing = record(missingRequest, missingRun, "completed", manifest(missingRun))
+        missing["manifest_summary"] = ["version": 2, "schema": "LiveContainerRefreshManifestSummaryV2",
+            "run_id": missingRun, "verified": false, "expected_count": 2,
+            "result_count": 2, "failed_count": 0, "skipped_count": 0, "requested_count": 2] as [String: Any]
+        precondition(missingAttempt.observe(missing))
+        precondition(missingAttempt.counts?.isFullyVerified == false && missingAttempt.targets.isEmpty,
+            "missing per-target data can never look fully verified")
+
+        // UI-2: a monitor timeout is not an operation failure and keeps ownership.
+        var monitorAttempt = V3RefreshAllAttemptState()
+        let monitorRequest = UUID().uuidString, monitorRun = UUID().uuidString
+        monitorAttempt.begin(requestID: monitorRequest)
+        precondition(monitorAttempt.observe(record(monitorRequest, monitorRun, "running")))
+        monitorAttempt.markTimedOut()
+        precondition(monitorAttempt.phase == .refreshing && monitorAttempt.monitorExpired,
+            "a presentation timeout keeps the run's phase and ownership")
+        precondition(V3RefreshAllButtonPresentationPolicy.title(phase: monitorAttempt.phase,
+            activeRunID: monitorRun, monitorExpired: true) == "Still Running...",
+            "a presentation timeout is shown as still running, not failed")
+        monitorAttempt.resumeMonitoring()
+        precondition(!monitorAttempt.monitorExpired && monitorAttempt.phase == .refreshing)
+
         print("V3_REFRESH_ALL_REQUEST_TERMINAL_PASS")
     }
 }
