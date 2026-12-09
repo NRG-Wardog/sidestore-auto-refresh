@@ -1,7 +1,7 @@
 {
   "files": {
     "LiveContainer/.ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": {
-      "after_sha256": "9914c9adab801866fe9cd4b00fed6cb4e6f239b7ee0892de78ca66d2acc8d2a3",
+      "after_sha256": "0b3035c66a0c75185f25697af791303048ddba7b28c73342f30e9fc35345b6a7",
       "before_sha256": "b80fbfc2d7fe7188a28adfd1b128e3708931f4898d6744becc5fcbc7c7f341c8",
       "edits": [
         {
@@ -19,6 +19,14 @@
             119
           ],
           "before": "    current = block(host, 'fileprivate func completedRefresh(')\n    assert 'V3RefreshTerminalFailurePolicy.preservedFailure(' in current\n    assert 'defaults.set(preserved.manifest' in current\n    assert 'launchID == id, refreshContinuation != nil, refreshRunID == runID' in current\n"
+        },
+        {
+          "after": "    swift += 'final class ManifestProducer {\\nlet installedApps: [InstalledApp]\\nlet refreshIdentifier: String\\nlet previousExpirations: [String: Date]\\ninit(apps: [InstalledApp], runID: String) { installedApps = apps; refreshIdentifier = runID; var previous: [String: Date] = [:]; for app in apps where previous[app.bundleIdentifier] == nil { previous[app.bundleIdentifier] = app.expirationDate }; previousExpirations = previous }\\nfunc debugLog(_ text: String) {}\\nfunc automaticRefreshDefaults() throws -> UserDefaults { V3SharedAppGroup.defaults }\\n'\n",
+          "after_lines": [
+            159,
+            160
+          ],
+          "before": "    swift += 'final class ManifestProducer {\\nlet installedApps: [InstalledApp]\\nlet refreshIdentifier: String\\ninit(apps: [InstalledApp], runID: String) { installedApps = apps; refreshIdentifier = runID }\\nfunc debugLog(_ text: String) {}\\nfunc automaticRefreshDefaults() throws -> UserDefaults { V3SharedAppGroup.defaults }\\n'\n"
         },
         {
           "after": "    swift += identity\n",
