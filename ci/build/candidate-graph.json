@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "7343d3025fa599ef154c9932ac2735e1f30f5b8f"
+      "6bc628cd2a63e95c0fb41e9baa04a3aaf1592c4a"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -108,7 +108,7 @@
         ".ci/early-refresh-boundaries/early_cases.swift": "c1c2f4ecc19f7443f2350e120bab86fdb6939175",
         ".ci/early-refresh-boundaries/early_doubles.swift": "32e5f7081b353ba4dbb0fa9cf35b66f482044864",
         ".ci/early-refresh-boundaries/generate_profile_regression.py": "8f5099d1540c992ab57419446b82a45daa1f67a7",
-        ".ci/early-refresh-boundaries/generate_regression.py": "fba901cdd95b9ca2d9f01b7ea6fa37b7f24e2468",
+        ".ci/early-refresh-boundaries/generate_regression.py": "cafc7d8132fe26b10c85cf072dbd004261fa6734",
         ".ci/early-refresh-boundaries/test_contract.py": "99dac55204e65fd09f3490740f5e734c622ddd20",
         ".ci/extension-selection/Cases.swift": "124f2b2b16d0164f114898a48c6062735443a805",
         ".ci/extension-selection/Doubles.swift": "28d28f0a0e05056622dd5b306de8cc04568e6fc3",
@@ -176,7 +176,7 @@
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
         "Resources/Localizable.xcstrings": "52615bac06a373701eeacde59eb8cb25f5c40f7c",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "7c6f2047380f9b49918be398d517c6da010bdc77",
+        "SideStoreSupport/SideStore.swift": "cb1a2aa595ef24288d9240d7e6e2ec52f21baade",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -217,9 +217,10 @@
         "tests/test_russian_localization.py": "45fb48a88769803bc693eed63d8d57b45e8f0b4b",
         "tests/test_source_app_presentation.py": "1d754f7ec6b7c740ebd05192b7b5bed80437eaf8",
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
-        "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
+        "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49",
+        ".ci/comprehensive-diagnostics/__pycache__/generate_wire_fixture.cpython-312.pyc": "4825bee440eff0f267e02dcdad6f0849a1883baf"
       },
-      "tree": "88b794e6b4c9d822fc33579e61737ba6f7b802cb"
+      "tree": "0c42d18c75e94623bbd86cfede77c1042bf34992"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
