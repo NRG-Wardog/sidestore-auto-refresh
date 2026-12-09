@@ -4,9 +4,9 @@ States: `DISCOVERED`, `REPRODUCED`, `ROOT_CAUSE_CONFIRMED`, `FIX_IMPLEMENTED`,
 `TEST_VERIFIED`, `BUILD_VERIFIED`, `DEVICE_VERIFIED`, `BLOCKED`,
 `PLATFORM_LIMITATION`. There is no generic "done".
 
-Source of record: `fix/ssa-84-85-86` @ `52112cb` + local component branch
+Source of record: `fix/ssa-84-85-86` @ `6d2be16` + component branch
 `fix/ssa-88-clone-framework-closure` @ `c815cd8` (NRG-Wardog/LiveContainer,
-unpublished).
+published as PR #6).
 
 ## Inventory
 
@@ -19,12 +19,14 @@ unpublished).
 | SSA-86 | High | SideStore, LiveContainer | Unconfirmed refresh / persistent recovery lock | TEST_VERIFIED | device for closure |
 | SSA-86-DEVICE | High | Device | Interrupted installation, host replacement, relaunch recovery | BLOCKED | physical device |
 | SSA-88 | High | LiveContainer | LC2/LC3 clones crash: SideStoreSupport.framework deleted | TEST_VERIFIED | pin advance |
-| SSA-88-PIN | High | SSA candidate graph | Advance LiveContainer pin to the fixed commit | FIX_IMPLEMENTED | macOS CI |
+| SSA-88-PIN | High | SSA candidate graph | Advance LiveContainer pin to the fixed commit | BUILD_VERIFIED | device for launch |
 | SSA-88-DEVICE | High | Device | Install and launch LiveContainer2 and LiveContainer3 | BLOCKED | physical device |
 | SSA-EOL-1 | Medium | SSA repository | CRLF checkouts make canonical digests appear changed | TEST_VERIFIED | - |
 | SSA-INT-1 | Medium | SSA PR #87 | Reconcile stale PR body with current pins | TEST_VERIFIED | - |
 | SSA-INT-2 | Medium | SSA PR #83 | Reconcile portal-identity validation branch | BLOCKED | rebase + native revalidation |
 | SSA-INT-3 | Low | SSA PR #72 | Reconcile obsolete language-switch recipe retirement | PLATFORM_LIMITATION | owner closure |
+| SSA-84-HOST | Low | SideStore | Host-extension original ID still uses global `replacingOccurrences` (`DatabaseManager.swift:409-410`) | DISCOVERED | device/source follow-up |
+| SSA-86-LOCK | Low | SideStore | `V3AppGroupProcessLock` blocks on `flock` without timeout or cancellation (`AppDelegate.swift:7219`) | DISCOVERED | source follow-up |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
@@ -81,13 +83,16 @@ unpublished).
   `SideStoreApp.framework` removal.
 - **Acceptance criteria:** clone IPA launches, SideStore UI is absent from the
   clone, and the packaging validator passes for LC2 and LC3.
-- **Evidence:** validator REJECT→PASS; 12 controls pass.
+- **Evidence:** clone-closure validator `REJECT`→`PASS`; 21 controls pass; the
+  packaged IPA resolves every dependency, passes with the real clone removals,
+  and rejects an extra `SideStoreSupport.framework` removal for both binaries.
 - **Integration:** component branch pushed to NRG-Wardog/LiveContainer and PR #6
   opened (base `fix/ssa-vpn-on-demand-uncertainty-recovery`). Root candidate
   graph advanced to `c815cd8` with its reviewed tree and `LCUtils.m` blob, and
-  every pin-bound record rebound. macOS native build is executing for the
-  integrated commit.
-- **Blocker:** native build and device launch are not yet verified; the
+  every pin-bound record rebound. The macOS native build succeeded for the
+  integrated graph at the final head (`48185026974`) and produced the validated
+  experimental IPA.
+- **Blocker:** clone launch on device is not verified; the
   LiveContainer repository's own Actions are disabled (HTTP 422), so its
   component workflows cannot run.
 
@@ -106,6 +111,22 @@ unpublished).
   rebase and native revalidation, and was not merged.
 - #72 edits only paths that no longer exist on the candidate branch; it is
   obsolete and left for owner closure.
+
+### SSA-84-HOST
+- Independent review found `AltStore/Core/Model/DatabaseManager/DatabaseManager.swift:409-410`
+  still derives host-extension original IDs with a global
+  `replacingOccurrences(of: localAppBundle.bundleIdentifier, …)`. It is the same
+  defect class as #84 on the host path and is not demonstrated to fail. A
+  future component change should use leading-component mapping or add a
+  regression proving a suffix cannot repeat the parent.
+
+### SSA-86-LOCK
+- Independent review found `V3AppGroupProcessLock` acquires a blocking
+  `flock(LOCK_EX)` with no timeout or cancellation
+  (`SideStore/AltStore/AppDelegate.swift:7219`). The kernel releases it on
+  process death, so it cannot persist across a crash, but a suspended holder
+  can delay the service. Not demonstrated as a failure; consider bounded
+  acquisition with a typed retryable result.
 
 ### SSA-CI-1
 - Discovered by the independent review of my first test placement under

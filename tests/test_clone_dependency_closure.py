@@ -137,9 +137,9 @@ class AnalyzeTests(unittest.TestCase):
                 analyze(Path(tmp))
 
 
-# SSA-88 fix commit in NRG-Wardog/LiveContainer. It is intentionally not part of
-# the candidate pin yet; once a pin contains it, this test requires the defect to
-# be gone instead of accepting it forever.
+# SSA-88 fix commit in NRG-Wardog/LiveContainer. The candidate pin now contains
+# it, so this test requires the defect to be gone instead of accepting it
+# forever; if a future pin drops the fix, the ratchet fails again.
 SSA_88_FIX_COMMIT = "c815cd867ff7b5f9012a9f4641abe171161ffdab"
 
 class PinnedCandidateTests(unittest.TestCase):

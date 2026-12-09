@@ -3,13 +3,14 @@
 Verdicts are independent and are never collapsed into one. A gate is only MET
 with evidence that corresponds to the exact candidate source tree.
 
-## Current verdicts (2026-12-08)
+## Current verdicts (2026-12-09)
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **PARTIAL** | #88 fix is integrated into the candidate pin with a passing local closure validator; #84–#86 have source-level closure but no device closure; no native build result was available in-session. |
-| CI_VERIFIED | **IN FLIGHT** | Same-commit workflows for `40fdccb`: documentation and integration contracts passed; source integrity and the macOS native build were still running when the session ended. No earlier commit's green run is used. |
-| NATIVE_BUILD_VERIFIED | **PENDING** | macOS native build (`48141372369`) was executing on GitHub; no Xcode toolchain exists locally. |
+| ENGINEERING_READY | **PARTIAL** | #88 is integrated with packaged-binary evidence; #84–#86 have source-level closure but no device closure; independent source reviews are recorded in the delivery report. |
+| CI_VERIFIED | **MET** | `6d2be16`: documentation, custom-integration, bounded-contracts (`48185026950`) and the macOS native build (`48185026974`) all pass. |
+| NATIVE_BUILD_VERIFIED | **MET** | `48185026974` built and packaged the pinned graph at the final head; the IPA passed local closure inspection. |
+| ARTIFACT_AVAILABLE | **YES** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,107,656 bytes, `sha256 e8da6098…eb5ecb`, provenance `source_graph` equals the candidate pins. Run artifact, not a public release. |
 | DEVICE_VALIDATION_PENDING | **YES** | No iOS device is available. |
 | DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed. |
 | RELEASE_READY | **NOT MET** | Depends on the gates above and owner approval. |
@@ -46,10 +47,12 @@ with evidence that corresponds to the exact candidate source tree.
 
 ## Blocking items for the next candidate
 
-1. Publish NRG-Wardog/LiveContainer `fix/ssa-88-clone-framework-closure`
-   (`c815cd8`) after macOS CI, then advance the candidate graph pin and update
-   `tests/test_clone_dependency_closure.py` (the ratchet does this
-   automatically once the fix commit is in the pinned history).
-2. Produce a same-run macOS build + packaging evidence for the new pin.
+1. ~~Publish NRG-Wardog/LiveContainer `fix/ssa-88-clone-framework-closure`
+   (`c815cd8`) and advance the candidate graph pin.~~ Done: PR #6 is open and the
+   graph pins `c815cd8`; the closure ratchet covers it.
+2. ~~Close the requalification native run (`48185026974`) for the final head.~~
+   Done: success with a validated IPA.
 3. Execute the owner device matrix for #84, #85, #86, #88.
-4. Reconcile PR #87's stale body with the current pins.
+4. ~~Reconcile PR #87's stale body with the current pins.~~ Done.
+5. Rebase PR #83 and revalidate natively, or close it; close obsolete PR #72.
+   Both need owner approval.

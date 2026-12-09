@@ -1,9 +1,9 @@
 # SSA Progress
 
-Source commit: `fix/ssa-84-85-86` @ `52112cb` (working tree additionally contains
+Source commit: `fix/ssa-84-85-86` @ `6d2be16` (working tree additionally contains
 the audit tooling and documentation below).
 Component branch: NRG-Wardog/LiveContainer `fix/ssa-88-clone-framework-closure` @
-`c815cd867ff7b5f9012a9f4641abe171161ffdab` (local, unpublished).
+`c815cd867ff7b5f9012a9f4641abe171161ffdab` (published; PR #6 open).
 
 ## M1 - Reconnaissance
 - Fast-forwarded the branch 15 commits; working tree clean.
@@ -75,17 +75,47 @@ Component branch: NRG-Wardog/LiveContainer `fix/ssa-88-clone-framework-closure` 
 - The five pin-rebound hashes were confirmed equal to their canonical LF content
   before the policy change.
 
+## M8 - Final integration, packaged artifact and CI requalification
+- Downloaded the experimental IPA from the successful native runs. Final
+  artifact at head `6d2be16` (run `48185026974`): 25,107,656 bytes,
+  `sha256 e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb`,
+  matching the published `SHA256SUMS`; provenance `source_graph` equals the
+  candidate pins exactly. The earlier run `48141372369` produced the same graph
+  with `sha256 a6db0987…c582f43`.
+- Packaged-artifact validation: 15 embedded Mach-O binaries, all thin arm64,
+  every required dependency resolves (`PASS`). Emulating the real clone
+  removals (`PlugIns`, `Frameworks/SideStore.framework`,
+  `Frameworks/SideStoreApp.framework`) stays `PASS` with 9 binaries. Adding
+  `Frameworks/SideStoreSupport.framework` is `REJECT` with unresolved
+  `@rpath/SideStoreSupport.framework/SideStoreSupport` from both `LiveContainer`
+  and `LiveContainerSwiftUI`, exactly matching the reported dyld crash.
+- The bounded-contracts failure at `40fdccb` was one root cause: the LF
+  regression test inherited `GIT_ALLOW_PROTOCOL=https`, so its local-path clone
+  failed with exit 128. Reproduced as `fatal: transport 'file' not allowed`.
+  `3756b84` clears only that variable for the test-owned temporary repository;
+  the assertion itself is unchanged.
+- Validator hardening `6d2be16`: runtime framework literals are classified per
+  statement, so a multiline `dlopen` is still a hard load. 21 clone-closure
+  tests pass against the exact-pin checkout.
+- Pushed `6d2be16`; `Validate current repository contracts` run `48185026950`
+  now **succeeds** (Linux source-integrity job and the full macOS
+  bounded-contracts product suite), and native run `48185026974` for the same
+  head also **succeeds** with a validated artifact.
+- PR dispositions rechecked: #83 is not superseded (its portal/preservation
+  projection files are absent from the candidate) but conflicts in the pin
+  binding chain and needs a rebase plus native revalidation; #72 edits retired
+  paths and is obsolete. Both remain for owner closure.
+
 ## Current status
-- Tasks completed: SSA-88 (static + integrated pin), SSA-EOL-1, SSA-INT-1,
-  SSA-86 (source projections), SSA-84 (root cause), SSA-CI-1.
-- Tasks remaining: SSA-88-PIN native verification, SSA-88-DEVICE,
-  SSA-84-DEVICE, SSA-85-DEVICE, SSA-86-DEVICE, SSA-INT-2/3.
-- Native build status: running on GitHub for the integrated commit
-  (`native-build` run `48141372369`); no local toolchain.
-- Artifact status: no release-candidate IPA was available in-session; the
-  same-run workflow produces it when it completes.
-- Blockers: LiveContainer Actions disabled; no device; native run not yet
-  complete.
-- Next objective: read the native build result, download and validate the
-  experimental IPA (Mach-O closure, entitlements, signatures, LC2/LC3), then
-  execute the device matrix.
+- Tasks completed: SSA-88 (static + integrated pin + packaged artifact),
+  SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86 (source projections),
+  SSA-84 (root cause), SSA-CI-1.
+- Tasks remaining: SSA-88-DEVICE, SSA-84-DEVICE, SSA-85-DEVICE, SSA-86-DEVICE,
+  SSA-INT-2/3, SSA-84-HOST, SSA-86-LOCK.
+- Native build status: successful for the integrated graph at the final head
+  `6d2be16` (`48185026974`, IPA downloaded and validated); earlier same-graph
+  success at `40fdccb` (`48141372369`).
+- Artifact status: experimental IPA available for the exact candidate source
+  graph; no artifact is claimed for a source graph that differs from it.
+- Blockers: LiveContainer Actions disabled; no device.
+- Next objective: execute the device matrix.

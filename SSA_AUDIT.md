@@ -1,7 +1,7 @@
 # SSA Engineering Audit
 
-Audit date: 2026-12-08
-Repository: `NRG-Wardog/sidestore-auto-refresh`, branch `fix/ssa-84-85-86`, commit `52112cb`
+Audit date: 2026-12-08 (final integration pass 2026-12-09)
+Repository: `NRG-Wardog/sidestore-auto-refresh`, branch `fix/ssa-84-85-86`, commit `6d2be16`
 Production definition: [ci/build/candidate-graph.json](ci/build/candidate-graph.json)
 
 ## 1. Method
@@ -105,19 +105,21 @@ the current source graph.
   `REJECT` with `removed_but_required=["SideStoreSupport.framework"]` on the pin
   and `PASS` on the fixed tree, while both isolation removals remain. 12 controls
   pass (`tests/test_clone_dependency_closure.py`).
-- **Packaged artifact evidence:** the successful macOS native build of `40fdccb`
-  produced `LiveContainer-SideStore-issues-experimental.ipa`
-  (`sha256 a6db09873d53f5067824d8f5df40e95c86d530eb4880da9d05c1e5e91c582f43`,
+- **Packaged artifact evidence:** the successful macOS native build at head
+  `6d2be16` (run `48185026974`) produced
+  `LiveContainer-SideStore-issues-experimental.ipa` (25,107,656 bytes,
+  `sha256 e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb`,
   matching its published `SHA256SUMS` and provenance; the provenance
   `source_graph` equals the candidate pins exactly). Mach-O inspection of all 15
-  embedded binaries resolves every required dependency. Emulating the clone
-  removals (`PlugIns`, `SideStore.framework`, `SideStoreApp.framework`) on that
-  real bundle passes with 9 binaries; additionally removing
-  `SideStoreSupport.framework` is rejected for **both** `LiveContainer` and
-  `LiveContainerSwiftUI`, exactly matching the reported dyld crash.
-- **Not verified:** native build and clone launch on a device; the pin's
-  successful native build is tied to `40fdccb` and later tooling commits require
-  requalification.
+  embedded binaries (all thin arm64) resolves every required dependency.
+  Emulating the clone removals (`PlugIns`, `SideStore.framework`,
+  `SideStoreApp.framework`) on that real bundle passes with 9 binaries;
+  additionally removing `SideStoreSupport.framework` is rejected for **both**
+  `LiveContainer` and `LiveContainerSwiftUI`, exactly matching the reported
+  dyld crash.
+- **Not verified:** clone launch on a device. The pin's native build succeeded
+  at the final head (`48185026974`) and the packaged IPA was inspected here;
+  device launch remains owner work.
 
 ### SSA-84 — unexpectedProfileKeys (HIGH, root cause confirmed at source level)
 
@@ -198,11 +200,9 @@ git pathspecs. These are host limitations; the repository's CI is Linux/macOS.
 | Workspace checkouts (initial) | 1343 | 18 | 791 | 118 | Invalid for product judgement: 704 errors were "checkout is not the current pinned owner". |
 | Exact pins, LF worktrees | 1407 | 16 | 115 | 177 | Remaining failures all triaged to host/toolchain limits (see below). |
 | Final (pins + 11 controls) | 1418 | 15 | 115 | 177 | +11 new tests, no regression from this session's changes. |
-
-The clone-closure suite later gained one more control (call-site-before-definition);
-its focused run reports 12 tests, 0 failures.
 | Targeted issue suites (#84/#85/#86) | 83 | 1 | 3 | 5 | All four are Windows artifacts (symlink privilege, CRLF text-mode writes, `chmod` no-op). |
 | New clone-closure controls | 11 | 0 | 0 | 0 | Pass against the exact pin. |
+| Clone closure, final (21 controls + characterizations) | 21 | 0 | 0 | 0 | Pass against the exact pin; the suite gained statement-scope and packaged-IPA controls. |
 
 Every remaining failure in the pinned run falls into one of: missing Swift/clang
 toolchain, macOS-only harness, POSIX-only API or symlink privilege, Windows
@@ -231,8 +231,9 @@ Reviewer role: inspect the final changes without trusting the implementer.
 
 ## 8. Accepted limitations
 
-- No native iOS build, IPA, simulator screenshot, device refresh or performance
-  measurement could be produced here.
+- Native builds are produced only by the GitHub macOS workflow; this host has no
+  Xcode/Swift/clang. Simulator screenshots, device refresh and device performance
+  measurement remain impossible here.
 - The #88 pin advance, #84 device preservation cases, #85 device activation and
   #86 device recovery remain owner/device work.
 - Windows-only test failures are not product regressions.
@@ -265,14 +266,13 @@ but not fully verified or not covering every requirement), **PLATFORM_LIMITATION
 | Performance baseline, p50/p95, memory, before/after | NOT_EXECUTED | Requires a device or at least a native build; no honest number can be produced here |
 | Bounded backoff with jitter; no polling or keepalive | PARTIAL | Readiness is bounded and cancellable in source; no new polling was added; timing not measured |
 | Traceability matrix and full testing pyramid | PARTIAL | [SSA_TEST_MATRIX.md](SSA_TEST_MATRIX.md) maps journeys and issues; portable layers execute, native/UI/device layers require macOS or hardware |
-| CI/CD: single reproducible candidate, pins, provenance, checksums, SBOM | PARTIAL | Candidate pinned and integrity-verified; the same-run macOS workflow is executing for this commit (`48141372369`); no artifact was available in-session |
+| CI/CD: single reproducible candidate, pins, provenance, checksums, SBOM | PARTIAL | Candidate pinned and integrity-verified; the same-run macOS workflow succeeded for `40fdccb` (`48141372369`) and produced the IPA with `SHA256SUMS` and provenance; a requalification run executes for the final head |
 | Physical-device qualification matrix | BLOCKED | No iOS device; owner protocol is provided |
-| Independent review | PARTIAL | Self-review documented in this audit; human PR review remains |
+| Independent review | PARTIAL | Self-review documented in this audit; delegated source reviews are recorded in the final delivery report; human PR review remains |
 
-Nothing in this table is claimed beyond its disposition. The assignment's
-native and device objectives cannot be completed on this host; they are the
-macOS workflow and owner device matrix described in
-[SSA_RELEASE_GATES.md](SSA_RELEASE_GATES.md).
+Nothing in this table is claimed beyond its disposition. The native build is
+executed on GitHub CI, not on this host; device objectives remain the owner
+matrix described in [SSA_RELEASE_GATES.md](SSA_RELEASE_GATES.md).
 
 ### Concrete implementations observed in the pinned sources
 

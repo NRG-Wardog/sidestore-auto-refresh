@@ -44,7 +44,7 @@ row can be marked `DEVICE_VERIFIED` here.
 | #84 unexpectedProfileKeys | Source diff v6.0.0/v6.0.1 → candidate (`replacingOccurrences` → `rebase`) | preservation successor + extension identity projections | YouTube, Spotify: pending |
 | #85 automatic VPN readiness | Background ownership limitation documented | cold-VPN projections pass | On Demand activation, RSD readiness: pending |
 | #86 unconfirmed refresh lock | Journal reserve/dispatch/settle + reconciliation audit | refresh/recovery/truth projections pass | Interrupted install, host replacement: pending |
-| #88 clone missing framework | Validator REJECT at pin, PASS at fixed commit | 12 controls pass | LC2/LC3 launch: pending |
+| #88 clone missing framework | Validator REJECT at pin, PASS at fixed commit | 21 controls pass; packaged IPA closure passes and rejects an extra support-framework removal | LC2/LC3 launch: pending |
 
 ## Mandatory device scenarios (owner testing)
 

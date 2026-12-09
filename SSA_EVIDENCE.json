@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "repository": "NRG-Wardog/sidestore-auto-refresh",
   "branch": "fix/ssa-84-85-86",
-  "source_commit": "52112cb",
+  "source_commit": "6d2be16",
   "component_fix": {
     "repository": "NRG-Wardog/LiveContainer",
     "branch": "fix/ssa-88-clone-framework-closure",
@@ -110,13 +110,35 @@
       "id": "EV-CLONE-CLOSURE-TESTS",
       "kind": "test_run",
       "command": "py -3.12 -B -m unittest tests.test_clone_dependency_closure -v",
-      "source_identity": "exact-pin LiveContainer worktree",
+      "source_identity": "exact-pin LiveContainer worktree (.audit/pinned/LiveContainer @ c815cd8)",
       "result": {
-        "ran": 12,
+        "ran": 21,
         "failures": 0,
         "errors": 0
       },
-      "interpretation": "10 synthetic validator controls plus the source-bound candidate characterization."
+      "interpretation": "Synthetic validator controls, statement-scope classification, and the source-bound candidate characterization."
+    },
+    {
+      "id": "EV-IPA-PACKAGED-CLOSURE",
+      "kind": "source_check",
+      "command": "py -3.12 -B ci/packaging/clone_dependency_closure.py --ipa LiveContainer-SideStore-issues-experimental.ipa [--emulate-removal ...]",
+      "source_identity": "native run 48185026974 artifact, sha256 e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb",
+      "result": {
+        "plain": "PASS, 15 Mach-O binaries, all thin arm64, no unresolved dependency",
+        "real_clone_removals": "PASS, 9 binaries (PlugIns, Frameworks/SideStore.framework, Frameworks/SideStoreApp.framework)",
+        "extra_SideStoreSupport_removal": "REJECT: @rpath/SideStoreSupport.framework/SideStoreSupport unresolved from LiveContainer and LiveContainerSwiftUI"
+      },
+      "interpretation": "Binary-level confirmation of SSA-88 on the packaged artifact, not only on source text."
+    },
+    {
+      "id": "EV-EOL-CI-ROOT-CAUSE",
+      "kind": "test_run",
+      "command": "GIT_ALLOW_PROTOCOL=https git clone <local temp repo> (WSL reproduction)",
+      "result": {
+        "restricted": "fatal: transport 'file' not allowed, exit 128",
+        "unrestricted": "exit 0"
+      },
+      "interpretation": "Exactly explains the bounded-contracts failure; 3756b84 clears only that variable for the test-owned temporary clone."
     },
     {
       "id": "EV-CLONE-VALIDATOR-PIN",
@@ -238,12 +260,32 @@
       "kind": "external_verification",
       "command": "gh run list --repo NRG-Wardog/sidestore-auto-refresh --branch fix/ssa-84-85-86",
       "result": {
-        "documentation": "success (48141372338)",
-        "custom_integration": "success (48141372447)",
-        "source_integrity": "in progress (48141372480)",
-        "native_build": "pending (48141372369)"
+        "documentation_6d2be16": "success (48185026920)",
+        "custom_integration_6d2be16": "success (48185026989)",
+        "bounded_contracts_6d2be16": "success (48185026950)",
+        "native_build_6d2be16": "success (48185026974)",
+        "native_build_40fdccb": "success (48141372369)",
+        "bounded_contracts_40fdccb": "failure (48141372480) - line-ending test only; root cause fixed in 3756b84"
       },
-      "interpretation": "Same-commit macOS execution was started; results were not available in-session."
+      "interpretation": "Every required contract and native workflow passes at the final head; no earlier commit's green run is substituted."
+    },
+    {
+      "id": "EV-NATIVE-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 48185026974; Get-FileHash; compare SHA256SUMS and provenance",
+      "result": {
+        "run": 48185026974,
+        "head": "6d2be16",
+        "artifact": "experimental-issues-ee65f2bb3a1430862f7d482c5832cb132acd6a07-48185026974-1",
+        "ipa": "LiveContainer-SideStore-issues-experimental.ipa",
+        "bytes": 25107656,
+        "sha256": "e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb",
+        "sha256sums_match": true,
+        "provenance_source_graph_equals_candidate": true,
+        "signing_policy": "reviewed Apple ad-hoc; original designated requirement replaced; installer resigning required",
+        "physical_device_validation": false
+      },
+      "interpretation": "Downloadable experimental IPA for the exact candidate source graph; it requires installer resigning and device acceptance."
     },
     {
       "id": "EV-LC-ACTIONS-DISABLED",
@@ -267,10 +309,10 @@
     }
   ],
   "limitations": [
-    "Native build result and release-candidate IPA were not available in-session; the macOS workflow is executing for the integrated commit.",
+    "Native builds and the experimental IPA are produced by GitHub CI, not on this Windows host; the final-head run 48185026974 succeeded and its IPA was validated.",
     "Windows-only suite failures are host limitations, not product regressions.",
     "The LiveContainer repository Actions are disabled, so component PR #6 cannot run its own checks.",
-    "No iOS device: #84/#85/#86/#88 device scenarios remain pending.",
+    "No iOS device: #84/#85/#86/#88 device scenarios remain pending, and the IPA requires installer resigning.",
     "PR #83 needs a rebase and native revalidation; PR #72 is obsolete."
   ]
 }
