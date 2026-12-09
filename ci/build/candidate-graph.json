@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "dd2c8128ac4830e9740a37d96b9dbc220cab8405"
+      "12c4d225f7b53edbc8575db93a69404519daa77c"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -406,10 +406,9 @@
         "tests/upstream_sync/test_maintenance_preservation.py": "0c8e82583b707475b858521027b9d06a0b02387e",
         "tests/vpn_transport_recovery/generate_fixture.py": "697a914875b8507e6134a9dd9e8d19ab75b44dcc",
         "tests/vpn_transport_recovery/policy_cases.swift": "dba751f6de898c744b76f4f57afba9abd56bb1fc",
-        "tests/vpn_transport_recovery/test_contract.py": "0942eba00c02c93786ad9413110960548e8a4d65",
-        "tests/refresh_failure/__pycache__/test_contract.cpython-312.pyc": "ca03cbaf9d0ffe7d7ebeda712981d3a96a52174d"
+        "tests/vpn_transport_recovery/test_contract.py": "0942eba00c02c93786ad9413110960548e8a4d65"
       },
-      "tree": "229282c570c34b06d96beec99279e7d97071500f"
+      "tree": "31d0763444b9940c9ae5cf36a4c4d6ec8e2e116c"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

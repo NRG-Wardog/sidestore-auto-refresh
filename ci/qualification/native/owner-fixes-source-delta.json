@@ -446,7 +446,7 @@
     },
     "SideStore/AltStore/AppDelegate.swift": {
       "after_blob": "bd4e46b1b70df2916da75f944f6441c12ab20d67",
-      "after_commit": "dd2c8128ac4830e9740a37d96b9dbc220cab8405",
+      "after_commit": "12c4d225f7b53edbc8575db93a69404519daa77c",
       "after_sha256": "91aba6386a8cf823cc07aeb896409d763628cff63efb4f070a956f4346b603dc",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
