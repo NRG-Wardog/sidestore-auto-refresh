@@ -1,7 +1,7 @@
 # SSA Engineering Audit
 
 Audit date: 2026-12-08 (final integration pass 2026-12-09)
-Repository: `NRG-Wardog/sidestore-auto-refresh`, branch `fix/ssa-84-85-86`, commit `6d2be16`
+Repository: `NRG-Wardog/sidestore-auto-refresh`, branch `fix/ssa-84-85-86`, commit `14b857d`
 Production definition: [ci/build/candidate-graph.json](ci/build/candidate-graph.json)
 
 ## 1. Method

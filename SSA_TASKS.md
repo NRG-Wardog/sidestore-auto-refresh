@@ -140,8 +140,9 @@ published as PR #6).
 - Independent review found `V3AppGroupProcessLock` acquired a blocking
   `flock(LOCK_EX)` with no timeout or cancellation.
 - **Implemented** on SideStore `fix/ssa-ui-host-lock-integration` (commit
-  `4822c7d8`, PR #5): opt-in `WaitPolicy` with a monotonic deadline,
-  `LOCK_EX | LOCK_NB` polling, Task cancellation and a typed retryable
+  `4822c7d8`, PR #5) and mirrored in LiveContainer's `V3UnifiedShell.swift` lock
+  copy: opt-in `WaitPolicy` with a monotonic deadline, `LOCK_EX | LOCK_NB`
+  polling, Task cancellation and a typed retryable
   `appGroupLockUnavailable`/ETIMEDOUT. Timeout throws before the critical
   section, so it can never run unlocked or take over a live lock; `LOCK_UN` is
   deferred only after acquisition. The journal and secret-handoff paths opt in;
@@ -161,23 +162,25 @@ published as PR #6).
   - UI-1: Refresh All renders one row per target from the bounded
     `target_presentation` (name, bundle ID, verified/installed/unconfirmed/
     failed/skipped, reason, observed and previous expiration) plus aggregate
-    counts. A partial batch is orange and never reads as fully verified, and
-    missing per-target data can never look verified.
+    counts. A partial batch is orange and never reads as fully verified, a
+    skipped app prevents a fully verified aggregate, each row's symbol and
+    colour follow its outcome, and missing per-target data can never look
+    verified.
   - UI-2: the 600 s monitor window sets a non-terminal `monitorExpired` state
     with Check Again / Stop Waiting instead of a false failure; Cancel Refresh
-    cancels the in-flight work Task (the same path as the BGTask expiration
-    handler) and states that a dispatched change stays unconfirmed until
-    reconciled; recovery/retry actions are no longer suppressed for non-verified
-    outcomes; history records the renewal outcome; the Error ID survives
-    message bounding.
+    cancels the in-flight work task for both manual and BGTask runs, matched by
+    exact run or request identity, and states that a dispatched change stays
+    unconfirmed until reconciled; recovery/retry actions are no longer
+    suppressed for non-verified outcomes; history records the renewal outcome;
+    the Error ID survives message bounding.
   - UI-3: target presentation (including expiration) is merged into copied
-    details, Refresh Manager copies the real run-record detail, completed-run
-    copies include counts and rows, the recovery action is included, and a
+    details, Refresh Manager copies the real run-record detail with its run ID
+    and recovery action, completed-run copies include counts and rows, and a
     preview/copy/export sheet was added.
   - UI-4: the Refresh All title wraps at large Dynamic Type, progress and
     history rows have accessibility treatment, the background notification is
     install-level, and Refresh Manager acknowledges a manual request
-    immediately.
+    immediately (cleared on a history or health change).
 - **Verification:** every modified Swift file passes `swiftc -parse`
   (Swift 6.0.3 on Linux); the refresh-all harness gained executable cases for
   full success, partial success, unconfirmed, skipped and missing data plus the

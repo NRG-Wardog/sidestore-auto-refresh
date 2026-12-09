@@ -7,10 +7,10 @@ with evidence that corresponds to the exact candidate source tree.
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **PARTIAL** | #88 is integrated with packaged-binary evidence; #84–#86 have source-level closure but no device closure; independent source reviews are recorded in the delivery report. |
-| CI_VERIFIED | **MET** | `6d2be16`: documentation, custom-integration, bounded-contracts (`48185026950`) and the macOS native build (`48185026974`) all pass. |
-| NATIVE_BUILD_VERIFIED | **MET** | `48185026974` built and packaged the pinned graph at the final head; the IPA passed local closure inspection. |
-| ARTIFACT_AVAILABLE | **YES** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,107,656 bytes, `sha256 e8da6098…eb5ecb`, provenance `source_graph` equals the candidate pins. Run artifact, not a public release. |
+| ENGINEERING_READY | **PARTIAL** | The four fixes plus the UI, feedback, diagnostics, host-identity and bounded-lock work are integrated; native requalification of the final pins and device closure are outstanding. |
+| CI_VERIFIED | **IN FLIGHT (baseline MET)** | The preserved baseline `d99141b` is fully green. Runs for the final pins are requalifying; no earlier run is reused for a later commit. |
+| NATIVE_BUILD_VERIFIED | **BASELINE MET, requalification pending** | Run `48196388464` succeeded for the baseline and produced the preserved IPA. The final pins must produce their own run. |
+| ARTIFACT_AVAILABLE | **BASELINE YES, final pending** | The baseline experimental IPA is preserved; a new IPA is claimed only after a successful final native run. |
 | DEVICE_VALIDATION_PENDING | **YES** | No iOS device is available. |
 | DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed. |
 | RELEASE_READY | **NOT MET** | Depends on the gates above and owner approval. |

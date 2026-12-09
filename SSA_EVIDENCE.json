@@ -3,7 +3,7 @@
   "generated": "2026-12-09",
   "repository": "NRG-Wardog/sidestore-auto-refresh",
   "branch": "fix/ssa-84-85-86",
-  "source_commit": "6d2be16",
+  "source_commit": "14b857d",
   "component_fix": {
     "repository": "NRG-Wardog/LiveContainer",
     "branch": "fix/ssa-88-clone-framework-closure",
@@ -304,8 +304,8 @@
       "command": "git -C <component worktree> rev-parse HEAD; candidate-graph rebind",
       "source_identity": "final integration round",
       "result": {
-        "LiveContainer": {"pin": "8b1ba6c9794d90b8cbcfb62e080411a50b1da074", "tree": "b3bba248e87b43b295159dcda0fda750f1598b2d", "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"},
-        "SideStore": {"pin": "c0be3a8a9a5e39554ef927a7dd0f531cd39fd55a", "tree": "4f5e80e7d9a041141085dfbd12bb6bc693bf25b1", "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"}
+        "LiveContainer": {"pin": "0f455655d30f106c430506e61d99c08676248b57", "tree": "5705ea69aa04a866ab23cbd4e4c31ab16c2bcacd", "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"},
+        "SideStore": {"pin": "95c72fcf4c4a80e02af0953f5ed03152abbed019", "tree": "1be6d849991f8a1c43653ec1af2ad1c563f2fcc5", "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"}
       },
       "interpretation": "Pin-bound records (presentation coverage, patch surface, multitask source, owner-fixes delta, integrity manifest) were rebound to the same exact commits."
     },
@@ -352,7 +352,7 @@
         "errors": 115,
         "skipped": 177
       },
-      "interpretation": "Comparing failing test IDs with the previous exact-pin run: exactly one new failure (a Refresh Manager source assertion caused by this round's button change), corrected and its suite now passes 20/20; two previously failing IDs now pass. The remaining IDs are the documented Windows host/toolchain limitations.",
+      "interpretation": "Run at the preceding pin set (before the acceptance-review corrections). Comparing failing test IDs: exactly one new failure (a Refresh Manager source assertion caused by the button change) was corrected and its suite now passes 20/20; two previously failing IDs now pass. The independent acceptance review then found further presentation and binding issues that were corrected; the macOS CI at the final pins is the authority.",
       "log": ".audit/final2-tests.txt (local only, gitignored)"
     },
     {

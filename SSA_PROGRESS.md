@@ -1,9 +1,9 @@
 # SSA Progress
 
-Source commit: `fix/ssa-84-85-86` @ `d99141b` plus the M9 working tree changes.
+Source commit: `fix/ssa-84-85-86` @ `14b857d` plus the M9 working tree changes.
 Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
-@ `8b1ba6c9` (PR #7) and NRG-Wardog/SideStore `fix/ssa-ui-host-lock-integration`
-@ `c0be3a8a` (PR #5), stacked on the earlier fix branches.
+@ `0f455655` (PR #7) and NRG-Wardog/SideStore `fix/ssa-ui-host-lock-integration`
+@ `95c72fcf` (PR #5), stacked on the earlier fix branches.
 
 ## M1 - Reconnaissance
 - Fast-forwarded the branch 15 commits; working tree clean.
@@ -120,10 +120,21 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   leading-component host extension identity, bounded/cancellable process lock
   with a typed retryable timeout, pre-refresh expiration capture and
   install-level notification wording.
-- Candidate graph advanced to `LiveContainer 8b1ba6c9` (tree
-  `b3bba248…`) and `SideStore c0be3a8a` (tree `4f5e80e7…`); presentation
+- Candidate graph advanced to `LiveContainer 0f455655` (tree
+  `5705ea69…`) and `SideStore 95c72fcf` (tree `1be6d849…`); presentation
   coverage, patch surface, multitask source, owner-fixes delta and the integrity
   manifest were rebound to the same commits.
+- Independent acceptance review of `6a6fd5e` found: the cancel was inert for
+  manual runs, LiveContainer's own lock copy was still unbounded, a skipped app
+  still allowed a "fully verified" aggregate, non-verified rows rendered a green
+  check, failed targets lost their app identity, and
+  `ci/qualification/native/refresh-observation-setup-extension.json` held stale
+  source hashes. All were corrected: cancel tracks the manual work task by exact
+  run/request identity, the LiveContainer lock is bounded at its four handoff
+  sites, aggregates require zero skipped, row symbols/colours match the outcome,
+  failure rows carry the installed name, and the extension record was rebound to
+  the final pins (the `test_owner_fixes_projection` and
+  `test_preservation_localization_projection` modules now pass, 9/9).
 - Verification: 13 modified Swift files pass `swiftc -parse` (Swift 6.0.3); the
   bounded-lock contract passes on Windows with two native skips; provisioning
   identity and clone closure pass (24 tests); the full local suite ran 1431
