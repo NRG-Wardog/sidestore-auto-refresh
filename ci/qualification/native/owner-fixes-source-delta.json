@@ -1,267 +1,283 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "73c648aecc00edde9af7cea71e93c0dc8bc543f8",
-      "after_commit": "8b1ba6c9794d90b8cbcfb62e080411a50b1da074",
-      "after_sha256": "683981cd13f1563806ba1ca52868da7aae8d788dac6cb9edd787a51172fec708",
+      "after_blob": "e089f210e19acb9cd1a4fd2f2fbeb3373f87eba9",
+      "after_commit": "0f455655d30f106c430506e61d99c08676248b57",
+      "after_sha256": "7ed4fbd3c0bb3936f5dc2b6c410170e070a83d3a82dc586eda3b88819e5407a7",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
       "edits": [
         {
-          "after": "        }\n        // USER_INITIATED_CANCEL: cancels the in-flight refresh work. It never\n        // releases mutation ownership; a dispatched change stays uncertain\n        // until it is reconciled against device state.\n        NotificationCenter.default.addObserver(forName: Notification.Name(\"LiveContainerAutoRefreshCancel\"), object: nil, queue: .main) { notification in\n            let runID = notification.userInfo?[\"runID\"] as? String ?? \"\"\n            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID) }\n",
+          "after": "        }\n        // USER_INITIATED_CANCEL: cancels the in-flight refresh work. It never\n        // releases mutation ownership; a dispatched change stays uncertain\n        // until it is reconciled against device state.\n        NotificationCenter.default.addObserver(forName: Notification.Name(\"LiveContainerAutoRefreshCancel\"), object: nil, queue: .main) { notification in\n            let runID = notification.userInfo?[\"runID\"] as? String ?? \"\"\n            let requestID = notification.userInfo?[\"requestID\"] as? String ?? \"\"\n            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID, requestID: requestID) }\n",
           "after_lines": [
             38,
-            45
+            46
           ],
           "before": ""
         },
         {
           "after": "enum LiveContainerVPNOnDemandReadinessPolicy {\n    static func shouldDeferToOwnedProbe(isBackground: Bool, tunnelPresent: Bool,\n                                       foregroundActivationAllowed: Bool) -> Bool {\n        isBackground && !tunnelPresent && !foregroundActivationAllowed\n    }\n}\n\n",
           "after_lines": [
-            376,
-            383
+            377,
+            384
           ],
           "before": ""
         },
         {
           "after": "    enum Disposition {\n        case tunnelInterfaceObserved(activationAttempted: Bool)\n        case deferredToOwnedProbe\n\n        var activationAttempted: Bool {\n            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }\n            return false\n        }\n\n        var ledgerStatus: String {\n            switch self {\n            case .tunnelInterfaceObserved: return \"passed\"\n            case .deferredToOwnedProbe: return \"deferred_to_owned_probe\"\n            }\n        }\n    }\n\n    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {\n",
           "after_lines": [
-            616,
-            635
+            617,
+            636
           ],
           "before": "    static func check(allowForegroundActivation: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {\n"
         },
         {
           "after": "        guard ownsRun() else { throw CancellationError() }\n",
           "after_lines": [
-            641,
-            642
+            642,
+            643
           ],
           "before": ""
         },
         {
           "after": "        var tunnelPresent = hasTunnelInterface()\n        if !tunnelPresent, allowForegroundActivation {\n",
           "after_lines": [
-            644,
-            646
+            645,
+            647
           ],
           "before": "        if !hasTunnelInterface(), allowForegroundActivation {\n"
         },
         {
           "after": "            tunnelPresent = hasTunnelInterface()\n",
           "after_lines": [
-            650,
-            651
+            651,
+            652
           ],
           "before": ""
         },
         {
           "after": "        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(\n            isBackground: scheduledBackground,\n            tunnelPresent: tunnelPresent,\n            foregroundActivationAllowed: allowForegroundActivation) {\n            guard ownsRun() else { throw CancellationError() }\n            print(\"[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\\(runID)\")\n            return .deferredToOwnedProbe\n        }\n        guard tunnelPresent else {\n",
           "after_lines": [
-            652,
-            661
+            653,
+            662
           ],
           "before": "        guard hasTunnelInterface() else {\n            if !allowForegroundActivation { print(\"[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND\") }\n"
         },
         {
           "after": "        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)\n",
           "after_lines": [
-            666,
-            667
+            667,
+            668
           ],
           "before": "        return activationAttempted\n"
         },
         {
           "after": "        // Keep a trailing stable Error ID when bounding the detail: it is the\n        // correlation the history row and support report need. Truncating the\n        // whole string used to cut the ID off long failures.\n        let boundedDetail: String\n        if detail.count <= 300 {\n            boundedDetail = detail\n        } else if let range = detail.range(of: \"\\nError ID: \", options: .backwards) {\n            let identifier = String(detail[range.lowerBound...].prefix(80))\n            boundedDetail = String(detail[..<range.lowerBound].prefix(max(0, 300 - identifier.count))) + identifier\n        } else {\n            boundedDetail = String(detail.prefix(300))\n        }\n",
           "after_lines": [
-            838,
-            850
+            839,
+            851
           ],
           "before": ""
         },
         {
           "after": "                     \"result\": result, \"detail\": boundedDetail]\n",
           "after_lines": [
-            851,
-            852
+            852,
+            853
           ],
           "before": "                     \"result\": result, \"detail\": String(detail.prefix(300))]\n"
         },
         {
           "after": "              UUID(uuidString: runID)?.uuidString == runID else { return nil }\n        let record = runLedger()[runID]\n        let updatedAt: Double?\n        if let record {\n            guard let updated = record[\"updated_at\"] as? NSNumber,\n                  CFGetTypeID(updated) != CFBooleanGetTypeID(), updated.doubleValue.isFinite else { return nil }\n            updatedAt = updated.doubleValue\n        } else {\n            updatedAt = nil\n        }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)\n",
           "after_lines": [
-            883,
-            894
+            884,
+            895
           ],
           "before": "              let record = runLedger()[runID], let updated = record[\"updated_at\"] as? NSNumber,\n              CFGetTypeID(updated) != CFBooleanGetTypeID() else { return nil }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)\n"
         },
         {
           "after": "    static func uncertaintyAdmission() -> V3RefreshUncertaintyAdmissionPolicy.Decision {\n        let marker = defaults.string(forKey: uncertainMutationKey)\n        let ticket = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(marker) ? uncertaintyTicket() : nil\n        return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)\n    }\n",
           "after_lines": [
-            896,
-            901
+            897,
+            902
           ],
           "before": ""
         },
         {
           "after": "        // A crashed direct caller can leave an expired claim behind. Waiting\n        // for beginRun to reap it deadlocks recovery: the uncertainty lock is\n        // checked before beginRun. Use the same live-owner test as admission.\n        let directClaim = defaults.dictionary(forKey: directRunClaimKey)\n        let liveDirectClaim = V3DirectRefreshRunClaimPolicy.isActive(\n            runID: directClaim?[\"run_id\"] as? String, deadline: directClaim?[\"deadline\"] as? Date)\n        return V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n",
           "after_lines": [
-            902,
-            909
+            903,
+            910
           ],
           "before": "        V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n"
         },
         {
           "after": "            directClaimPresent: liveDirectClaim)\n",
           "after_lines": [
-            912,
-            913
+            913,
+            914
           ],
           "before": "            directClaimPresent: defaults.dictionary(forKey: directRunClaimKey) != nil)\n"
         },
         {
           "after": "            detail: ticket.updatedAt == nil\n                ? \"The user checked device status for marked run \\(ticket.runID), but its terminal record was unavailable. This is not verified renewal; no installation was repeated.\"\n                : \"The user acknowledged marked run \\(ticket.runID) after checking device status. This is not verified renewal; no installation was repeated.\")\n",
           "after_lines": [
-            924,
-            927
+            925,
+            928
           ],
           "before": "            detail: \"The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.\")\n"
         },
         {
           "after": "        summary[\"target_presentation\"] = V3RefreshTargetPresentation.rows(manifest, runID: runID)\n",
           "after_lines": [
-            961,
-            962
+            962,
+            963
           ],
           "before": ""
         },
         {
           "after": "            let uncertainID = defaults.string(forKey: uncertainMutationKey)\n",
           "after_lines": [
-            982,
-            983
+            983,
+            984
           ],
           "before": ""
         },
         {
           "after": "                guard !V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(\n                    runID: key, activeRunID: activeID, uncertainMutationRunID: uncertainID) else { return nil }\n",
           "after_lines": [
-            984,
-            986
+            985,
+            987
           ],
           "before": "                guard key != activeID else { return nil }\n"
         },
         {
           "after": "        if native.domain == \"LiveContainerRefresh.Network\", (1...4).contains(native.code) {\n",
           "after_lines": [
-            1219,
-            1220
+            1220,
+            1221
           ],
           "before": "        if native.domain == \"LiveContainerRefresh.Network\" {\n"
         },
         {
           "after": "        if V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(\n            defaults.string(forKey: uncertainMutationKey)) {\n            let detail = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage\n            let uncertainRunID = defaults.string(forKey: uncertainMutationKey)\n            record(source: source, result: \"blocked_unconfirmed_run\", detail: detail)\n            if manual {\n                notify(title: \"Refresh paused\", body: detail, kind: \"uncertainty_blocked\",\n                       runID: uncertainRunID, requestID: manualRequestID, origin: manualOrigin)\n            }\n            print(\"[LIVE_CONTAINER_REFRESH] RUN_BLOCKED reason=uncertain_mutation source=\\(source)\")\n            finish(false)\n            return\n        }\n",
           "after_lines": [
-            1568,
-            1581
+            1569,
+            1582
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            1596,
-            1596
+            1597,
+            1597
           ],
           "before": "        if manual, defaults.string(forKey: uncertainMutationKey) != nil {\n            var blocked = runLedger()[runID.uuidString] ?? [:]\n            blocked[\"uncertainty_blocked\"] = true\n            saveRunRecord(blocked, runID: runID.uuidString)\n            _ = markFailed(runID: runID.uuidString, source: source, health: \"REFRESH_UNCONFIRMED\",\n                failure: CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                    code: .missingResult, id: runID.uuidString, retryable: false),\n                message: V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)\n            finish(false)\n            return\n        }\n"
         },
         {
           "after": "            let preflight = try await LiveContainerNetworkPreflight.check(\n",
           "after_lines": [
-            1602,
-            1603
+            1603,
+            1604
           ],
           "before": "            let activationAttempted = try await LiveContainerNetworkPreflight.check(\n"
         },
         {
           "after": "                scheduledBackground: source == \"bgprocessing\" && task is BGProcessingTask,\n",
           "after_lines": [
-            1604,
-            1605
+            1605,
+            1606
           ],
           "before": ""
         },
         {
           "after": "            recordNetworkPreflight(preflight.ledgerStatus, runID: runID.uuidString)\n            let preflightMarker = preflight.ledgerStatus == \"deferred_to_owned_probe\"\n                ? \"NETWORK_PREFLIGHT_DEFERRED\" : \"NETWORK_PREFLIGHT_PASS\"\n            print(\"[LIVE_CONTAINER_REFRESH] \\(preflightMarker) run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n",
           "after_lines": [
-            1608,
-            1612
+            1609,
+            1613
           ],
           "before": "            recordNetworkPreflight(\"passed\", runID: runID.uuidString)\n            print(\"[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_PASS run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n"
         },
         {
           "after": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,\n",
           "after_lines": [
-            1613,
-            1614
+            1614,
+            1615
           ],
           "before": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,\n"
         },
         {
           "after": "            // Capture ownership before claiming completion; a cancelled or replaced\n            // preflight cannot grant permission to schedule another run.\n            let ownsFailedPreflight = !Task.isCancelled && ownsNetworkPreflight(\n                runID: runID, requestID: correlatedRequestID, source: source,\n                gateFinished: gate.isFinished)\n",
           "after_lines": [
-            1662,
-            1667
+            1663,
+            1668
           ],
           "before": ""
         },
         {
           "after": "            let preflightPending = runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\"\n            if preflightPending {\n",
           "after_lines": [
-            1668,
-            1670
+            1669,
+            1671
           ],
           "before": "            if runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\" {\n"
         },
         {
           "after": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n            // Normalize known preflight errors before deciding whether replay is safe.\n            // A matching NSError after preflight is not evidence of no mutation.\n            let knownPreflightFailure = ownsFailedPreflight && preflightPending && nsError.domain == \"LiveContainerRefresh.Network\" && (1...4).contains(nsError.code)\n            let structured: CombinedFailure? = (error is CombinedFailure || knownPreflightFailure) ? failure : nil\n",
           "after_lines": [
-            1675,
-            1680
+            1676,
+            1681
           ],
           "before": "            let structured = error as? CombinedFailure\n"
         },
         {
           "after": "",
           "after_lines": [
-            1694,
-            1694
+            1695,
+            1695
           ],
           "before": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n"
         },
         {
-          "after": "    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel\n    // request cancels the same task the BGTask expiration handler cancels.\n    private static var activeRefreshWork: Task<Void, Never>?\n\n    static func requestCancellation(runID: String) {\n        guard let work = activeRefreshWork, !work.isCancelled else { return }\n        let active = defaults.string(forKey: activeRunKey) ?? \"\"\n        // A stale UI attempt must not cancel a different run.\n        guard runID.isEmpty || active.isEmpty || active == runID else {\n            print(\"[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\\(runID) active=\\(active)\")\n            return\n        }\n        print(\"[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\\(runID.isEmpty ? \"unknown\" : runID)\")\n        work.cancel()\n    }\n\n",
+          "after": "    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel\n    // request cancels the same task the BGTask expiration handler cancels.\n    private static var activeRefreshWork: Task<Void, Never>?\n    private static var activeRefreshRequestID: String?\n\n    private static func trackRefreshWork(_ work: Task<Void, Never>, requestID: String? = nil) {\n        activeRefreshWork = work\n        activeRefreshRequestID = requestID\n    }\n\n    static func requestCancellation(runID: String, requestID: String) {\n        guard let work = activeRefreshWork, !work.isCancelled else { return }\n        let activeRun = defaults.string(forKey: activeRunKey) ?? \"\"\n        // A stale UI attempt must not cancel a different run. Identity is the\n        // exact run, or the exact request before the run ID exists.\n        let matchesRun = !runID.isEmpty && runID == activeRun\n        let matchesRequest = !requestID.isEmpty && requestID == activeRefreshRequestID\n        guard matchesRun || matchesRequest else {\n            print(\"[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\\(runID) request_id=\\(requestID) active=\\(activeRun)\")\n            return\n        }\n        print(\"[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\\(runID.isEmpty ? \"unknown\" : runID)\")\n        work.cancel()\n    }\n\n",
           "after_lines": [
-            1705,
-            1721
+            1706,
+            1731
           ],
           "before": ""
         },
         {
-          "after": "        activeRefreshWork = work\n",
+          "after": "        trackRefreshWork(work)\n",
           "after_lines": [
-            1724,
-            1725
+            1734,
+            1735
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let work = Task { @MainActor in\n",
+          "after_lines": [
+            1862,
+            1863
+          ],
+          "before": "        Task { @MainActor in\n"
+        },
+        {
+          "after": "        trackRefreshWork(work, requestID: requestID)\n",
+          "after_lines": [
+            1869,
+            1870
           ],
           "before": ""
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "7beddb9b4f8d2612e703183f1382917cb8507f19",
-      "after_commit": "8b1ba6c9794d90b8cbcfb62e080411a50b1da074",
-      "after_sha256": "599a68e421cb4155a838b10cae2cc6efc31121d2781a147fd047fe395d456af0",
+      "after_blob": "7c6f2047380f9b49918be398d517c6da010bdc77",
+      "after_commit": "0f455655d30f106c430506e61d99c08676248b57",
+      "after_sha256": "3b80209b02998eeac42de3c9dbb2c88f864e7e1838c11884f406f486166f0f24",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -323,115 +339,115 @@
           "before": "            lines.append(\"target_\\(index + 1): scope=\\(scope) operation_status=\\(operation) selection_guard=\\(token) failure_kind=\\(kind) mutation_dispatched=\\(dispatched) install_acknowledged=\\(acknowledged) profile_store=\\(store) renewal=\\(renewal) certificate=\\(certificate)\" + conflictSuffix + signerSuffix + originSuffix)\n"
         },
         {
-          "after": "    }\n}\n\n// UI_ONLY: bounded, sanitized per-target presentation data carried next to the\n// terminal evidence. It never decides success; admission still uses the\n// verified manifest and summary. Dates are canonical UTC strings so copied\n// diagnostics are stable across time zones.\npublic enum V3RefreshTargetPresentation {\n    public static let maximumTargets = 32\n    private static let rowKeys: Set<String> = [\"target\", \"bundleID\", \"name\", \"operation\",\n                                               \"expiration\", \"refreshed\", \"previousExpiration\"]\n    public static func iso8601(_ date: Date) -> String {\n        let formatter = ISO8601DateFormatter()\n        formatter.formatOptions = [.withInternetDateTime]\n        formatter.timeZone = TimeZone(secondsFromGMT: 0)\n        return formatter.string(from: date)\n    }\n    public static func rows(_ manifest: [String: Any], runID: String) -> [[String: Any]] {\n        guard CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),\n              let expected = manifest[\"expected_ids\"] as? [String],\n              let entries = manifest[\"results\"] as? [[String: Any]] else { return [] }\n        return expected.prefix(maximumTargets).enumerated().compactMap { index, identifier in\n            guard let entry = entries.first(where: { $0[\"bundle_id\"] as? String == identifier }),\n                  let success = entry[\"success\"] as? NSNumber,\n                  CFGetTypeID(success) == CFBooleanGetTypeID() else { return nil }\n            var row: [String: Any] = [\"target\": index + 1, \"bundleID\": identifier,\n                                      \"operation\": success.boolValue ? \"completed\" : \"failed\"]\n            if let name = entry[\"name\"] as? String {\n                let scalars = name.unicodeScalars.filter { $0.isASCII && !CharacterSet.controlCharacters.contains($0) }\n                let safeName = String(scalars.prefix(80).map { Character($0) })\n                if !safeName.isEmpty { row[\"name\"] = safeName }\n            }\n            for (source, target) in [(\"expiration_date\", \"expiration\"),\n                                     (\"refreshed_date\", \"refreshed\"),\n                                     (\"previous_expiration_date\", \"previousExpiration\")] {\n                if let date = entry[source] as? Date { row[target] = iso8601(date) }\n            }\n            return row\n        }\n    }\n    public static func byTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard Set(row.keys).isSubset(of: rowKeys),\n                  let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...maximumTargets).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n",
+          "after": "    }\n}\n\n// UI_ONLY: bounded, sanitized per-target presentation data carried next to the\n// terminal evidence. It never decides success; admission still uses the\n// verified manifest and summary. Dates are canonical UTC strings so copied\n// diagnostics are stable across time zones.\npublic enum V3RefreshTargetPresentation {\n    public static let maximumTargets = 32\n    private static let rowKeys: Set<String> = [\"target\", \"bundleID\", \"name\", \"operation\",\n                                               \"expiration\", \"refreshed\", \"previousExpiration\"]\n    public static func iso8601(_ date: Date) -> String {\n        let formatter = ISO8601DateFormatter()\n        formatter.formatOptions = [.withInternetDateTime]\n        formatter.timeZone = TimeZone(secondsFromGMT: 0)\n        return formatter.string(from: date)\n    }\n    public static func rows(_ manifest: [String: Any], runID: String) -> [[String: Any]] {\n        guard CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),\n              let expected = manifest[\"expected_ids\"] as? [String],\n              let entries = manifest[\"results\"] as? [[String: Any]] else { return [] }\n        return expected.prefix(maximumTargets).enumerated().compactMap { index, identifier in\n            guard let entry = entries.first(where: { $0[\"bundle_id\"] as? String == identifier }),\n                  let success = entry[\"success\"] as? NSNumber,\n                  CFGetTypeID(success) == CFBooleanGetTypeID() else { return nil }\n            var row: [String: Any] = [\"target\": index + 1, \"bundleID\": identifier,\n                                      \"operation\": success.boolValue ? \"completed\" : \"failed\"]\n            if let name = entry[\"name\"] as? String {\n                let scalars = name.unicodeScalars.filter { $0.isASCII && !CharacterSet.controlCharacters.contains($0) }\n                let safeName = String(scalars.prefix(80).map { Character($0) })\n                if !safeName.isEmpty { row[\"name\"] = safeName }\n            }\n            for (source, target) in [(\"expiration_date\", \"expiration\"),\n                                     (\"refreshed_date\", \"refreshed\"),\n                                     (\"previous_expiration_date\", \"previousExpiration\")] {\n                if let date = entry[source] as? Date { row[target] = iso8601(date) }\n            }\n            return row\n        }\n    }\n    public static func byTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard Set(row.keys).isSubset(of: rowKeys),\n                  let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...maximumTargets).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n",
           "after_lines": [
             548,
-            606
+            607
           ],
           "before": ""
         },
         {
           "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n            if let name = entry[\"name\"] as? String {\n                // Presentation only: printable ASCII, bounded, never an identity.\n                let scalars = name.unicodeScalars.filter { $0.isASCII && !CharacterSet.controlCharacters.contains($0) }\n                let safeName = String(scalars.prefix(80).map { Character($0) })\n                if !safeName.isEmpty { item[\"name\"] = safeName }\n            }\n",
           "after_lines": [
-            710,
-            717
+            711,
+            718
           ],
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            3051,
-            3053
+            3052,
+            3054
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            3054,
-            3054
+            3055,
+            3055
           ],
           "before": "        var trimmed = fields != raw\n"
         },
         {
           "after": "    static func title(phase: V3RefreshAllPhase, activeRunID: String, monitorExpired: Bool = false) -> String {\n        // A presentation monitor ending is not an operation failure.\n        if monitorExpired && ![\"completed\", \"failed\"].contains(phase.rawValue) { return \"Still Running...\" }\n",
           "after_lines": [
-            8767,
-            8770
+            8768,
+            8771
           ],
           "before": "    static func title(phase: V3RefreshAllPhase, activeRunID: String) -> String {\n"
         },
         {
-          "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0\n",
+          "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        // A skipped app was never attempted, so it can never be fully verified.\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0\n",
           "after_lines": [
-            8781,
-            8817
+            8782,
+            8819
           ],
           "before": ""
         },
         {
           "after": "    private(set) var targets: [V3RefreshAllTargetRow] = []\n    private(set) var counts: V3RefreshAllOutcomeCounts?\n    // The presentation monitor's 600 s window ending is not an operation\n    // failure and does not release the run's ownership.\n    private(set) var monitorExpired = false\n",
           "after_lines": [
-            8919,
-            8924
+            8921,
+            8926
           ],
           "before": ""
         },
         {
           "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
           "after_lines": [
-            8932,
-            8935
+            8934,
+            8937
           ],
           "before": ""
         },
         {
           "after": "            loadTargets(record)\n",
           "after_lines": [
-            8955,
-            8956
+            8957,
+            8958
           ],
           "before": ""
         },
         {
           "after": "            loadTargets(record)\n",
           "after_lines": [
-            8976,
-            8977
+            8978,
+            8979
           ],
           "before": ""
         },
         {
           "after": "        // Keep the phase: the run may still be active and is still owned by the\n        // scheduler. Only the local presentation window ended.\n        monitorExpired = true\n    }\n\n    mutating func resumeMonitoring() {\n        guard !isTerminal else { return }\n        monitorExpired = false\n",
           "after_lines": [
-            9008,
-            9016
+            9010,
+            9018
           ],
           "before": "        phase = .failed\n        terminalMessage = \"Refresh did not reach a verified terminal result.\"\n"
         },
         {
           "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
           "after_lines": [
-            9029,
-            9032
+            9031,
+            9034
           ],
           "before": ""
         },
         {
-          "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
+          "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
           "after_lines": [
-            9043,
-            9138
+            9045,
+            9141
           ],
           "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "57b7837b4660f9ecbed0106bf8394830ab57af94",
-      "after_commit": "c0be3a8a9a5e39554ef927a7dd0f531cd39fd55a",
-      "after_sha256": "da1d735355b04637eb40dbc4a11a7c4415eca4a2ab396f3b521d9d5817627505",
+      "after_blob": "8dc1f590115f218796be2009e6ede84c9a25a233",
+      "after_commit": "95c72fcf4c4a80e02af0953f5ed03152abbed019",
+      "after_sha256": "260381cd2fd68b574c2cb11db42087153df31df1e85fd6b19eaa1a6a6a2792fc",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -445,210 +461,210 @@
           "before": "    static func title(phase: V3RefreshAllPhase, activeRunID: String) -> String {\n"
         },
         {
-          "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0\n",
+          "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        // A skipped app was never attempted, so it can never be fully verified.\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0\n",
           "after_lines": [
             3432,
-            3468
+            3469
           ],
           "before": ""
         },
         {
           "after": "              integer(summary[\"evidence_version\"]) == 1,\n              let outcomeRaw = summary[\"renewal_outcome\"] as? String,\n              V3RefreshRenewalOutcome(rawValue: outcomeRaw)?.isVerified == true,\n              integer(summary[\"renewed_count\"]) == expectedCount,\n              integer(summary[\"acknowledged_count\"]) == expectedCount,\n",
           "after_lines": [
-            3493,
-            3498
+            3494,
+            3499
           ],
           "before": ""
         },
         {
           "after": "        return V3RefreshEvidencePolicy.outcome(manifest, runID: runID).isVerified\n",
           "after_lines": [
-            3540,
-            3541
+            3541,
+            3542
           ],
           "before": "        return results.allSatisfy { $0[\"success\"] as? Bool == true }\n"
         },
         {
           "after": "    private(set) var targets: [V3RefreshAllTargetRow] = []\n    private(set) var counts: V3RefreshAllOutcomeCounts?\n    // The presentation monitor's 600 s window ending is not an operation\n    // failure and does not release the run's ownership.\n    private(set) var monitorExpired = false\n",
           "after_lines": [
-            3570,
-            3575
+            3571,
+            3576
           ],
           "before": ""
         },
         {
           "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
           "after_lines": [
-            3583,
-            3586
+            3584,
+            3587
           ],
           "before": ""
         },
         {
           "after": "            loadTargets(record)\n",
           "after_lines": [
-            3606,
-            3607
+            3607,
+            3608
           ],
           "before": ""
         },
         {
           "after": "                ? (V3RefreshEvidencePolicy.recordedOutcome(record, runID: runID)?.message ?? V3RefreshRenewalOutcome.renewed.message)\n                : \"Profile renewal was verified for the attempted targets; \\(skippedCount) running app(s) were skipped. Future launch and certificate trust are not guaranteed.\"\n",
           "after_lines": [
-            3624,
-            3626
+            3625,
+            3627
           ],
           "before": "                ? \"Refresh completed. All requested app results were verified.\"\n                : \"Refresh completed. Results for this run were verified; \\(skippedCount) running app(s) were skipped.\"\n"
         },
         {
           "after": "            loadTargets(record)\n",
           "after_lines": [
-            3627,
-            3628
+            3628,
+            3629
           ],
           "before": ""
         },
         {
           "after": "            if let blocked = record[\"uncertainty_blocked\"] as? NSNumber,\n               CFGetTypeID(blocked) == CFBooleanGetTypeID(), blocked.boolValue {\n                terminalMessage = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage\n                return true\n            }\n            if let outcome = V3RefreshEvidencePolicy.presentationOutcome(record, runID: runID), !outcome.isVerified {\n                terminalMessage = outcome.message\n                return true\n            }\n",
           "after_lines": [
-            3629,
-            3638
+            3630,
+            3639
           ],
           "before": ""
         },
         {
           "after": "        // Keep the phase: the run may still be active and is still owned by the\n        // scheduler. Only the local presentation window ended.\n        monitorExpired = true\n    }\n\n    mutating func resumeMonitoring() {\n        guard !isTerminal else { return }\n        monitorExpired = false\n",
           "after_lines": [
-            3659,
-            3667
+            3660,
+            3668
           ],
           "before": "        phase = .failed\n        terminalMessage = \"Refresh did not reach a verified terminal result.\"\n"
         },
         {
           "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
           "after_lines": [
-            3680,
-            3683
+            3681,
+            3684
           ],
           "before": ""
         },
         {
-          "after": "    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n    }\n\n",
+          "after": "    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n    }\n\n",
           "after_lines": [
-            3696,
-            3791
+            3697,
+            3793
           ],
           "before": ""
         },
         {
           "after": "        return V3RefreshEvidencePolicy.outcome(manifest, runID: runID).isVerified\n",
           "after_lines": [
-            3794,
-            3795
+            3796,
+            3797
           ],
           "before": "        return results.allSatisfy { $0[\"success\"] as? Bool == true }\n"
         },
         {
           "after": "    /// A bounded acquisition policy. A holder that is suspended rather than\n    /// terminated keeps its flock, so an unbounded wait can stall a caller\n    /// forever. Polling with LOCK_NB either takes the lock atomically or reports\n    /// that it is held; it never takes over a live lock.\n    struct WaitPolicy {\n        let timeout: TimeInterval\n        let pollInterval: TimeInterval\n\n        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {\n            self.timeout = min(max(0, timeout), 3600)\n            self.pollInterval = min(max(0.001, pollInterval), 1)\n        }\n\n        /// Normal critical sections are short Keychain or plist work. Five\n        /// seconds bounds a suspended holder while tolerating a slow live one.\n        static let bounded = WaitPolicy(timeout: 5)\n    }\n\n",
           "after_lines": [
-            7322,
-            7340
+            7324,
+            7342
           ],
           "before": ""
         },
         {
           "after": "                            wait: WaitPolicy? = nil,\n",
           "after_lines": [
-            7342,
-            7343
+            7344,
+            7345
           ],
           "before": ""
         },
         {
           "after": "        if let wait {\n            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)\n        } else {\n            // Callers that cannot turn a failed acquisition into a safe outcome\n            // keep the historical indefinite wait. LCSharedKeychainFileLock in\n            // Keychain.swift is one: its read/write wrappers collapse a lock\n            // error into a missing value or a logged no-op that callers may\n            // treat as a completed transaction.\n            guard flock(descriptor, LOCK_EX) == 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                           osStatus: Int32(errno))\n            }\n",
           "after_lines": [
-            7403,
-            7416
+            7405,
+            7418
           ],
           "before": "        guard flock(descriptor, LOCK_EX) == 0 else {\n            onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                       osStatus: Int32(errno))\n"
         },
         {
           "after": "    }\n\n    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,\n                                onFailure: ((String, String, Int) -> Void)?,\n                                diagnostics: V3SecretHandoffDiagnostics?) throws {\n        // systemUptime is monotonic, so a wall-clock change cannot extend or\n        // shorten the wait. The lock either returns from a successful LOCK_NB\n        // or reports that another open file description still owns it.\n        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout\n        while true {\n            // An available lock is taken even by an already-cancelled caller,\n            // matching the old immediate-acquisition behavior for best-effort\n            // cleanup. Cancellation only aborts waiting for a held lock.\n            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }\n            let code = errno\n            guard code == EWOULDBLOCK || code == EINTR else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(code))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(code))\n            }\n            if Task.isCancelled {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ECANCELED))\n                throw CancellationError()\n            }\n            let remaining = deadline - ProcessInfo.processInfo.systemUptime\n            guard remaining > 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ETIMEDOUT))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(ETIMEDOUT))\n            }\n            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))\n        }\n",
           "after_lines": [
-            7419,
-            7451
+            7421,
+            7453
           ],
           "before": ""
         },
         {
           "after": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup,\n            wait: .bounded) {\n",
           "after_lines": [
-            7701,
-            7703
+            7703,
+            7705
           ],
           "before": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8059,
-            8060
+            8061,
+            8062
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8066,
-            8067
+            8068,
+            8069
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8120,
-            8121
+            8122,
+            8123
           ],
           "before": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "            return try V3AppGroupProcessLock.withLock(containerRoot: root, wait: .bounded,\n",
           "after_lines": [
-            9138,
-            9139
+            9140,
+            9141
           ],
           "before": "            return try V3AppGroupProcessLock.withLock(containerRoot: root,\n"
         },
         {
           "after": "        let activeAccount = DatabaseManager.shared.activeAccount()\n        let account = activeAccount?.appleID ?? \"Not signed in\"\n",
           "after_lines": [
-            15230,
-            15232
+            15232,
+            15234
           ],
           "before": "        let account = DatabaseManager.shared.activeAccount()?.appleID ?? \"Not signed in\"\n"
         },
         {
           "after": "                \"activeAccountPresent\": activeAccount != nil,\n                \"activeTeamPresent\": team != nil,\n",
           "after_lines": [
-            15238,
-            15240
+            15240,
+            15242
           ],
           "before": ""
         },
         {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            17846,
-            17848
+            17848,
+            17850
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            17849,
-            17849
+            17851,
+            17851
           ],
           "before": "        var trimmed = fields != raw\n"
         }

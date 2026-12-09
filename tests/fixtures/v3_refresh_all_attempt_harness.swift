@@ -330,7 +330,7 @@ struct RefreshAllAttemptHarness {
             value["terminal_intent"] = "verified"
             value["health"] = "REFRESH_SUCCEEDED"
             value["manifest_run_id"] = run
-            value["manifest_summary"] = [
+            var summary: [String: Any] = [
                 "version": 2, "schema": "LiveContainerRefreshManifestSummaryV2",
                 "run_id": run, "verified": verified,
                 "expected_count": presentation.count, "result_count": presentation.count,
@@ -338,7 +338,16 @@ struct RefreshAllAttemptHarness {
                 "requested_count": presentation.count + skipped.count,
                 "target_diagnostics": rows, "target_presentation": presentation,
                 "skipped_ids": skipped,
-            ] as [String: Any]
+            ]
+            if verified {
+                // A genuinely verified summary, so the success case exercises the
+                // same terminal evidence policy as production.
+                summary["evidence_version"] = 1
+                summary["renewal_outcome"] = "renewed"
+                summary["renewed_count"] = presentation.count
+                summary["acknowledged_count"] = presentation.count
+            }
+            value["manifest_summary"] = summary as [String: Any]
             return value
         }
         func row(_ target: Int, _ operation: String = "completed", renewal: String = "extended",
