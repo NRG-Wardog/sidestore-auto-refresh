@@ -445,9 +445,9 @@
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "8dc1f590115f218796be2009e6ede84c9a25a233",
-      "after_commit": "95c72fcf4c4a80e02af0953f5ed03152abbed019",
-      "after_sha256": "260381cd2fd68b574c2cb11db42087153df31df1e85fd6b19eaa1a6a6a2792fc",
+      "after_blob": "653f432ceea536e282f4c61430b3f2463c56565b",
+      "after_commit": "bc6ecba5405765c53221e11af50f4ce42ef5e895",
+      "after_sha256": "b1b06ff0d5221c9f0c841a4ab917adc2a27a97c0e401c471d4e9344cdb5257cf",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -653,18 +653,26 @@
           "before": ""
         },
         {
+          "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n            if let name = entry[\"name\"] as? String {\n                // Presentation only: printable ASCII, bounded, never an identity.\n                let scalars = name.unicodeScalars.filter { $0.isASCII && !CharacterSet.controlCharacters.contains($0) }\n                let safeName = String(scalars.prefix(80).map { Character($0) })\n                if !safeName.isEmpty { item[\"name\"] = safeName }\n            }\n",
+          "after_lines": [
+            15513,
+            15520
+          ],
+          "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
+        },
+        {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            17848,
-            17850
+            17854,
+            17856
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            17851,
-            17851
+            17857,
+            17857
           ],
           "before": "        var trimmed = fields != raw\n"
         }

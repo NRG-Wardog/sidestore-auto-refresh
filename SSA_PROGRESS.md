@@ -3,7 +3,7 @@
 Source commit: `fix/ssa-84-85-86` @ `14b857d` plus the M9 working tree changes.
 Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 @ `0f455655` (PR #7) and NRG-Wardog/SideStore `fix/ssa-ui-host-lock-integration`
-@ `95c72fcf` (PR #5), stacked on the earlier fix branches.
+@ `bc6ecba5` (PR #5), stacked on the earlier fix branches.
 
 ## M1 - Reconnaissance
 - Fast-forwarded the branch 15 commits; working tree clean.
@@ -116,12 +116,12 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   accessible cancel, unsuppressed recovery actions, renewal-aware history,
   Error ID preservation, Refresh Manager and completed-run diagnostics,
   preview/export sheet, Dynamic Type and accessibility fixes.
-- SideStore `fix/ssa-ui-host-lock-integration` (PR #5, head `c0be3a8a`):
+- SideStore `fix/ssa-ui-host-lock-integration` (PR #5, head `bc6ecba5`):
   leading-component host extension identity, bounded/cancellable process lock
   with a typed retryable timeout, pre-refresh expiration capture and
   install-level notification wording.
 - Candidate graph advanced to `LiveContainer 0f455655` (tree
-  `5705ea69…`) and `SideStore 95c72fcf` (tree `1be6d849…`); presentation
+  `5705ea69…`) and `SideStore bc6ecba5` (tree `8a93f2fe…`); presentation
   coverage, patch surface, multitask source, owner-fixes delta and the integrity
   manifest were rebound to the same commits.
 - Independent acceptance review of `6a6fd5e` found: the cancel was inert for

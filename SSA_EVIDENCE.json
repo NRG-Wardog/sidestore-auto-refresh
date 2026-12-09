@@ -305,7 +305,7 @@
       "source_identity": "final integration round",
       "result": {
         "LiveContainer": {"pin": "0f455655d30f106c430506e61d99c08676248b57", "tree": "5705ea69aa04a866ab23cbd4e4c31ab16c2bcacd", "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"},
-        "SideStore": {"pin": "95c72fcf4c4a80e02af0953f5ed03152abbed019", "tree": "1be6d849991f8a1c43653ec1af2ad1c563f2fcc5", "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"}
+        "SideStore": {"pin": "bc6ecba5405765c53221e11af50f4ce42ef5e895", "tree": "8a93f2fe780d94f90c9ea14d275e00015c8cc327", "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"}
       },
       "interpretation": "Pin-bound records (presentation coverage, patch surface, multitask source, owner-fixes delta, integrity manifest) were rebound to the same exact commits."
     },
