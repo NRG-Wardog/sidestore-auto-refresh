@@ -9,7 +9,7 @@ if _native_root is not None:
 import copy
 from ci.qualification.native.local_wifi_fixture_projection import inputs as prior_inputs
 PATH='SideStore/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift'
-SHA='7fb8d096e7d5ccf33373dad18af20137cc2275b6c66d041361ad0c00eda5cfc3'
+SHA='f15da0a64815bd181fa80b1f1c2988cc6e4623c1a649f1aa0c107697ec0d89fc'
 KEY='reviewed_refresh_observation_vpn_dependency'
 def require(ok,why):
  if not ok:raise ValueError(why)
