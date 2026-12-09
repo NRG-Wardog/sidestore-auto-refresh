@@ -3,7 +3,7 @@
   "generated": "2026-12-09",
   "repository": "NRG-Wardog/sidestore-auto-refresh",
   "branch": "fix/ssa-84-85-86",
-  "source_commit": "14b857d",
+  "source_commit": "3a58dee",
   "component_fix": {
     "repository": "NRG-Wardog/LiveContainer",
     "branch": "fix/ssa-88-clone-framework-closure",
@@ -122,9 +122,9 @@
       "id": "EV-IPA-PACKAGED-CLOSURE",
       "kind": "source_check",
       "command": "py -3.12 -B ci/packaging/clone_dependency_closure.py --ipa LiveContainer-SideStore-issues-experimental.ipa [--emulate-removal ...]",
-      "source_identity": "native run 48185026974 artifact, sha256 e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb",
+      "source_identity": "native run 48390652151 artifact, sha256 62b5a38a012c7e035e41e502432b49e41ae2001fd138d8d11443c52104ebf7a7",
       "result": {
-        "plain": "PASS, 15 Mach-O binaries, all thin arm64, no unresolved dependency",
+        "plain": "PASS, 15 Mach-O binaries, no unresolved dependency",
         "real_clone_removals": "PASS, 9 binaries (PlugIns, Frameworks/SideStore.framework, Frameworks/SideStoreApp.framework)",
         "extra_SideStoreSupport_removal": "REJECT: @rpath/SideStoreSupport.framework/SideStoreSupport unresolved from LiveContainer and LiveContainerSwiftUI"
       },
@@ -260,26 +260,24 @@
       "kind": "external_verification",
       "command": "gh run list --repo NRG-Wardog/sidestore-auto-refresh --branch fix/ssa-84-85-86",
       "result": {
-        "documentation_6d2be16": "success (48185026920)",
-        "custom_integration_6d2be16": "success (48185026989)",
-        "bounded_contracts_6d2be16": "success (48185026950)",
-        "native_build_6d2be16": "success (48185026974)",
-        "native_build_40fdccb": "success (48141372369)",
-        "bounded_contracts_40fdccb": "failure (48141372480) - line-ending test only; root cause fixed in 3756b84"
+        "documentation_3a58dee": "success (48390652109)",
+        "custom_integration_3a58dee": "success (48390652071)",
+        "bounded_contracts_3a58dee": "success (48390652067, 24m13s)",
+        "native_build_3a58dee": "success (48390652151, 1h3m37s)"
       },
-      "interpretation": "Every required contract and native workflow passes at the final head; no earlier commit's green run is substituted."
+      "interpretation": "All four required workflows pass at the final head."
     },
     {
       "id": "EV-NATIVE-ARTIFACT",
       "kind": "external_verification",
-      "command": "gh run download 48185026974; Get-FileHash; compare SHA256SUMS and provenance",
+      "command": "gh run download 48390652151; Get-FileHash; compare SHA256SUMS and provenance",
       "result": {
-        "run": 48185026974,
-        "head": "6d2be16",
-        "artifact": "experimental-issues-ee65f2bb3a1430862f7d482c5832cb132acd6a07-48185026974-1",
+        "run": 48390652151,
+        "head": "3a58dee",
+        "artifact": "experimental-issues-dab6ed086d4cc3b99d9b0004471b2ce74ae7b7d6-48390652151-1",
         "ipa": "LiveContainer-SideStore-issues-experimental.ipa",
-        "bytes": 25107656,
-        "sha256": "e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb",
+        "bytes": 25154458,
+        "sha256": "62b5a38a012c7e035e41e502432b49e41ae2001fd138d8d11443c52104ebf7a7",
         "sha256sums_match": true,
         "provenance_source_graph_equals_candidate": true,
         "signing_policy": "reviewed Apple ad-hoc; original designated requirement replaced; installer resigning required",
@@ -294,7 +292,10 @@
       "result": {
         "fixes_review": "no release-critical source defect in #84/#85/#86/#88; pins verified equal to the graph",
         "ui_review": "success never claimed from start/acknowledgment alone and no fabricated progress; per-app outcomes are not rendered (SSA-UI-1), plus diagnostic and accessibility gaps (SSA-UI-2..4)",
-        "residuals": ["SSA-84-HOST", "SSA-86-LOCK"]
+        "residuals": [
+          "SSA-84-HOST",
+          "SSA-86-LOCK"
+        ]
       },
       "interpretation": "Findings were dispositioned as tasks; no unverified product-source change was made."
     },
@@ -304,8 +305,16 @@
       "command": "git -C <component worktree> rev-parse HEAD; candidate-graph rebind",
       "source_identity": "final integration round",
       "result": {
-        "LiveContainer": {"pin": "0f455655d30f106c430506e61d99c08676248b57", "tree": "5705ea69aa04a866ab23cbd4e4c31ab16c2bcacd", "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"},
-        "SideStore": {"pin": "bc6ecba5405765c53221e11af50f4ce42ef5e895", "tree": "8a93f2fe780d94f90c9ea14d275e00015c8cc327", "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"}
+        "LiveContainer": {
+          "pin": "c0a7bb2bcd32fcca69719e4dea6ca40b0ba9504a",
+          "tree": "873c759d41a09c2b57c7384c2c488ed8dd62c48d",
+          "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"
+        },
+        "SideStore": {
+          "pin": "12c4d225f7b53edbc8575db93a69404519daa77c",
+          "tree": "31d0763444b9940c9ae5cf36a4c4d6ec8e2e116c",
+          "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"
+        }
       },
       "interpretation": "Pin-bound records (presentation coverage, patch surface, multitask source, owner-fixes delta, integrity manifest) were rebound to the same exact commits."
     },

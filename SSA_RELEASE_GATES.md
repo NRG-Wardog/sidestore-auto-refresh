@@ -3,17 +3,19 @@
 Verdicts are independent and are never collapsed into one. A gate is only MET
 with evidence that corresponds to the exact candidate source tree.
 
-## Current verdicts (2026-12-09)
+## Current verdicts (2026-12-09, final head `3a58dee`)
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **PARTIAL** | The four fixes plus the UI, feedback, diagnostics, host-identity and bounded-lock work are integrated; native requalification of the final pins and device closure are outstanding. |
-| CI_VERIFIED | **IN FLIGHT (baseline MET)** | The preserved baseline `d99141b` is fully green. Runs for the final pins are requalifying; no earlier run is reused for a later commit. |
-| NATIVE_BUILD_VERIFIED | **BASELINE MET, requalification pending** | Run `48196388464` succeeded for the baseline and produced the preserved IPA. The final pins must produce their own run. |
-| ARTIFACT_AVAILABLE | **BASELINE YES, final pending** | The baseline experimental IPA is preserved; a new IPA is claimed only after a successful final native run. |
-| DEVICE_VALIDATION_PENDING | **YES** | No iOS device is available. |
+| ENGINEERING_READY | **MET** | Every in-scope critical/high defect is implemented with source, executable-test or packaged-artifact evidence; device-only scenarios are listed separately. |
+| CI_VERIFIED | **MET** | Documentation, custom-integration, bounded-contracts (`48390652067`) and the macOS native build (`48390652151`) all pass at the exact head. |
+| NATIVE_BUILD_VERIFIED | **MET** | `48390652151` compiled the pinned graph, ran the native suites and packaged the candidate IPA. |
+| ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,154,458 bytes, `sha256 62b5a38a012c7e035e41e502432b49e41ae2001fd138d8d11443c52104ebf7a7`, provenance `source_graph` equal to the candidate pins. Run artifact, not a public release. |
+| DEVICE_VALIDATION_PENDING | **YES** | Only hardware-dependent scenarios remain (matrix below). |
 | DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed. |
-| RELEASE_READY | **NOT MET** | Depends on the gates above and owner approval. |
+| RELEASE_READY | **PENDING OWNER DEVICE ACCEPTANCE** | Depends on device verification and owner approval. |
+
+Rollback reference: tag `ssa-baseline-d99141b` and its preserved native artifact.
 
 ## Gate definitions
 

@@ -12,25 +12,25 @@ published as PR #6).
 
 | ID | Severity | Component | Task | State | Depends on |
 |---|---|---|---|---|---|
-| SSA-84 | High | SideStore, SideSign | Extension/profile identity rebase produces unexpected identities | ROOT_CAUSE_CONFIRMED | device for closure |
+| SSA-84 | High | SideStore, SideSign | Extension/profile identity rebase produces unexpected identities | BUILD_VERIFIED | device for closure |
 | SSA-84-DEVICE | High | Device | YouTube / Spotify(PR #83) preservation refresh on hardware | BLOCKED | physical device |
 | SSA-85 | High | LiveContainer, minimuxer, LocalDevVPN | Establish VPN readiness automatically before scheduled refresh | PLATFORM_LIMITATION | iOS/provider ownership |
 | SSA-85-DEVICE | High | Device | Background trigger + On Demand activation + RSD readiness | BLOCKED | physical device |
-| SSA-86 | High | SideStore, LiveContainer | Unconfirmed refresh / persistent recovery lock | TEST_VERIFIED | device for closure |
+| SSA-86 | High | SideStore, LiveContainer | Unconfirmed refresh / persistent recovery lock | BUILD_VERIFIED | device for closure |
 | SSA-86-DEVICE | High | Device | Interrupted installation, host replacement, relaunch recovery | BLOCKED | physical device |
-| SSA-88 | High | LiveContainer | LC2/LC3 clones crash: SideStoreSupport.framework deleted | TEST_VERIFIED | pin advance |
+| SSA-88 | High | LiveContainer | LC2/LC3 clones crash: SideStoreSupport.framework deleted | BUILD_VERIFIED | device for launch |
 | SSA-88-PIN | High | SSA candidate graph | Advance LiveContainer pin to the fixed commit | BUILD_VERIFIED | device for launch |
 | SSA-88-DEVICE | High | Device | Install and launch LiveContainer2 and LiveContainer3 | BLOCKED | physical device |
 | SSA-EOL-1 | Medium | SSA repository | CRLF checkouts make canonical digests appear changed | TEST_VERIFIED | - |
 | SSA-INT-1 | Medium | SSA PR #87 | Reconcile stale PR body with current pins | TEST_VERIFIED | - |
 | SSA-INT-2 | Medium | SSA PR #83 | Reconcile portal-identity validation branch | BLOCKED | rebase + native revalidation |
 | SSA-INT-3 | Low | SSA PR #72 | Reconcile obsolete language-switch recipe retirement | PLATFORM_LIMITATION | owner closure |
-| SSA-84-HOST | Low | SideStore | Host-extension original ID still uses global `replacingOccurrences` (`DatabaseManager.swift:409-410`) | FIX_IMPLEMENTED | native build |
-| SSA-86-LOCK | Low | SideStore | `V3AppGroupProcessLock` blocks on `flock` without timeout or cancellation (`AppDelegate.swift:7219`) | FIX_IMPLEMENTED | native build |
-| SSA-UI-1 | High | LiveContainer | Refresh All terminal section hides per-app outcomes although `manifest_summary["target_diagnostics"]` exists | FIX_IMPLEMENTED | native build |
-| SSA-UI-2 | Medium | LiveContainer, SideStore | Refresh feedback truthfulness: 600 s monitor reports "failed" while the run is active; no Refresh All cancel; recovery actions suppressed for non-verified outcomes; history records "completed" for unconfirmed; Error ID truncated | FIX_IMPLEMENTED | native build |
-| SSA-UI-3 | Medium | LiveContainer, SideStore | Diagnostic completeness: Refresh Manager copy duplicates the label, completed copies omit per-app rows, expiration before/after is dropped, recovery action missing | FIX_IMPLEMENTED | native build |
-| SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | FIX_IMPLEMENTED | native build |
+| SSA-84-HOST | Low | SideStore | Host-extension original ID still uses global `replacingOccurrences` (`DatabaseManager.swift:409-410`) | BUILD_VERIFIED | - |
+| SSA-86-LOCK | Low | SideStore | `V3AppGroupProcessLock` blocks on `flock` without timeout or cancellation (`AppDelegate.swift:7219`) | BUILD_VERIFIED | - |
+| SSA-UI-1 | High | LiveContainer | Refresh All terminal section hides per-app outcomes although `manifest_summary["target_diagnostics"]` exists | BUILD_VERIFIED | device rendering |
+| SSA-UI-2 | Medium | LiveContainer, SideStore | Refresh feedback truthfulness: 600 s monitor reports "failed" while the run is active; no Refresh All cancel; recovery actions suppressed for non-verified outcomes; history records "completed" for unconfirmed; Error ID truncated | BUILD_VERIFIED | device rendering |
+| SSA-UI-3 | Medium | LiveContainer, SideStore | Diagnostic completeness: Refresh Manager copy duplicates the label, completed copies omit per-app rows, expiration before/after is dropped, recovery action missing | BUILD_VERIFIED | device rendering |
+| SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | BUILD_VERIFIED | device rendering |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 

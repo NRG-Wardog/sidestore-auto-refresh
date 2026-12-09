@@ -1,7 +1,7 @@
 # SSA Engineering Audit
 
 Audit date: 2026-12-08 (final integration pass 2026-12-09)
-Repository: `NRG-Wardog/sidestore-auto-refresh`, branch `fix/ssa-84-85-86`, commit `14b857d`
+Repository: `NRG-Wardog/sidestore-auto-refresh`, branch `fix/ssa-84-85-86`, commit `3a58dee`
 Production definition: [ci/build/candidate-graph.json](ci/build/candidate-graph.json)
 
 ## 1. Method
@@ -106,9 +106,9 @@ the current source graph.
   and `PASS` on the fixed tree, while both isolation removals remain. 21 controls
   pass (`tests/test_clone_dependency_closure.py`).
 - **Packaged artifact evidence:** the successful macOS native build at head
-  `6d2be16` (run `48185026974`) produced
-  `LiveContainer-SideStore-issues-experimental.ipa` (25,107,656 bytes,
-  `sha256 e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb`,
+  `3a58dee` (run `48390652151`) produced
+  `LiveContainer-SideStore-issues-experimental.ipa` (25,154,458 bytes,
+  `sha256 62b5a38a012c7e035e41e502432b49e41ae2001fd138d8d11443c52104ebf7a7`,
   matching its published `SHA256SUMS` and provenance; the provenance
   `source_graph` equals the candidate pins exactly). Mach-O inspection of all 15
   embedded binaries (all thin arm64) resolves every required dependency.
@@ -118,7 +118,7 @@ the current source graph.
   `LiveContainer` and `LiveContainerSwiftUI`, exactly matching the reported
   dyld crash.
 - **Not verified:** clone launch on a device. The pin's native build succeeded
-  at the final head (`48185026974`) and the packaged IPA was inspected here;
+  at the final head (`48390652151`) and the packaged IPA was inspected here;
   device launch remains owner work.
 
 ### SSA-84 — unexpectedProfileKeys (HIGH, root cause confirmed at source level)
