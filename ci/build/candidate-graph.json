@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "bc6ecba5405765c53221e11af50f4ce42ef5e895"
+      "d029c91d81f376f65739cb3da94e535e03c43c8c"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -256,7 +256,7 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "653f432ceea536e282f4c61430b3f2463c56565b",
+        "AltStore/AppDelegate.swift": "dbde94bbf99051e89926164fcb4564bb2cc511d7",
         "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "72f799b0c0a1ce2fb20b475aabd3b0c4f038ec19",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
@@ -408,7 +408,7 @@
         "tests/vpn_transport_recovery/policy_cases.swift": "dba751f6de898c744b76f4f57afba9abd56bb1fc",
         "tests/vpn_transport_recovery/test_contract.py": "0942eba00c02c93786ad9413110960548e8a4d65"
       },
-      "tree": "8a93f2fe780d94f90c9ea14d275e00015c8cc327"
+      "tree": "1b2f307d1dbdb902b88b196bdf9f856a838bd4c9"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

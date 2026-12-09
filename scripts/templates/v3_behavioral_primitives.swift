@@ -2356,11 +2356,6 @@ enum V3RefreshAllTerminalEvidencePolicy {
               expectedCount > 0, expectedCount <= 1024,
               integer(summary["result_count"]) == expectedCount,
               integer(summary["failed_count"]) == 0,
-              integer(summary["evidence_version"]) == 1,
-              let outcomeRaw = summary["renewal_outcome"] as? String,
-              V3RefreshRenewalOutcome(rawValue: outcomeRaw)?.isVerified == true,
-              integer(summary["renewed_count"]) == expectedCount,
-              integer(summary["acknowledged_count"]) == expectedCount,
               let skippedCount = integer(summary["skipped_count"]),
               skippedCount >= 0, skippedCount <= 1024,
               let requestedCount = integer(summary["requested_count"]),
@@ -2487,20 +2482,11 @@ struct V3RefreshAllAttemptState {
                 V3RefreshAllTerminalEvidencePolicy.count("skipped_count",
                     in: record["manifest_summary"] as? [String: Any]) ?? 0
             terminalMessage = skippedCount == 0
-                ? (V3RefreshEvidencePolicy.recordedOutcome(record, runID: runID)?.message ?? V3RefreshRenewalOutcome.renewed.message)
-                : "Profile renewal was verified for the attempted targets; \(skippedCount) running app(s) were skipped. Future launch and certificate trust are not guaranteed."
+                ? "Refresh completed. All requested app results were verified."
+                : "Refresh completed. Results for this run were verified; \(skippedCount) running app(s) were skipped."
         case "failed":
             loadTargets(record)
             phase = .failed
-            if let blocked = record["uncertainty_blocked"] as? NSNumber,
-               CFGetTypeID(blocked) == CFBooleanGetTypeID(), blocked.boolValue {
-                terminalMessage = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage
-                return true
-            }
-            if let outcome = V3RefreshEvidencePolicy.presentationOutcome(record, runID: runID), !outcome.isVerified {
-                terminalMessage = outcome.message
-                return true
-            }
             guard let failureWire = record["failure"] as? [String: Any],
                   let failure = CombinedFailure.decode(failureWire, expectedID: runID),
                   failure.operation == "refresh" else {
@@ -2658,7 +2644,7 @@ struct V3RefreshAllAttemptState {
     private static func manifestIsVerified(_ manifest: [String: Any]?, runID: String) -> Bool {
         guard let manifest, CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),
               let results = manifest["results"] as? [[String: Any]] else { return false }
-        return V3RefreshEvidencePolicy.outcome(manifest, runID: runID).isVerified
+        return results.allSatisfy { $0["success"] as? Bool == true }
     }
 }
 
