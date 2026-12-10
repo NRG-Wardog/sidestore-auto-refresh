@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "8c1b2bd988a82f8bfe859b8623920961927edcd4"
+      "9a6669320a055b24e718ac820b11c2e71108aa45"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -102,7 +102,7 @@
         ".ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "b1e1ff62080b80eb0ac343581b0b682d11956000",
         ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "d8635d8b57e5b468fa413b72ebd477d174a34811",
         ".ci/comprehensive-diagnostics/test_refresh_failure_contract.py": "870a7dc7dfbbfe022017e43baaf91ca9bcdc921e",
-        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "3e26e6b630f1ba8675fb257799a71e0b6cdd32d1",
+        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "87e26421313e8a9f9019c405c8ce0aaaa273c501",
         ".ci/early-refresh-boundaries/PROFILE-PRECONDITIONS.md": "3dd0e316ef6de9b81a8bb2c2e307970118246dd6",
         ".ci/early-refresh-boundaries/README.md": "27654d3b5e4db0b7f8df896c6438b8c3cd6471fe",
         ".ci/early-refresh-boundaries/early_cases.swift": "c1c2f4ecc19f7443f2350e120bab86fdb6939175",
@@ -119,7 +119,7 @@
         ".ci/owned-oda-note/test_source.py": "47858793600ed76f6dd220b899a733744bad33ab",
         ".ci/refresh-observations/cases.swift": "4a024c5aa1ab3f705d140401fcfa8f4ead586762",
         ".ci/refresh-observations/localization_keys.json": "2844fee75cebb3434f1fc373b3b52c066673d1dd",
-        ".ci/refresh-observations/test_refresh_observations.py": "968cd67a1bb4aa8b9bd6d6887aa1ca6acadbcbc0",
+        ".ci/refresh-observations/test_refresh_observations.py": "61aa40c5fde3cc38b454b5cbd86195f4e2bfda99",
         ".ci/refresh-truth/localization_keys.json": "60c05c699ff307a6ea65fc11c75ba2d286e54dc0",
         ".ci/refresh-truth/notification_cases.swift": "752d5ab00cc311e7787ed2efa5f5321ce025dde2",
         ".ci/refresh-truth/runtime_cases.swift": "b43af3f86c232c95529d7d379f4d509e3825ebda",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "df583d7b699ea29f24baadc8b84bae602c2d5a78"
+      "tree": "7c2e94550d346f98e0a6051bde5fb8073b6884ac"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
