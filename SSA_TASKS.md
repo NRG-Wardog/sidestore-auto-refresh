@@ -31,6 +31,9 @@ published as PR #6).
 | SSA-UI-2 | Medium | LiveContainer, SideStore | Refresh feedback truthfulness: 600 s monitor reports "failed" while the run is active; no Refresh All cancel; recovery actions suppressed for non-verified outcomes; history records "completed" for unconfirmed; Error ID truncated | BUILD_VERIFIED | device rendering |
 | SSA-UI-3 | Medium | LiveContainer, SideStore | Diagnostic completeness: Refresh Manager copy duplicates the label, completed copies omit per-app rows, expiration before/after is dropped, recovery action missing | BUILD_VERIFIED | device rendering |
 | SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | BUILD_VERIFIED | device rendering |
+| SSA-UAT-2 | High | LiveContainer, SideStore | A known VPN readiness failure degraded to "no safe underlying cause" and offered a blind retry | FIX_IMPLEMENTED | native build |
+| SSA-UAT-1 | High | SideStore, SideSign | Spotify refresh failed with unexpectedProfileKeys; stale expiration metadata | DISCOVERED | device evidence |
+| SSA-UAT-3 | High | LiveContainer | LiveContainer3 installation failed with an uninformative SS-INSTALL-C11 | DISCOVERED | device evidence |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
@@ -188,6 +191,44 @@ published as PR #6).
   native build; no screenshot is claimed without a simulator.
 - **Not applied:** translations for the new English presentation strings (the
   catalog falls back to English unless a key exists).
+
+### SSA-UAT-2
+- **Physical-device evidence:** refresh failed with `source_step=refreshReadiness`,
+  `refresh_failure_kind=noVPN`, `refresh_readiness_reason=vpnUnavailable`, yet
+  `safe_cause=unknown`; the UI said "Refresh failed during request, but no safe
+  underlying cause was available" and offered "Retry (retryability unknown)".
+- **Root cause:** `CombinedFailure.messageWithoutDiagnosticCode` consulted the
+  finite local observations only for selection preconditions, so the validated
+  VPN readiness cause was discarded. `V3OperationFailureDetails` had no readiness
+  identity, so it could not choose a prerequisite action.
+- **Fix (`LiveContainer 648681d`):** every validated local observation now feeds
+  the safe message; the failure details retain the readiness kind, return
+  `.prerequisite` instead of a blind retry, route to Connection Settings, and
+  name the concrete next action. Per-app rows now say "LocalDevVPN is not
+  connected" instead of "Failed: noVPN".
+- **Tests:** `tests/fixtures/v3_refresh_all_attempt_harness.swift` asserts the
+  message names the VPN connection, never degrades to unknown, and the recovery
+  directs to the VPN; executed locally with Swift 6.0.3.
+- **Remaining:** whether the tunnel can be activated from a background task is a
+  device question; the automatic-activation flow was not changed.
+
+### SSA-UAT-1
+- Spotify failed with `SS-CMD-C11-S35` (`unexpectedProfileKeys`) while
+  LiveContainer verified. The reported previous expiration (December 17) conflicts
+  with the owner's observation that Spotify had expired. The selection path has
+  five distinct `unexpectedProfileKeys` throws, so the exported evidence is not
+  yet sufficient to name the exact one. Required next evidence: expected and
+  actual profile key counts/categories, installed versus target extension
+  identity match result, and the authoritative installed expiration with its
+  observation source. No fix is claimed.
+
+### SSA-UAT-3
+- LiveContainer3 installation failed with `SS-INSTALL-C11`,
+  `source_step=unknown`, `safe_cause=unknown`, and still offered a retry. The
+  packaged clone closure is already verified, so this is not assumed to be the
+  same defect. Required next evidence: installation service response and
+  acknowledgment, mutation state, signing result and clone identifiers. No fix is
+  claimed.
 
 ### SSA-CI-1
 - Discovered by the independent review of my first test placement under

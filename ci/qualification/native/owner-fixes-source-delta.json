@@ -557,9 +557,9 @@
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "2e381439472c248f9752e8c7ee1fb658f583f11e",
-      "after_commit": "414674f1faf1474c05628d9eb6e30025efe74db1",
-      "after_sha256": "18fc89f5c1322905e5b08e8be9e6487afc55e1b7e6b07299e80508e006c52b62",
+      "after_blob": "00628c3fd24f5f5cb1445ad68148b1ddb582b910",
+      "after_commit": "60b1de58de838cb277f25bd2095b9e238e4bbc90",
+      "after_sha256": "6f84f4b497b14ee117f71335fc3bfe472eedab713b6dd609cee71ccc4a5cb46a",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -629,170 +629,178 @@
           "before": ""
         },
         {
-          "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
+          "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind == \"noVPN\" { return \"LocalDevVPN is not connected\" }\n        if failureKind == \"invalidVPN\" { return \"LocalDevVPN connection is not valid\" }\n        if failureKind == \"noDevice\" { return \"Device connection is not ready\" }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
           "after_lines": [
             3681,
-            3777
+            3780
           ],
           "before": ""
         },
         {
           "after": "    /// A bounded acquisition policy. A holder that is suspended rather than\n    /// terminated keeps its flock, so an unbounded wait can stall a caller\n    /// forever. Polling with LOCK_NB either takes the lock atomically or reports\n    /// that it is held; it never takes over a live lock.\n    struct WaitPolicy {\n        let timeout: TimeInterval\n        let pollInterval: TimeInterval\n\n        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {\n            self.timeout = min(max(0, timeout), 3600)\n            self.pollInterval = min(max(0.001, pollInterval), 1)\n        }\n\n        /// Normal critical sections are short Keychain or plist work. Five\n        /// seconds bounds a suspended holder while tolerating a slow live one.\n        static let bounded = WaitPolicy(timeout: 5)\n    }\n\n",
           "after_lines": [
-            7310,
-            7328
+            7313,
+            7331
           ],
           "before": ""
         },
         {
           "after": "                            wait: WaitPolicy? = nil,\n",
           "after_lines": [
-            7330,
-            7331
+            7333,
+            7334
           ],
           "before": ""
         },
         {
           "after": "        if let wait {\n            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)\n        } else {\n            // Callers that cannot turn a failed acquisition into a safe outcome\n            // keep the historical indefinite wait. LCSharedKeychainFileLock in\n            // Keychain.swift is one: its read/write wrappers collapse a lock\n            // error into a missing value or a logged no-op that callers may\n            // treat as a completed transaction.\n            guard flock(descriptor, LOCK_EX) == 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                           osStatus: Int32(errno))\n            }\n",
           "after_lines": [
-            7391,
-            7404
+            7394,
+            7407
           ],
           "before": "        guard flock(descriptor, LOCK_EX) == 0 else {\n            onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                       osStatus: Int32(errno))\n"
         },
         {
           "after": "    }\n\n    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,\n                                onFailure: ((String, String, Int) -> Void)?,\n                                diagnostics: V3SecretHandoffDiagnostics?) throws {\n        // systemUptime is monotonic, so a wall-clock change cannot extend or\n        // shorten the wait. The lock either returns from a successful LOCK_NB\n        // or reports that another open file description still owns it.\n        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout\n        while true {\n            // An available lock is taken even by an already-cancelled caller,\n            // matching the old immediate-acquisition behavior for best-effort\n            // cleanup. Cancellation only aborts waiting for a held lock.\n            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }\n            let code = errno\n            guard code == EWOULDBLOCK || code == EINTR else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(code))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(code))\n            }\n            if Task.isCancelled {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ECANCELED))\n                throw CancellationError()\n            }\n            let remaining = deadline - ProcessInfo.processInfo.systemUptime\n            guard remaining > 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ETIMEDOUT))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(ETIMEDOUT))\n            }\n            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))\n        }\n",
           "after_lines": [
-            7407,
-            7439
+            7410,
+            7442
           ],
           "before": ""
         },
         {
           "after": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup,\n            wait: .bounded) {\n",
           "after_lines": [
-            7689,
-            7691
+            7692,
+            7694
           ],
           "before": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8047,
-            8048
+            8050,
+            8051
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8054,
-            8055
+            8057,
+            8058
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8108,
-            8109
+            8111,
+            8112
           ],
           "before": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "            return try V3AppGroupProcessLock.withLock(containerRoot: root, wait: .bounded,\n",
           "after_lines": [
-            9126,
-            9127
+            9129,
+            9130
           ],
           "before": "            return try V3AppGroupProcessLock.withLock(containerRoot: root,\n"
         },
         {
           "after": "        let activeAccount = DatabaseManager.shared.activeAccount()\n        let account = activeAccount?.appleID ?? \"Not signed in\"\n",
           "after_lines": [
-            15218,
-            15220
+            15221,
+            15223
           ],
           "before": "        let account = DatabaseManager.shared.activeAccount()?.appleID ?? \"Not signed in\"\n"
         },
         {
           "after": "                \"activeAccountPresent\": activeAccount != nil,\n                \"activeTeamPresent\": team != nil,\n",
           "after_lines": [
-            15226,
-            15228
+            15229,
+            15231
           ],
           "before": ""
         },
         {
           "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n",
           "after_lines": [
-            15499,
-            15500
+            15502,
+            15503
           ],
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
           "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            15998,
-            16004
+            16001,
+            16007
           ],
           "before": ""
         },
         {
           "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16024,
-            16028
+            16027,
+            16031
           ],
           "before": ""
         },
         {
           "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n",
           "after_lines": [
-            16056,
-            16057
+            16059,
+            16060
           ],
           "before": ""
         },
         {
           "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
           "after_lines": [
-            16063,
-            16064
+            16066,
+            16067
           ],
           "before": ""
         },
         {
           "after": "        }\n        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n",
           "after_lines": [
-            16095,
-            16102
+            16098,
+            16105
           ],
           "before": ""
         },
         {
           "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
           "after_lines": [
-            16196,
-            16201
+            16199,
+            16204
           ],
           "before": ""
         },
         {
+          "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
+          "after_lines": [
+            16919,
+            16923
+          ],
+          "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
+        },
+        {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            17858,
-            17860
+            17863,
+            17865
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            17861,
-            17861
+            17866,
+            17866
           ],
           "before": "        var trimmed = fields != raw\n"
         }
