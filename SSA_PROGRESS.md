@@ -167,6 +167,33 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   native runs requalify documentation-only heads and do not change the frozen
   candidate.
 
+## M11 - Physical-device UAT remediation
+- Baseline preserved: candidate `def9eba` and its IPA remain the rollback reference
+  (draft pre-release `ssa-candidate-def9eba`); the UAT fixes are a new candidate.
+- **UAT-02 fixed and qualified** (`LiveContainer 648681d`, `SideStore 60b1de58`,
+  SSA head `9a705cd`): a validated LocalDevVPN readiness observation now reaches
+  the safe message instead of degrading to "no safe underlying cause", the
+  failure details keep the readiness kind, retry becomes a prerequisite action
+  (Connection Settings) instead of a blind retry, and per-app rows say
+  "LocalDevVPN is not connected" rather than `Failed: noVPN`.
+- **UAT-01 (Spotify) not yet fixed:** the exported evidence cannot identify which
+  of the five `unexpectedProfileKeys` throws occurred, and the December 17 cached
+  expiration conflicts with the owner's expired observation. Required evidence
+  is recorded in SSA_TASKS.md. No fix is claimed.
+- **UAT-03 (LiveContainer3) not yet fixed:** `SS-INSTALL-C11` with
+  `source_step=unknown` and `safe_cause=unknown`; the clone closure is already
+  verified, so the packaging defect is not assumed. Required evidence is
+  recorded in SSA_TASKS.md.
+- **UAT-04/05 partially improved:** the readiness failure is now typed end to end
+  for presentation, retry safety and recovery. The broader shared contract and
+  timeline/provisioning/installation evidence fields remain open.
+- Simulator preview remains blocked at the generated OpenSSL inputs; the
+  existing generation pipeline is invoked, and the last run failed inside it
+  (evidence retained in the workflow log).
+- New artifact at `9a705cd`: 25,161,928 bytes,
+  `sha256 a40856d8…de19`, provenance equal to the candidate pins, closure PASS,
+  preserved in draft pre-release `ssa-candidate-9a705cd`.
+
 ## Current status
 - Tasks completed: SSA-88, SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86, SSA-84,
   SSA-CI-1, SSA-UI-1..4, SSA-84-HOST, SSA-86-LOCK, SSA-INT-2 (partial).

@@ -3,19 +3,19 @@
 Verdicts are independent and are never collapsed into one. A gate is only MET
 with evidence that corresponds to the exact candidate source tree.
 
-## Current verdicts (2026-12-10, final head `def9eba`)
+## Current verdicts (2026-12-10, UAT remediation candidate `9a705cd`)
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **MET** | Every in-scope critical/high defect is implemented with source, executable-test or packaged-artifact evidence; only hardware-dependent scenarios remain. |
-| CI_VERIFIED | **MET** | Documentation (`48445377302`), custom-integration (`48445377476`), bounded-contracts (`48445377308`) and the macOS native build (`48445377296`) all pass at the exact head. |
-| NATIVE_BUILD_VERIFIED | **MET** | `48445377296` compiled the pinned graph, ran the native suites and packaged the candidate IPA. |
-| ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,159,790 bytes, `sha256 9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5`, provenance `source_graph` equal to the candidate pins. Run artifact, not a public release. |
-| DEVICE_VALIDATION_PENDING | **YES** | Only hardware-dependent scenarios remain (see SSA_TEST_MATRIX.md). |
-| DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed. |
+| ENGINEERING_READY | **PARTIAL** | UAT-02 is fixed and qualified; UAT-01 and UAT-03 root causes are not yet determined from the available device evidence. |
+| CI_VERIFIED | **MET** | Documentation (`48538802380`), custom-integration (`48538802363`), bounded-contracts (`48538802752`) and the macOS native build (`48538802455`) all pass at the exact head. |
+| NATIVE_BUILD_VERIFIED | **MET** | `48538802455` compiled the pinned graph, ran the native suites and packaged the candidate IPA. |
+| ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,161,928 bytes, `sha256 a40856d86a47644f3a1510c7bb7693ee780ebf4b07c969f512a372b8fc25de19`, provenance equal to the candidate pins; preserved in draft pre-release `ssa-candidate-9a705cd`. |
+| DEVICE_VALIDATION_PENDING | **YES** | UAT-01, UAT-03 and all device scenarios still require hardware evidence. |
+| DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed in this environment. |
 | RELEASE_READY | **PENDING OWNER DEVICE ACCEPTANCE** | Depends on device verification and owner approval. |
 
-Rollback reference: tag `ssa-baseline-d99141b` and its preserved native artifact.
+Rollback reference: candidate `def9eba` and draft pre-release `ssa-candidate-def9eba`.
 
 ## Gate definitions
 

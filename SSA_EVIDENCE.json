@@ -3,7 +3,7 @@
   "generated": "2026-12-09",
   "repository": "NRG-Wardog/sidestore-auto-refresh",
   "branch": "fix/ssa-84-85-86",
-  "source_commit": "def9eba",
+  "source_commit": "9a705cd",
   "component_fix": {
     "repository": "NRG-Wardog/LiveContainer",
     "branch": "fix/ssa-88-clone-framework-closure",
@@ -423,6 +423,35 @@
         "error": "no XCFramework at sources/LiveContainer/GeneratedDependencies/OpenSSL35/OpenSSL.xcframework"
       },
       "interpretation": "The trigger now works on the candidate branch; simulator rendering requires the native OpenSSL generation pipeline. No screenshot or runtime evidence is claimed."
+    },
+    {
+      "id": "EV-UAT02-READINESS",
+      "kind": "test_run",
+      "command": "swiftc -parse-as-library (v3_refresh_all_attempt_harness) with the production failure slice, Swift 6.0.3",
+      "result": {
+        "safeMessage": "SideStore's refresh readiness check could not find a usable local VPN connection.",
+        "contains_vpn_connection": true,
+        "degrades_to_unknown": false,
+        "recovery_directs_to_vpn": true,
+        "retry_disposition": "prerequisite",
+        "recovery_destination": "connection"
+      },
+      "interpretation": "A validated VPN readiness cause is preserved to the user and converted into a prerequisite action; the harness executes the production CombinedFailure slice."
+    },
+    {
+      "id": "EV-UAT-CANDIDATE",
+      "kind": "external_verification",
+      "command": "gh run download 48538802455; compare SHA256SUMS and provenance",
+      "result": {
+        "head": "9a705cd",
+        "ipa_sha256": "a40856d86a47644f3a1510c7bb7693ee780ebf4b07c969f512a372b8fc25de19",
+        "ipa_bytes": 25161928,
+        "artifact": "experimental-issues-45118f0a7fe40ca23863a7a3c0d7db4dc80e1a3e-48538802455-1",
+        "source_graph_equal": true,
+        "closure": "PASS",
+        "preserved_release": "ssa-candidate-9a705cd (draft prerelease)"
+      },
+      "interpretation": "Qualified UAT-02 candidate; UAT-01/03 remain unverified device issues."
     }
   ],
   "limitations": [
