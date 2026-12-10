@@ -3,15 +3,15 @@
 Verdicts are independent and are never collapsed into one. A gate is only MET
 with evidence that corresponds to the exact candidate source tree.
 
-## Current verdicts (2026-12-09, final head `3a58dee`)
+## Current verdicts (2026-12-10, final head `def9eba`)
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **MET** | Every in-scope critical/high defect is implemented with source, executable-test or packaged-artifact evidence; device-only scenarios are listed separately. |
-| CI_VERIFIED | **MET** | Documentation, custom-integration, bounded-contracts (`48390652067`) and the macOS native build (`48390652151`) all pass at the exact head. |
-| NATIVE_BUILD_VERIFIED | **MET** | `48390652151` compiled the pinned graph, ran the native suites and packaged the candidate IPA. |
-| ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,154,458 bytes, `sha256 62b5a38a012c7e035e41e502432b49e41ae2001fd138d8d11443c52104ebf7a7`, provenance `source_graph` equal to the candidate pins. Run artifact, not a public release. |
-| DEVICE_VALIDATION_PENDING | **YES** | Only hardware-dependent scenarios remain (matrix below). |
+| ENGINEERING_READY | **MET** | Every in-scope critical/high defect is implemented with source, executable-test or packaged-artifact evidence; only hardware-dependent scenarios remain. |
+| CI_VERIFIED | **MET** | Documentation (`48445377302`), custom-integration (`48445377476`), bounded-contracts (`48445377308`) and the macOS native build (`48445377296`) all pass at the exact head. |
+| NATIVE_BUILD_VERIFIED | **MET** | `48445377296` compiled the pinned graph, ran the native suites and packaged the candidate IPA. |
+| ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-issues-experimental.ipa`, 25,159,790 bytes, `sha256 9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5`, provenance `source_graph` equal to the candidate pins. Run artifact, not a public release. |
+| DEVICE_VALIDATION_PENDING | **YES** | Only hardware-dependent scenarios remain (see SSA_TEST_MATRIX.md). |
 | DEVICE_VERIFIED | **NOT MET** | No physical-device scenario was executed. |
 | RELEASE_READY | **PENDING OWNER DEVICE ACCEPTANCE** | Depends on device verification and owner approval. |
 

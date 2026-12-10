@@ -1,10 +1,9 @@
 # SSA Progress
 
-Source commit: `fix/ssa-84-85-86` @ `3a58dee` (all four workflows green; this
-record's documentation commit follows it).
+Source commit: `fix/ssa-84-85-86` @ `def9eba` (all four workflows green; this record's documentation commit follows it).
 Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
-@ `c0a7bb2b` (PR #7) and NRG-Wardog/SideStore `fix/ssa-ui-host-lock-integration`
-@ `12c4d225` (PR #5), stacked on the earlier fix branches.
+@ `9a666932` (PR #7) and NRG-Wardog/SideStore `fix/ssa-ui-host-lock-integration`
+@ `414674f1` (PR #5), stacked on the earlier fix branches.
 
 ## M1 - Reconnaissance
 - Fast-forwarded the branch 15 commits; working tree clean.
@@ -108,52 +107,54 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   paths and is obsolete. Both remain for owner closure.
 
 ## M9 - Final product completion: UI, feedback, diagnostics and residual defects
-- Baseline preserved: remote tag `ssa-baseline-d99141b` and the native artifact of
-  run `48196388464` remain the rollback reference.
-- Work happened in isolated worktrees from the exact pins; `sources/` was not
-  modified.
-- LiveContainer `fix/ssa-ui-feedback-diagnostics` (PR #7, head `c0a7bb2b`):
-  per-app Refresh All rows and aggregates, non-authoritative monitor timeout,
-  accessible cancel bound to the exact run/request, unsuppressed recovery
-  actions, renewal-aware history, Error ID preservation, Refresh Manager and
-  completed-run diagnostics, preview/copy/export sheet, Dynamic Type and
-  accessibility fixes.
-- SideStore `fix/ssa-ui-host-lock-integration` (PR #5, head `12c4d225`):
+- Baseline preserved: remote tag `ssa-baseline-d99141b` and its native artifact remain the rollback reference.
+- Work happened in isolated worktrees from the exact pins; `sources/` was not modified.
+- LiveContainer `fix/ssa-ui-feedback-diagnostics` (PR #7, head `9a666932`): per-app
+  Refresh All rows and aggregates, non-authoritative monitor timeout, accessible
+  cancel bound to the exact run/request, unsuppressed recovery actions,
+  renewal-aware history, Error ID preservation, Refresh Manager and completed-run
+  diagnostics, preview/copy/export sheet, Dynamic Type and accessibility fixes,
+  translated presentation strings, and the preservation portal identity
+  diagnostics ported from PR #83 onto the current lineage.
+- SideStore `fix/ssa-ui-host-lock-integration` (PR #5, head `414674f1`):
   leading-component host extension identity, bounded/cancellable process lock
-  with a typed retryable timeout in both the service and the host copies,
-  pre-refresh expiration capture and install-level notification wording.
-- Candidate graph advanced to `LiveContainer c0a7bb2b` (tree `873c759d…`) and
-  `SideStore 12c4d225` (tree `31d07634…`); presentation coverage, patch surface,
-  multitask source, owner-fixes delta, direct-fixture delta and the integrity
-  manifest were rebound to the same commits.
-- Independent acceptance review and local native reproduction drove the
-  corrections: inert cancel for manual runs, unbounded host lock copy, skipped
-  apps counted as fully verified, green rows for non-verified outcomes, identity
-  data leaking into copied diagnostics, stale setup/recovery extension hashes,
-  and fixture scaffolds missing the pre-refresh baseline. Each was fixed at its
-  source and the affected component suites were re-executed locally with the
-  Linux Swift toolchain.
-- Verification at `3a58dee`: all four workflows pass - documentation,
-  custom-integration, bounded-contracts (`48390652067`, 24m13s) and the macOS
-  native build (`48390652151`, 1h3m37s). The native artifact
-  `experimental-issues-dab6ed08…` (25,154,458 bytes,
-  `sha256 62b5a38a…ebf7a7`) matches its `SHA256SUMS`; provenance `source_graph`
+  with a typed retryable timeout in both the service and host copies, pre-refresh
+  expiration capture, install-level notification wording and the mirrored
+  manifest sanitizer.
+- Candidate graph advanced to `LiveContainer 9a666932` (tree `7c2e9455…`) and
+  `SideStore 414674f1` (tree `b591ada7…`); presentation coverage, patch surface,
+  multitask source, owner-fixes delta, direct-fixture delta and every localization
+  extension were rebound, and the integrity manifest re-reviewed.
+- Verification at `def9eba`: all four workflows pass - documentation
+  (`48445377302`), custom integration (`48445377476`), bounded contracts
+  (`48445377308`, 20m33s) and the macOS native build (`48445377296`, 55m39s).
+  The native artifact `experimental-issues-8f5f6aad…` (25,159,790 bytes,
+  `sha256 9ca5d8cc…a9c5`) matches its `SHA256SUMS`; provenance `source_graph`
   equals the candidate pins; closure is `PASS` for 15 binaries and for the real
   clone removals (9 binaries), and an extra `SideStoreSupport.framework`
   removal is `REJECT` for both binaries.
-- PR #83: rebase attempted in an isolated worktree; only the pin-independent
-  prompt-gate commit was integrable (`157ab35`); the rest binds owner commits
-  outside the current lineage and needs a re-pin against the current graph.
-- PR #72: obsolete, owner closure.
+- Product-path measurement (same workload, Swift 6.0.3 `-O`, Linux, median of
+  five runs): before → after: 32-target manifest sanitization 495.8 → 450.0 µs,
+  target diagnostic rows 286.4 → 261.3 µs, copied details 214.4 → 210.7 µs,
+  terminal attempt observation 38.9 → 44.1 µs (the only structural cost: the
+  terminal state now builds the per-app rows once). Device timings were not
+  measured.
+- PR #83: the product diagnostics were ported to the current lineage; the
+  historical inverse-projection machinery no longer describes it and was not
+  brought over. The one pin-independent prompt-gate commit is integrated
+  (`157ab35`).
+- Simulator preview: a `simulator-preview.yml` workflow is prepared, but GitHub
+  only dispatches manual workflows that exist on the default branch, so it could
+  not run in this session. No screenshot is claimed.
 
 ## Current status
-- Tasks completed: SSA-88, SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86,
-  SSA-84, SSA-CI-1, SSA-UI-1..4, SSA-84-HOST, SSA-86-LOCK, SSA-INT-2 (partial).
+- Tasks completed: SSA-88, SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86, SSA-84,
+  SSA-CI-1, SSA-UI-1..4, SSA-84-HOST, SSA-86-LOCK, SSA-INT-2 (partial).
 - Tasks remaining: device scenarios SSA-88-DEVICE, SSA-84-DEVICE,
-  SSA-85-DEVICE, SSA-86-DEVICE; SSA-INT-2 remainder / SSA-INT-3 owner closure.
-- Native build status: SUCCESS at `3a58dee` (`48390652151`); artifact validated.
-- Artifact status: experimental IPA available for the exact candidate source
-  graph (`62b5a38a…ebf7a7`); it requires installer resigning.
-- Blockers: physical device only (LiveContainer Actions remain disabled for its
-  own component workflows).
-- Next objective: execute the owner device matrix.
+  SSA-85-DEVICE, SSA-86-DEVICE; SSA-INT-2 remainder / SSA-INT-3 owner closure;
+  simulator rendering once the preview workflow is on the default branch.
+- Native build status: SUCCESS at `def9eba` (`48445377296`); artifact validated.
+- Artifact status: experimental IPA `sha256 9ca5d8cc…a9c5` for the exact
+  candidate source graph; installer resigning required.
+- Blockers: physical device, and the simulator workflow's default-branch registration.
+- Next objective: owner device acceptance.

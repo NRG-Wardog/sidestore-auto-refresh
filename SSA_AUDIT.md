@@ -106,9 +106,9 @@ the current source graph.
   and `PASS` on the fixed tree, while both isolation removals remain. 21 controls
   pass (`tests/test_clone_dependency_closure.py`).
 - **Packaged artifact evidence:** the successful macOS native build at head
-  `3a58dee` (run `48390652151`) produced
-  `LiveContainer-SideStore-issues-experimental.ipa` (25,154,458 bytes,
-  `sha256 62b5a38a012c7e035e41e502432b49e41ae2001fd138d8d11443c52104ebf7a7`,
+  `def9eba` (run `48445377296`) produced
+  `LiveContainer-SideStore-issues-experimental.ipa` (25,159,790 bytes,
+  `sha256 9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5`,
   matching its published `SHA256SUMS` and provenance; the provenance
   `source_graph` equals the candidate pins exactly). Mach-O inspection of all 15
   embedded binaries (all thin arm64) resolves every required dependency.
