@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "648681d3a09d58df3b8c7b1815edefdcb26ede60"
+      "c6287d58f1750675fe543d5ebe1ba7e6eea1d576"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "60b1de58de838cb277f25bd2095b9e238e4bbc90"
+      "7986aeba9dc174af1a56243379ebbfd0f7b0bddb"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -176,7 +176,7 @@
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
         "Resources/Localizable.xcstrings": "d306b40adf856848766799c1f805decec823fc7a",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "951100e95951ace7e818ac4b11c3fe87fbc0b96f",
+        "SideStoreSupport/SideStore.swift": "09cfd3b7b861642a265360ac5a241a8360f5b3e3",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "72992dbf322eb7cf44db0446420de46c278b1604"
+      "tree": "78d60a0d926619dd6031e2a197aec43e3d0414d0"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -256,7 +256,7 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "00628c3fd24f5f5cb1445ad68148b1ddb582b910",
+        "AltStore/AppDelegate.swift": "a93adb5468f9a7b348d1b87261f41d4610e95a79",
         "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "72f799b0c0a1ce2fb20b475aabd3b0c4f038ec19",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
@@ -278,7 +278,7 @@
         "SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift": "e32caa58c468caa2b2018afdb01831c5cb0fb85c",
         "SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift": "464b23b254c88f0f06448e3474402a02ca89000f",
         "SideStore/Core/Operations/PipelineOperations/PreservedProfileDecoder.swift": "52cd939d430e7f9686e89dde4b29c5fb2eb37425",
-        "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "6cc3d9f5be7ae818d3657d2e9f6924a394acaf9e",
+        "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "03b6ee29d4f62f8f41d7727d3af6a681c550ff11",
         "SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift": "6b08794d18a5807c40fb2663d458dd63cd2ddf3d",
         "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift": "f756065e0606a10f4c1938d9c124067aed90515c",
         "SideStore/Core/Operations/PipelineOperations/SendAppOperation.swift": "0f968c425515329982e77635c877839aa399e74e",
@@ -408,7 +408,7 @@
         "tests/vpn_transport_recovery/policy_cases.swift": "dba751f6de898c744b76f4f57afba9abd56bb1fc",
         "tests/vpn_transport_recovery/test_contract.py": "0942eba00c02c93786ad9413110960548e8a4d65"
       },
-      "tree": "0a5abdce9c96439431f003a3d79a8a5c63593dcc"
+      "tree": "b072c6179a75daefe999f1d6dbbdcc408a9dada6"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

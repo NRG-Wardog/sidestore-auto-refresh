@@ -33,6 +33,7 @@ published as PR #6).
 | SSA-UI-4 | Low | LiveStore UI | Accessibility/polish: Refresh All title cannot wrap at large Dynamic Type, history/progress lack labels, service notification is install-level, no immediate Refresh Manager acknowledgement | BUILD_VERIFIED | device rendering |
 | SSA-UAT-2 | High | LiveContainer, SideStore | A known VPN readiness failure degraded to "no safe underlying cause" and offered a blind retry | FIX_IMPLEMENTED | native build |
 | SSA-UAT-1 | High | SideStore, SideSign | Spotify refresh failed with unexpectedProfileKeys; stale expiration metadata | DISCOVERED | device evidence |
+| SSA-UAT-1-DIAG | High | SideStore | The five unexpectedProfileKeys rejection sites were indistinguishable in exported diagnostics | FIX_IMPLEMENTED | native build |
 | SSA-UAT-3 | High | LiveContainer | LiveContainer3 installation failed with an uninformative SS-INSTALL-C11 | DISCOVERED | device evidence |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |

@@ -439,6 +439,26 @@ struct RefreshAllAttemptHarness {
         precondition(readiness.recovery.contains("VPN"),
             "the recovery must direct the user to the VPN connection")
 
+        // Each unexpectedProfileKeys rejection site names its invariant.
+        let rejectionID = UUID().uuidString
+        let rejection = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "refresh_target_scope": "nonHost",
+                             "profile_selection_rejection": "duplicateTargetExtensionKey"])
+        precondition(rejection.signingContext["profile_selection_rejection"] == "duplicateTargetExtensionKey",
+            "the finite rejection token must survive construction")
+        precondition(rejection.safeMessage.contains("same profile identity"),
+            "the rejection site must drive a specific explanation")
+        let poisonedRejection = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_rejection": "invented"])
+        precondition(poisonedRejection.signingContext["profile_selection_rejection"] == nil,
+            "an unbounded rejection token must be dropped")
+
         print("V3_REFRESH_ALL_REQUEST_TERMINAL_PASS")
     }
 }

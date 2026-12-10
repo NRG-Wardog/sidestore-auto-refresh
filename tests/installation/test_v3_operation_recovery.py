@@ -159,6 +159,11 @@ class V3OperationRecoveryTests(unittest.TestCase):
 
         self.assertIn("preservationPortalIdentityUnavailable", selection)
         self.assertIn("reason == .preservationPortalIdentityUnavailable, scope == .nonHost", selection)
+        # Every unexpectedProfileKeys throw site names its own finite invariant.
+        for token in ("duplicateTargetExtensionKey", "installedExtensionMismatch", "missingTargetExtension",
+                      "duplicateExtensionProfile", "profileInventoryMismatch"):
+            self.assertIn('rejection: "' + token + '"', selection)
+        self.assertEqual(selection.count("throw selectionFailure(.unexpectedProfileKeys, rejection:"), 5)
 
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")
