@@ -1,7 +1,11 @@
 name: Simulator UI preview
 
+# Manual dispatch works once this file is on the default branch; the labeled
+# pull_request event lets it run on a candidate branch without merging.
 on:
   workflow_dispatch:
+  pull_request:
+    types: [labeled]
 
 permissions:
   contents: read
@@ -12,9 +16,11 @@ concurrency:
 
 jobs:
   preview:
-    if: github.repository == 'NRG-Wardog/sidestore-auto-refresh'
+    if: >-
+      github.repository == 'NRG-Wardog/sidestore-auto-refresh' &&
+      (github.event_name == 'workflow_dispatch' || github.event.label.name == 'simulator-preview')
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
       PYTHONDONTWRITEBYTECODE: '1'
@@ -34,16 +40,15 @@ jobs:
           mkdir -p evidence
           python3 -B ci/build/record.py acquire 2>&1 | tee evidence/acquisition.log
           python3 -B ci/build/verify_candidate_graph.py 2>&1 | tee evidence/owner-identity.log
-      - name: Build LiveContainer for the iOS Simulator without signing
+      - name: Build LiveContainer for the iOS Simulator
         run: |
           set -euo pipefail
-          mkdir -p evidence
           xcodebuild -project sources/LiveContainer/LiveContainer.xcodeproj -scheme LiveContainer \
             -sdk iphonesimulator -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/sim-LiveContainer" \
             -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
             build 2>&1 | tee evidence/simulator-build.log
       - name: Launch the production app and capture screenshots
         run: |
@@ -51,19 +56,48 @@ jobs:
           APP=$(find "$RUNNER_TEMP/sim-LiveContainer/Build/Products" -maxdepth 3 -name 'LiveContainer.app' -type d | head -1)
           test -n "$APP"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
-          echo "app=$APP bundle=$BUNDLE_ID" | tee evidence/simulator-identity.txt
           UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
           test -n "$UDID"
-          echo "device=$UDID" | tee -a evidence/simulator-identity.txt
+          printf 'app=%s\nbundle=%s\ndevice=%s\n' "$APP" "$BUNDLE_ID" "$UDID" | tee evidence/simulator-identity.txt
           xcrun simctl boot "$UDID" 2>/dev/null || true
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryLevel 100 2>/dev/null || true
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" "$BUNDLE_ID" 2>&1 | tee evidence/launch.log || true
-          sleep 20
-          xcrun simctl io "$UDID" screenshot evidence/home.png
-          xcrun simctl spawn "$UDID" log show --last 2m --style compact \
-            --predicate "process == 'LiveContainer'" 2>/dev/null | tail -200 > evidence/runtime.log || true
+          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryLevel 100 2>/dev/null || true
+
+          capture() {
+            local name=$1
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+            # A failed launch is a failure verdict, never suppressed.
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" 2>&1 | tee "evidence/launch-$name.log"
+            sleep 20
+            xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE_ID" || {
+              echo "FAILED: $BUNDLE_ID is not running for $name"
+              xcrun simctl spawn "$UDID" log show --last 2m --style compact \
+                --predicate "process == 'LiveContainer'" 2>/dev/null | tail -200 > "evidence/runtime-$name.log" || true
+              exit 1
+            }
+            xcrun simctl io "$UDID" screenshot "evidence/$name.png"
+            sips -g pixelWidth -g pixelHeight "evidence/$name.png"
+            test "$(wc -c < "evidence/$name.png")" -gt 10000
+          }
+
+          capture home-default
+
+          xcrun simctl ui "$UDID" appearance dark
+          capture home-dark
+          xcrun simctl ui "$UDID" appearance light
+
+          xcrun simctl ui "$UDID" content_size accessibility-extra-extra-large
+          capture home-ax-xxl
+          xcrun simctl ui "$UDID" content_size large
+
+          xcrun simctl spawn "$UDID" defaults write NSGlobalDomain AppleLanguages -array he
+          xcrun simctl spawn "$UDID" defaults write NSGlobalDomain AppleLocale -string he_IL
+          xcrun simctl shutdown "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          capture home-he-rtl
+
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
           xcrun simctl shutdown "$UDID" 2>/dev/null || true
       - name: Preserve simulator evidence
