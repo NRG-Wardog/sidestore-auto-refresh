@@ -393,6 +393,36 @@
         "83": "test merge conflicts in pin-binding chain; not merged",
         "72": "all edited paths retired; obsolete"
       }
+    },
+    {
+      "id": "EV-PRESERVATION-RELEASE",
+      "kind": "external_verification",
+      "command": "gh release create ssa-candidate-def9eba --draft --prerelease ...",
+      "result": {
+        "draft": true,
+        "prerelease": true,
+        "assets": [
+          "LiveContainer-SideStore-issues-experimental.ipa",
+          "SHA256SUMS",
+          "provenance.json",
+          "native-receipt.json",
+          "candidate-preservation.json"
+        ],
+        "ipa_sha256": "9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5"
+      },
+      "interpretation": "Durable preservation for owner device acceptance; not published."
+    },
+    {
+      "id": "EV-SIMULATOR-PREVIEW",
+      "kind": "test_run",
+      "command": "simulator-preview.yml triggered by the simulator-preview label",
+      "result": {
+        "run": 48457498114,
+        "conclusion": "failure",
+        "failing_step": "Build LiveContainer for the iOS Simulator",
+        "error": "no XCFramework at sources/LiveContainer/GeneratedDependencies/OpenSSL35/OpenSSL.xcframework"
+      },
+      "interpretation": "The trigger now works on the candidate branch; simulator rendering requires the native OpenSSL generation pipeline. No screenshot or runtime evidence is claimed."
     }
   ],
   "limitations": [

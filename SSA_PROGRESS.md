@@ -147,6 +147,26 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   only dispatches manual workflows that exist on the default branch, so it could
   not run in this session. No screenshot is claimed.
 
+## M10 - Delivery infrastructure (product frozen at def9eba)
+- Verified product and IPA preserved in a durable location: draft pre-release
+  `ssa-candidate-def9eba` holds the IPA
+  (`sha256 9ca5d8cc…a9c5`), `SHA256SUMS`, `provenance.json`,
+  `native-receipt.json` and `candidate-preservation.json` (component pins,
+  qualification run IDs, rollback tag `ssa-baseline-d99141b`). It is draft and
+  marked pre-release, not a stable publication.
+- Simulator preview: the workflow trigger was fixed to a labeled
+  `pull_request` because GitHub only dispatches manual workflows that exist on
+  the default branch. Run `48457498114` executed on the candidate branch and
+  failed at the simulator build: `GeneratedDependencies/OpenSSL35/OpenSSL.xcframework`
+  is produced by the native workflow's crypto pipeline, which the preview does
+  not replicate. The launch step no longer suppresses failures; no screenshot
+  is claimed because no simulator build or launch occurred.
+- Owner acceptance guide added: [SSA_OWNER_ACCEPTANCE.md](SSA_OWNER_ACCEPTANCE.md).
+- Documentation-head requalification: at `d2f1c39` and `9d3e3e4` the
+  documentation, custom-integration and bounded-contracts workflows pass; the
+  native runs requalify documentation-only heads and do not change the frozen
+  candidate.
+
 ## Current status
 - Tasks completed: SSA-88, SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86, SSA-84,
   SSA-CI-1, SSA-UI-1..4, SSA-84-HOST, SSA-86-LOCK, SSA-INT-2 (partial).
