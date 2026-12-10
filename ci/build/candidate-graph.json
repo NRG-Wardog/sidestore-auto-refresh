@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "9a6669320a055b24e718ac820b11c2e71108aa45"
+      "648681d3a09d58df3b8c7b1815edefdcb26ede60"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "28ce2d6621a5a9512b07da9a79f2336e4ccb36b8",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "0fe70aad3a490fa023ee7ca45accf4058cbd3905",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "fd902fbb02c38d4fae5a9cc4f9b2280b6eef0545",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -176,7 +176,7 @@
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
         "Resources/Localizable.xcstrings": "d306b40adf856848766799c1f805decec823fc7a",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "e3ee082d161d871dd8aa1df3df63083041a0773a",
+        "SideStoreSupport/SideStore.swift": "951100e95951ace7e818ac4b11c3fe87fbc0b96f",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "7c2e94550d346f98e0a6051bde5fb8073b6884ac"
+      "tree": "72992dbf322eb7cf44db0446420de46c278b1604"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",

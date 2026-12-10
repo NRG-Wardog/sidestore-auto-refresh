@@ -2637,6 +2637,9 @@ struct V3RefreshAllAttemptState {
         if dispatched == "yes" && acknowledged != "yes" {
             return "Change may have been applied - verify before retrying"
         }
+        if failureKind == "noVPN" { return "LocalDevVPN is not connected" }
+        if failureKind == "invalidVPN" { return "LocalDevVPN connection is not valid" }
+        if failureKind == "noDevice" { return "Device connection is not ready" }
         if failureKind != "notRecorded" { return "Failed: \(failureKind)" }
         return ""
     }

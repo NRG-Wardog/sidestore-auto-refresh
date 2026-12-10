@@ -424,6 +424,21 @@ struct RefreshAllAttemptHarness {
         monitorAttempt.resumeMonitoring()
         precondition(!monitorAttempt.monitorExpired && monitorAttempt.phase == .refreshing)
 
+        // A known VPN readiness cause must survive to the user-facing message.
+        let readinessID = UUID().uuidString
+        let readiness = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: readinessID, sourceStep: .refreshReadiness,
+            signingContext: ["refresh_failure_kind": "noVPN",
+                             "refresh_readiness_reason": "vpnUnavailable"])
+        precondition(readiness.signingContext["refresh_failure_kind"] == "noVPN",
+            "the finite readiness kind must survive construction")
+        precondition(readiness.safeMessage.contains("VPN connection"),
+            "a known VPN readiness failure must name the VPN connection")
+        precondition(!readiness.safeMessage.contains("no safe underlying cause"),
+            "a known readiness cause must not degrade to unknown")
+        precondition(readiness.recovery.contains("VPN"),
+            "the recovery must direct the user to the VPN connection")
+
         print("V3_REFRESH_ALL_REQUEST_TERMINAL_PASS")
     }
 }
