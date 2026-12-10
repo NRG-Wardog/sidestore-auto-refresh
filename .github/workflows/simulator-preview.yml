@@ -40,6 +40,19 @@ jobs:
           mkdir -p evidence
           python3 -B ci/build/record.py acquire 2>&1 | tee evidence/acquisition.log
           python3 -B ci/build/verify_candidate_graph.py 2>&1 | tee evidence/owner-identity.log
+      - name: Generate the pinned OpenSSL LTS inputs with the existing pipeline
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          # Reuse the repository's own generation pipeline; it already emits
+          # ios-arm64, sim-arm64 and sim-x86_64 slices into the XCFramework.
+          python3 -B ci/qualification/crypto/acquire.py --output openssl-qualification-inputs 2>&1 | tee evidence/comparison-acquisition.log
+          python3 -B ci/qualification/crypto/consumer.py acquire --inputs openssl-qualification-inputs 2>&1 | tee evidence/signer-acquisition.log
+          python3 -B ci/build/openssl/build.py --output lts-host-build --optimization Os 2>&1 | tee evidence/lts-build-driver.log
+          python3 -B ci/build/openssl/qualify.py --built lts-host-build --inputs openssl-qualification-inputs --evidence evidence 2>&1 | tee evidence/lts-qualification-driver.log
+          python3 -B ci/build/openssl/build_ios.py --output lts-ios-build --archive lts-host-build/openssl-3.5.9.tar.gz --optimization Os 2>&1 | tee evidence/openssl-ios-build-driver.log
+          python3 -B ci/build/record.py stage-openssl lts-ios-build
+          python3 -B ci/build/record.py stage-embedded-openssl lts-ios-build sources/RemotePairingKit
       - name: Build LiveContainer for the iOS Simulator
         run: |
           set -euo pipefail
