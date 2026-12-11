@@ -147,6 +147,7 @@
     "tests/test_v3_diagnostic_codes.py",
     "tests/test_v3_service.py",
     "tests/test_verify_candidate_ipa.py",
+    "tests/test_vpn_activation_evidence.py",
     "tests/test_widget_local_packaging_wiring.py",
     "tests/test_widget_local_symbols.py",
     "tests/test_widget_signature_policy.py"

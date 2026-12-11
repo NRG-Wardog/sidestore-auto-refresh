@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "e089f210e19acb9cd1a4fd2f2fbeb3373f87eba9",
-      "after_commit": "2141f2039f52f03842363b69fec3f5fa4920fc31",
-      "after_sha256": "7ed4fbd3c0bb3936f5dc2b6c410170e070a83d3a82dc586eda3b88819e5407a7",
+      "after_blob": "106083eb8f99785e2dfe51b65902c52e5beea62f",
+      "after_commit": "99cb9a35bc2d5fb645abb026a39a8bc45e42548e",
+      "after_sha256": "3cdcc8cac1497053ee75042cd7ffc6b18bde50c9dcd366f7d91b75485b3127eb",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -25,259 +25,363 @@
           "before": ""
         },
         {
+          "after": "    // V3_VPN_ACTIVATION_EVIDENCE_BEGIN\n    /// Bounded, non-secret host evidence for one activation attempt. It records\n    /// only what this process observed. It never claims provider identity,\n    /// transport or CoreDevice/RSD readiness: the owned service pipeline decides\n    /// those, and its manifest/failure remains the authoritative record.\n    enum LiveContainerVPNActivationEvidence {\n        static let recordKey = \"vpn_activation\"\n        static let summaryKey = \"vpn_activation_summary\"\n        static let schema = \"LiveContainerVPNActivationEvidenceV1\"\n        static let keys = [\"schema\", \"activation_requested\", \"activation_method\",\n                           \"app_returned\", \"tunnel_observed\", \"settle_outcome\",\n                           \"transport_ready\", \"final_admission\"]\n\n        static func merged(_ existing: [String: String]?,\n                           _ update: [String: String]) -> [String: String] {\n            var result = existing ?? [:]\n            for (key, value) in update where keys.contains(key) {\n                let filtered = value.filter { $0.isASCII && $0 != \"\\n\" && $0 != \"\\r\" }\n                result[key] = String(filtered.prefix(64))\n            }\n            return result\n        }\n\n        static func summary(_ evidence: [String: String]?) -> String? {\n            guard let evidence, evidence[\"schema\"] == schema else { return nil }\n            return keys.filter { $0 != \"schema\" }.map {\n                \"\\($0)=\\(evidence[$0] ?? \"unknown\")\"\n            }.joined(separator: \" \")\n        }\n    }\n\n    /// Merge host activation evidence into the exact active run record. This is\n    /// diagnostic state only: it never authorizes a retry or a mutation, and a\n    /// terminal record is never reopened.\n    private static func recordActivation(_ fields: [String: String], runID: String) {\n        guard UUID(uuidString: runID)?.uuidString == runID else { return }\n        let key = LiveContainerAutoRefreshScheduler.runLedgerKey\n        var ledger = defaults.dictionary(forKey: key) ?? [:]\n        guard var record = ledger[runID] as? [String: Any],\n              ![\"completed\", \"failed\"].contains(record[\"state\"] as? String ?? \"\") else { return }\n        let stored = (record[LiveContainerVPNActivationEvidence.recordKey] as? [String: Any] ?? [:])\n            .compactMapValues { $0 as? String }\n        var update = fields\n        update[\"schema\"] = LiveContainerVPNActivationEvidence.schema\n        let evidence = LiveContainerVPNActivationEvidence.merged(stored, update)\n        record[LiveContainerVPNActivationEvidence.recordKey] = evidence\n        record[LiveContainerVPNActivationEvidence.summaryKey] =\n            LiveContainerVPNActivationEvidence.summary(evidence)\n        record[\"updated_at\"] = Date().timeIntervalSince1970\n        ledger[runID] = record\n        defaults.set(ledger, forKey: key)\n    }\n\n    private static func recordActiveActivation(_ fields: [String: String]) {\n        guard let runID = defaults.string(forKey: LiveContainerAutoRefreshScheduler.activeRunKey) else { return }\n        recordActivation(fields, runID: runID)\n    }\n    // V3_VPN_ACTIVATION_EVIDENCE_END\n\n",
+          "after_lines": [
+            516,
+            575
+          ],
+          "before": ""
+        },
+        {
+          "after": "        recordActivation([\"activation_requested\": \"yes\", \"activation_method\": \"url_scheme\",\n                          \"app_returned\": \"not_requested\", \"final_admission\": \"not_attempted\"], runID: runID)\n",
+          "after_lines": [
+            578,
+            580
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActivation([\"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            582,
+            583
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActivation([\"app_returned\": \"cancelled\",\n                              \"final_admission\": \"cancelled\"], runID: runID)\n",
+          "after_lines": [
+            631,
+            633
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .returned:\n            recordActivation([\"app_returned\": \"returned\"], runID: runID)\n            return\n",
+          "after_lines": [
+            636,
+            639
+          ],
+          "before": "        case .returned: return\n"
+        },
+        {
+          "after": "            recordActivation([\"app_returned\": \"open_failed\",\n                              \"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            640,
+            642
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActivation([\"app_returned\": \"timed_out\",\n                              \"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            645,
+            647
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .cancelled:\n            recordActivation([\"app_returned\": \"cancelled\",\n                              \"final_admission\": \"cancelled\"], runID: runID)\n            throw CancellationError()\n",
+          "after_lines": [
+            649,
+            653
+          ],
+          "before": "        case .cancelled: throw CancellationError()\n"
+        },
+        {
+          "after": "        let outcome: LiveContainerVPNPostActivationPolicy.Outcome\n        do {\n            outcome = try await LiveContainerVPNPostActivationPolicy.wait(\n                now: { ProcessInfo.processInfo.systemUptime },\n                observe: { .init(wifi: observation.wifi, tunnel: hasTunnelInterface(),\n                                 background: UIApplication.shared.applicationState == .background) },\n                ownsRun: ownsRun,\n                sleep: { try await Task.sleep(nanoseconds: $0) })\n        } catch {\n            recordActiveActivation([\"settle_outcome\": \"cancelled\",\n                                    \"final_admission\": \"cancelled\"])\n            throw error\n        }\n",
+          "after_lines": [
+            673,
+            686
+          ],
+          "before": "        let outcome = try await LiveContainerVPNPostActivationPolicy.wait(\n            now: { ProcessInfo.processInfo.systemUptime },\n            observe: { .init(wifi: observation.wifi, tunnel: hasTunnelInterface(),\n                             background: UIApplication.shared.applicationState == .background) },\n            ownsRun: ownsRun,\n            sleep: { try await Task.sleep(nanoseconds: $0) })\n"
+        },
+        {
+          "after": "        case .observed:\n            recordActiveActivation([\"settle_outcome\": \"observed\",\n                                    \"tunnel_observed\": \"present\"])\n            return // Never a provider identity or live transport proof.\n",
+          "after_lines": [
+            689,
+            693
+          ],
+          "before": "        case .observed: return // Never a provider identity or live transport proof.\n"
+        },
+        {
+          "after": "            recordActiveActivation([\"settle_outcome\": \"wifi_unavailable\",\n                                    \"tunnel_observed\": \"not_observed\"])\n",
+          "after_lines": [
+            694,
+            696
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActiveActivation([\"settle_outcome\": \"tunnel_unavailable\",\n                                    \"tunnel_observed\": \"absent\"])\n",
+          "after_lines": [
+            698,
+            700
+          ],
+          "before": ""
+        },
+        {
           "after": "    enum Disposition {\n        case tunnelInterfaceObserved(activationAttempted: Bool)\n        case deferredToOwnedProbe\n\n        var activationAttempted: Bool {\n            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }\n            return false\n        }\n\n        var ledgerStatus: String {\n            switch self {\n            case .tunnelInterfaceObserved: return \"passed\"\n            case .deferredToOwnedProbe: return \"deferred_to_owned_probe\"\n            }\n        }\n    }\n\n    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {\n",
           "after_lines": [
-            617,
-            636
+            704,
+            723
           ],
           "before": "    static func check(allowForegroundActivation: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {\n"
         },
         {
           "after": "        guard ownsRun() else { throw CancellationError() }\n",
           "after_lines": [
-            642,
-            643
+            729,
+            730
           ],
           "before": ""
         },
         {
-          "after": "        var tunnelPresent = hasTunnelInterface()\n        if !tunnelPresent, allowForegroundActivation {\n",
+          "after": "        var tunnelPresent = hasTunnelInterface()\n        recordActivation([\"activation_requested\": \"no\", \"activation_method\": \"none\",\n                          \"app_returned\": \"not_requested\",\n                          \"tunnel_observed\": tunnelPresent ? \"present\" : \"absent\",\n                          \"settle_outcome\": \"not_reached\",\n                          \"transport_ready\": \"not_recorded\",\n                          \"final_admission\": \"not_attempted\"], runID: runID)\n        if !tunnelPresent, allowForegroundActivation {\n",
           "after_lines": [
-            645,
-            647
+            732,
+            740
           ],
           "before": "        if !hasTunnelInterface(), allowForegroundActivation {\n"
         },
         {
-          "after": "            tunnelPresent = hasTunnelInterface()\n",
+          "after": "            do {\n                try await enableInForeground(runID: runID)\n                try await settleAfterActivation(ownsRun: ownsRun)\n            } catch is CancellationError {\n                recordActivation([\"final_admission\": \"cancelled\"], runID: runID)\n                throw CancellationError()\n            } catch {\n                recordActivation([\"final_admission\": \"stop_before_mutation\"], runID: runID)\n                throw error\n            }\n            tunnelPresent = hasTunnelInterface()\n            recordActivation([\"activation_method\": \"url_scheme\",\n                              \"tunnel_observed\": tunnelPresent ? \"present\" : \"absent\",\n                              \"transport_ready\": \"owned_pipeline_pending\",\n                              \"final_admission\": \"resume_original_request\"], runID: runID)\n",
           "after_lines": [
-            651,
-            652
+            742,
+            757
           ],
-          "before": ""
+          "before": "            try await enableInForeground(runID: runID)\n            try await settleAfterActivation(ownsRun: ownsRun)\n"
         },
         {
-          "after": "        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(\n            isBackground: scheduledBackground,\n            tunnelPresent: tunnelPresent,\n            foregroundActivationAllowed: allowForegroundActivation) {\n            guard ownsRun() else { throw CancellationError() }\n            print(\"[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\\(runID)\")\n            return .deferredToOwnedProbe\n        }\n        guard tunnelPresent else {\n",
+          "after": "        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(\n            isBackground: scheduledBackground,\n            tunnelPresent: tunnelPresent,\n            foregroundActivationAllowed: allowForegroundActivation) {\n            guard ownsRun() else { throw CancellationError() }\n            print(\"[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\\(runID)\")\n            recordActivation([\"activation_method\": \"on_demand\",\n                              \"transport_ready\": \"owned_pipeline_pending\",\n                              \"final_admission\": \"deferred_to_owned_probe\"], runID: runID)\n            return .deferredToOwnedProbe\n        }\n        guard tunnelPresent else {\n",
           "after_lines": [
-            653,
-            662
+            758,
+            770
           ],
           "before": "        guard hasTunnelInterface() else {\n            if !allowForegroundActivation { print(\"[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND\") }\n"
         },
         {
-          "after": "        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)\n",
+          "after": "            recordActivation([\"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
           "after_lines": [
-            667,
-            668
+            771,
+            772
+          ],
+          "before": ""
+        },
+        {
+          "after": "        recordActivation([\"final_admission\": \"resume_original_request\"], runID: runID)\n        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)\n",
+          "after_lines": [
+            776,
+            778
           ],
           "before": "        return activationAttempted\n"
         },
         {
           "after": "        // Keep a trailing stable Error ID when bounding the detail: it is the\n        // correlation the history row and support report need. Truncating the\n        // whole string used to cut the ID off long failures.\n        let boundedDetail: String\n        if detail.count <= 300 {\n            boundedDetail = detail\n        } else if let range = detail.range(of: \"\\nError ID: \", options: .backwards) {\n            let identifier = String(detail[range.lowerBound...].prefix(80))\n            boundedDetail = String(detail[..<range.lowerBound].prefix(max(0, 300 - identifier.count))) + identifier\n        } else {\n            boundedDetail = String(detail.prefix(300))\n        }\n",
           "after_lines": [
-            839,
-            851
+            949,
+            961
           ],
           "before": ""
         },
         {
           "after": "                     \"result\": result, \"detail\": boundedDetail]\n",
           "after_lines": [
-            852,
-            853
+            962,
+            963
           ],
           "before": "                     \"result\": result, \"detail\": String(detail.prefix(300))]\n"
         },
         {
           "after": "              UUID(uuidString: runID)?.uuidString == runID else { return nil }\n        let record = runLedger()[runID]\n        let updatedAt: Double?\n        if let record {\n            guard let updated = record[\"updated_at\"] as? NSNumber,\n                  CFGetTypeID(updated) != CFBooleanGetTypeID(), updated.doubleValue.isFinite else { return nil }\n            updatedAt = updated.doubleValue\n        } else {\n            updatedAt = nil\n        }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)\n",
           "after_lines": [
-            884,
-            895
+            994,
+            1005
           ],
           "before": "              let record = runLedger()[runID], let updated = record[\"updated_at\"] as? NSNumber,\n              CFGetTypeID(updated) != CFBooleanGetTypeID() else { return nil }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)\n"
         },
         {
           "after": "    static func uncertaintyAdmission() -> V3RefreshUncertaintyAdmissionPolicy.Decision {\n        let marker = defaults.string(forKey: uncertainMutationKey)\n        let ticket = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(marker) ? uncertaintyTicket() : nil\n        return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)\n    }\n",
           "after_lines": [
-            897,
-            902
+            1007,
+            1012
           ],
           "before": ""
         },
         {
           "after": "        // A crashed direct caller can leave an expired claim behind. Waiting\n        // for beginRun to reap it deadlocks recovery: the uncertainty lock is\n        // checked before beginRun. Use the same live-owner test as admission.\n        let directClaim = defaults.dictionary(forKey: directRunClaimKey)\n        let liveDirectClaim = V3DirectRefreshRunClaimPolicy.isActive(\n            runID: directClaim?[\"run_id\"] as? String, deadline: directClaim?[\"deadline\"] as? Date)\n        return V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n",
           "after_lines": [
-            903,
-            910
+            1013,
+            1020
           ],
           "before": "        V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n"
         },
         {
           "after": "            directClaimPresent: liveDirectClaim)\n",
           "after_lines": [
-            913,
-            914
+            1023,
+            1024
           ],
           "before": "            directClaimPresent: defaults.dictionary(forKey: directRunClaimKey) != nil)\n"
         },
         {
           "after": "            detail: ticket.updatedAt == nil\n                ? \"The user checked device status for marked run \\(ticket.runID), but its terminal record was unavailable. This is not verified renewal; no installation was repeated.\"\n                : \"The user acknowledged marked run \\(ticket.runID) after checking device status. This is not verified renewal; no installation was repeated.\")\n",
           "after_lines": [
-            925,
-            928
+            1035,
+            1038
           ],
           "before": "            detail: \"The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.\")\n"
         },
         {
           "after": "        summary[\"target_presentation\"] = V3RefreshTargetPresentation.rows(manifest, runID: runID)\n",
           "after_lines": [
-            962,
-            963
+            1072,
+            1073
           ],
           "before": ""
         },
         {
           "after": "            let uncertainID = defaults.string(forKey: uncertainMutationKey)\n",
           "after_lines": [
-            983,
-            984
+            1093,
+            1094
           ],
           "before": ""
         },
         {
           "after": "                guard !V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(\n                    runID: key, activeRunID: activeID, uncertainMutationRunID: uncertainID) else { return nil }\n",
           "after_lines": [
-            985,
-            987
+            1095,
+            1097
           ],
           "before": "                guard key != activeID else { return nil }\n"
         },
         {
           "after": "        if native.domain == \"LiveContainerRefresh.Network\", (1...4).contains(native.code) {\n",
           "after_lines": [
-            1220,
-            1221
+            1330,
+            1331
           ],
           "before": "        if native.domain == \"LiveContainerRefresh.Network\" {\n"
         },
         {
           "after": "        if V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(\n            defaults.string(forKey: uncertainMutationKey)) {\n            let detail = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage\n            let uncertainRunID = defaults.string(forKey: uncertainMutationKey)\n            record(source: source, result: \"blocked_unconfirmed_run\", detail: detail)\n            if manual {\n                notify(title: \"Refresh paused\", body: detail, kind: \"uncertainty_blocked\",\n                       runID: uncertainRunID, requestID: manualRequestID, origin: manualOrigin)\n            }\n            print(\"[LIVE_CONTAINER_REFRESH] RUN_BLOCKED reason=uncertain_mutation source=\\(source)\")\n            finish(false)\n            return\n        }\n",
           "after_lines": [
-            1569,
-            1582
+            1679,
+            1692
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            1597,
-            1597
+            1707,
+            1707
           ],
           "before": "        if manual, defaults.string(forKey: uncertainMutationKey) != nil {\n            var blocked = runLedger()[runID.uuidString] ?? [:]\n            blocked[\"uncertainty_blocked\"] = true\n            saveRunRecord(blocked, runID: runID.uuidString)\n            _ = markFailed(runID: runID.uuidString, source: source, health: \"REFRESH_UNCONFIRMED\",\n                failure: CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                    code: .missingResult, id: runID.uuidString, retryable: false),\n                message: V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)\n            finish(false)\n            return\n        }\n"
         },
         {
           "after": "            let preflight = try await LiveContainerNetworkPreflight.check(\n",
           "after_lines": [
-            1603,
-            1604
+            1713,
+            1714
           ],
           "before": "            let activationAttempted = try await LiveContainerNetworkPreflight.check(\n"
         },
         {
           "after": "                scheduledBackground: source == \"bgprocessing\" && task is BGProcessingTask,\n",
           "after_lines": [
-            1605,
-            1606
+            1715,
+            1716
           ],
           "before": ""
         },
         {
           "after": "            recordNetworkPreflight(preflight.ledgerStatus, runID: runID.uuidString)\n            let preflightMarker = preflight.ledgerStatus == \"deferred_to_owned_probe\"\n                ? \"NETWORK_PREFLIGHT_DEFERRED\" : \"NETWORK_PREFLIGHT_PASS\"\n            print(\"[LIVE_CONTAINER_REFRESH] \\(preflightMarker) run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n",
           "after_lines": [
-            1609,
-            1613
+            1719,
+            1723
           ],
           "before": "            recordNetworkPreflight(\"passed\", runID: runID.uuidString)\n            print(\"[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_PASS run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n"
         },
         {
           "after": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,\n",
           "after_lines": [
-            1614,
-            1615
+            1724,
+            1725
           ],
           "before": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,\n"
         },
         {
           "after": "            // Capture ownership before claiming completion; a cancelled or replaced\n            // preflight cannot grant permission to schedule another run.\n            let ownsFailedPreflight = !Task.isCancelled && ownsNetworkPreflight(\n                runID: runID, requestID: correlatedRequestID, source: source,\n                gateFinished: gate.isFinished)\n",
           "after_lines": [
-            1663,
-            1668
+            1773,
+            1778
           ],
           "before": ""
         },
         {
           "after": "            let preflightPending = runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\"\n            if preflightPending {\n",
           "after_lines": [
-            1669,
-            1671
+            1779,
+            1781
           ],
           "before": "            if runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\" {\n"
         },
         {
           "after": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n            // Normalize known preflight errors before deciding whether replay is safe.\n            // A matching NSError after preflight is not evidence of no mutation.\n            let knownPreflightFailure = ownsFailedPreflight && preflightPending && nsError.domain == \"LiveContainerRefresh.Network\" && (1...4).contains(nsError.code)\n            let structured: CombinedFailure? = (error is CombinedFailure || knownPreflightFailure) ? failure : nil\n",
           "after_lines": [
-            1676,
-            1681
+            1786,
+            1791
           ],
           "before": "            let structured = error as? CombinedFailure\n"
         },
         {
           "after": "",
           "after_lines": [
-            1695,
-            1695
+            1805,
+            1805
           ],
           "before": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n"
         },
         {
           "after": "    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel\n    // request cancels the same task the BGTask expiration handler cancels.\n    private static var activeRefreshWork: Task<Void, Never>?\n    private static var activeRefreshRequestID: String?\n\n    private static func trackRefreshWork(_ work: Task<Void, Never>, requestID: String? = nil) {\n        activeRefreshWork = work\n        activeRefreshRequestID = requestID\n    }\n\n    static func requestCancellation(runID: String, requestID: String) {\n        guard let work = activeRefreshWork, !work.isCancelled else { return }\n        let activeRun = defaults.string(forKey: activeRunKey) ?? \"\"\n        // A stale UI attempt must not cancel a different run. Identity is the\n        // exact run, or the exact request before the run ID exists.\n        let matchesRun = !runID.isEmpty && runID == activeRun\n        let matchesRequest = !requestID.isEmpty && requestID == activeRefreshRequestID\n        guard matchesRun || matchesRequest else {\n            print(\"[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\\(runID) request_id=\\(requestID) active=\\(activeRun)\")\n            return\n        }\n        print(\"[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\\(runID.isEmpty ? \"unknown\" : runID)\")\n        work.cancel()\n    }\n\n",
           "after_lines": [
-            1706,
-            1731
+            1816,
+            1841
           ],
           "before": ""
         },
         {
           "after": "        trackRefreshWork(work)\n",
           "after_lines": [
-            1734,
-            1735
+            1844,
+            1845
           ],
           "before": ""
         },
         {
           "after": "        let work = Task { @MainActor in\n",
           "after_lines": [
-            1862,
-            1863
+            1972,
+            1973
           ],
           "before": "        Task { @MainActor in\n"
         },
         {
           "after": "        trackRefreshWork(work, requestID: requestID)\n",
           "after_lines": [
-            1869,
-            1870
+            1979,
+            1980
           ],
           "before": ""
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "222ef9fa82e0613cd7b835c2aac3813437f62cc3",
-      "after_commit": "2141f2039f52f03842363b69fec3f5fa4920fc31",
-      "after_sha256": "e068b7fa012005afd72377c86afca11e95fee6cdfd2ac841c43d2836d0564eef",
+      "after_blob": "0fe95490ef6245a54bcd544de4458d172fd7d0a0",
+      "after_commit": "99cb9a35bc2d5fb645abb026a39a8bc45e42548e",
+      "after_sha256": "ee1baa5b9ea5f9fe0f988dd9d38c734ef4ba16b015a751c1f8dd329b88ba04fc",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -539,51 +643,75 @@
           "before": ""
         },
         {
+          "after": "        func activationScalar(_ key: String) -> String {\n            let value = ((record[\"vpn_activation\"] as? [String: Any])?[key] as? String ?? \"unknown\")\n            return String(value.filter { $0.isASCII && $0 != \"\\n\" && $0 != \"\\r\" }.prefix(40))\n        }\n",
+          "after_lines": [
+            9267,
+            9271
+          ],
+          "before": ""
+        },
+        {
+          "after": "                \"vpn_activation=\\(activationScalar(\"activation_method\"))/\\(activationScalar(\"app_returned\"))/\\(activationScalar(\"final_admission\"))\",\n",
+          "after_lines": [
+            9280,
+            9281
+          ],
+          "before": ""
+        },
+        {
+          "after": "            \"vpn_activation=\\(activationScalar(\"activation_method\"))/\\(activationScalar(\"app_returned\"))/\\(activationScalar(\"final_admission\"))\",\n",
+          "after_lines": [
+            9305,
+            9306
+          ],
+          "before": ""
+        },
+        {
           "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n",
           "after_lines": [
-            10479,
-            10482
+            10485,
+            10488
           ],
           "before": ""
         },
         {
           "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n",
           "after_lines": [
-            10496,
-            10498
+            10502,
+            10504
           ],
           "before": ""
         },
         {
           "after": "        // An installation whose mutation state is unknown must never offer an\n        // unconditional retry: reconcile against device state first.\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation), retryable == nil {\n            return .blocked\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
           "after_lines": [
-            10507,
-            10515
+            10513,
+            10521
           ],
           "before": ""
         },
         {
           "after": "        if readinessKind != nil { return \"connection\" }\n",
           "after_lines": [
-            10562,
-            10563
+            10568,
+            10569
           ],
           "before": ""
         },
         {
           "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
           "after_lines": [
-            10579,
-            10585
+            10585,
+            10591
           ],
           "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "78e44fb6d7a55e6d396e433fbaf7aea51a0d3c46",
-      "after_commit": "c26430cd0d53efa34af047b3a56413aa9e5c8d8f",
-      "after_sha256": "30892867ae22b163532e6927520241ed81780addbaaa0a06f45c44aa2ff33a08",
+      "after_blob": "3880e9ffef2f9bcf4e9b9a71b813479f19ae0d28",
+      "after_commit": "b5dab2b54ca6d78edda0dc640f9c4d8b09c85246",
+      "after_sha256": "a49a305c7fdea22f96079ba327d2101f3070d9f3e25ac369b6dfc0134ac897f8",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -661,194 +789,210 @@
           "before": ""
         },
         {
+          "after": "        // An installation whose mutation state is unknown must never offer an\n        // unconditional retry: reconcile against device state first.\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation), retryable == nil {\n            return .blocked\n        }\n",
+          "after_lines": [
+            5069,
+            5074
+          ],
+          "before": ""
+        },
+        {
           "after": "    /// A bounded acquisition policy. A holder that is suspended rather than\n    /// terminated keeps its flock, so an unbounded wait can stall a caller\n    /// forever. Polling with LOCK_NB either takes the lock atomically or reports\n    /// that it is held; it never takes over a live lock.\n    struct WaitPolicy {\n        let timeout: TimeInterval\n        let pollInterval: TimeInterval\n\n        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {\n            self.timeout = min(max(0, timeout), 3600)\n            self.pollInterval = min(max(0.001, pollInterval), 1)\n        }\n\n        /// Normal critical sections are short Keychain or plist work. Five\n        /// seconds bounds a suspended holder while tolerating a slow live one.\n        static let bounded = WaitPolicy(timeout: 5)\n    }\n\n",
           "after_lines": [
-            7313,
-            7331
+            7318,
+            7336
           ],
           "before": ""
         },
         {
           "after": "                            wait: WaitPolicy? = nil,\n",
           "after_lines": [
-            7333,
-            7334
+            7338,
+            7339
           ],
           "before": ""
         },
         {
           "after": "        if let wait {\n            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)\n        } else {\n            // Callers that cannot turn a failed acquisition into a safe outcome\n            // keep the historical indefinite wait. LCSharedKeychainFileLock in\n            // Keychain.swift is one: its read/write wrappers collapse a lock\n            // error into a missing value or a logged no-op that callers may\n            // treat as a completed transaction.\n            guard flock(descriptor, LOCK_EX) == 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                           osStatus: Int32(errno))\n            }\n",
           "after_lines": [
-            7394,
-            7407
+            7399,
+            7412
           ],
           "before": "        guard flock(descriptor, LOCK_EX) == 0 else {\n            onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                       osStatus: Int32(errno))\n"
         },
         {
           "after": "    }\n\n    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,\n                                onFailure: ((String, String, Int) -> Void)?,\n                                diagnostics: V3SecretHandoffDiagnostics?) throws {\n        // systemUptime is monotonic, so a wall-clock change cannot extend or\n        // shorten the wait. The lock either returns from a successful LOCK_NB\n        // or reports that another open file description still owns it.\n        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout\n        while true {\n            // An available lock is taken even by an already-cancelled caller,\n            // matching the old immediate-acquisition behavior for best-effort\n            // cleanup. Cancellation only aborts waiting for a held lock.\n            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }\n            let code = errno\n            guard code == EWOULDBLOCK || code == EINTR else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(code))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(code))\n            }\n            if Task.isCancelled {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ECANCELED))\n                throw CancellationError()\n            }\n            let remaining = deadline - ProcessInfo.processInfo.systemUptime\n            guard remaining > 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ETIMEDOUT))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(ETIMEDOUT))\n            }\n            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))\n        }\n",
           "after_lines": [
-            7410,
-            7442
+            7415,
+            7447
           ],
           "before": ""
         },
         {
           "after": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup,\n            wait: .bounded) {\n",
           "after_lines": [
-            7692,
-            7694
+            7697,
+            7699
           ],
           "before": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8050,
-            8051
+            8055,
+            8056
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8057,
-            8058
+            8062,
+            8063
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8111,
-            8112
+            8116,
+            8117
           ],
           "before": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "            return try V3AppGroupProcessLock.withLock(containerRoot: root, wait: .bounded,\n",
           "after_lines": [
-            9129,
-            9130
+            9134,
+            9135
           ],
           "before": "            return try V3AppGroupProcessLock.withLock(containerRoot: root,\n"
         },
         {
+          "after": "        var failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n        if [\"install\", \"installURL\", \"installSharedIPA\", \"update\"].contains(kind) {\n            // V3_INSTALL_MUTATION_EVIDENCE_V1: the verification record is the\n            // only authority for what the device may already have applied.\n            // Admission without evidence is fail-closed, and a dispatched or\n            // acknowledged mutation is never offered as a blind retry.\n            let verification = sessions[id]?.group?.verificationSnapshot().values.first\n            let observedBoundary = V3InstallFailureBoundary.forPhase(sessions[id]?.phase.phase ?? .working)\n            let evidence = V3InstallMutationEvidence(verification: verification, boundary: observedBoundary)\n            failure = failure.applyingInstallEvidence(\n                boundary: evidence.resolvedBoundary(observed: observedBoundary), evidence: evidence)\n        }\n",
+          "after_lines": [
+            14166,
+            14178
+          ],
+          "before": "        let failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n"
+        },
+        {
           "after": "        let activeAccount = DatabaseManager.shared.activeAccount()\n        let account = activeAccount?.appleID ?? \"Not signed in\"\n",
           "after_lines": [
-            15221,
-            15223
+            15237,
+            15239
           ],
           "before": "        let account = DatabaseManager.shared.activeAccount()?.appleID ?? \"Not signed in\"\n"
         },
         {
           "after": "                \"activeAccountPresent\": activeAccount != nil,\n                \"activeTeamPresent\": team != nil,\n",
           "after_lines": [
-            15229,
-            15231
+            15245,
+            15247
           ],
           "before": ""
         },
         {
           "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n",
           "after_lines": [
-            15502,
-            15503
+            15518,
+            15519
           ],
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
           "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16001,
-            16007
+            16017,
+            16023
           ],
           "before": ""
         },
         {
           "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16027,
-            16031
+            16043,
+            16047
           ],
           "before": ""
         },
         {
           "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\", \"missingTargetExtension\",\n        \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
           "after_lines": [
-            16059,
-            16068
+            16075,
+            16084
           ],
           "before": ""
         },
         {
           "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
           "after_lines": [
-            16074,
-            16075
+            16090,
+            16091
           ],
           "before": ""
         },
         {
           "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16107,
-            16114
+            16123,
+            16130
           ],
           "before": ""
         },
         {
           "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
           "after_lines": [
-            16138,
-            16144
+            16154,
+            16160
           ],
           "before": ""
         },
         {
           "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
           "after_lines": [
-            16213,
-            16218
+            16229,
+            16234
           ],
           "before": ""
         },
         {
           "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text) else { return nil }\n",
           "after_lines": [
-            16230,
-            16236
+            16246,
+            16252
           ],
           "before": ""
         },
         {
           "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
           "after_lines": [
-            16453,
-            16468
+            16469,
+            16484
           ],
           "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
         },
         {
           "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
           "after_lines": [
-            16953,
-            16957
+            16969,
+            16973
           ],
           "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
         },
         {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            17897,
-            17899
+            17913,
+            17915
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            17900,
-            17900
+            17916,
+            17916
           ],
           "before": "        var trimmed = fields != raw\n"
         }
