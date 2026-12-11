@@ -136,7 +136,7 @@
     "tests/fixtures/v3_provisioning_extension_identity_harness.swift": "09e46ad3079545ba72819da1cab4a3666f6f6ed867c0bdfc883b08f46ff00963",
     "tests/guest_owner_parts.py": "f5ede99ffe5046d3037648410600810c4762b235a7d1a1ac1b887d863d5328b1",
     "tests/host/test_cf_bundle_scan.py": "93d3dfe4188fbaea848a28bec809960acfb549f692ab2225fa415c6634e7870e",
-    "tests/host/test_combined_service_startup.py": "64449ac2d12d29c531b8a86967c1c5d1d8b306beb299f883962578937b9d246c",
+    "tests/host/test_combined_service_startup.py": "478bf1b96a2ffb29ee3e0535731988fdbf7295cae5d9601a7177e3e0d0d640d5",
     "tests/host/test_coredevice_owner.py": "96db081e68000655d36a88b8827bb3a22a930733ea795dca8d195e3920d632a4",
     "tests/host/test_dead10cc_fix.py": "fb7538f6f2a84f59d5f7310aa6fd62015f6c921a8da7b67b4ce6c534f7cae382",
     "tests/host/test_embedded_sidestore_startup.py": "12ff2d37517839d7d1911a5b5af4ee0e332c0a5e92865df629fdb3a07c23e577",

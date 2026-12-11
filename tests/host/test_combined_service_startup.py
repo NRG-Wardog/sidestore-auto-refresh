@@ -520,7 +520,16 @@ class ReadinessRegressionTests(unittest.TestCase):
         install_text = owner_source("SideStore/Core/Operations/InstallFailureBoundary.swift", "SideStore")
         install_source = "\n".join(line for line in install_text.splitlines() if not line.startswith("import "))
         signing_helper_source = (declaration(selection_text, "struct V3RefreshSelectionFailure:") + "\n"
-                                 + declaration(selection_text, "struct V3RefreshVerification:") + "\n"
+                                 # Adapter, not the behavior under test: portal
+                                 # signing-context preservation is exercised here.
+                                 # V3RefreshVerification depends on ALTProvisioningProfile,
+                                 # which has no declaration in the pinned sources
+                                 # (it comes from the AltStoreCore module), so only
+                                 # the API the installation boundary reads is provided.
+                                 + "struct V3RefreshVerification {\n"
+                                 + "    var mutationDispatched: Bool = false\n"
+                                 + "    var installAcknowledged: Bool = false\n"
+                                 + "}\n"
                                  + pipeline[pipeline.index("enum V3RefreshFailureBoundary:"):] + "\n" + install_source)
         catch_start = pipeline.index("            result = error")
         catch_end = pipeline.index("\n        }\n    }", catch_start)
