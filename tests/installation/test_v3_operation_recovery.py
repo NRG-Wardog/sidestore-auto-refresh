@@ -165,6 +165,18 @@ class V3OperationRecoveryTests(unittest.TestCase):
             self.assertIn('rejection: "' + token + '"', selection)
         self.assertEqual(selection.count("throw selectionFailure(.unexpectedProfileKeys, rejection:"), 5)
 
+    def test_uncertain_installation_never_offers_an_unconditional_retry(self):
+        for path in ("LiveContainerSwiftUI/Views/V3UnifiedShell.swift",
+                     "SideStoreSupport/SideStore.swift"):
+            with self.subTest(path=path):
+                source = owner_source(path, "LiveContainer")
+                details = source[source.index("struct V3OperationFailureDetails {"):]
+                disposition = details[details.index("var retryDisposition"):]
+                disposition = disposition[:disposition.index("\n    }")]
+                self.assertIn('["install", "update", "installURL", "installSharedIPA"].contains(operation), retryable == nil',
+                              disposition)
+                self.assertLess(disposition.index("retryable == false"), disposition.index("retryable == nil"))
+
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")
         start = service.index("private enum V3DirectMutationRecoveryPhase:")

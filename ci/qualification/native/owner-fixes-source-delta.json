@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "e089f210e19acb9cd1a4fd2f2fbeb3373f87eba9",
-      "after_commit": "4c6e8371ff0c9fb734ec3e9fa190242caca88f46",
+      "after_commit": "2141f2039f52f03842363b69fec3f5fa4920fc31",
       "after_sha256": "7ed4fbd3c0bb3936f5dc2b6c410170e070a83d3a82dc586eda3b88819e5407a7",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -275,9 +275,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "81033443d119db355aff65f6e0143fe848e5d6ab",
-      "after_commit": "4c6e8371ff0c9fb734ec3e9fa190242caca88f46",
-      "after_sha256": "229e5e0afdd57a0c109dd34054e26376764dfa6def93a43ebcbb1f6371a99d33",
+      "after_blob": "222ef9fa82e0613cd7b835c2aac3813437f62cc3",
+      "after_commit": "2141f2039f52f03842363b69fec3f5fa4920fc31",
+      "after_sha256": "e068b7fa012005afd72377c86afca11e95fee6cdfd2ac841c43d2836d0564eef",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -555,26 +555,26 @@
           "before": ""
         },
         {
-          "after": "        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after": "        // An installation whose mutation state is unknown must never offer an\n        // unconditional retry: reconcile against device state first.\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation), retryable == nil {\n            return .blocked\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
           "after_lines": [
             10507,
-            10510
+            10515
           ],
           "before": ""
         },
         {
           "after": "        if readinessKind != nil { return \"connection\" }\n",
           "after_lines": [
-            10557,
-            10558
+            10562,
+            10563
           ],
           "before": ""
         },
         {
           "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
           "after_lines": [
-            10574,
-            10580
+            10579,
+            10585
           ],
           "before": ""
         }
