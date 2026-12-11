@@ -231,6 +231,24 @@ published as PR #6).
   acknowledgment, mutation state, signing result and clone identifiers. No fix is
   claimed.
 
+### SSA-SIMBOX-1
+- Evaluated https://github.com/anshpay/simbox (repository inspected 2026-12-11).
+- **License:** MIT for source; trademark/branding restrictions apply to forks.
+- **Requirements:** Python 3.12+ on Linux; orchestrates x86sim (ARM64
+  translation + Metal-over-Vulkan), xtool, Darling and QEMU/KVM. Hardware
+  matrix covers NVIDIA/AMD/Intel Vulkan or CPU `lavapipe`, on x86_64 or ARM64.
+- **Assets it does not supply:** Apple's simulator runtimes, Xcode/`Xcode.xip`
+  and the SDK must be obtained by the user through Apple; the project
+  distributes no Apple software.
+- **Feasibility here:** WSL2 Ubuntu 24.04 is x86_64 and could run the headless
+  CPU path, but this host has no Apple simulator runtime or Xcode assets, and
+  installing them is multi-GiB owner-provided software. Official macOS CI
+  already provides real Xcode and simulators, so Simbox adds nothing to the
+  release path.
+- **Disposition:** suitable in principle for Mac-free Linux hosts with
+  owner-provided Apple assets; not installed here, no privileged scripts
+  executed, no qualification claimed.
+
 ### SSA-CI-1
 - Discovered by the independent review of my first test placement under
   `tests/ci/packaging`; the repository requires a workflow caller for every CI
