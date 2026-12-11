@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "106083eb8f99785e2dfe51b65902c52e5beea62f",
-      "after_commit": "99cb9a35bc2d5fb645abb026a39a8bc45e42548e",
+      "after_commit": "647a0780dd6e9a5f12936219a9544e4f49b3f2e1",
       "after_sha256": "3cdcc8cac1497053ee75042cd7ffc6b18bde50c9dcd366f7d91b75485b3127eb",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -379,9 +379,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "0fe95490ef6245a54bcd544de4458d172fd7d0a0",
-      "after_commit": "99cb9a35bc2d5fb645abb026a39a8bc45e42548e",
-      "after_sha256": "ee1baa5b9ea5f9fe0f988dd9d38c734ef4ba16b015a751c1f8dd329b88ba04fc",
+      "after_blob": "abbe3a9b02272a4993e6bdd4455933b59f7a1061",
+      "after_commit": "647a0780dd6e9a5f12936219a9544e4f49b3f2e1",
+      "after_sha256": "d85ec43f6d269972a75adc5e27b4cc4a629a4ac448aaa17cee9a1a316123655c",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -683,26 +683,26 @@
           "before": ""
         },
         {
-          "after": "        // An installation whose mutation state is unknown must never offer an\n        // unconditional retry: reconcile against device state first.\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation), retryable == nil {\n            return .blocked\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after": "        // An installation whose *mutation* state is unknown must never offer an\n        // unconditional retry. A pre-dispatch failure (signing, provisioning,\n        // transport) is not a mutation risk, so unknown retry usefulness stays\n        // honestly unknown there.\n        let postDispatchStages: Set<String> = [CombinedFailure.Stage.installation.rawValue,\n                                               CombinedFailure.Stage.refreshVerification.rawValue,\n                                               CombinedFailure.Stage.persistence.rawValue]\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation),\n           retryable == nil, postDispatchStages.contains(stage) {\n            return .blocked\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
           "after_lines": [
             10513,
-            10521
+            10527
           ],
           "before": ""
         },
         {
           "after": "        if readinessKind != nil { return \"connection\" }\n",
           "after_lines": [
-            10568,
-            10569
+            10574,
+            10575
           ],
           "before": ""
         },
         {
           "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
           "after_lines": [
-            10585,
-            10591
+            10591,
+            10597
           ],
           "before": ""
         }

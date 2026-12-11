@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "99cb9a35bc2d5fb645abb026a39a8bc45e42548e"
+      "647a0780dd6e9a5f12936219a9544e4f49b3f2e1"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "28ce2d6621a5a9512b07da9a79f2336e4ccb36b8",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "1fafbcb23f8e60bde6d34a4a540179cedfe56b25",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "62754a6057df49d1440922ecae60134b05b729c0",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -176,7 +176,7 @@
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
         "Resources/Localizable.xcstrings": "056296139a7fadef77bca1a74ce3b597bc014a16",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "0fe95490ef6245a54bcd544de4458d172fd7d0a0",
+        "SideStoreSupport/SideStore.swift": "abbe3a9b02272a4993e6bdd4455933b59f7a1061",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -220,7 +220,7 @@
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49",
         "tests/test_vpn_activation_evidence.py": "5c30334b3ea2024365ca613cf90ea5dd7183a61b"
       },
-      "tree": "f32a4cd3053666cfd16a75b9c9727755226494a8"
+      "tree": "35bfa569f4c0f746215f27f657ec1d31f39c025c"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",

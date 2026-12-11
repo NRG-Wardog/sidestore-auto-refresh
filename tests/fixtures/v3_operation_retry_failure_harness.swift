@@ -63,6 +63,12 @@ struct OperationRetryFailureHarness {
                      "a broad provisioning failure must not claim a certificate remedy")
         precondition(portalDetails.recommendedAction.contains("Copy Diagnostics"))
         precondition(portalDetails.retryDisposition == .unknown)
+        // A post-dispatch installation with an unknown outcome must require
+        // reconciliation rather than offering an unconditional retry.
+        let uncertainInstallDetails = V3OperationFailureDetails(CombinedFailure(
+            operation: "install", stage: .installation, id: UUID().uuidString))
+        precondition(uncertainInstallDetails.retryDisposition == .blocked,
+                     "an uncertain installation must not offer an unconditional retry")
         let missingCertificate = V3OperationFailureDetails(CombinedFailure(operation: "install", stage: .signing,
             id: UUID().uuidString, safeCause: .certificateUnavailable))
         precondition(missingCertificate.recoveryDestination == "certificates")

@@ -173,8 +173,10 @@ class V3OperationRecoveryTests(unittest.TestCase):
                 details = source[source.index("struct V3OperationFailureDetails {"):]
                 disposition = details[details.index("var retryDisposition"):]
                 disposition = disposition[:disposition.index("\n    }")]
-                self.assertIn('["install", "update", "installURL", "installSharedIPA"].contains(operation), retryable == nil',
+                self.assertIn('["install", "update", "installURL", "installSharedIPA"].contains(operation)',
                               disposition)
+                self.assertIn('retryable == nil, postDispatchStages.contains(stage)', disposition)
+                self.assertIn('CombinedFailure.Stage.installation.rawValue', disposition)
                 self.assertLess(disposition.index("retryable == false"), disposition.index("retryable == nil"))
 
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):

@@ -514,7 +514,11 @@ class ReadinessRegressionTests(unittest.TestCase):
         patched_api = api_text
         portal_observer = declaration(api_text, "public enum SideSignPortalDiagnostics {")
         pipeline = owner_source("SideStore/Core/Operations/PipelineExecutor.swift", "SideStore")
-        signing_helper_source = declaration(owner_source("SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift", "SideStore"), "struct V3RefreshSelectionFailure:") + "\n" + pipeline[pipeline.index("enum V3RefreshFailureBoundary:"):]
+        # The failure handler references the real installation boundary type;
+        # include its production declaration instead of a simplified double.
+        install_text = owner_source("SideStore/Core/Operations/InstallFailureBoundary.swift", "SideStore")
+        install_source = "\n".join(line for line in install_text.splitlines() if not line.startswith("import "))
+        signing_helper_source = declaration(owner_source("SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift", "SideStore"), "struct V3RefreshSelectionFailure:") + "\n" + pipeline[pipeline.index("enum V3RefreshFailureBoundary:"):] + "\n" + install_source
         catch_start = pipeline.index("            result = error")
         catch_end = pipeline.index("\n        }\n    }", catch_start)
         pipeline_failure_handler = pipeline[catch_start:catch_end]
