@@ -208,7 +208,7 @@
     "LiveContainer/.ci/refresh-observations/localization_keys.json": "b28ff28aacfde5d5b75c01b586527bc8efa5da388d6f1b0923533db49c91c4ec",
     "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "c5ba8a881d444c22093e7a9915194c2eb1c52c67322e119b1c2666075c81a850",
     "LiveContainer/Resources/Localizable.xcstrings": "bd1d2e78de972ff0d21105602363d999a74bc7df469e4fefc38c922a9b7f668c",
-    "LiveContainer/SideStoreSupport/SideStore.swift": "cf215cdb29ad90c7b89dfbdc4d4c28f22731da7d682f78250f7c11ec336e6c94"
+    "LiveContainer/SideStoreSupport/SideStore.swift": "229e5e0afdd57a0c109dd34054e26376764dfa6def93a43ebcbb1f6371a99d33"
   },
   "expected_case_count": 1979,
   "key_count": 206,

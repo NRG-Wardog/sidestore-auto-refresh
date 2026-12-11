@@ -459,6 +459,23 @@ struct RefreshAllAttemptHarness {
         precondition(poisonedRejection.signingContext["profile_selection_rejection"] == nil,
             "an unbounded rejection token must be dropped")
 
+        // The bounded selection evidence carries counts, categories and dates.
+        let evidenceToken = "ps1|expected=3|actual=2|missing=1|unexpected=0|identity=missingTarget|cached=2026-12-17T10:15:11Z|authoritative=2026-12-10T09:00:00Z|source=mixed|at=2026-12-11T01:00:00Z|certificate=valid|preservation=notApplicable"
+        let evidenced = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_evidence": evidenceToken])
+        precondition(evidenced.signingContext["profile_selection_evidence"] == evidenceToken,
+            "the bounded selection evidence must survive construction")
+        let poisonedEvidence = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_evidence": "ps1|expected=SECRET"])
+        precondition(poisonedEvidence.signingContext["profile_selection_evidence"] == nil,
+            "malformed selection evidence must be dropped")
+
         print("V3_REFRESH_ALL_REQUEST_TERMINAL_PASS")
     }
 }
