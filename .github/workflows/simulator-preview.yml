@@ -49,6 +49,7 @@ jobs:
           python3 -B ci/qualification/crypto/acquire.py --output openssl-qualification-inputs 2>&1 | tee evidence/comparison-acquisition.log
           python3 -B ci/qualification/crypto/consumer.py acquire --inputs openssl-qualification-inputs 2>&1 | tee evidence/signer-acquisition.log
           python3 -B ci/build/openssl/build.py --output lts-host-build --optimization Os 2>&1 | tee evidence/lts-build-driver.log
+          cp lts-host-build/build-receipt.json evidence/openssl-host-build-receipt.json
           python3 -B ci/build/openssl/qualify.py --built lts-host-build --inputs openssl-qualification-inputs --evidence evidence 2>&1 | tee evidence/lts-qualification-driver.log
           python3 -B ci/build/openssl/build_ios.py --output lts-ios-build --archive lts-host-build/openssl-3.5.9.tar.gz --optimization Os 2>&1 | tee evidence/openssl-ios-build-driver.log
           python3 -B ci/packaging/openssl_size/measure.py --mac lts-host-build --ios lts-ios-build --evidence evidence 2>&1 | tee evidence/openssl-size-measurement.log
