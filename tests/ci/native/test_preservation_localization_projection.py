@@ -58,7 +58,7 @@ class LocalizationSuccessor(unittest.TestCase):
  def test_harness_correction_is_exact_and_does_not_change_case_or_baseline_counts(self):
   self.assertEqual(p.HARNESS,'LiveContainer/.ci/comprehensive-diagnostics/setup_localization_harness.swift')
   self.assertEqual(p.PINS[p.HARNESS],'57a020935f12faa00d9e586dc84b96bd5d7dbf13a259a7838bae89137c598067')
-  self.assertEqual(p.PINS[p.INVENTORY_TEST],'52847863e5a420a9adfecbdcec5d4850b371a024c73bfd0c463b504e3bb8bc0c')
+  self.assertEqual(p.PINS[p.INVENTORY_TEST],'a7335da03da282125d1cab1eb7c0abac1b3c0ba2f226bcf6dfb1280ffd6e6f55')
   self.assertEqual(p.CURRENT,{'cases':2079,'values':1080,'baseline_missing':504,'keys':216})
   self.assertEqual(p.PRIOR,{'cases':1979,'values':1030,'baseline_missing':454,'keys':206})
   result=p.add(self.base)
