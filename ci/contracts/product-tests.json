@@ -142,6 +142,7 @@
     "tests/test_required_test_runner.py",
     "tests/test_sidebackup_same_run.py",
     "tests/test_sidebackup_stabs.py",
+    "tests/test_simulator_screenshot_evidence.py",
     "tests/test_unsigned_widget_optimization.py",
     "tests/test_v3_auth_recovery_audit.py",
     "tests/test_v3_diagnostic_codes.py",

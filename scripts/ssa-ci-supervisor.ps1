@@ -23,7 +23,7 @@ param(
     [string]$Action = 'Status',
     [string]$Repo = 'NRG-Wardog/sidestore-auto-refresh',
     [string]$Branch = 'fix/ssa-84-85-86',
-    [string]$Root = (Split-Path -Parent $PSScriptRoot),
+    [string]$Root = '',
     [string]$StatePath,
     [string[]]$RequiredWorkflows = @(
         'Check current documentation',
@@ -45,6 +45,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $Root) { $Root = Split-Path -Parent (Resolve-Path -LiteralPath $MyInvocation.MyCommand.Path).Path }
 if (-not $StatePath) { $StatePath = Join-Path $Root '.audit/supervisor/state.json' }
 $SupervisorDir = Split-Path -Parent $StatePath
 $LogPath = Join-Path $SupervisorDir 'supervisor.log'
