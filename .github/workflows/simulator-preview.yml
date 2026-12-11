@@ -59,11 +59,17 @@ jobs:
       - name: Build LiveContainer for the iOS Simulator
         run: |
           set -euo pipefail
+          # macos-26 runners are Apple Silicon, so the simulator is arm64. The
+          # generic destination otherwise also cross-builds x86_64, where
+          # LiveContainerShared's arm64-only inline asm (_builtin_vm_protect in
+          # dyld_bypass_validation.m) cannot assemble. Restrict the whole build
+          # to the host architecture; the project supplies no ARCHS of its own.
           xcodebuild -project sources/LiveContainer/LiveContainer.xcodeproj -scheme LiveContainer \
             -sdk iphonesimulator -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/sim-LiveContainer" \
             -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
             build 2>&1 | tee evidence/simulator-build.log
       - name: Launch the production app and capture screenshots
