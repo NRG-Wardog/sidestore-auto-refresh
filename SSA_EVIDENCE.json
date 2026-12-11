@@ -3,7 +3,7 @@
   "generated": "2026-12-09",
   "repository": "NRG-Wardog/sidestore-auto-refresh",
   "branch": "fix/ssa-84-85-86",
-  "source_commit": "9a705cd",
+  "source_commit": "c33353f",
   "component_fix": {
     "repository": "NRG-Wardog/LiveContainer",
     "branch": "fix/ssa-88-clone-framework-closure",
@@ -452,6 +452,21 @@
         "preserved_release": "ssa-candidate-9a705cd (draft prerelease)"
       },
       "interpretation": "Qualified UAT-02 candidate; UAT-01/03 remain unverified device issues."
+    },
+    {
+      "id": "EV-UAT-DIAGNOSTICS",
+      "kind": "external_verification",
+      "command": "gh run download 48742271288; compare SHA256SUMS and provenance",
+      "result": {
+        "head": "c33353f",
+        "ipa_sha256": "680e5814df1d69916e299b2553d48473472c299c28441a7f785a814f500b8ce3",
+        "ipa_bytes": 25165908,
+        "artifact": "experimental-issues-c18870a108dba715e14916534f7d62cb825d6e82-48742271288-1",
+        "source_graph_equal": true,
+        "closure": "PASS",
+        "preserved_release": "ssa-candidate-c33353f"
+      },
+      "interpretation": "Qualified UAT diagnostic candidate; Spotify and clone-install root causes remain open device issues."
     }
   ],
   "limitations": [

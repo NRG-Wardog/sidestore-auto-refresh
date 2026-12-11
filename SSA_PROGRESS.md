@@ -194,6 +194,21 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   `sha256 a40856d8…de19`, provenance equal to the candidate pins, closure PASS,
   preserved in draft pre-release `ssa-candidate-9a705cd`.
 
+## M12 - UAT diagnostics qualification
+- Qualified candidate `c33353f` (PR #87): all four workflows pass - documentation
+  `48742271262`, custom integration `48742271370`, bounded contracts `48742271322`,
+  native build `48742271288`.
+- IPA `sha256 680e5814...8ce3` (25,165,908 bytes), provenance equal to the
+  candidate pins, closure PASS; preserved in draft pre-release
+  `ssa-candidate-c33353f`.
+- Delivered: typed VPN readiness feedback with a prerequisite action
+  (SSA-UAT-2), and a distinct diagnostic token for each of the five profile
+  selection rejection sites (SSA-UAT-1-DIAG), with the five explanations reviewed
+  in the localization catalog.
+- Not resolved: the Spotify root cause and the LiveContainer3 installation
+  failure (SSA-UAT-1, SSA-UAT-3); automatic VPN activation and On Demand remain
+  device/provider questions. No fix is claimed for those.
+
 ## Current status
 - Tasks completed: SSA-88, SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86, SSA-84,
   SSA-CI-1, SSA-UI-1..4, SSA-84-HOST, SSA-86-LOCK, SSA-INT-2 (partial).
