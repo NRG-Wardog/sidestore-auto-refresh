@@ -92,6 +92,11 @@ jobs:
             # A failed launch is a failure verdict, never suppressed.
             xcrun simctl launch "$UDID" "$BUNDLE_ID" 2>&1 | tee "evidence/launch-$name.log"
             sleep 20
+            # Relaunches can take longer than the first launch; wait bounded.
+            for _ in $(seq 1 30); do
+              if xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE_ID"; then break; fi
+              sleep 2
+            done
             xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE_ID" || {
               echo "FAILED: $BUNDLE_ID is not running for $name"
               xcrun simctl spawn "$UDID" log show --last 2m --style compact \
