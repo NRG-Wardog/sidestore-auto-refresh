@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "c6287d58f1750675fe543d5ebe1ba7e6eea1d576"
+      "e7423d4b35f0e71299faeaf758403680608fe9bc"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -94,13 +94,13 @@
         ".ci/cold-vpn-observation/test_contract.py": "ff29fdfb2367fe4dc93b149172b9b9ffd74b7ee2",
         ".ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "9bb194cb86c7368966db0844aaebf01ec4dd57f4",
         ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "89c52b8f693df8ba98323533264ad113774239ec",
-        ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "055bdd8bced3dc5c24dac71ccafee0f8031f8e06",
+        ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "6e992000728a0451295e8efd69b73828b242a01b",
         ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "fa8b73983a98d9fe5706ecaf8cfbc87e9e6f7b98",
         ".ci/comprehensive-diagnostics/refresh_failure_harness.swift": "602c362d23a76150c62b39b7d6cc2c882f787696",
         ".ci/comprehensive-diagnostics/setup_localization_harness.swift": "205a7c0395c2a1db2c9e3ed0e8d024581f172f41",
         ".ci/comprehensive-diagnostics/test_generator.py": "87be517a1f99cf7fbe418d84990e7894cfb9e551",
         ".ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "b1e1ff62080b80eb0ac343581b0b682d11956000",
-        ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "d8635d8b57e5b468fa413b72ebd477d174a34811",
+        ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "026121d7a06f6c44db1f23e0f0e5174fe33617c0",
         ".ci/comprehensive-diagnostics/test_refresh_failure_contract.py": "870a7dc7dfbbfe022017e43baaf91ca9bcdc921e",
         ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "87e26421313e8a9f9019c405c8ce0aaaa273c501",
         ".ci/early-refresh-boundaries/PROFILE-PRECONDITIONS.md": "3dd0e316ef6de9b81a8bb2c2e307970118246dd6",
@@ -174,7 +174,7 @@
         "MultitaskSupport/UIKitHooks.m": "9def2e0164f2b3d9910461206bcfffcc18035688",
         "MultitaskSupport/VirtualWindowsHostView.h": "079cb3f2bf679a3a9e96f395920448ea4902e2b3",
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
-        "Resources/Localizable.xcstrings": "d306b40adf856848766799c1f805decec823fc7a",
+        "Resources/Localizable.xcstrings": "056296139a7fadef77bca1a74ce3b597bc014a16",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
         "SideStoreSupport/SideStore.swift": "09cfd3b7b861642a265360ac5a241a8360f5b3e3",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
@@ -219,7 +219,7 @@
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49"
       },
-      "tree": "78d60a0d926619dd6031e2a197aec43e3d0414d0"
+      "tree": "cb1a759a8437fe5915d1921909791592496e0465"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
