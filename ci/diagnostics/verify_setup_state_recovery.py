@@ -448,6 +448,14 @@ SSA_ACK_KEYS = (
     'Your device check was acknowledged. No installation was repeated and renewal was not marked verified. '
     'Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.',
 )
+# Finite explanations for the five profile-selection rejection sites.
+SSA_SELECTION_KEYS = (
+    'Two extensions of this app resolve to the same profile identity. No installation was started.',
+    'An installed extension does not match the extension identity being refreshed. No installation was started.',
+    'An extension profile refers to an extension that is no longer part of the app. No installation was started.',
+    'More than one profile was supplied for the same extension identity. No installation was started.',
+    'The supplied profiles do not match the app and extension identities being refreshed. No installation was started.',
+)
 SSA_COLD_CASES = (
     'background_cold_vpn_defers_to_owned_probe',
     'background_tunnel_does_not_defer',
@@ -467,10 +475,11 @@ def localization_variant_and_cases(contract):
     locales = ('en', 'he', 'ru', 'zh-Hans', 'zh-Hant')
     prefixes = ('actual-source-copy', 'baseline-reproduces-missing-owned-copy')
     extra = {f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_ACK_KEYS}
+    extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_SELECTION_KEYS)
     extra.update(f'actual-source-copy-{locale}-Cancel' for locale in locales)
     extra.add('baseline-reproduces-missing-owned-copy-ru-Cancel')
-    require(len(extra) == 46 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
-    return {'keys': 221, 'values': 1105, 'cases': 2125, 'baseline_missing': 525}, sorted([*cases, *extra])
+    require(len(extra) == 96 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
+    return {'keys': 226, 'values': 1130, 'cases': 2175, 'baseline_missing': 550}, sorted([*cases, *extra])
 
 
 def ordered_additive_cases(contract, suite):
