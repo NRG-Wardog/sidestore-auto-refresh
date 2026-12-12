@@ -23,9 +23,9 @@
     "baseline-reproduces-missing-owned-copy-zh-Hant-Review the observed profile validity and signing setup before another action. No automatic retry will occur."
   ],
   "candidate_inputs": {
-    "LiveContainer/Resources/Localizable.xcstrings": "bd1d2e78de972ff0d21105602363d999a74bc7df469e4fefc38c922a9b7f668c",
-    "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "f8a3cfd3566515c3a0dc5672bc5dc79a1406e861ee3e1db4c7c792ff8935d4a8",
-    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "e5400b412146e3849d14a75562f6930f2653bf1012f59b41bf5065b9a9e70144",
+    "LiveContainer/Resources/Localizable.xcstrings": "7832db391def3002e2a73c44b316d50fe49187e3b9f2964fbf30ab6004959489",
+    "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "da70cc96d85f692ab2411d1a0fb03ec0921c68d7a9b25b56b8fcbad7f2c7ea64",
+    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "2c7b7870daeec721c648aa65f37d2722e2416b1cb5377732beaa89f49446c1d0",
     "LiveContainer/.ci/refresh-truth/localization_keys.json": "2dba7c5729f042e4f115bb38ba06947eee35e117f181de2892c13652e0a4dfa6"
   },
   "key_count": 186,

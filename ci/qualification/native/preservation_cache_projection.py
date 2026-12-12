@@ -7,7 +7,7 @@ if _native_root is not None:
 from ci.qualification.native import legacy_replacement_cache_projection as prior
 from ci.qualification.native.legacy_replacement_cache_projection import binding
 PATH='SideStore/tests/cache_compatibility/reviewed-preservation-registry-host-delta.json'
-SHA='23faaa6ba49ed9236c6f4c6377242bdb06afee47f4b799400f7f79c390b04ba7'
+SHA='0511095d5e7c02f313206e7e553b426b53638f3dc3421d79273a2b0dd7882e7a'
 INSTALL='SideStore/SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift'
 INSTALL_SHA='0ff400f5fec250c35d9a2fc0b8aec95d7c9177ac76f173669abe1228fe505448'
 RUNNER='SideStore/SideStore/Core/Operations/PipelineRunner.swift'

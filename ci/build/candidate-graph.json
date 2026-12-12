@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "3f128035466c2574209d8aead73cdeb8ea9d8696"
+      "fae4fa8744a0b2457edc545c5d65c991a73d7b54"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "b10d032e55786837747485c3fa9e1096a8f21ff3"
+      "33af3d32e53e4082617e117b2de139cade4d031a"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -94,7 +94,7 @@
         ".ci/cold-vpn-observation/test_contract.py": "ff29fdfb2367fe4dc93b149172b9b9ffd74b7ee2",
         ".ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "9bb194cb86c7368966db0844aaebf01ec4dd57f4",
         ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "89c52b8f693df8ba98323533264ad113774239ec",
-        ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "6e992000728a0451295e8efd69b73828b242a01b",
+        ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "506bb42eb7aed7b98a39618d3043592b3ba567b8",
         ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "fa8b73983a98d9fe5706ecaf8cfbc87e9e6f7b98",
         ".ci/comprehensive-diagnostics/refresh_failure_harness.swift": "602c362d23a76150c62b39b7d6cc2c882f787696",
         ".ci/comprehensive-diagnostics/setup_localization_harness.swift": "205a7c0395c2a1db2c9e3ed0e8d024581f172f41",
@@ -102,7 +102,7 @@
         ".ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "b1e1ff62080b80eb0ac343581b0b682d11956000",
         ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "026121d7a06f6c44db1f23e0f0e5174fe33617c0",
         ".ci/comprehensive-diagnostics/test_refresh_failure_contract.py": "870a7dc7dfbbfe022017e43baaf91ca9bcdc921e",
-        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "87e26421313e8a9f9019c405c8ce0aaaa273c501",
+        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "2688557685bca875e2dd09ca00664ec92426db76",
         ".ci/early-refresh-boundaries/PROFILE-PRECONDITIONS.md": "3dd0e316ef6de9b81a8bb2c2e307970118246dd6",
         ".ci/early-refresh-boundaries/README.md": "27654d3b5e4db0b7f8df896c6438b8c3cd6471fe",
         ".ci/early-refresh-boundaries/early_cases.swift": "c1c2f4ecc19f7443f2350e120bab86fdb6939175",
@@ -174,9 +174,9 @@
         "MultitaskSupport/UIKitHooks.m": "9def2e0164f2b3d9910461206bcfffcc18035688",
         "MultitaskSupport/VirtualWindowsHostView.h": "079cb3f2bf679a3a9e96f395920448ea4902e2b3",
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
-        "Resources/Localizable.xcstrings": "056296139a7fadef77bca1a74ce3b597bc014a16",
+        "Resources/Localizable.xcstrings": "8b8fdf3a369d11afb6df97782c8f543143621b11",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "1f330282179ec189ee9caf48fd05be750ae89d68",
+        "SideStoreSupport/SideStore.swift": "34b2af62a736e8b27ff80e3e862298f0644f0f53",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -214,7 +214,7 @@
         "tests/test_live_language_state.py": "1b0ec6272039936eea5c0f5b11ede93c22c6f9af",
         "tests/test_recovery_banner_layout.py": "27be830c02fa04d34009b50bd3fc9fa46c0f2db1",
         "tests/test_release_size_configuration.py": "b9244eda242a4f789f55ec9cc7c98527a32c726c",
-        "tests/test_russian_localization.py": "45fb48a88769803bc693eed63d8d57b45e8f0b4b",
+        "tests/test_russian_localization.py": "f6a82973d58134fc5ad56da46c0b498bbb979a1d",
         "tests/test_source_app_presentation.py": "1d754f7ec6b7c740ebd05192b7b5bed80437eaf8",
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49",
@@ -229,7 +229,7 @@
         "tests/test_v3_expiration_reconciliation.py": "a008fa9799b33f1bcb56d71d44303b4c978a05f5",
         "tests/test_v3_profile_selection_evidence.py": "c1c8fd428d73eaee0be9a8ce746e9c3a83cfcf31"
       },
-      "tree": "00fe1f0c093dc0dc8e2c77a0aef44231860b1b53"
+      "tree": "5a0bc1ade9ee39f7cf1c2ccf42b940b98836b69a"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -309,10 +309,10 @@
         "tests/authentication/diagnostic_bounding.swift": "3383b0e9a7e3f02bf410ae3b831a0d4179d5b6c1",
         "tests/authentication/test_diagnostic_bounding.py": "e2c57dc06c9d61b06158bbcc5b7593338ad4786a",
         "tests/cache_compatibility/Cases.swift": "d456a44ded7e01e0ebb15dd9ac2a884309fb16ac",
-        "tests/cache_compatibility/generate_fixture.py": "c1bcbb8375b666c9265d26d78a399c205622e22e",
+        "tests/cache_compatibility/generate_fixture.py": "38f53715e303f78a7e011350d1049975acc8b8e3",
         "tests/cache_compatibility/reviewed-cold-vpn-host-delta.json": "3c2fa15bf65e3aa1c6515fa8a688daf309ffee7e",
         "tests/cache_compatibility/reviewed-legacy-replacement-host-delta.json": "97516a7dacdc068ce218a048cf09d234b54da2b5",
-        "tests/cache_compatibility/reviewed-preservation-registry-host-delta.json": "655c1e601ff244154e4ed7884f3d7ca0068810f1",
+        "tests/cache_compatibility/reviewed-preservation-registry-host-delta.json": "043ce4c0155dc572998b603a5a2a9fb140410e5b",
         "tests/cache_compatibility/reviewed-profile-transaction-host-delta.json": "89455ff0c2a99e686fe33e8d42fa2193389886aa",
         "tests/cache_compatibility/reviewed-progress-owner-host-delta.json": "e47feafe84ace05597e7177ff2164706b066c2c8",
         "tests/cache_compatibility/reviewed-refresh-truth-host-delta.json": "19a4e9d97f504999e66805536a2555491480b1fd",
@@ -346,9 +346,9 @@
         "tests/legacy_replacement/Cases.swift": "bd277fb48014897ecca59a7edc549b4acb6da2f4",
         "tests/legacy_replacement/README.md": "4da06c02707f5dd67f110465204604fd6736f000",
         "tests/legacy_replacement/test_contract.py": "808f2faaefcde25b21a0daeddb895f0378fb7da5",
-        "tests/legacy_replacement_hooks/cases.swift": "96e6577d26af1983ca2b9fe76048bde020ea3b89",
-        "tests/legacy_replacement_hooks/doubles.swift": "c2e4db39ae198ee17e37f0f584753c8fd03bfe65",
-        "tests/legacy_replacement_hooks/test_contract.py": "2d91cf49bb45207ca5a65a690138834b96950dc8",
+        "tests/legacy_replacement_hooks/cases.swift": "ce0034b0d3a4f726b944c7560513e069239ea79f",
+        "tests/legacy_replacement_hooks/doubles.swift": "45db2aed1f5258ae1b92d501f4ec5fe5de2c4b5d",
+        "tests/legacy_replacement_hooks/test_contract.py": "c95a9fbf53e5252826f8fe58e90e0023abeab95b",
         "tests/preservation_der/PublicCases.swift": "f5de8fb6faa43566d0b190e3b5cefa70792c2fe5",
         "tests/preservation_der/README.md": "6abbdaa5f5028be538234915ad87e5cfbaf62a54",
         "tests/preservation_der/SwiftCases.swift": "7707b62048f742a6f3efec475f34cc26815587cd",
@@ -423,7 +423,7 @@
         "tests/install_diagnostics/install_evidence_cases.swift": "35185971db62b41d6aeeaf953c426688dbbf21a0",
         "tests/install_diagnostics/test_contract.py": "c768968fb80b630b314b2e1ec2fa7a3445319474"
       },
-      "tree": "6908589ebb5128bf1ccb8d5dd00436550d7af874"
+      "tree": "e22c119836b580efe6b1bbf9565798d81584f22f"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
