@@ -181,8 +181,22 @@ $Report
     $promptPath = Join-Path $SupervisorDir 'agent-prompt.txt'
     Set-Content -Path $promptPath -Value $prompt -Encoding utf8
     $logFile = Join-Path $SupervisorDir ("agent-{0}.log" -f (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmss'))
+    $resolved = (Get-Command $command -ErrorAction SilentlyContinue)
+    if (-not $resolved) { return @{ invoked = $false; reason = "agent command not found: $command" } }
+    $engineArgs = switch ($resolved.Name) {
+        'opencode.ps1' { @($worktree, '-p', $prompt, '--auto') }
+        'claude.ps1' { @('-p', $prompt) }
+        'codex.ps1' { @('exec', $prompt) }
+        default { @('-p', $prompt) }
+    }
+    $file = $resolved.Source
+    $arguments = $engineArgs
+    if ($file -like '*.ps1') {
+        $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $file) + $engineArgs
+        $file = 'powershell'
+    }
     try {
-        $process = Start-Process -FilePath $command -ArgumentList @('run', (Get-Content -Raw $promptPath)) `
+        $process = Start-Process -FilePath $file -ArgumentList $arguments `
             -WorkingDirectory $Root -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err" `
             -PassThru -WindowStyle Hidden
         if (-not $process.WaitForExit(1800000)) {
