@@ -301,6 +301,13 @@ function Step-Tick($State) {
         Write-Log $State.blockedReason
         return 'blocked'
     }
+    if ($agent.exitCode -ne 0) {
+        $State.phase = 'BLOCKED'
+        $State.blockedReason = "agent exited $($agent.exitCode); inspect $($agent.log)"
+        Write-Log $State.blockedReason
+        return 'blocked'
+    }
+    Write-Log "agent completed exit=0 log=$($agent.log)"
     if ($FocusedTestCommand) {
         Write-Log "focused regression: $FocusedTestCommand"
         $focused = & powershell -NoProfile -Command $FocusedTestCommand 2>&1 | Out-String
@@ -405,6 +412,8 @@ switch ($Action) {
     }
     'Resume' {
         $state = Read-State; $state.stopRequested = $false; $state.blockedReason = ''
+        # An explicit human resume starts a fresh bounded attempt.
+        $state.signatures = @{}
         if ($state.phase -eq 'BLOCKED') { $state.phase = 'QUALIFYING' }
         Save-State $state
         Write-Host 'resumed state; use -Action Start if no supervisor is running'
@@ -417,6 +426,7 @@ switch ($Action) {
             '-MaxRepeatedSignature', $MaxRepeatedSignature,
             '-StatePath', $StatePath)
         if ($AgentCommand) { $arguments += @('-AgentCommand', $AgentCommand) }
+        if ($FocusedTestCommand) { $arguments += @('-FocusedTestCommand', $FocusedTestCommand) }
         $process = Start-Process -FilePath 'powershell' -ArgumentList $arguments -WindowStyle Hidden -PassThru
         Set-Content -Path (Join-Path $SupervisorDir 'owner.pid') -Value $process.Id
         Write-Host "supervisor started detached pid=$($process.Id); it survives this session"
