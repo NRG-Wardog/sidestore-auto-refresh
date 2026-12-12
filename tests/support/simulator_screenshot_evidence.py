@@ -4,13 +4,15 @@
 This is a portable, standard-library-only PNG reader. It exists so the
 simulator preview workflow can fail closed on a screenshot that is not a valid
 PNG, does not match the device screen size recorded for the run, is visually
-empty, or did not change when the scenario was supposed to change the UI.
+empty, did not change when the scenario was supposed to change the UI, or was
+taken while the production startup-error alert was on screen.
 
 Commands
 --------
-check    Validate one screenshot and print its statistics as JSON.
-stats    Print statistics for one screenshot.
-compare  Compare two screenshots and print the changed-pixel fraction.
+check     Validate one screenshot and print its statistics as JSON.
+stats     Print statistics for one screenshot.
+scan-log  Scan a simulator runtime log for production startup-error markers.
+compare   Compare two screenshots and print the changed-pixel fraction.
 
 Nothing here launches a simulator, changes app state, or claims that an app
 scenario rendered by itself; the workflow supplies the scenario and its own
@@ -21,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import struct
 import sys
 import zlib
@@ -33,6 +36,18 @@ CHANNELS = {0: 1, 2: 3, 4: 2, 6: 4}
 # Keep the sample bounded so a full-resolution iPhone screenshot is cheap.
 MAX_SAMPLE_COLUMNS = 400
 MAX_SAMPLE_ROWS = 500
+
+# Production startup-error markers. The embedded SideStore service is launched
+# as an app extension; when that request is cancelled the app presents an alert
+# whose Error ID is SS-LAUNCH-C11-L12 ("The embedded SideStore process could
+# not be launched."). A screenshot taken while that alert is on screen is not a
+# Home capture, even though it is a valid, non-empty PNG.
+STARTUP_ALERT_PATTERNS = (
+    r"SS-LAUNCH-[A-Z0-9]+(?:-[A-Z0-9]+)*",
+    r"could not be launched",
+    r"\[V3_SERVICE_START\] START_FAILED\b",
+    r"Hiding alert\s*:\s*<SwiftUI\.PlatformAlertController",
+)
 
 
 class EvidenceError(Exception):
@@ -235,6 +250,34 @@ def compare(first: Image, second: Image) -> dict:
     }
 
 
+def _runtime_text(path: str | Path, require_content: bool = True) -> str:
+    path = Path(path)
+    if not path.is_file():
+        raise EvidenceError(f"runtime log {path} is missing")
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if require_content and not text.strip():
+        raise EvidenceError(
+            f"runtime log {path} is empty; cannot rule out a startup alert")
+    return text
+
+
+def find_startup_alerts(text: str) -> list[tuple[int, str, str]]:
+    """Return (line number, pattern, line) for production startup alerts."""
+    findings: list[tuple[int, str, str]] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        for pattern in STARTUP_ALERT_PATTERNS:
+            if re.search(pattern, line, re.IGNORECASE):
+                findings.append((number, pattern, line.strip()))
+                break
+    return findings
+
+
+def scan_runtime_log(path: str | Path,
+                     require_content: bool = True) -> list[tuple[int, str, str]]:
+    """Scan a simulator runtime log for production startup-error markers."""
+    return find_startup_alerts(_runtime_text(path, require_content))
+
+
 def _parse_screen_size(text: str) -> tuple[int, int]:
     try:
         width, height = text.strip().lower().split("x")
@@ -249,7 +292,9 @@ def check_screenshot(path: str | Path, expected_width: int | None,
                      minimum_nonuniform_fraction: float,
                      minimum_bytes: int,
                      minimum_width: int = 1,
-                     minimum_height: int = 1) -> dict:
+                     minimum_height: int = 1,
+                     runtime_log: str | None = None,
+                     runtime_record: str | None = None) -> dict:
     path = Path(path)
     size = path.stat().st_size
     if size < minimum_bytes:
@@ -292,6 +337,18 @@ def check_screenshot(path: str | Path, expected_width: int | None,
         raise EvidenceError(
             f"{path} is {result['nonuniform_fraction']:.4f} non-uniform; "
             f"expected at least {minimum_nonuniform_fraction} (visually empty?)")
+    if runtime_log:
+        findings = scan_runtime_log(runtime_log)
+        if findings:
+            if runtime_record:
+                Path(runtime_record).write_text(
+                    "".join(f"{number}: {line}\n"
+                            for number, _, line in findings),
+                    encoding="utf-8")
+            raise EvidenceError(
+                f"{path} captured a startup error alert: {findings[0][2]} "
+                f"(runtime log {runtime_log})")
+        result["runtime_log"] = str(runtime_log)
     return result
 
 
@@ -313,9 +370,19 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--min-bytes", type=int, default=10000)
     check.add_argument("--min-width", type=int, default=1)
     check.add_argument("--min-height", type=int, default=1)
+    check.add_argument("--runtime-log",
+                       help="simulator runtime log to scan for startup alerts")
+    check.add_argument("--runtime-record",
+                       help="write matched startup-alert lines here on failure")
 
     stats = subparsers.add_parser("stats", help="print screenshot statistics")
     stats.add_argument("png")
+
+    scan = subparsers.add_parser("scan-log",
+                                help="scan a runtime log for startup alerts")
+    scan.add_argument("log")
+    scan.add_argument("--record",
+                      help="write matched startup-alert lines here")
 
     comparison = subparsers.add_parser("compare", help="compare two screenshots")
     comparison.add_argument("a")
@@ -333,7 +400,9 @@ def main(argv: list[str] | None = None) -> int:
                 arguments.expected_height, arguments.screen_size_file,
                 arguments.min_unique_colors,
                 arguments.min_nonuniform_fraction, arguments.min_bytes,
-                arguments.min_width, arguments.min_height)
+                arguments.min_width, arguments.min_height,
+                runtime_log=arguments.runtime_log,
+                runtime_record=arguments.runtime_record)
             result["command"] = "check"
             result["png"] = arguments.png
             _emit(result)
@@ -344,6 +413,21 @@ def main(argv: list[str] | None = None) -> int:
             result["png"] = arguments.png
             _emit(result)
             return 0
+        if arguments.command == "scan-log":
+            findings = scan_runtime_log(arguments.log)
+            if arguments.record:
+                Path(arguments.record).write_text(
+                    "".join(f"{number}: {line}\n"
+                            for number, _, line in findings),
+                    encoding="utf-8")
+            _emit({
+                "command": "scan-log",
+                "log": arguments.log,
+                "startup_alert_matches": len(findings),
+                "matches": [{"line": number, "pattern": pattern, "text": line}
+                            for number, pattern, line in findings],
+            })
+            return 1 if findings else 0
         result = compare(decode(arguments.a), decode(arguments.b))
         result["command"] = "compare"
         result["label"] = arguments.label

@@ -200,6 +200,83 @@ class ScreenshotEvidenceTests(unittest.TestCase):
         self.assertEqual(MODULE.decode(rgb).channels, 3)
         self.assertGreater(MODULE.statistics(MODULE.decode(rgb))["unique_colors"], 1)
 
+    def test_startup_alert_runtime_log_rejects_a_home_capture(self):
+        home = self.write("home.png", rgba_png(64, 96, lambda x, y: (x * 4, y * 2, 90)))
+        log = self.write(
+            "runtime.log",
+            b"2026-12-12 14:41:00.000 Df LiveContainer[1:2] "
+            b"[V3_SERVICE_START] START_FAILED id=abc stage=extensionLaunch code=failed\n")
+        record = self.root / "startup-error.txt"
+        code, _, error = self.run_cli("check", home, "--min-bytes", "1",
+                                      "--min-unique-colors", "2",
+                                      "--runtime-log", log,
+                                      "--runtime-record", record)
+        self.assertEqual(code, 1)
+        self.assertIn("startup error alert", error)
+        self.assertIn("START_FAILED", record.read_text())
+
+    def test_scan_log_matches_the_observed_startup_alert_markers(self):
+        log = self.write("runtime.log", b"\n".join([
+            b"2026-12-12 14:41:00.000 Df LiveContainer[1:2] "
+            b"[com.apple.UIKit:UIAlertControllerStackManager] canShowAlerts Updated: canShowAlerts = NO;",
+            b"2026-12-12 14:41:00.001 Df LiveContainer[1:2] "
+            b"[com.apple.UIKit:UIAlertControllerStackManager] _hideStackedAlertControllers: "
+            b"Hiding alert : <SwiftUI.PlatformAlertController: 0x1079d1a00>",
+            b"2026-12-12 14:41:00.002 Df LiveContainer[1:2] "
+            b"[V3_SERVICE_START] START_FAILED id=abc stage=extensionLaunch code=failed",
+            b"SideStore: The embedded SideStore process could not be launched. "
+            b"Error ID: SS-LAUNCH-C11-L12",
+        ]))
+        findings = MODULE.scan_runtime_log(log)
+        # canShowAlerts alone is not an alert; the hidden alert controller,
+        # the production START_FAILED marker and the Error ID are.
+        self.assertEqual(len(findings), 3)
+        patterns = {pattern for _, pattern, _ in findings}
+        self.assertIn(r"SS-LAUNCH-[A-Z0-9]+(?:-[A-Z0-9]+)*", patterns)
+        self.assertIn(r"\[V3_SERVICE_START\] START_FAILED\b", patterns)
+        self.assertIn(r"Hiding alert\s*:\s*<SwiftUI\.PlatformAlertController", patterns)
+
+    def test_scan_log_ignores_benign_process_lines(self):
+        log = self.write("runtime.log", b"\n".join([
+            b"2026-12-12 14:41:00.000 Df LiveContainer[1:2] "
+            b"[com.apple.UIKit:UIAlertControllerStackManager] canShowAlerts Updated: "
+            b"<FBSSceneSettingsDiff: canShowAlerts = NO;>",
+            b"2026-12-12 14:41:00.001 Df LiveContainer[1:2] "
+            b"[com.apple.UIKit:Application] Deactivation reason added: 13",
+        ]))
+        self.assertEqual(MODULE.scan_runtime_log(log), [])
+        code, output, _ = self.run_cli("scan-log", log)
+        self.assertEqual(code, 0)
+        self.assertIn('"startup_alert_matches": 0', output)
+
+    def test_scan_log_cli_records_matches_and_fails(self):
+        log = self.write("runtime.log", b"Error ID: SS-LAUNCH-C11-L12\n")
+        record = self.root / "record.txt"
+        code, output, _ = self.run_cli("scan-log", log, "--record", record)
+        self.assertEqual(code, 1)
+        self.assertIn('"startup_alert_matches": 1', output)
+        self.assertIn("SS-LAUNCH-C11-L12", record.read_text())
+
+    def test_empty_runtime_log_fails_closed(self):
+        home = self.write("home.png", rgba_png(64, 96, lambda x, y: (x * 4, y * 2, 90)))
+        log = self.write("empty.log", b"")
+        code, _, error = self.run_cli("check", home, "--min-bytes", "1",
+                                      "--min-unique-colors", "2",
+                                      "--runtime-log", log)
+        self.assertEqual(code, 1)
+        self.assertIn("empty", error)
+
+    def test_clean_runtime_log_accepts_the_capture(self):
+        home = self.write("home.png", rgba_png(64, 96, lambda x, y: (x * 4, y * 2, 90)))
+        log = self.write("runtime.log",
+                         b"2026-12-12 14:41:00.000 Df LiveContainer[1:2] "
+                         b"[com.apple.UIKit:AppLifecycle] sceneOfRecord\n")
+        code, output, _ = self.run_cli("check", home, "--min-bytes", "1",
+                                      "--min-unique-colors", "2",
+                                      "--runtime-log", log)
+        self.assertEqual(code, 0, output)
+        self.assertIn("runtime_log", output)
+
 
 if __name__ == "__main__":
     unittest.main()
