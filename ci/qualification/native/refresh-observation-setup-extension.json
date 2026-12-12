@@ -206,7 +206,7 @@
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "b6b093713625e5e31c2064fe1e321869516bdfb4fe4fa0ef1b6501b7b77a0089",
     "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "2c7b7870daeec721c648aa65f37d2722e2416b1cb5377732beaa89f49446c1d0",
     "LiveContainer/.ci/refresh-observations/localization_keys.json": "b28ff28aacfde5d5b75c01b586527bc8efa5da388d6f1b0923533db49c91c4ec",
-    "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "d9122424ef9edbcc64d8f39980012236567b428630500b37ed1bf4165927949f",
+    "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "5f39cdc2b1792ffc5fa2726ca99b5c637680865935df78f5463af477476bbe54",
     "LiveContainer/Resources/Localizable.xcstrings": "7832db391def3002e2a73c44b316d50fe49187e3b9f2964fbf30ab6004959489",
     "LiveContainer/SideStoreSupport/SideStore.swift": "cdd9e47f13347256061d074c6d599e576b3f406703790a09b93bc35af731f057"
   },

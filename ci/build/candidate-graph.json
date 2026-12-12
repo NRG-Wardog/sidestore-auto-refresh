@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "693773a23f9855ec2be04ef9a2b6012435b85da7"
+      "3945893fb3bc21a1638625a1110d7dcefd426ba1"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "28ce2d6621a5a9512b07da9a79f2336e4ccb36b8",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "d311c17172a7223b19d2031976d27858fcc36cec",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "c5f877ad54fe207eef724559c73271d663e5f0c2",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -229,9 +229,9 @@
         "tests/test_v3_expiration_reconciliation.py": "a008fa9799b33f1bcb56d71d44303b4c978a05f5",
         "tests/test_v3_profile_selection_evidence.py": "c1c8fd428d73eaee0be9a8ce746e9c3a83cfcf31",
         "LiveContainer.xcodeproj/xcshareddata/xcschemes/LiveContainerUITests.xcscheme": "27c89c2e5dad9da65fd9c6be1b29e79f46c11e24",
-        "LiveContainerUITests/LiveContainerUITests.swift": "7b69131ab6d2c3c1a022ea3e0728632be4304dd7"
+        "LiveContainerUITests/LiveContainerUITests.swift": "504c4773c0964fe81d3df1fbaa0afd491b8e4845"
       },
-      "tree": "ef3148037a5302f2e8d919f0e59444e59180e0cb"
+      "tree": "0fe9056deb0f37822d6633fc63a448e3b33383c0"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
