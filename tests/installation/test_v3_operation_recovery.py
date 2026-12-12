@@ -1,6 +1,8 @@
 from tests.support.product_sources import ProductSource
+from tests.owner_source import owner_source
 """Execute crash/recreate and dispatch/terminal operation recovery interleavings."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -35,12 +37,15 @@ class V3OperationRecoveryTests(unittest.TestCase):
         if not SWIFTC:
             self.skipTest("Swift compiler unavailable; executable journal harness runs in macOS CI")
         handoff = (ProductSource('v3_secret_handoff.swift')).read_text(encoding="utf-8")
+        template = (ROOT / "scripts/templates/v3_secret_handoff.swift").read_text(encoding="utf-8")
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")
         runtime = (ProductSource('v3_headless_runtime.swift')).read_text(encoding="utf-8")
         # Slices come from one shared helper: index arithmetic repeated across
         # harnesses broke each of them once when a declaration gained an access
-        # level.
-        lock = handoff_slices.lock(handoff) + handoff_slices.without_policy(handoff)
+        # level. The lock comes from the SSA template, the same projection the
+        # build applies, so the harness exercises its bounded API with the
+        # SideStore journal.
+        lock = handoff_slices.lock(template) + handoff_slices.without_policy(handoff)
         error = ""
         journal_start = service.index("private enum V3DirectMutationRecoveryPhase:")
         journal_end = service.index("\n// V3_NATIVE_CALLBACK_GATE_V1", journal_start)
@@ -70,6 +75,109 @@ class V3OperationRecoveryTests(unittest.TestCase):
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("V3_OPERATION_RECOVERY_JOURNAL_PASS", result.stdout)
+
+    def test_process_lock_bounded_wait_contract(self):
+        template = (ROOT / "scripts/templates/v3_secret_handoff.swift").read_text(encoding="utf-8")
+        service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")
+        keychain = (ProductSource('embedded_shared_keychain.swift')).read_text(encoding="utf-8")
+
+        lock = handoff_slices.lock(template)
+        # Bounded acquisition is opt-in; the default stays the blocking flock
+        # that callers which cannot fail safely still depend on.
+        self.assertIn("struct WaitPolicy {", lock)
+        self.assertIn("static let bounded = WaitPolicy(timeout: 5)", lock)
+        self.assertIn("wait: WaitPolicy? = nil", lock)
+        self.assertIn("guard flock(descriptor, LOCK_EX) == 0 else {", lock)
+        self.assertIn("flock(descriptor, LOCK_EX | LOCK_NB)", lock)
+        self.assertIn("Task.isCancelled", lock)
+        self.assertIn("throw CancellationError()", lock)
+        self.assertIn("osStatus: Int32(ETIMEDOUT)", lock)
+        # LOCK_UN is deferred only after the acquisition branch returned.
+        self.assertLess(lock.index("try acquire(descriptor"), lock.index("flock(descriptor, LOCK_UN)"))
+        acquire = lock[lock.index("private static func acquire("):]
+        self.assertNotIn("LOCK_UN", acquire)
+
+        # Every call site in the service that takes the lock names the same
+        # bounded policy. The journal is the one in this product slice; the
+        # handoff entry points live in the host template and keep their
+        # existing blocking behavior until that owner opts in.
+        calls = []
+        offset = 0
+        while True:
+            start = service.find("V3AppGroupProcessLock.withLock", offset)
+            if start < 0:
+                break
+            calls.append(service[start:service.index("{", start)])
+            offset = start + 1
+        self.assertTrue(calls)
+        for call in calls:
+            # A call site may still be on an older pin, but one that opts in
+            # must use the bounded policy rather than an ad-hoc timeout.
+            if "wait:" in call:
+                self.assertEqual(call.count("wait:"), call.count("wait: .bounded"), call)
+
+        # The Keychain transaction entry point is deliberately unbounded: its
+        # read/write wrappers turn a lock error into a missing value or a
+        # logged no-op, so a timeout there could be mistaken for stored state.
+        self.assertIn("LCSharedKeychainFileLock.withLock(appGroup: installedAppGroup)", keychain)
+        self.assertNotIn("wait:", keychain)
+
+    def test_preservation_portal_identity_diagnostics_are_finite_and_row_bounded(self):
+        host = owner_source("SideStoreSupport/SideStore.swift", "LiveContainer")
+        service = owner_source("AltStore/AppDelegate.swift", "SideStore")
+        selection = owner_source("SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift", "SideStore")
+
+        def declaration(text, signature):
+            # A Set literal, not a brace-bodied declaration.
+            start = text.index(signature)
+            return text[start:text.index("]", start) + 1]
+
+        signature = "public static let preservationPortalIdentityKinds: Set<String> = ["
+        host_kinds = declaration(host, signature)
+        service_kinds = declaration(service, signature)
+        self.assertEqual(host_kinds, service_kinds, "host and service portal identity vocabulary drifted")
+        tokens = re.findall(r'"(\w+)"', host_kinds)
+        self.assertEqual(len(tokens), 14)
+        self.assertEqual(len(set(tokens)), len(tokens))
+
+        def portal_block(source):
+            start = source.index("let portalSuffix: String")
+            return source[start:source.index("lines.append", start)]
+
+        def bounded_copy(source):
+            # The reason is only emitted after the finite-vocabulary check.
+            block = portal_block(source)
+            return "preservationPortalIdentityKinds.contains(reason)" in block and \
+                "preservation_portal_identity=" in block
+
+        self.assertTrue(bounded_copy(host))
+        block = portal_block(host)
+        mutated = host.replace(block, block.replace(
+            "preservationPortalIdentityKinds.contains(reason)", "true", 1), 1)
+        self.assertNotEqual(mutated, host)
+        self.assertFalse(bounded_copy(mutated), "an unbounded reason must be rejected")
+
+        self.assertIn("preservationPortalIdentityUnavailable", selection)
+        self.assertIn("reason == .preservationPortalIdentityUnavailable, scope == .nonHost", selection)
+        # Every unexpectedProfileKeys throw site names its own finite invariant.
+        for token in ("duplicateTargetExtensionKey", "installedExtensionMismatch", "missingTargetExtension",
+                      "duplicateExtensionProfile", "profileInventoryMismatch"):
+            self.assertIn('rejection: "' + token + '"', selection)
+        self.assertEqual(selection.count("throw selectionFailure(.unexpectedProfileKeys, rejection:"), 5)
+
+    def test_uncertain_installation_never_offers_an_unconditional_retry(self):
+        for path in ("LiveContainerSwiftUI/Views/V3UnifiedShell.swift",
+                     "SideStoreSupport/SideStore.swift"):
+            with self.subTest(path=path):
+                source = owner_source(path, "LiveContainer")
+                details = source[source.index("struct V3OperationFailureDetails {"):]
+                disposition = details[details.index("var retryDisposition"):]
+                disposition = disposition[:disposition.index("\n    }")]
+                self.assertIn('["install", "update", "installURL", "installSharedIPA"].contains(operation)',
+                              disposition)
+                self.assertIn('retryable == nil, postDispatchStages.contains(stage)', disposition)
+                self.assertIn('CombinedFailure.Stage.installation.rawValue', disposition)
+                self.assertLess(disposition.index("retryable == false"), disposition.index("retryable == nil"))
 
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")

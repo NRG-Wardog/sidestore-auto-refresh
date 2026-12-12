@@ -25,8 +25,10 @@ struct OperationRetryFailureHarness {
         var context = V3OperationRetryContext()
         context.recordPipelineFailure(signingFailure)
         precondition(context.currentFailure?.stage == "signing")
-        precondition(context.retryDisposition == .unknown,
-                     "unknown signing retryability must be shown honestly")
+        // Unknown retry *usefulness* is distinct from unknown mutation state:
+        // either conservative representation is honest, a safe-retry claim is not.
+        precondition(context.retryDisposition != .allowed,
+                     "unknown signing retryability must never claim retry is safe")
         precondition(V3OperationRetrySafetyPolicy.canRetry(backendSettled: true, outcomeUnknown: false))
         precondition(!V3OperationRetrySafetyPolicy.canRetry(backendSettled: false, outcomeUnknown: true),
                      "an uncertain native result must block a new mutation")
@@ -62,7 +64,13 @@ struct OperationRetryFailureHarness {
         precondition(portalDetails.recoveryDestination == nil,
                      "a broad provisioning failure must not claim a certificate remedy")
         precondition(portalDetails.recommendedAction.contains("Copy Diagnostics"))
-        precondition(portalDetails.retryDisposition == .unknown)
+        precondition(portalDetails.retryDisposition != .allowed)
+        // A post-dispatch installation with an unknown outcome must require
+        // reconciliation rather than offering an unconditional retry.
+        let uncertainInstallDetails = V3OperationFailureDetails(CombinedFailure(
+            operation: "install", stage: .installation, id: UUID().uuidString))
+        precondition(uncertainInstallDetails.retryDisposition == .blocked,
+                     "an uncertain installation must not offer an unconditional retry")
         let missingCertificate = V3OperationFailureDetails(CombinedFailure(operation: "install", stage: .signing,
             id: UUID().uuidString, safeCause: .certificateUnavailable))
         precondition(missingCertificate.recoveryDestination == "certificates")

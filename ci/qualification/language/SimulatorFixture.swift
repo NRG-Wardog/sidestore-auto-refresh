@@ -160,36 +160,44 @@ struct FixtureFailure: Error { let reason: String }
     var window: UIWindow?
     var guestWindow: UIWindow?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        V3Localization.hostDefaults.set("he", forKey: V3AppLanguage.storageKey)
-        let language = V3HostLanguageState(defaults: V3Localization.hostDefaults)
-        let model = FixtureModel()
-        let arguments = ProcessInfo.processInfo.arguments
-        let withoutBridge = arguments.contains("--counterfactual-no-bridge")
-        let withBridge = arguments.contains("--counterfactual-with-bridge")
-        let counterfactual = withoutBridge || withBridge
-        DiagnosticTableTrace.enabled = counterfactual
-        let counterfactualFilename = withoutBridge ? "counterfactual-without-bridge.json" : "counterfactual-with-bridge.json"
-        let root = FixtureRoot(language: language, model: model, bridgeEnabled: !withoutBridge,
-                               observesCounterfactual: counterfactual)
-        let host = UIHostingController(rootView: root)
         let window = UIWindow(frame: UIScreen.main.bounds); self.window = window
-        window.rootViewController = host; window.makeKeyAndVisible()
         let guest = UIWindow(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
         guest.semanticContentAttribute = .forceRightToLeft
         guest.rootViewController = UIViewController();guest.rootViewController!.view.semanticContentAttribute = .forceRightToLeft
         self.guestWindow = guest
         Task { @MainActor in
-            do {
-                try require(!(withoutBridge && withBridge), "Ambiguous counterfactual mode")
-                if counterfactual {
-                    try await self.observeCounterfactual(language:language, host:host,
-                        bridgeEnabled:!withoutBridge, filename:counterfactualFilename)
-                } else {
-                    try await self.exercise(language: language, model: model, host: host, guest: guest)
+            // Each control gets a fresh root and observation trace; qualification
+            // uses one untouched root for all of its actual UI transitions.
+            for (counterfactual, bridgeEnabled, filename) in [
+                (true, false, "counterfactual-without-bridge.json"),
+                (true, true, "counterfactual-with-bridge.json"),
+                (false, true, "language-switch-result.json"),
+            ] {
+                V3Localization.hostDefaults.set("he", forKey: V3AppLanguage.storageKey)
+                let language = V3HostLanguageState(defaults: V3Localization.hostDefaults)
+                let model = FixtureModel()
+                DiagnosticTableTrace.enabled = counterfactual
+                DiagnosticTableTrace.events.removeAll()
+                let root = FixtureRoot(language: language, model: model, bridgeEnabled: bridgeEnabled,
+                                       observesCounterfactual: counterfactual)
+                let host = UIHostingController(rootView: root)
+                window.rootViewController = host
+                window.makeKeyAndVisible()
+                do {
+                    if counterfactual {
+                        try await self.observeCounterfactual(language:language, host:host,
+                            bridgeEnabled:bridgeEnabled, filename:filename)
+                    } else {
+                        try await self.exercise(language: language, model: model, host: host, guest: guest)
+                    }
+                } catch {
+                    self.finish(["status":"FAILED", "failure": (error as? FixtureFailure)?.reason ?? String(describing:error),
+                        "synthetic_ui_hierarchy": self.diagnosticHierarchy(host)], filename:filename)
+                    return
                 }
+                // Detach the previous control before changing the shared defaults.
+                if counterfactual { window.rootViewController = UIViewController(); await settle() }
             }
-            catch { self.finish(["status":"FAILED", "failure": (error as? FixtureFailure)?.reason ?? String(describing:error), "synthetic_ui_hierarchy": self.diagnosticHierarchy(host)],
-                filename:counterfactual ? counterfactualFilename : "language-switch-result.json") }
         }
         return true
     }

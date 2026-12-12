@@ -917,8 +917,9 @@ struct V3RefreshAllButton: View {
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
         if !Task.isCancelled && !attempt.isTerminal {
+            // The run keeps its ownership and its phase; only the local
+            // presentation window ended.
             attempt.markTimedOut()
-            renderFailure(health: health)
         }
     }
 

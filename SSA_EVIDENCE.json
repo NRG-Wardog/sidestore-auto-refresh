@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-09",
+  "repository": "NRG-Wardog/sidestore-auto-refresh",
+  "branch": "fix/ssa-84-85-86",
+  "source_commit": "c33353f",
+  "component_fix": {
+    "repository": "NRG-Wardog/LiveContainer",
+    "branch": "fix/ssa-88-clone-framework-closure",
+    "commit": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+    "published": true,
+    "change": "Keep SideStoreSupport.framework in generated LiveContainer clones",
+    "diffstat": "5 insertions, 1 deletion",
+    "remote_branch": "origin/fix/ssa-88-clone-framework-closure",
+    "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/6"
+  },
+  "candidate_graph": {
+    "schema_version": 1,
+    "verified_trees": {
+      "LiveContainer": "d8761758b06088fb4e6c28f5452d82c78f615909",
+      "SideStore": "e5c60692050d525334382b9a65c15e952121653e"
+    },
+    "owners": {
+      "AnisetteKit": "25fc5b5d634c74280ee714c1ed090e3358cde454",
+      "LiveContainer": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+      "RemotePairingKit": "e3f70d16c0c551540a533a39d540e78e5b0a60a8",
+      "SideStore": "c5ee3b0c7dd1d6ce59da983f8ee15875651b6439",
+      "SideStore/Dependencies/SideSign": "3036cfb7803844842d604d17d9697ddbbbc4d50f",
+      "SideStore/Dependencies/minimuxer": "254097c229ccbe7b37c8b64c055ecfb68243ab4f",
+      "idevice": "72c0044c62b4b28e813fb6670dfd4651622bf20a",
+      "jktcp": "a46594f6af56b66b6d9342ed9f5ee6d1b7fb9cc9"
+    }
+  },
+  "environment": {
+    "platform": "Windows",
+    "python": "3.12 (py -3.12)",
+    "available": [
+      "git",
+      "node",
+      "gh (read-only use)"
+    ],
+    "unavailable": [
+      "Xcode",
+      "Swift",
+      "clang",
+      "cargo",
+      "iOS device",
+      "iOS simulator"
+    ],
+    "consequence": "Native builds, IPA packaging, simulator rendering and device validation were not executed."
+  },
+  "evidence": [
+    {
+      "id": "EV-TESTS-WORKSPACE",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest discover -s tests -p 'test_*.py'",
+      "source_identity": "workspace checkouts (not the candidate pins)",
+      "result": {
+        "ran": 1343,
+        "failures": 18,
+        "errors": 791,
+        "skipped": 118
+      },
+      "interpretation": "Invalid for product judgement: 704 errors were 'checkout is not the current pinned owner'.",
+      "log": ".audit/baseline-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TESTS-PINNED-LF",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest discover -s tests -p 'test_*.py' with exact-pin LF worktrees via MAINTAINED_*_TEST_SOURCE",
+      "source_identity": "candidate pins",
+      "result": {
+        "ran": 1407,
+        "failures": 16,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "All residual failures triaged to host/toolchain limitations; no product defect demonstrated.",
+      "log": ".audit/pinned-tests-lf.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TESTS-FINAL",
+      "kind": "test_run",
+      "command": "same as EV-TESTS-PINNED-LF after adding the clone closure controls",
+      "source_identity": "candidate pins",
+      "result": {
+        "ran": 1418,
+        "failures": 15,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "Adds 11 new tests; no regression introduced by this session's changes.",
+      "log": ".audit/final-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TARGETED-ISSUES",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest -v tests.installation.test_v3_provisioning_extension_identity tests.refresh.test_refresh_scheduler tests.refresh.test_v3_home_verified_refresh tests.ci.native.test_preservation_successor_projection tests.ci.native.test_upstream_candidate_projection tests.ci.native.test_refresh_truth_receipt tests.ci.vpn.test_runner",
+      "source_identity": "candidate pins",
+      "result": {
+        "ran": 83,
+        "failures": 1,
+        "errors": 3,
+        "skipped": 5
+      },
+      "interpretation": "All four non-passing cases are Windows artifacts: symlink privilege, CRLF text-mode writes, chmod no-op.",
+      "log": ".audit/targeted.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-CLONE-CLOSURE-TESTS",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.test_clone_dependency_closure -v",
+      "source_identity": "exact-pin LiveContainer worktree (.audit/pinned/LiveContainer @ c815cd8)",
+      "result": {
+        "ran": 21,
+        "failures": 0,
+        "errors": 0
+      },
+      "interpretation": "Synthetic validator controls, statement-scope classification, and the source-bound candidate characterization."
+    },
+    {
+      "id": "EV-IPA-PACKAGED-CLOSURE",
+      "kind": "source_check",
+      "command": "py -3.12 -B ci/packaging/clone_dependency_closure.py --ipa LiveContainer-SideStore-issues-experimental.ipa [--emulate-removal ...]",
+      "source_identity": "native run 48445377296 artifact, sha256 9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5",
+      "result": {
+        "plain": "PASS, 15 Mach-O binaries, no unresolved dependency",
+        "real_clone_removals": "PASS, 9 binaries (PlugIns, Frameworks/SideStore.framework, Frameworks/SideStoreApp.framework)",
+        "extra_SideStoreSupport_removal": "REJECT: @rpath/SideStoreSupport.framework/SideStoreSupport unresolved from LiveContainer and LiveContainerSwiftUI"
+      },
+      "interpretation": "Binary-level confirmation of SSA-88 on the packaged artifact, not only on source text."
+    },
+    {
+      "id": "EV-EOL-CI-ROOT-CAUSE",
+      "kind": "test_run",
+      "command": "GIT_ALLOW_PROTOCOL=https git clone <local temp repo> (WSL reproduction)",
+      "result": {
+        "restricted": "fatal: transport 'file' not allowed, exit 128",
+        "unrestricted": "exit 0"
+      },
+      "interpretation": "Exactly explains the bounded-contracts failure; 3756b84 clears only that variable for the test-owned temporary clone."
+    },
+    {
+      "id": "EV-CLONE-VALIDATOR-PIN",
+      "kind": "source_check",
+      "command": "py -3.12 -m ci.packaging.clone_dependency_closure --source <pin>",
+      "source_identity": "a555d707d21244efabd7badcc39312900edd096d",
+      "result": {
+        "status": "REJECT",
+        "removed_but_required": [
+          "SideStoreSupport.framework"
+        ],
+        "removed_by_clone_packaging": [
+          "SideStore.framework",
+          "SideStoreApp.framework",
+          "SideStoreSupport.framework"
+        ]
+      },
+      "interpretation": "Reproduces SSA-88 statically."
+    },
+    {
+      "id": "EV-CLONE-VALIDATOR-FIXED",
+      "kind": "source_check",
+      "command": "py -3.12 -m ci.packaging.clone_dependency_closure --source <fixed worktree>",
+      "source_identity": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+      "result": {
+        "status": "PASS",
+        "removed_but_required": [],
+        "removed_by_clone_packaging": [
+          "SideStore.framework",
+          "SideStoreApp.framework"
+        ]
+      },
+      "interpretation": "Fix removes the required framework deletion while preserving isolation removals."
+    },
+    {
+      "id": "EV-INTEGRATION-CI-DISCOVERY",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.test_integration_contracts.TestSuiteLayoutTests.test_ci_suites_remain_explicitly_discoverable",
+      "result": {
+        "status": "PASS"
+      },
+      "interpretation": "Resolves SSA-CI-1 after moving the new suite to root discovery."
+    },
+    {
+      "id": "EV-V601-ASSET-DIGEST",
+      "kind": "external_verification",
+      "command": "gh release view v6.0.1 --json assets",
+      "result": {
+        "asset": "LiveContainer-SideStore-v6.0.1.ipa",
+        "sha256": "eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3",
+        "readme_claim_matches": true
+      }
+    },
+    {
+      "id": "EV-V600-PROVENANCE",
+      "kind": "external_verification",
+      "command": "gh release download v6.0.0 --pattern release-provenance.json",
+      "result": {
+        "source_graph_equals_candidate_delta_baseline": true
+      }
+    },
+    {
+      "id": "EV-84-ROOT-CAUSE",
+      "kind": "source_diff",
+      "command": "git -C sources/SideStore show <rev>:SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift",
+      "result": {
+        "v6.0.0": "replacingOccurrences(parent→target)",
+        "v6.0.1": "replacingOccurrences(parent→target)",
+        "candidate": "V3ExtensionIdentifier.rebase (leading component only)"
+      },
+      "interpretation": "Long-standing identity-rebase defect fixed by the candidate; specific YouTube device case unverified."
+    },
+    {
+      "id": "EV-JOURNAL-PRESENCE",
+      "kind": "source_check",
+      "command": "git -C sources/SideStore grep -l V3OperationRecoveryJournal <v6.0.0|v6.0.1|candidate>",
+      "result": {
+        "v6.0.0": "present",
+        "v6.0.1": "present",
+        "candidate": "present"
+      },
+      "interpretation": "Corrects an initial single-file check that wrongly suggested absence at v6.0.1."
+    },
+    {
+      "id": "EV-PIN-ADVANCE",
+      "kind": "source_check",
+      "command": "updated candidate-graph owners.LiveContainer, reviewed_deltas.LiveContainer.tree and files[LCUtils.m]",
+      "result": {
+        "owner": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+        "tree": "d8761758b06088fb4e6c28f5452d82c78f615909",
+        "lcutils_blob": "fa4677923e14315338a88345de2c45155bb03bb3"
+      },
+      "interpretation": "Rebound multitask source, patch-surface owner variant, presentation coverage, owner-fixes delta and integrity manifest to the same pin."
+    },
+    {
+      "id": "EV-INTEGRITY-PASS",
+      "kind": "test_run",
+      "command": "py -3.12 -B ci/contracts/integrity/verify.py",
+      "result": {
+        "status": "PASS",
+        "reviewed_files": 226,
+        "workflow_inventory": "exact"
+      },
+      "interpretation": "Runs on Windows with the same canonical digests as macOS/Linux after the LF policy."
+    },
+    {
+      "id": "EV-EOL-POLICY",
+      "kind": "source_check",
+      "command": "git ls-files --eol before/after re-checkout; unit test test_line_ending_policy_makes_checkouts_hash_stable",
+      "result": {
+        "before": "787 text files i/lf w/crlf (autocrlf=true)",
+        "after": "806 text files w/lf",
+        "index_crlf_files": 0
+      },
+      "interpretation": "No blob changes; the policy only makes checkouts deterministic. Regression covers autocrlf false/true/input and binary preservation."
+    },
+    {
+      "id": "EV-CI-RUNS",
+      "kind": "external_verification",
+      "command": "gh run list --repo NRG-Wardog/sidestore-auto-refresh --branch fix/ssa-84-85-86",
+      "result": {
+        "documentation_def9eba": "success (48445377302)",
+        "custom_integration_def9eba": "success (48445377476)",
+        "bounded_contracts_def9eba": "success (48445377308, 20m33s)",
+        "native_build_def9eba": "success (48445377296, 55m39s)"
+      },
+      "interpretation": "All four required workflows pass at the final head."
+    },
+    {
+      "id": "EV-NATIVE-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 48445377296; Get-FileHash; compare SHA256SUMS and provenance",
+      "result": {
+        "run": 48445377296,
+        "head": "def9eba",
+        "artifact": "experimental-issues-8f5f6aadc40f487088a0ec0d0c42d8d0ce6aebf7-48445377296-1",
+        "ipa": "LiveContainer-SideStore-issues-experimental.ipa",
+        "bytes": 25159790,
+        "sha256": "9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5",
+        "sha256sums_match": true,
+        "provenance_source_graph_equals_candidate": true,
+        "signing_policy": "reviewed Apple ad-hoc; original designated requirement replaced; installer resigning required",
+        "physical_device_validation": false
+      },
+      "interpretation": "Downloadable experimental IPA for the exact candidate source graph; it requires installer resigning and device acceptance."
+    },
+    {
+      "id": "EV-INDEPENDENT-REVIEW",
+      "kind": "source_check",
+      "command": "two delegated read-only reviews of the exact-pin sources and tests",
+      "result": {
+        "fixes_review": "no release-critical source defect in #84/#85/#86/#88; pins verified equal to the graph",
+        "ui_review": "success never claimed from start/acknowledgment alone and no fabricated progress; per-app outcomes are not rendered (SSA-UI-1), plus diagnostic and accessibility gaps (SSA-UI-2..4)",
+        "residuals": [
+          "SSA-84-HOST",
+          "SSA-86-LOCK"
+        ]
+      },
+      "interpretation": "Findings were dispositioned as tasks; no unverified product-source change was made."
+    },
+    {
+      "id": "EV-FINAL-COMPONENT-PINS",
+      "kind": "source_check",
+      "command": "git -C <component worktree> rev-parse HEAD; candidate-graph rebind",
+      "source_identity": "final integration round",
+      "result": {
+        "LiveContainer": {
+          "pin": "9a6669320a055b24e718ac820b11c2e71108aa45",
+          "tree": "7c2e94550d346f98e0a6051bde5fb8073b6884ac",
+          "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"
+        },
+        "SideStore": {
+          "pin": "414674f1faf1474c05628d9eb6e30025efe74db1",
+          "tree": "b591ada7a16f86b43e3ae51c6e600d29abbdbb4c",
+          "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"
+        }
+      },
+      "interpretation": "Pin-bound records (presentation coverage, patch surface, multitask source, owner-fixes delta, integrity manifest) were rebound to the same exact commits."
+    },
+    {
+      "id": "EV-SWIFT-PARSE",
+      "kind": "test_run",
+      "command": "swiftc -parse (Swift 6.0.3 for Ubuntu 24.04) on every modified Swift file",
+      "result": {
+        "files": 13,
+        "parse_failures": 0
+      },
+      "interpretation": "Real Swift syntax validation on Linux; it caught and corrected a cross-module type dependency that brace checks could not."
+    },
+    {
+      "id": "EV-UI-HARNESS",
+      "kind": "test_run",
+      "command": "swiftc -parse-as-library main-linux.swift wire.swift helper.swift failure.swift shim.swift; ./refresh_all_harness",
+      "source_identity": "new component pins",
+      "result": {
+        "compile": "PASS",
+        "execution": "stopped in a pre-existing Darwin-only Foundation bridging assertion before the new cases; macOS CI is the execution authority"
+      },
+      "interpretation": "The extended harness compiles; no new-case result is claimed from Linux."
+    },
+    {
+      "id": "EV-LOCK-CONTRACT",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.installation.test_v3_operation_recovery -v",
+      "result": {
+        "ran": 5,
+        "skipped": 2,
+        "failures": 0
+      },
+      "interpretation": "The bounded-lock source contract passes; the two native lock/journal executions are skipped without swiftc on Windows and must run in macOS CI."
+    },
+    {
+      "id": "EV-TESTS-M9",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest discover -s tests -p 'test_*.py' with exact new pins via MAINTAINED_*_TEST_SOURCE",
+      "source_identity": "candidate pins after M9",
+      "result": {
+        "ran": 1431,
+        "failures": 12,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "Run at the preceding pin set (before the acceptance-review corrections). Comparing failing test IDs: exactly one new failure (a Refresh Manager source assertion caused by the button change) was corrected and its suite now passes 20/20; two previously failing IDs now pass. The independent acceptance review then found further presentation and binding issues that were corrected; the macOS CI at the final pins is the authority.",
+      "log": ".audit/final2-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-PR83-RECONCILE",
+      "kind": "source_check",
+      "command": "git rebase fix/ssa-84-85-86 in isolated PR #83 worktree; cherry-pick",
+      "result": {
+        "rebase": "aborted: all nine commits touch pin-bound records whose owner commits are outside the current lineage",
+        "integrated": "d2cf463 -> 157ab35 (tests/test_v3_service.py deterministic prompt-gate scheduling)"
+      },
+      "interpretation": "One pin-independent commit was preserved; the rest needs a deliberate re-pin and native revalidation, not a manifest edit."
+    },
+    {
+      "id": "EV-LC-ACTIONS-DISABLED",
+      "kind": "external_verification",
+      "command": "gh workflow run build.yml --repo NRG-Wardog/LiveContainer --ref fix/ssa-88-clone-framework-closure",
+      "result": {
+        "http": 422,
+        "message": "Actions has been disabled for this repository"
+      },
+      "interpretation": "Exact blocker for component-level CI; the SSA native build remains the verification path."
+    },
+    {
+      "id": "EV-PR-RECONCILIATION",
+      "kind": "external_verification",
+      "command": "gh pr edit 87; gh pr comment 72; gh pr comment 83",
+      "result": {
+        "87": "body updated to current pins and evidence state",
+        "83": "test merge conflicts in pin-binding chain; not merged",
+        "72": "all edited paths retired; obsolete"
+      }
+    },
+    {
+      "id": "EV-PRESERVATION-RELEASE",
+      "kind": "external_verification",
+      "command": "gh release create ssa-candidate-def9eba --draft --prerelease ...",
+      "result": {
+        "draft": true,
+        "prerelease": true,
+        "assets": [
+          "LiveContainer-SideStore-issues-experimental.ipa",
+          "SHA256SUMS",
+          "provenance.json",
+          "native-receipt.json",
+          "candidate-preservation.json"
+        ],
+        "ipa_sha256": "9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5"
+      },
+      "interpretation": "Durable preservation for owner device acceptance; not published."
+    },
+    {
+      "id": "EV-SIMULATOR-PREVIEW",
+      "kind": "test_run",
+      "command": "simulator-preview.yml triggered by the simulator-preview label",
+      "result": {
+        "run": 48457498114,
+        "conclusion": "failure",
+        "failing_step": "Build LiveContainer for the iOS Simulator",
+        "error": "no XCFramework at sources/LiveContainer/GeneratedDependencies/OpenSSL35/OpenSSL.xcframework"
+      },
+      "interpretation": "The trigger now works on the candidate branch; simulator rendering requires the native OpenSSL generation pipeline. No screenshot or runtime evidence is claimed."
+    },
+    {
+      "id": "EV-UAT02-READINESS",
+      "kind": "test_run",
+      "command": "swiftc -parse-as-library (v3_refresh_all_attempt_harness) with the production failure slice, Swift 6.0.3",
+      "result": {
+        "safeMessage": "SideStore's refresh readiness check could not find a usable local VPN connection.",
+        "contains_vpn_connection": true,
+        "degrades_to_unknown": false,
+        "recovery_directs_to_vpn": true,
+        "retry_disposition": "prerequisite",
+        "recovery_destination": "connection"
+      },
+      "interpretation": "A validated VPN readiness cause is preserved to the user and converted into a prerequisite action; the harness executes the production CombinedFailure slice."
+    },
+    {
+      "id": "EV-UAT-CANDIDATE",
+      "kind": "external_verification",
+      "command": "gh run download 48538802455; compare SHA256SUMS and provenance",
+      "result": {
+        "head": "9a705cd",
+        "ipa_sha256": "a40856d86a47644f3a1510c7bb7693ee780ebf4b07c969f512a372b8fc25de19",
+        "ipa_bytes": 25161928,
+        "artifact": "experimental-issues-45118f0a7fe40ca23863a7a3c0d7db4dc80e1a3e-48538802455-1",
+        "source_graph_equal": true,
+        "closure": "PASS",
+        "preserved_release": "ssa-candidate-9a705cd (draft prerelease)"
+      },
+      "interpretation": "Qualified UAT-02 candidate; UAT-01/03 remain unverified device issues."
+    },
+    {
+      "id": "EV-UAT-DIAGNOSTICS",
+      "kind": "external_verification",
+      "command": "gh run download 48742271288; compare SHA256SUMS and provenance",
+      "result": {
+        "head": "c33353f",
+        "ipa_sha256": "680e5814df1d69916e299b2553d48473472c299c28441a7f785a814f500b8ce3",
+        "ipa_bytes": 25165908,
+        "artifact": "experimental-issues-c18870a108dba715e14916534f7d62cb825d6e82-48742271288-1",
+        "source_graph_equal": true,
+        "closure": "PASS",
+        "preserved_release": "ssa-candidate-c33353f"
+      },
+      "interpretation": "Qualified UAT diagnostic candidate; Spotify and clone-install root causes remain open device issues."
+    }
+  ],
+  "limitations": [
+    "Native builds and the experimental IPA are produced by GitHub CI, not on this Windows host; the final-head run 48185026974 succeeded and its IPA was validated.",
+    "Windows-only suite failures are host limitations, not product regressions.",
+    "The LiveContainer repository Actions are disabled, so component PR #6 cannot run its own checks.",
+    "No iOS device: #84/#85/#86/#88 device scenarios remain pending, and the IPA requires installer resigning.",
+    "PR #83 needs a rebase and native revalidation; PR #72 is obsolete."
+  ]
+}

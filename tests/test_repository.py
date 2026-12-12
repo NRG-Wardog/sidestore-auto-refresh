@@ -3,9 +3,11 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
 
 
@@ -83,7 +85,12 @@ _REVIEWED_PAIRING_SOURCE_SHA256 = {
     "ci/issues-native/russian_pairing_projection.py": "3b4995b3f99742536c2f4a780f4d08a63f95cc4880b4e1119dee331520ade7e2",
     "ci/issues-native/test_russian_pairing_projection.py": "632bae9b89584615a14e2b61a6c3ddd33a9834f185153f96f5b961e2863f3d80",
     'ci/diagnostics/preflight_comprehensive_pairing.py': '493ca6ada48af900f4b76a93b96d9f95acf2deda2c0a9676319702c730fe4978',
-    'ci/qualification/native/russian_pairing_projection.py': 'a843c2e79b2e70112ad1a81e69c8822df8341c54f4e6936633c2d943938bbebc',
+    'ci/qualification/native/russian_pairing_projection.py': {
+        'a843c2e79b2e70112ad1a81e69c8822df8341c54f4e6936633c2d943938bbebc',
+        # a74765d: normalize the independently reviewed functional localization
+        # changes before checking the frozen Russian pairing input hashes.
+        '18d46bc1cc8a9580c389d6c68e8d63aebb152a2fcadab82a0b3cfc45d2fdeff4',
+    },
     'tests/ci/native/test_russian_pairing_projection.py': '2dcac1bad40ce081d4cdb8a2be557e5ae6d3dd42486ce889e173b7b030e815ac',
 }
 _PUBLIC_PAIRING_MANIFEST_PATH = "ci/qualification/native/russian-pairing-extension.json"
@@ -317,6 +324,46 @@ class RepositoryTests(unittest.TestCase):
         # Documentation may intentionally use RFC1918 examples such as
         # 10.0.0.x or 192.168.1.x to explain same-subnet LocalDevVPN routing.
         self.assertTrue(public_paths)
+
+    def test_line_ending_policy_makes_checkouts_hash_stable(self):
+        """Canonical LF source must survive a core.autocrlf=true checkout.
+
+        Integrity manifests hash working-tree bytes. Without an explicit eol
+        policy a Windows checkout rewrites text files to CRLF and every pinned
+        digest appears to differ even though the committed source is unchanged.
+        """
+        attributes = (ROOT / ".gitattributes").read_text()
+        self.assertRegex(attributes, r"(?m)^\* text=auto eol=lf$")
+        with tempfile.TemporaryDirectory() as temporary:
+            origin = Path(temporary) / "origin"
+            origin.mkdir()
+            (origin / ".gitattributes").write_text(attributes)
+            text = b"line one\nline two\n"
+            binary = b"\x00\x01binary\r\npayload"
+            (origin / "source.txt").write_bytes(text)
+            (origin / "payload.bin").write_bytes(binary)
+
+            def git(*arguments, config=()):
+                return subprocess.run(["git", "-C", str(origin), *config, *arguments],
+                                      check=True, capture_output=True)
+
+            git("init", "-q")
+            git("config", "user.name", "fixture")
+            git("config", "user.email", "fixture@example.invalid")
+            git("add", ".")
+            git("commit", "-qm", "canonical")
+            for autocrlf in ("false", "true", "input"):
+                with self.subTest(core_autocrlf=autocrlf):
+                    clone = Path(temporary) / ("clone-" + autocrlf)
+                    # CI restricts Git transports for untrusted input; this local
+                    # clone needs the file transport and controls its own temp repo.
+                    environment = {key: value for key, value in os.environ.items()
+                                   if key != "GIT_ALLOW_PROTOCOL"}
+                    subprocess.run(["git", "-c", "core.autocrlf=" + autocrlf, "clone", "-q",
+                                    str(origin), str(clone)], check=True,
+                                   capture_output=True, env=environment)
+                    self.assertEqual((clone / "source.txt").read_bytes(), text)
+                    self.assertEqual((clone / "payload.bin").read_bytes(), binary)
 
 
 if __name__ == "__main__":

@@ -322,6 +322,160 @@ struct RefreshAllAttemptHarness {
         precondition(validRoundTrip["liveContainerAutoRefreshHostHandoff"] as? Bool == true,
             "a real outer host handoff Boolean must remain valid")
 
+        // UI-1: per-target rows are bounded presentation, never authoritative.
+        func targetRecord(_ request: String, _ run: String, verified: Bool,
+                          rows: [[String: Any]], presentation: [[String: Any]],
+                          skipped: [String] = []) -> [String: Any] {
+            var value = record(request, run, "completed")
+            value["terminal_intent"] = "verified"
+            value["health"] = "REFRESH_SUCCEEDED"
+            value["manifest_run_id"] = run
+            var summary: [String: Any] = [
+                "version": 2, "schema": "LiveContainerRefreshManifestSummaryV2",
+                "run_id": run, "verified": verified,
+                "expected_count": presentation.count, "result_count": presentation.count,
+                "failed_count": 0, "skipped_count": skipped.count,
+                "requested_count": presentation.count + skipped.count,
+                "target_diagnostics": rows, "target_presentation": presentation,
+                "skipped_ids": skipped,
+            ]
+            if verified {
+                // A genuinely verified summary, so the success case exercises the
+                // same terminal evidence policy as production.
+                summary["evidence_version"] = 1
+                summary["renewal_outcome"] = "renewed"
+                summary["renewed_count"] = presentation.count
+                summary["acknowledged_count"] = presentation.count
+            }
+            value["manifest_summary"] = summary as [String: Any]
+            return value
+        }
+        func row(_ target: Int, _ operation: String = "completed", renewal: String = "extended",
+                 acknowledged: String = "yes", dispatched: String = "yes",
+                 certificate: String = "valid", guardToken: String = "notRecorded") -> [String: Any] {
+            ["target": target, "renewal": renewal, "acknowledged": acknowledged,
+             "dispatched": dispatched, "certificate": certificate,
+             "guard": guardToken, "failureKind": "notRecorded"]
+        }
+        func presentation(_ target: Int, _ bundle: String, operation: String = "completed") -> [String: Any] {
+            ["target": target, "bundleID": bundle, "name": "App \(target)",
+             "operation": operation, "expiration": "2026-12-16T00:00:00Z",
+             "refreshed": "2026-12-09T00:00:00Z", "previousExpiration": "2026-12-02T00:00:00Z"]
+        }
+
+        let allRequest = UUID().uuidString, allRun = UUID().uuidString
+        var allAttempt = V3RefreshAllAttemptState()
+        allAttempt.begin(requestID: allRequest)
+        precondition(allAttempt.observe(targetRecord(allRequest, allRun, verified: true,
+            rows: [row(1), row(2)], presentation: [presentation(1, "a.app"), presentation(2, "b.app")])))
+        precondition(allAttempt.counts?.isFullyVerified == true && allAttempt.targets.count == 2,
+            "a fully verified batch reports every target as verified")
+
+        let partialRequest = UUID().uuidString, partialRun = UUID().uuidString
+        var partialAttempt = V3RefreshAllAttemptState()
+        partialAttempt.begin(requestID: partialRequest)
+        precondition(partialAttempt.observe(targetRecord(partialRequest, partialRun, verified: false,
+            rows: [row(1), row(2, renewal: "unknown", acknowledged: "no", dispatched: "no", certificate: "unknown")],
+            presentation: [presentation(1, "a.app"), presentation(2, "b.app", operation: "failed")])))
+        precondition(partialAttempt.counts?.isFullyVerified == false &&
+                     partialAttempt.counts?.failed == 1 && partialAttempt.counts?.verified == 1,
+            "a partial batch is never presented as fully verified")
+
+        let unconfirmedRequest = UUID().uuidString, unconfirmedRun = UUID().uuidString
+        var unconfirmedAttempt = V3RefreshAllAttemptState()
+        unconfirmedAttempt.begin(requestID: unconfirmedRequest)
+        precondition(unconfirmedAttempt.observe(targetRecord(unconfirmedRequest, unconfirmedRun, verified: false,
+            rows: [row(1, renewal: "unknown", acknowledged: "no", dispatched: "yes", certificate: "unknown")],
+            presentation: [presentation(1, "a.app")])))
+        precondition(unconfirmedAttempt.targets.first?.outcome == "unconfirmed" &&
+                     unconfirmedAttempt.counts?.unconfirmed == 1,
+            "a dispatched but unacknowledged target is unconfirmed, not completed")
+
+        let skippedRequest = UUID().uuidString, skippedRun = UUID().uuidString
+        var skippedAttempt = V3RefreshAllAttemptState()
+        skippedAttempt.begin(requestID: skippedRequest)
+        precondition(skippedAttempt.observe(targetRecord(skippedRequest, skippedRun, verified: true,
+            rows: [row(1)], presentation: [presentation(1, "a.app")], skipped: ["running.app"])))
+        precondition(skippedAttempt.counts?.skipped == 1 && skippedAttempt.targets.contains { $0.isSkipped },
+            "a skipped app stays visible and counted")
+
+        let missingRequest = UUID().uuidString, missingRun = UUID().uuidString
+        var missingAttempt = V3RefreshAllAttemptState()
+        missingAttempt.begin(requestID: missingRequest)
+        var missing = record(missingRequest, missingRun, "completed", manifest(missingRun))
+        missing["manifest_summary"] = ["version": 2, "schema": "LiveContainerRefreshManifestSummaryV2",
+            "run_id": missingRun, "verified": false, "expected_count": 2,
+            "result_count": 2, "failed_count": 0, "skipped_count": 0, "requested_count": 2] as [String: Any]
+        precondition(missingAttempt.observe(missing))
+        precondition(missingAttempt.counts?.isFullyVerified == false && missingAttempt.targets.isEmpty,
+            "missing per-target data can never look fully verified")
+
+        // UI-2: a monitor timeout is not an operation failure and keeps ownership.
+        var monitorAttempt = V3RefreshAllAttemptState()
+        let monitorRequest = UUID().uuidString, monitorRun = UUID().uuidString
+        monitorAttempt.begin(requestID: monitorRequest)
+        precondition(monitorAttempt.observe(record(monitorRequest, monitorRun, "running")))
+        monitorAttempt.markTimedOut()
+        precondition(monitorAttempt.phase == .refreshing && monitorAttempt.monitorExpired,
+            "a presentation timeout keeps the run's phase and ownership")
+        precondition(V3RefreshAllButtonPresentationPolicy.title(phase: monitorAttempt.phase,
+            activeRunID: monitorRun, monitorExpired: true) == "Still Running...",
+            "a presentation timeout is shown as still running, not failed")
+        monitorAttempt.resumeMonitoring()
+        precondition(!monitorAttempt.monitorExpired && monitorAttempt.phase == .refreshing)
+
+        // A known VPN readiness cause must survive to the user-facing message.
+        let readinessID = UUID().uuidString
+        let readiness = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: readinessID, sourceStep: .refreshReadiness,
+            signingContext: ["refresh_failure_kind": "noVPN",
+                             "refresh_readiness_reason": "vpnUnavailable"])
+        precondition(readiness.signingContext["refresh_failure_kind"] == "noVPN",
+            "the finite readiness kind must survive construction")
+        precondition(readiness.safeMessage.contains("VPN connection"),
+            "a known VPN readiness failure must name the VPN connection")
+        precondition(!readiness.safeMessage.contains("no safe underlying cause"),
+            "a known readiness cause must not degrade to unknown")
+        precondition(readiness.recovery.contains("VPN"),
+            "the recovery must direct the user to the VPN connection")
+
+        // Each unexpectedProfileKeys rejection site names its invariant.
+        let rejectionID = UUID().uuidString
+        let rejection = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "refresh_target_scope": "nonHost",
+                             "profile_selection_rejection": "duplicateTargetExtensionKey"])
+        precondition(rejection.signingContext["profile_selection_rejection"] == "duplicateTargetExtensionKey",
+            "the finite rejection token must survive construction")
+        precondition(rejection.safeMessage.contains("same profile identity"),
+            "the rejection site must drive a specific explanation")
+        let poisonedRejection = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_rejection": "invented"])
+        precondition(poisonedRejection.signingContext["profile_selection_rejection"] == nil,
+            "an unbounded rejection token must be dropped")
+
+        // The bounded selection evidence carries counts, categories and dates.
+        let evidenceToken = "ps1|expected=3|actual=2|missing=1|unexpected=0|identity=missingTarget|cached=2026-12-17T10:15:11Z|authoritative=2026-12-10T09:00:00Z|source=mixed|at=2026-12-11T01:00:00Z|certificate=valid|preservation=notApplicable"
+        let evidenced = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_evidence": evidenceToken])
+        precondition(evidenced.signingContext["profile_selection_evidence"] == evidenceToken,
+            "the bounded selection evidence must survive construction")
+        let poisonedEvidence = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
+            id: rejectionID, sourceStep: .refreshApplication,
+            signingContext: ["refresh_failure_kind": "invalidParameters",
+                             "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_evidence": "ps1|expected=SECRET"])
+        precondition(poisonedEvidence.signingContext["profile_selection_evidence"] == nil,
+            "malformed selection evidence must be dropped")
+
         print("V3_REFRESH_ALL_REQUEST_TERMINAL_PASS")
     }
 }

@@ -26,13 +26,30 @@ final class HarnessContainerFileManager: FileManager {
     static var error: Error?
     static var checks = 0
     static var runIDs: [String] = []
-    static func check(allowForegroundActivation: Bool, runID: String,
-                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {
+    enum Disposition {
+        case tunnelInterfaceObserved(activationAttempted: Bool)
+        case deferredToOwnedProbe
+
+        var activationAttempted: Bool {
+            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }
+            return false
+        }
+
+        var ledgerStatus: String {
+            switch self {
+            case .tunnelInterfaceObserved: return "passed"
+            case .deferredToOwnedProbe: return "deferred_to_owned_probe"
+            }
+        }
+    }
+
+    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,
+                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {
         guard ownsRun() else { throw CancellationError() }
         checks += 1
         runIDs.append(runID)
         if let error { throw error }
-        return false
+        return .tunnelInterfaceObserved(activationAttempted: false)
     }
     static func enableInForeground(runID: String) async throws {
         // These are OS-effect doubles, not a second implementation of retry policy.

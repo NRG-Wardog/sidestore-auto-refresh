@@ -1,118 +1,1030 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "b8e8eb59139ba35eeae4865df27b5220b166bd99",
-      "after_commit": "12e77fad6517288de544e766fb0e84594c2a1912",
-      "after_sha256": "e1e00afd2e0ca7d09d2f017019a194d889b150631dd755e394655c8b57772e51",
+      "after_blob": "106083eb8f99785e2dfe51b65902c52e5beea62f",
+      "after_commit": "7cd6bb5e460ecf0bbfa68767613a9cd8a632c405",
+      "after_sha256": "3cdcc8cac1497053ee75042cd7ffc6b18bde50c9dcd366f7d91b75485b3127eb",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
       "edits": [
         {
+          "after": "        }\n        // USER_INITIATED_CANCEL: cancels the in-flight refresh work. It never\n        // releases mutation ownership; a dispatched change stays uncertain\n        // until it is reconciled against device state.\n        NotificationCenter.default.addObserver(forName: Notification.Name(\"LiveContainerAutoRefreshCancel\"), object: nil, queue: .main) { notification in\n            let runID = notification.userInfo?[\"runID\"] as? String ?? \"\"\n            let requestID = notification.userInfo?[\"requestID\"] as? String ?? \"\"\n            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID, requestID: requestID) }\n",
+          "after_lines": [
+            38,
+            46
+          ],
+          "before": ""
+        },
+        {
+          "after": "enum LiveContainerVPNOnDemandReadinessPolicy {\n    static func shouldDeferToOwnedProbe(isBackground: Bool, tunnelPresent: Bool,\n                                       foregroundActivationAllowed: Bool) -> Bool {\n        isBackground && !tunnelPresent && !foregroundActivationAllowed\n    }\n}\n\n",
+          "after_lines": [
+            377,
+            384
+          ],
+          "before": ""
+        },
+        {
+          "after": "    // V3_VPN_ACTIVATION_EVIDENCE_BEGIN\n    /// Bounded, non-secret host evidence for one activation attempt. It records\n    /// only what this process observed. It never claims provider identity,\n    /// transport or CoreDevice/RSD readiness: the owned service pipeline decides\n    /// those, and its manifest/failure remains the authoritative record.\n    enum LiveContainerVPNActivationEvidence {\n        static let recordKey = \"vpn_activation\"\n        static let summaryKey = \"vpn_activation_summary\"\n        static let schema = \"LiveContainerVPNActivationEvidenceV1\"\n        static let keys = [\"schema\", \"activation_requested\", \"activation_method\",\n                           \"app_returned\", \"tunnel_observed\", \"settle_outcome\",\n                           \"transport_ready\", \"final_admission\"]\n\n        static func merged(_ existing: [String: String]?,\n                           _ update: [String: String]) -> [String: String] {\n            var result = existing ?? [:]\n            for (key, value) in update where keys.contains(key) {\n                let filtered = value.filter { $0.isASCII && $0 != \"\\n\" && $0 != \"\\r\" }\n                result[key] = String(filtered.prefix(64))\n            }\n            return result\n        }\n\n        static func summary(_ evidence: [String: String]?) -> String? {\n            guard let evidence, evidence[\"schema\"] == schema else { return nil }\n            return keys.filter { $0 != \"schema\" }.map {\n                \"\\($0)=\\(evidence[$0] ?? \"unknown\")\"\n            }.joined(separator: \" \")\n        }\n    }\n\n    /// Merge host activation evidence into the exact active run record. This is\n    /// diagnostic state only: it never authorizes a retry or a mutation, and a\n    /// terminal record is never reopened.\n    private static func recordActivation(_ fields: [String: String], runID: String) {\n        guard UUID(uuidString: runID)?.uuidString == runID else { return }\n        let key = LiveContainerAutoRefreshScheduler.runLedgerKey\n        var ledger = defaults.dictionary(forKey: key) ?? [:]\n        guard var record = ledger[runID] as? [String: Any],\n              ![\"completed\", \"failed\"].contains(record[\"state\"] as? String ?? \"\") else { return }\n        let stored = (record[LiveContainerVPNActivationEvidence.recordKey] as? [String: Any] ?? [:])\n            .compactMapValues { $0 as? String }\n        var update = fields\n        update[\"schema\"] = LiveContainerVPNActivationEvidence.schema\n        let evidence = LiveContainerVPNActivationEvidence.merged(stored, update)\n        record[LiveContainerVPNActivationEvidence.recordKey] = evidence\n        record[LiveContainerVPNActivationEvidence.summaryKey] =\n            LiveContainerVPNActivationEvidence.summary(evidence)\n        record[\"updated_at\"] = Date().timeIntervalSince1970\n        ledger[runID] = record\n        defaults.set(ledger, forKey: key)\n    }\n\n    private static func recordActiveActivation(_ fields: [String: String]) {\n        guard let runID = defaults.string(forKey: LiveContainerAutoRefreshScheduler.activeRunKey) else { return }\n        recordActivation(fields, runID: runID)\n    }\n    // V3_VPN_ACTIVATION_EVIDENCE_END\n\n",
+          "after_lines": [
+            516,
+            575
+          ],
+          "before": ""
+        },
+        {
+          "after": "        recordActivation([\"activation_requested\": \"yes\", \"activation_method\": \"url_scheme\",\n                          \"app_returned\": \"not_requested\", \"final_admission\": \"not_attempted\"], runID: runID)\n",
+          "after_lines": [
+            578,
+            580
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActivation([\"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            582,
+            583
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActivation([\"app_returned\": \"cancelled\",\n                              \"final_admission\": \"cancelled\"], runID: runID)\n",
+          "after_lines": [
+            631,
+            633
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .returned:\n            recordActivation([\"app_returned\": \"returned\"], runID: runID)\n            return\n",
+          "after_lines": [
+            636,
+            639
+          ],
+          "before": "        case .returned: return\n"
+        },
+        {
+          "after": "            recordActivation([\"app_returned\": \"open_failed\",\n                              \"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            640,
+            642
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActivation([\"app_returned\": \"timed_out\",\n                              \"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            645,
+            647
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .cancelled:\n            recordActivation([\"app_returned\": \"cancelled\",\n                              \"final_admission\": \"cancelled\"], runID: runID)\n            throw CancellationError()\n",
+          "after_lines": [
+            649,
+            653
+          ],
+          "before": "        case .cancelled: throw CancellationError()\n"
+        },
+        {
+          "after": "        let outcome: LiveContainerVPNPostActivationPolicy.Outcome\n        do {\n            outcome = try await LiveContainerVPNPostActivationPolicy.wait(\n                now: { ProcessInfo.processInfo.systemUptime },\n                observe: { .init(wifi: observation.wifi, tunnel: hasTunnelInterface(),\n                                 background: UIApplication.shared.applicationState == .background) },\n                ownsRun: ownsRun,\n                sleep: { try await Task.sleep(nanoseconds: $0) })\n        } catch {\n            recordActiveActivation([\"settle_outcome\": \"cancelled\",\n                                    \"final_admission\": \"cancelled\"])\n            throw error\n        }\n",
+          "after_lines": [
+            673,
+            686
+          ],
+          "before": "        let outcome = try await LiveContainerVPNPostActivationPolicy.wait(\n            now: { ProcessInfo.processInfo.systemUptime },\n            observe: { .init(wifi: observation.wifi, tunnel: hasTunnelInterface(),\n                             background: UIApplication.shared.applicationState == .background) },\n            ownsRun: ownsRun,\n            sleep: { try await Task.sleep(nanoseconds: $0) })\n"
+        },
+        {
+          "after": "        case .observed:\n            recordActiveActivation([\"settle_outcome\": \"observed\",\n                                    \"tunnel_observed\": \"present\"])\n            return // Never a provider identity or live transport proof.\n",
+          "after_lines": [
+            689,
+            693
+          ],
+          "before": "        case .observed: return // Never a provider identity or live transport proof.\n"
+        },
+        {
+          "after": "            recordActiveActivation([\"settle_outcome\": \"wifi_unavailable\",\n                                    \"tunnel_observed\": \"not_observed\"])\n",
+          "after_lines": [
+            694,
+            696
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordActiveActivation([\"settle_outcome\": \"tunnel_unavailable\",\n                                    \"tunnel_observed\": \"absent\"])\n",
+          "after_lines": [
+            698,
+            700
+          ],
+          "before": ""
+        },
+        {
+          "after": "    enum Disposition {\n        case tunnelInterfaceObserved(activationAttempted: Bool)\n        case deferredToOwnedProbe\n\n        var activationAttempted: Bool {\n            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }\n            return false\n        }\n\n        var ledgerStatus: String {\n            switch self {\n            case .tunnelInterfaceObserved: return \"passed\"\n            case .deferredToOwnedProbe: return \"deferred_to_owned_probe\"\n            }\n        }\n    }\n\n    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {\n",
+          "after_lines": [
+            704,
+            723
+          ],
+          "before": "    static func check(allowForegroundActivation: Bool, runID: String,\n                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {\n"
+        },
+        {
+          "after": "        guard ownsRun() else { throw CancellationError() }\n",
+          "after_lines": [
+            729,
+            730
+          ],
+          "before": ""
+        },
+        {
+          "after": "        var tunnelPresent = hasTunnelInterface()\n        recordActivation([\"activation_requested\": \"no\", \"activation_method\": \"none\",\n                          \"app_returned\": \"not_requested\",\n                          \"tunnel_observed\": tunnelPresent ? \"present\" : \"absent\",\n                          \"settle_outcome\": \"not_reached\",\n                          \"transport_ready\": \"not_recorded\",\n                          \"final_admission\": \"not_attempted\"], runID: runID)\n        if !tunnelPresent, allowForegroundActivation {\n",
+          "after_lines": [
+            732,
+            740
+          ],
+          "before": "        if !hasTunnelInterface(), allowForegroundActivation {\n"
+        },
+        {
+          "after": "            do {\n                try await enableInForeground(runID: runID)\n                try await settleAfterActivation(ownsRun: ownsRun)\n            } catch is CancellationError {\n                recordActivation([\"final_admission\": \"cancelled\"], runID: runID)\n                throw CancellationError()\n            } catch {\n                recordActivation([\"final_admission\": \"stop_before_mutation\"], runID: runID)\n                throw error\n            }\n            tunnelPresent = hasTunnelInterface()\n            recordActivation([\"activation_method\": \"url_scheme\",\n                              \"tunnel_observed\": tunnelPresent ? \"present\" : \"absent\",\n                              \"transport_ready\": \"owned_pipeline_pending\",\n                              \"final_admission\": \"resume_original_request\"], runID: runID)\n",
+          "after_lines": [
+            742,
+            757
+          ],
+          "before": "            try await enableInForeground(runID: runID)\n            try await settleAfterActivation(ownsRun: ownsRun)\n"
+        },
+        {
+          "after": "        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(\n            isBackground: scheduledBackground,\n            tunnelPresent: tunnelPresent,\n            foregroundActivationAllowed: allowForegroundActivation) {\n            guard ownsRun() else { throw CancellationError() }\n            print(\"[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\\(runID)\")\n            recordActivation([\"activation_method\": \"on_demand\",\n                              \"transport_ready\": \"owned_pipeline_pending\",\n                              \"final_admission\": \"deferred_to_owned_probe\"], runID: runID)\n            return .deferredToOwnedProbe\n        }\n        guard tunnelPresent else {\n",
+          "after_lines": [
+            758,
+            770
+          ],
+          "before": "        guard hasTunnelInterface() else {\n            if !allowForegroundActivation { print(\"[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND\") }\n"
+        },
+        {
+          "after": "            recordActivation([\"final_admission\": \"stop_before_mutation\"], runID: runID)\n",
+          "after_lines": [
+            771,
+            772
+          ],
+          "before": ""
+        },
+        {
+          "after": "        recordActivation([\"final_admission\": \"resume_original_request\"], runID: runID)\n        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)\n",
+          "after_lines": [
+            776,
+            778
+          ],
+          "before": "        return activationAttempted\n"
+        },
+        {
+          "after": "        // Keep a trailing stable Error ID when bounding the detail: it is the\n        // correlation the history row and support report need. Truncating the\n        // whole string used to cut the ID off long failures.\n        let boundedDetail: String\n        if detail.count <= 300 {\n            boundedDetail = detail\n        } else if let range = detail.range(of: \"\\nError ID: \", options: .backwards) {\n            let identifier = String(detail[range.lowerBound...].prefix(80))\n            boundedDetail = String(detail[..<range.lowerBound].prefix(max(0, 300 - identifier.count))) + identifier\n        } else {\n            boundedDetail = String(detail.prefix(300))\n        }\n",
+          "after_lines": [
+            949,
+            961
+          ],
+          "before": ""
+        },
+        {
+          "after": "                     \"result\": result, \"detail\": boundedDetail]\n",
+          "after_lines": [
+            962,
+            963
+          ],
+          "before": "                     \"result\": result, \"detail\": String(detail.prefix(300))]\n"
+        },
+        {
+          "after": "              UUID(uuidString: runID)?.uuidString == runID else { return nil }\n        let record = runLedger()[runID]\n        let updatedAt: Double?\n        if let record {\n            guard let updated = record[\"updated_at\"] as? NSNumber,\n                  CFGetTypeID(updated) != CFBooleanGetTypeID(), updated.doubleValue.isFinite else { return nil }\n            updatedAt = updated.doubleValue\n        } else {\n            updatedAt = nil\n        }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)\n",
+          "after_lines": [
+            994,
+            1005
+          ],
+          "before": "              let record = runLedger()[runID], let updated = record[\"updated_at\"] as? NSNumber,\n              CFGetTypeID(updated) != CFBooleanGetTypeID() else { return nil }\n        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)\n"
+        },
+        {
+          "after": "    static func uncertaintyAdmission() -> V3RefreshUncertaintyAdmissionPolicy.Decision {\n        let marker = defaults.string(forKey: uncertainMutationKey)\n        let ticket = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(marker) ? uncertaintyTicket() : nil\n        return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)\n    }\n",
+          "after_lines": [
+            1007,
+            1012
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // A crashed direct caller can leave an expired claim behind. Waiting\n        // for beginRun to reap it deadlocks recovery: the uncertainty lock is\n        // checked before beginRun. Use the same live-owner test as admission.\n        let directClaim = defaults.dictionary(forKey: directRunClaimKey)\n        let liveDirectClaim = V3DirectRefreshRunClaimPolicy.isActive(\n            runID: directClaim?[\"run_id\"] as? String, deadline: directClaim?[\"deadline\"] as? Date)\n        return V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n",
+          "after_lines": [
+            1013,
+            1020
+          ],
+          "before": "        V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,\n"
+        },
+        {
+          "after": "            directClaimPresent: liveDirectClaim)\n",
+          "after_lines": [
+            1023,
+            1024
+          ],
+          "before": "            directClaimPresent: defaults.dictionary(forKey: directRunClaimKey) != nil)\n"
+        },
+        {
+          "after": "            detail: ticket.updatedAt == nil\n                ? \"The user checked device status for marked run \\(ticket.runID), but its terminal record was unavailable. This is not verified renewal; no installation was repeated.\"\n                : \"The user acknowledged marked run \\(ticket.runID) after checking device status. This is not verified renewal; no installation was repeated.\")\n",
+          "after_lines": [
+            1035,
+            1038
+          ],
+          "before": "            detail: \"The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.\")\n"
+        },
+        {
+          "after": "        summary[\"target_presentation\"] = V3RefreshTargetPresentation.rows(manifest, runID: runID)\n",
+          "after_lines": [
+            1072,
+            1073
+          ],
+          "before": ""
+        },
+        {
+          "after": "            let uncertainID = defaults.string(forKey: uncertainMutationKey)\n",
+          "after_lines": [
+            1093,
+            1094
+          ],
+          "before": ""
+        },
+        {
+          "after": "                guard !V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(\n                    runID: key, activeRunID: activeID, uncertainMutationRunID: uncertainID) else { return nil }\n",
+          "after_lines": [
+            1095,
+            1097
+          ],
+          "before": "                guard key != activeID else { return nil }\n"
+        },
+        {
           "after": "        if native.domain == \"LiveContainerRefresh.Network\", (1...4).contains(native.code) {\n",
           "after_lines": [
-            1142,
-            1143
+            1330,
+            1331
           ],
           "before": "        if native.domain == \"LiveContainerRefresh.Network\" {\n"
         },
         {
+          "after": "        if V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(\n            defaults.string(forKey: uncertainMutationKey)) {\n            let detail = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage\n            let uncertainRunID = defaults.string(forKey: uncertainMutationKey)\n            record(source: source, result: \"blocked_unconfirmed_run\", detail: detail)\n            if manual {\n                notify(title: \"Refresh paused\", body: detail, kind: \"uncertainty_blocked\",\n                       runID: uncertainRunID, requestID: manualRequestID, origin: manualOrigin)\n            }\n            print(\"[LIVE_CONTAINER_REFRESH] RUN_BLOCKED reason=uncertain_mutation source=\\(source)\")\n            finish(false)\n            return\n        }\n",
+          "after_lines": [
+            1679,
+            1692
+          ],
+          "before": ""
+        },
+        {
+          "after": "",
+          "after_lines": [
+            1707,
+            1707
+          ],
+          "before": "        if manual, defaults.string(forKey: uncertainMutationKey) != nil {\n            var blocked = runLedger()[runID.uuidString] ?? [:]\n            blocked[\"uncertainty_blocked\"] = true\n            saveRunRecord(blocked, runID: runID.uuidString)\n            _ = markFailed(runID: runID.uuidString, source: source, health: \"REFRESH_UNCONFIRMED\",\n                failure: CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                    code: .missingResult, id: runID.uuidString, retryable: false),\n                message: V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)\n            finish(false)\n            return\n        }\n"
+        },
+        {
+          "after": "            let preflight = try await LiveContainerNetworkPreflight.check(\n",
+          "after_lines": [
+            1713,
+            1714
+          ],
+          "before": "            let activationAttempted = try await LiveContainerNetworkPreflight.check(\n"
+        },
+        {
+          "after": "                scheduledBackground: source == \"bgprocessing\" && task is BGProcessingTask,\n",
+          "after_lines": [
+            1715,
+            1716
+          ],
+          "before": ""
+        },
+        {
+          "after": "            recordNetworkPreflight(preflight.ledgerStatus, runID: runID.uuidString)\n            let preflightMarker = preflight.ledgerStatus == \"deferred_to_owned_probe\"\n                ? \"NETWORK_PREFLIGHT_DEFERRED\" : \"NETWORK_PREFLIGHT_PASS\"\n            print(\"[LIVE_CONTAINER_REFRESH] \\(preflightMarker) run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n",
+          "after_lines": [
+            1719,
+            1723
+          ],
+          "before": "            recordNetworkPreflight(\"passed\", runID: runID.uuidString)\n            print(\"[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_PASS run_id=\\(runID.uuidString) request_id=\\(correlatedRequestID ?? \"none\") origin=\\(correlatedOrigin ?? \"unknown\")\")\n"
+        },
+        {
+          "after": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,\n",
+          "after_lines": [
+            1724,
+            1725
+          ],
+          "before": "                hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,\n"
+        },
+        {
           "after": "            // Capture ownership before claiming completion; a cancelled or replaced\n            // preflight cannot grant permission to schedule another run.\n            let ownsFailedPreflight = !Task.isCancelled && ownsNetworkPreflight(\n                runID: runID, requestID: correlatedRequestID, source: source,\n                gateFinished: gate.isFinished)\n",
           "after_lines": [
-            1580,
-            1585
+            1773,
+            1778
           ],
           "before": ""
         },
         {
           "after": "            let preflightPending = runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\"\n            if preflightPending {\n",
           "after_lines": [
-            1586,
-            1588
+            1779,
+            1781
           ],
           "before": "            if runLedger()[runID.uuidString]?[\"network_preflight\"] as? String == \"pending\" {\n"
         },
         {
           "after": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n            // Normalize known preflight errors before deciding whether replay is safe.\n            // A matching NSError after preflight is not evidence of no mutation.\n            let knownPreflightFailure = ownsFailedPreflight && preflightPending && nsError.domain == \"LiveContainerRefresh.Network\" && (1...4).contains(nsError.code)\n            let structured: CombinedFailure? = (error is CombinedFailure || knownPreflightFailure) ? failure : nil\n",
           "after_lines": [
-            1593,
-            1598
+            1786,
+            1791
           ],
           "before": "            let structured = error as? CombinedFailure\n"
         },
         {
           "after": "",
           "after_lines": [
-            1612,
-            1612
+            1805,
+            1805
           ],
           "before": "            let failure = structuredRefreshFailure(error, runID: runID.uuidString)\n"
+        },
+        {
+          "after": "    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel\n    // request cancels the same task the BGTask expiration handler cancels.\n    private static var activeRefreshWork: Task<Void, Never>?\n    private static var activeRefreshRequestID: String?\n\n    private static func trackRefreshWork(_ work: Task<Void, Never>, requestID: String? = nil) {\n        activeRefreshWork = work\n        activeRefreshRequestID = requestID\n    }\n\n    static func requestCancellation(runID: String, requestID: String) {\n        guard let work = activeRefreshWork, !work.isCancelled else { return }\n        let activeRun = defaults.string(forKey: activeRunKey) ?? \"\"\n        // A stale UI attempt must not cancel a different run. Identity is the\n        // exact run, or the exact request before the run ID exists.\n        let matchesRun = !runID.isEmpty && runID == activeRun\n        let matchesRequest = !requestID.isEmpty && requestID == activeRefreshRequestID\n        guard matchesRun || matchesRequest else {\n            print(\"[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\\(runID) request_id=\\(requestID) active=\\(activeRun)\")\n            return\n        }\n        print(\"[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\\(runID.isEmpty ? \"unknown\" : runID)\")\n        work.cancel()\n    }\n\n",
+          "after_lines": [
+            1816,
+            1841
+          ],
+          "before": ""
+        },
+        {
+          "after": "        trackRefreshWork(work)\n",
+          "after_lines": [
+            1844,
+            1845
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let work = Task { @MainActor in\n",
+          "after_lines": [
+            1972,
+            1973
+          ],
+          "before": "        Task { @MainActor in\n"
+        },
+        {
+          "after": "        trackRefreshWork(work, requestID: requestID)\n",
+          "after_lines": [
+            1979,
+            1980
+          ],
+          "before": ""
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "db4a86a8fb101368d3ab7d457cf46dbffd23a2b8",
-      "after_commit": "12e77fad6517288de544e766fb0e84594c2a1912",
-      "after_sha256": "eec64cca637207acd76e13ea1e0ff32017379a9867d28cc153be2028b02a25ca",
+      "after_blob": "34b2af62a736e8b27ff80e3e862298f0644f0f53",
+      "after_commit": "7cd6bb5e460ecf0bbfa68767613a9cd8a632c405",
+      "after_sha256": "e5eef1982653570e52e44cd72c6da158437862d62a3e5b0635fbb6d3e3fd150a",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
       "edits": [
         {
+          "after": "// V3_EXPIRATION_RECONCILIATION_V1\n//\n// One bounded policy for every expiration the host presents or caches:\n//\n// * `cachedMetadata` is an `InstalledApp` database date. It is a report, not a\n//   measurement of what is installed, and it can be older than the profile.\n// * `installedProfileReadback` is the expiration of the provisioning profile\n//   actually installed for an exactly identified bundle. It is authoritative\n//   only while the identity matches.\n// * `verifiedPostRefresh` additionally requires the exact refresh run that\n//   produced the observation. An installation acknowledgment alone is never\n//   accepted as renewal.\n// * `certificateObservation` caps every target: a profile cannot outlive the\n//   certificate that signed it.\n//\n// The aggregate lifetime is the shortest lifetime across the main app, its\n// required extensions and the certificate. A known expiration in the past is\n// monotonic: it stays expired even when it came from stale or cached evidence.\n// A future date from stale or cached evidence is never presented as verified.\n\npublic enum V3ExpirationScope: String, CaseIterable {\n    case host, mainApp, appExtension, certificate\n}\n\npublic enum V3ExpirationSource: String {\n    case cachedMetadata\n    case installedProfileReadback\n    case verifiedPostRefresh\n    case certificateObservation\n}\n\npublic struct V3ExpirationObservation: Equatable {\n    public let scope: V3ExpirationScope\n    public let source: V3ExpirationSource\n    public let identifier: String\n    public let expiration: Date\n    public let observedAt: Date\n    public let identityVerified: Bool\n    public let runID: String?\n\n    public init(scope: V3ExpirationScope, source: V3ExpirationSource, identifier: String,\n                expiration: Date, observedAt: Date, identityVerified: Bool,\n                runID: String? = nil) {\n        self.scope = scope\n        self.source = source\n        self.identifier = identifier\n        self.expiration = expiration\n        self.observedAt = observedAt\n        self.identityVerified = identityVerified\n        self.runID = runID\n    }\n\n    public var hasFiniteDates: Bool {\n        expiration.timeIntervalSince1970.isFinite && observedAt.timeIntervalSince1970.isFinite\n    }\n\n    /// The observation measures an installed profile for the exact identity.\n    public var isAuthoritativeProfileObservation: Bool {\n        guard identityVerified, hasFiniteDates, !identifier.isEmpty else { return false }\n        switch source {\n        case .installedProfileReadback:\n            return true\n        case .verifiedPostRefresh:\n            // A post-refresh observation without its exact run is an\n            // acknowledgment-shaped claim, not verification.\n            return runID.flatMap(UUID.init(uuidString:)) != nil\n        case .cachedMetadata, .certificateObservation:\n            return false\n        }\n    }\n\n    public var isCertificateObservation: Bool {\n        source == .certificateObservation && identityVerified && hasFiniteDates\n    }\n}\n\npublic enum V3ExpirationValidity: String {\n    /// A fresh authoritative readback says every target is valid.\n    case verified\n    /// At least one target or the certificate is known to be in the past.\n    case expired\n    /// Only cached metadata exists and it is still in the future.\n    case unverified\n    /// The only future observation is too old to claim validity.\n    case stale\n    /// No usable expiration observation exists.\n    case unavailable\n}\n\npublic struct V3ExpirationResolution: Equatable {\n    public let validity: V3ExpirationValidity\n    public let effectiveExpiration: Date?\n    public let cachedExpiration: Date?\n    public let authoritativeExpiration: Date?\n    public let limitingScope: V3ExpirationScope?\n    public let certificateLimited: Bool\n    public let cachedMetadataConflicts: Bool\n    public let authoritativeObservationAge: TimeInterval?\n    public let hasAuthoritativeReadback: Bool\n\n    public var isExpired: Bool { validity == .expired }\n    /// Every state other than a fresh authoritative readback needs the user to\n    /// do something (refresh, reload, or reconnect) before validity is known.\n    public var needsRecovery: Bool { validity != .verified }\n}\n\npublic enum V3ExpirationCacheKeepReason: String {\n    case cachedMetadataOnly\n    case identityUnverified\n    case staleObservation\n    case runUnverified\n    case missingExpiration\n}\n\npublic enum V3ExpirationCacheDecision: Equatable {\n    case update(Date)\n    case keep(V3ExpirationCacheKeepReason)\n}\n\npublic enum V3ExpirationRowState: String {\n    case verified, expired, unverified, unavailable\n}\n\npublic enum V3ExpirationReconciliation {\n    /// An installed-profile readback older than this cannot claim current\n    /// validity. It can still prove expiry because a past date stays past.\n    public static let maximumAuthoritativeAge: TimeInterval = 15 * 60\n    /// Tolerated clock skew before an observation timestamp is treated as\n    /// untrustworthy rather than slightly early.\n    public static let maximumClockSkew: TimeInterval = 5 * 60\n    /// Cached and authoritative dates within this window are the same fact.\n    public static let comparisonTolerance: TimeInterval = 60\n\n    private static func finite(_ date: Date?) -> Date? {\n        guard let date, date.timeIntervalSince1970.isFinite else { return nil }\n        return date\n    }\n\n    private static func isFresh(_ observation: V3ExpirationObservation, now: Date,\n                                maximumAge: TimeInterval) -> Bool {\n        guard observation.hasFiniteDates,\n              observation.observedAt <= now.addingTimeInterval(maximumClockSkew) else { return false }\n        return now.timeIntervalSince(observation.observedAt) <= maximumAge\n    }\n\n    private static func conflicts(_ cached: Date?, _ authoritative: Date?) -> Bool {\n        guard let cached, let authoritative else { return false }\n        return abs(cached.timeIntervalSince(authoritative)) > comparisonTolerance\n    }\n\n    /// Reconciles one aggregate target (host, app plus its required\n    /// extensions, and the signing certificate).\n    public static func resolve(cached: Date? = nil, cachedObservedAt: Date? = nil,\n                               cachedScope: V3ExpirationScope = .mainApp,\n                               observations: [V3ExpirationObservation],\n                               now: Date,\n                               maximumAge: TimeInterval = maximumAuthoritativeAge) -> V3ExpirationResolution {\n        let cachedDate = finite(cached)\n        let certificateExpiration = observations.filter { $0.isCertificateObservation }\n            .map(\\.expiration).min()\n        let profiles = observations.filter { $0.isAuthoritativeProfileObservation }\n        let fresh = profiles.filter { isFresh($0, now: now, maximumAge: maximumAge) }\n        let stale = profiles.filter { !isFresh($0, now: now, maximumAge: maximumAge) }\n\n        // A fresh readback of the exact installed identity is the only\n        // observation that may contradict cached metadata in either direction.\n        if let best = fresh.map(\\.expiration).min() {\n            let certificateCaps = certificateExpiration.map { $0 <= best } ?? false\n            let effective = min(best, certificateExpiration ?? Date.distantFuture)\n            let limiting: V3ExpirationScope = certificateCaps\n                ? .certificate\n                : (fresh.first { $0.expiration == best }?.scope ?? .mainApp)\n            return V3ExpirationResolution(validity: effective <= now ? .expired : .verified,\n                effectiveExpiration: effective, cachedExpiration: cachedDate,\n                authoritativeExpiration: best, limitingScope: limiting,\n                certificateLimited: certificateCaps,\n                cachedMetadataConflicts: conflicts(cachedDate, best),\n                authoritativeObservationAge: fresh.map { max(0, now.timeIntervalSince($0.observedAt)) }.min(),\n                hasAuthoritativeReadback: true)\n        }\n\n        // Without a fresh readback, a known past date is monotonic: it stays\n        // expired even when it came from cached or stale evidence.\n        var expired: [(date: Date, scope: V3ExpirationScope, certificate: Bool)] = []\n        if let certificateExpiration, certificateExpiration <= now {\n            expired.append((certificateExpiration, .certificate, true))\n        }\n        for observation in profiles where observation.expiration <= now {\n            expired.append((observation.expiration, observation.scope, false))\n        }\n        if let cachedDate, cachedDate <= now {\n            expired.append((cachedDate, cachedScope, false))\n        }\n        if let first = expired.min(by: { $0.date < $1.date }) {\n            return V3ExpirationResolution(validity: .expired,\n                effectiveExpiration: first.date, cachedExpiration: cachedDate,\n                authoritativeExpiration: nil, limitingScope: first.scope,\n                certificateLimited: first.certificate,\n                cachedMetadataConflicts: false,\n                authoritativeObservationAge: nil,\n                hasAuthoritativeReadback: false)\n        }\n\n        if let staleBest = stale.map(\\.expiration).min() {\n            let effective = min(staleBest, certificateExpiration ?? Date.distantFuture)\n            return V3ExpirationResolution(validity: .stale,\n                effectiveExpiration: effective, cachedExpiration: cachedDate,\n                authoritativeExpiration: nil,\n                limitingScope: certificateExpiration.map { $0 <= staleBest } == true\n                    ? .certificate : (stale.first { $0.expiration == staleBest }?.scope),\n                certificateLimited: certificateExpiration.map { $0 <= staleBest } ?? false,\n                cachedMetadataConflicts: false,\n                authoritativeObservationAge: stale.map { max(0, now.timeIntervalSince($0.observedAt)) }.min(),\n                hasAuthoritativeReadback: false)\n        }\n\n        if let cachedDate {\n            let age = cachedObservedAt.map { max(0, now.timeIntervalSince($0)) }\n            let isStale = age.map { $0 > maximumAge } ?? false\n            let effective = min(cachedDate, certificateExpiration ?? Date.distantFuture)\n            return V3ExpirationResolution(validity: isStale ? .stale : .unverified,\n                effectiveExpiration: effective, cachedExpiration: cachedDate,\n                authoritativeExpiration: nil,\n                limitingScope: certificateExpiration != nil ? .certificate : cachedScope,\n                certificateLimited: certificateExpiration != nil,\n                cachedMetadataConflicts: false, authoritativeObservationAge: nil,\n                hasAuthoritativeReadback: false)\n        }\n\n        if let certificateExpiration {\n            return V3ExpirationResolution(validity: .unverified,\n                effectiveExpiration: certificateExpiration, cachedExpiration: nil,\n                authoritativeExpiration: nil, limitingScope: .certificate,\n                certificateLimited: true, cachedMetadataConflicts: false,\n                authoritativeObservationAge: nil, hasAuthoritativeReadback: false)\n        }\n\n        return V3ExpirationResolution(validity: .unavailable, effectiveExpiration: nil,\n            cachedExpiration: nil, authoritativeExpiration: nil, limitingScope: nil,\n            certificateLimited: false, cachedMetadataConflicts: false,\n            authoritativeObservationAge: nil, hasAuthoritativeReadback: false)\n    }\n\n    /// The only place a cached expiration may be replaced. Acknowledgment,\n    /// cached metadata and stale readbacks never qualify.\n    public static func cacheUpdate(existing: Date?, observation: V3ExpirationObservation,\n                                   now: Date,\n                                   maximumAge: TimeInterval = maximumAuthoritativeAge) -> V3ExpirationCacheDecision {\n        guard observation.expiration.timeIntervalSince1970.isFinite else { return .keep(.missingExpiration) }\n        guard observation.identityVerified, !observation.identifier.isEmpty else { return .keep(.identityUnverified) }\n        switch observation.source {\n        case .cachedMetadata, .certificateObservation:\n            return .keep(.cachedMetadataOnly)\n        case .installedProfileReadback:\n            guard isFresh(observation, now: now, maximumAge: maximumAge) else { return .keep(.staleObservation) }\n            return .update(observation.expiration)\n        case .verifiedPostRefresh:\n            guard observation.runID.flatMap(UUID.init(uuidString:)) != nil else { return .keep(.runUnverified) }\n            guard isFresh(observation, now: now, maximumAge: maximumAge) else { return .keep(.staleObservation) }\n            return .update(observation.expiration)\n        }\n    }\n\n    /// Terminal-row classification. An acknowledged but unverified operation\n    /// never turns its reported date into a valid expiration.\n    public static func rowState(expiration: Date?, outcomeVerified: Bool, now: Date) -> V3ExpirationRowState {\n        guard let date = finite(expiration) else { return .unavailable }\n        if date <= now { return .expired }\n        return outcomeVerified ? .verified : .unverified\n    }\n}\n\nimport Foundation\n\n// V3_PROFILE_SELECTION_EVIDENCE_V1\n//\n// Strict audit of the bounded `ps1` observation attached to an\n// `unexpectedProfileKeys` rejection. The producer is the profile-selection\n// guard in the refresh pipeline; this parser only accepts the exact wire\n// shape and cross-checks it. It never authorizes a profile or a renewal.\n//\n// The five rejection sites are fail-closed security guards. Nothing here\n// relaxes an identity, certificate, entitlement or authorization check.\n\npublic enum V3ProfileSelectionInvariant: String, CaseIterable {\n    case duplicateTargetExtensionKey\n    case installedExtensionMismatch\n    case missingTargetExtension\n    case duplicateExtensionProfile\n    case profileInventoryMismatch\n\n    public var identity: V3ProfileSelectionEvidence.Identity {\n        switch self {\n        case .duplicateTargetExtensionKey: return .duplicateTarget\n        case .installedExtensionMismatch: return .unexpectedInstalled\n        case .missingTargetExtension: return .missingTarget\n        case .duplicateExtensionProfile: return .duplicateProfile\n        case .profileInventoryMismatch: return .inventoryMismatch\n        }\n    }\n\n    /// What the bounded `expected` count means at this throw site.\n    public var expectedMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"target extensions in the bundle\"\n        case .installedExtensionMismatch: return \"target extension identities\"\n        case .missingTargetExtension: return \"target extension keys\"\n        case .duplicateExtensionProfile: return \"target extension keys\"\n        case .profileInventoryMismatch: return \"allowed profile keys\"\n        }\n    }\n\n    /// What the bounded `actual` count means at this throw site.\n    public var actualMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"unique target keys accepted so far\"\n        case .installedExtensionMismatch: return \"installed extensions\"\n        case .missingTargetExtension: return \"target signed identities\"\n        case .duplicateExtensionProfile: return \"allowed keys accepted so far\"\n        case .profileInventoryMismatch: return \"supplied profiles\"\n        }\n    }\n\n    /// Counts are a net delta. At this site `allowedKeys` is always a subset of\n    /// the supplied keys, so an inventory mismatch always shows extra supplied\n    /// profiles. The other sites can fail while both counts are equal (an\n    /// identity predicate or a repeated insert), so their counts are not proof.\n    public var countDeltaIsSufficient: Bool {\n        switch self {\n        case .duplicateTargetExtensionKey, .profileInventoryMismatch: return true\n        case .installedExtensionMismatch, .missingTargetExtension, .duplicateExtensionProfile: return false\n        }\n    }\n\n    /// `missingTargetExtension` is guarded by a dictionary lookup that every\n    /// key in the loop was inserted into immediately before, and\n    /// `duplicateExtensionProfile` inserts keys that are already unique and can\n    /// never equal the main key. Both remain fail-closed guards, but the current\n    /// construction cannot throw them.\n    public var isReachable: Bool {\n        self != .missingTargetExtension && self != .duplicateExtensionProfile\n    }\n\n    /// Fixed explanation for the SSA surface. The guards run before any\n    /// installation mutation, so every message says that no install started.\n    public var explanation: String {\n        let detail: String\n        switch self {\n        case .duplicateTargetExtensionKey:\n            detail = \"Two extensions of this app resolve to the same profile identity.\"\n        case .installedExtensionMismatch:\n            detail = \"An installed extension does not match the extension identity being refreshed.\"\n        case .missingTargetExtension:\n            detail = \"An extension profile refers to an extension that is no longer part of the app.\"\n        case .duplicateExtensionProfile:\n            detail = \"More than one profile was supplied for the same extension identity.\"\n        case .profileInventoryMismatch:\n            detail = \"The supplied profiles do not match the app and extension identities being refreshed.\"\n        }\n        return detail + \" No installation was started.\"\n    }\n}\n\npublic struct V3ProfileSelectionEvidence: Equatable {\n    public enum Identity: String {\n        case matched, missingTarget, unexpectedInstalled, duplicateTarget, duplicateProfile, inventoryMismatch\n    }\n    public enum Source: String {\n        case cachedOnly, readback, mixed\n    }\n    public enum Certificate: String {\n        case valid, expired, unknown\n    }\n    public enum Preservation: String {\n        case preserved, notAuthorized, notApplicable, unknown\n    }\n\n    public static let fieldOrder = [\"expected\", \"actual\", \"missing\", \"unexpected\", \"identity\",\n                                    \"cached\", \"authoritative\", \"source\", \"at\", \"certificate\", \"preservation\"]\n\n    public let expected: Int\n    public let actual: Int\n    public let missing: Int\n    public let unexpected: Int\n    public let identity: Identity\n    public let cached: Date?\n    public let authoritative: Date?\n    public let source: Source\n    public let observedAt: Date\n    public let certificate: Certificate\n    public let preservation: Preservation\n\n    public init?(_ value: String) {\n        guard value.utf8.count <= 320 else { return nil }\n        let parts = value.components(separatedBy: \"|\")\n        guard parts.count == Self.fieldOrder.count + 1, parts.first == \"ps1\" else { return nil }\n        var values: [String: String] = [:]\n        for (index, field) in parts.dropFirst().enumerated() {\n            guard field == field.trimmingCharacters(in: .whitespaces),\n                  let separator = field.firstIndex(of: \"=\"),\n                  String(field[..<separator]) == Self.fieldOrder[index] else { return nil }\n            let raw = String(field[field.index(after: separator)...])\n            guard values[Self.fieldOrder[index]] == nil else { return nil }\n            values[Self.fieldOrder[index]] = raw\n        }\n        guard let expected = Self.count(values[\"expected\"]),\n              let actual = Self.count(values[\"actual\"]),\n              let missing = Self.count(values[\"missing\"]),\n              let unexpected = Self.count(values[\"unexpected\"]),\n              // The producer derives both from the two counts. Evidence that\n              // disagrees is either corrupted or from a different construction.\n              missing == max(0, expected - actual),\n              unexpected == max(0, actual - expected),\n              let identity = values[\"identity\"].flatMap(Identity.init),\n              let source = values[\"source\"].flatMap(Source.init),\n              let certificate = values[\"certificate\"].flatMap(Certificate.init),\n              let preservation = values[\"preservation\"].flatMap(Preservation.init),\n              let observedAt = Self.date(values[\"at\"]),\n              let cached = Self.optionalDate(values[\"cached\"]),\n              let authoritative = Self.optionalDate(values[\"authoritative\"]),\n              Self.sourceIsConsistent(source, cached: cached, authoritative: authoritative) else { return nil }\n        self.expected = expected\n        self.actual = actual\n        self.missing = missing\n        self.unexpected = unexpected\n        self.identity = identity\n        self.cached = cached\n        self.authoritative = authoritative\n        self.source = source\n        self.observedAt = observedAt\n        self.certificate = certificate\n        self.preservation = preservation\n    }\n\n    /// The identity token must describe the named invariant. Evidence carrying\n    /// a different identity is not proof for that rejection and is dropped.\n    public func isConsistent(withRejection rejection: String?) -> Bool {\n        guard let rejection else { return identity == .matched }\n        guard let invariant = V3ProfileSelectionInvariant(rawValue: rejection) else { return false }\n        return identity == invariant.identity\n    }\n\n    /// A matched identity is only meaningful when no count differs.\n    public var isPlausibleMatch: Bool {\n        identity != .matched || (missing == 0 && unexpected == 0 && expected == actual)\n    }\n\n    private static let datePattern = \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$\"\n\n    private static func dateFormatter() -> DateFormatter {\n        let formatter = DateFormatter()\n        formatter.locale = Locale(identifier: \"en_US_POSIX\")\n        formatter.calendar = Calendar(identifier: .gregorian)\n        formatter.timeZone = TimeZone(secondsFromGMT: 0)\n        formatter.dateFormat = \"yyyy-MM-dd'T'HH:mm:ss'Z'\"\n        return formatter\n    }\n\n    private static func date(_ raw: String?) -> Date? {\n        guard let raw, raw.range(of: datePattern, options: .regularExpression) != nil else { return nil }\n        let formatter = dateFormatter()\n        guard let date = formatter.date(from: raw), formatter.string(from: date) == raw else { return nil }\n        return date\n    }\n\n    private static func optionalDate(_ raw: String?) -> Date?? {\n        guard let raw else { return nil }\n        if raw == \"unavailable\" { return .some(nil) }\n        return date(raw).map { .some($0) }\n    }\n\n    private static func count(_ raw: String?) -> Int? {\n        guard let raw, (1...4).contains(raw.count), raw.allSatisfy({ $0.isASCII && $0.isNumber }),\n              let value = Int(raw), (0...1024).contains(value), String(value) == raw else { return nil }\n        return value\n    }\n\n    private static func sourceIsConsistent(_ source: Source, cached: Date?, authoritative: Date?) -> Bool {\n        switch source {\n        case .cachedOnly: return cached != nil && authoritative == nil\n        case .readback: return cached == nil && authoritative != nil\n        case .mixed: return cached != nil && authoritative != nil\n        }\n    }\n}\n\n",
+          "after_lines": [
+            118,
+            604
+          ],
+          "before": ""
+        },
+        {
+          "after": "              // V3_EXPIRATION_RECONCILIATION_V1: the recorded value is a cache\n              // update, allowed only from a fresh readback of the exact identity.\n              V3ExpirationReconciliation.cacheUpdate(existing: previous,\n                  observation: V3ExpirationObservation(scope: .host,\n                      source: .installedProfileReadback, identifier: observedIdentifier,\n                      expiration: observedExpiration, observedAt: observedAt,\n                      identityVerified: !observedIdentifier.isEmpty),\n                  now: observedAt) == .update(observedExpiration),\n",
+          "after_lines": [
+            707,
+            715
+          ],
+          "before": ""
+        },
+        {
+          "after": "    public let updatedAt: Double?\n    public init(runID: String, updatedAt: Double?) {\n",
+          "after_lines": [
+            885,
+            887
+          ],
+          "before": "    public let updatedAt: Double\n    public init(runID: String, updatedAt: Double) {\n"
+        },
+        {
+          "after": "    public static let orphanedRecordMessage = \"The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified.\"\n",
+          "after_lines": [
+            893,
+            894
+          ],
+          "before": ""
+        },
+        {
+          "after": "              marker == ticket.runID,\n              activeRunID?.isEmpty != false, !hostHandoffPending, !directClaimPresent else { return false }\n        guard let record else { return ticket.updatedAt == nil }\n        guard let ticketUpdatedAt = ticket.updatedAt, ticketUpdatedAt.isFinite,\n              record[\"run_id\"] as? String == ticket.runID, record[\"state\"] as? String == \"failed\",\n",
+          "after_lines": [
+            898,
+            903
+          ],
+          "before": "              marker == ticket.runID, ticket.updatedAt.isFinite,\n              let record, record[\"run_id\"] as? String == ticket.runID, record[\"state\"] as? String == \"failed\",\n"
+        },
+        {
+          "after": "              updated.doubleValue == ticketUpdatedAt else { return false }\n",
+          "after_lines": [
+            904,
+            905
+          ],
+          "before": "              updated.doubleValue == ticket.updatedAt,\n              activeRunID?.isEmpty != false, !hostHandoffPending, !directClaimPresent else { return false }\n"
+        },
+        {
+          "after": "    }\n}\npublic enum V3RefreshUncertaintyAdmissionPolicy {\n    public enum Decision {\n        case proceed\n        case acknowledge(V3RefreshUncertaintyTicket)\n        case blocked\n    }\n\n    public static func decision(marker: String?, ticket: V3RefreshUncertaintyTicket?) -> Decision {\n        guard let marker, !marker.isEmpty else { return .proceed }\n        guard let ticket, ticket.runID == marker else { return .blocked }\n        return .acknowledge(ticket)\n    }\n\n    public static func hasPendingMarker(_ marker: String?) -> Bool {\n        marker?.isEmpty == false\n    }\n\n    public static func retainsLedgerRecord(runID: String, activeRunID: String?,\n                                           uncertainMutationRunID: String?) -> Bool {\n        runID == activeRunID || runID == uncertainMutationRunID\n",
+          "after_lines": [
+            909,
+            931
+          ],
+          "before": ""
+        },
+        {
+          "after": "    // Every optional key is revalidated by its own finite vocabulary below.\n    private static let optionalRowKeys: Set<String> = [\"preservationConflict\", \"cmsSignerDiagnostic\",\n        \"appleProfileOrigin\", \"preservationPortalIdentity\", \"selectionRejection\",\n        \"selectionIdentity\", \"selectionCounts\"]\n",
+          "after_lines": [
+            957,
+            961
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if selection, token == \"preservationPortalIdentityUnavailable\",\n               failure?.stage == .signing, failure?.sourceStep == .provisioningProfileFetch,\n               evidence?.mutationDispatched == false,\n               let reason = failure?.signingContext[\"preservation_portal_identity\"],\n               CombinedFailure.preservationPortalIdentityKinds.contains(reason) {\n                row[\"preservationPortalIdentity\"] = reason\n            }\n            // V3_PROFILE_SELECTION_EVIDENCE_V1: the five unexpectedProfileKeys\n            // guards become distinguishable from the named rejection. The ps1\n            // identity/counts are carried only when they agree with it.\n            if selection, token == \"unexpectedProfileKeys\",\n               let rejection = failure?.signingContext[\"profile_selection_rejection\"],\n               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {\n                row[\"selectionRejection\"] = invariant.rawValue\n                if let raw = failure?.signingContext[\"profile_selection_evidence\"],\n                   let parsed = V3ProfileSelectionEvidence(raw),\n                   parsed.isConsistent(withRejection: rejection) {\n                    row[\"selectionIdentity\"] = parsed.identity.rawValue\n                    row[\"selectionCounts\"] = \"expected=\\(parsed.expected) actual=\\(parsed.actual) missing=\\(parsed.missing) unexpected=\\(parsed.unexpected)\"\n                }\n            }\n",
+          "after_lines": [
+            994,
+            1015
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n    private static func validatedSelectionCounts(_ raw: String) -> String? {\n        let fields = raw.split(separator: \" \")\n        guard fields.count == 4 else { return nil }\n        var values: [String: Int] = [:]\n        for field in fields {\n            let pair = field.split(separator: \"=\", maxSplits: 1, omittingEmptySubsequences: false)\n            guard pair.count == 2, let value = Int(pair[1]), (0...1024).contains(value),\n                  String(value) == pair[1], values[String(pair[0])] == nil else { return nil }\n            values[String(pair[0])] = value\n        }\n        guard let expected = values[\"expected\"], let actual = values[\"actual\"],\n              let missing = values[\"missing\"], let unexpected = values[\"unexpected\"],\n              missing == max(0, expected - actual), unexpected == max(0, actual - expected) else { return nil }\n        return raw\n",
+          "after_lines": [
+            1017,
+            1032
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let presentation = V3RefreshTargetPresentation.byTarget(summary[\"target_presentation\"])\n",
+          "after_lines": [
+            1044,
+            1045
+          ],
+          "before": ""
+        },
+        {
+          "after": "            guard rowKeys.isSubset(of: Set(row.keys)), Set(row.keys).isSubset(of: rowKeys.union(optionalRowKeys)), let target = row[\"target\"] as? NSNumber,\n",
+          "after_lines": [
+            1046,
+            1047
+          ],
+          "before": "            guard rowKeys.isSubset(of: Set(row.keys)), Set(row.keys).isSubset(of: rowKeys.union([\"preservationConflict\", \"cmsSignerDiagnostic\", \"appleProfileOrigin\"])), let target = row[\"target\"] as? NSNumber,\n"
+        },
+        {
+          "after": "            let portalSuffix: String\n            if operation == \"failed\", scope == \"nonHost\", dispatched == \"no\",\n               token == \"preservationPortalIdentityUnavailable\", kind == \"invalidParameters\",\n               let reason = row[\"preservationPortalIdentity\"] as? String,\n               CombinedFailure.preservationPortalIdentityKinds.contains(reason) {\n                portalSuffix = \" preservation_portal_identity=\\(reason)\"\n            } else { portalSuffix = \"\" }\n            let selectionSuffix: String\n            if operation == \"failed\", token == \"unexpectedProfileKeys\", kind == \"invalidParameters\",\n               let rejection = row[\"selectionRejection\"] as? String,\n               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {\n                var suffix = \" selection_rejection=\\(rejection)\"\n                if let identity = row[\"selectionIdentity\"] as? String,\n                   identity == invariant.identity.rawValue,\n                   let counts = (row[\"selectionCounts\"] as? String).flatMap(validatedSelectionCounts) {\n                    suffix += \" selection_identity=\\(identity) selection_counts=\\(counts)\"\n                }\n                selectionSuffix = suffix\n            } else { selectionSuffix = \"\" }\n            let expiration = presentation[index + 1]\n            let expirationState = V3ExpirationReconciliation.rowState(\n                expiration: expiration?[\"expiration\"].flatMap { ISO8601DateFormatter().date(from: $0) },\n                outcomeVerified: operation == \"completed\" && renewal == \"extended\" && certificate == \"valid\",\n                now: Date()).rawValue\n            let expirationSuffix = expiration.map { \" expiration=\\($0[\"expiration\"] ?? \"notRecorded\") refreshed=\\($0[\"refreshed\"] ?? \"notRecorded\") previous_expiration=\\($0[\"previousExpiration\"] ?? \"notRecorded\") expiration_state=\\(expirationState)\" } ?? \"\"\n            lines.append(\"target_\\(index + 1): scope=\\(scope) operation_status=\\(operation) selection_guard=\\(token) failure_kind=\\(kind) mutation_dispatched=\\(dispatched) install_acknowledged=\\(acknowledged) profile_store=\\(store) renewal=\\(renewal) certificate=\\(certificate)\" + conflictSuffix + signerSuffix + originSuffix + portalSuffix + selectionSuffix + expirationSuffix)\n",
+          "after_lines": [
+            1075,
+            1101
+          ],
+          "before": "            lines.append(\"target_\\(index + 1): scope=\\(scope) operation_status=\\(operation) selection_guard=\\(token) failure_kind=\\(kind) mutation_dispatched=\\(dispatched) install_acknowledged=\\(acknowledged) profile_store=\\(store) renewal=\\(renewal) certificate=\\(certificate)\" + conflictSuffix + signerSuffix + originSuffix)\n"
+        },
+        {
+          "after": "    }\n}\n\n// UI_ONLY: bounded, sanitized per-target presentation data carried next to the\n// terminal evidence. It never decides success; admission still uses the\n// verified manifest and summary. Dates are canonical UTC strings so copied\n// diagnostics are stable across time zones.\npublic enum V3RefreshTargetPresentation {\n    public static let maximumTargets = 32\n    private static let rowKeys: Set<String> = [\"target\", \"bundleID\", \"name\", \"operation\",\n                                               \"expiration\", \"refreshed\", \"previousExpiration\"]\n    public static func iso8601(_ date: Date) -> String {\n        let formatter = ISO8601DateFormatter()\n        formatter.formatOptions = [.withInternetDateTime]\n        formatter.timeZone = TimeZone(secondsFromGMT: 0)\n        return formatter.string(from: date)\n    }\n    public static func rows(_ manifest: [String: Any], runID: String) -> [[String: Any]] {\n        guard CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),\n              let expected = manifest[\"expected_ids\"] as? [String],\n              let entries = manifest[\"results\"] as? [[String: Any]] else { return [] }\n        return expected.prefix(maximumTargets).enumerated().compactMap { index, identifier in\n            guard let entry = entries.first(where: { $0[\"bundle_id\"] as? String == identifier }),\n                  let success = entry[\"success\"] as? NSNumber,\n                  CFGetTypeID(success) == CFBooleanGetTypeID() else { return nil }\n            var row: [String: Any] = [\"target\": index + 1, \"bundleID\": identifier,\n                                      \"operation\": success.boolValue ? \"completed\" : \"failed\"]\n            if let name = entry[\"name\"] as? String {\n                let scalars = name.unicodeScalars.filter { $0.isASCII && !CharacterSet.controlCharacters.contains($0) }\n                let safeName = String(scalars.prefix(80).map { Character($0) })\n                if !safeName.isEmpty { row[\"name\"] = safeName }\n            }\n            for (source, target) in [(\"expiration_date\", \"expiration\"),\n                                     (\"refreshed_date\", \"refreshed\"),\n                                     (\"previous_expiration_date\", \"previousExpiration\")] {\n                if let date = entry[source] as? Date { row[target] = iso8601(date) }\n            }\n            return row\n        }\n    }\n    public static func byTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard Set(row.keys).isSubset(of: rowKeys),\n                  let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...maximumTargets).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n",
+          "after_lines": [
+            1104,
+            1163
+          ],
+          "before": ""
+        },
+        {
+          "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n",
+          "after_lines": [
+            1267,
+            1268
+          ],
+          "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
+        },
+        {
+          "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
+          "after_lines": [
+            1766,
+            1772
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
+          "after_lines": [
+            1792,
+            1796
+          ],
+          "before": ""
+        },
+        {
+          "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\", \"missingTargetExtension\",\n        \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
+          "after_lines": [
+            1824,
+            1833
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
+          "after_lines": [
+            1839,
+            1840
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
+          "after_lines": [
+            1872,
+            1879
+          ],
+          "before": ""
+        },
+        {
+          "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
+          "after_lines": [
+            1903,
+            1909
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
+          "after_lines": [
+            1978,
+            1983
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text) else { return nil }\n",
+          "after_lines": [
+            1995,
+            2001
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
+          "after_lines": [
+            2218,
+            2233
+          ],
+          "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
+        },
+        {
+          "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
+          "after_lines": [
+            2718,
+            2722
+          ],
+          "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
+        },
+        {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            2958,
-            2960
+            3662,
+            3664
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            2961,
-            2961
+            3665,
+            3665
           ],
           "before": "        var trimmed = fields != raw\n"
+        },
+        {
+          "after": "    static func title(phase: V3RefreshAllPhase, activeRunID: String, monitorExpired: Bool = false) -> String {\n        // A presentation monitor ending is not an operation failure.\n        if monitorExpired && ![\"completed\", \"failed\"].contains(phase.rawValue) { return \"Still Running...\" }\n",
+          "after_lines": [
+            9378,
+            9381
+          ],
+          "before": "    static func title(phase: V3RefreshAllPhase, activeRunID: String) -> String {\n"
+        },
+        {
+          "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        // A skipped app was never attempted, so it can never be fully verified.\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0\n",
+          "after_lines": [
+            9392,
+            9429
+          ],
+          "before": ""
+        },
+        {
+          "after": "    private(set) var targets: [V3RefreshAllTargetRow] = []\n    private(set) var counts: V3RefreshAllOutcomeCounts?\n    // The presentation monitor's 600 s window ending is not an operation\n    // failure and does not release the run's ownership.\n    private(set) var monitorExpired = false\n",
+          "after_lines": [
+            9531,
+            9536
+          ],
+          "before": ""
+        },
+        {
+          "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
+          "after_lines": [
+            9544,
+            9547
+          ],
+          "before": ""
+        },
+        {
+          "after": "            loadTargets(record)\n",
+          "after_lines": [
+            9567,
+            9568
+          ],
+          "before": ""
+        },
+        {
+          "after": "            loadTargets(record)\n",
+          "after_lines": [
+            9588,
+            9589
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // Keep the phase: the run may still be active and is still owned by the\n        // scheduler. Only the local presentation window ended.\n        monitorExpired = true\n    }\n\n    mutating func resumeMonitoring() {\n        guard !isTerminal else { return }\n        monitorExpired = false\n",
+          "after_lines": [
+            9620,
+            9628
+          ],
+          "before": "        phase = .failed\n        terminalMessage = \"Refresh did not reach a verified terminal result.\"\n"
+        },
+        {
+          "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
+          "after_lines": [
+            9641,
+            9644
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            var reason = Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                renewal: renewal, certificate: certificate,\n                acknowledged: acknowledged, dispatched: dispatched)\n            // V3_PROFILE_SELECTION_EVIDENCE_V1: name the exact five-way\n            // invariant instead of collapsing every unexpectedProfileKeys\n            // guard into S35.\n            if guardToken == \"unexpectedProfileKeys\",\n               let rejection = diagnostic[\"selectionRejection\"] as? String,\n               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {\n                reason = invariant.explanation\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome, reason: reason,\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind == \"noVPN\" { return \"LocalDevVPN is not connected\" }\n        if failureKind == \"invalidVPN\" { return \"LocalDevVPN connection is not valid\" }\n        if failureKind == \"noDevice\" { return \"Device connection is not ready\" }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
+          "after_lines": [
+            9655,
+            9762
+          ],
+          "before": ""
+        },
+        {
+          "after": "        func activationScalar(_ key: String) -> String {\n            let value = ((record[\"vpn_activation\"] as? [String: Any])?[key] as? String ?? \"unknown\")\n            return String(value.filter { $0.isASCII && $0 != \"\\n\" && $0 != \"\\r\" }.prefix(40))\n        }\n",
+          "after_lines": [
+            9818,
+            9822
+          ],
+          "before": ""
+        },
+        {
+          "after": "                \"vpn_activation=\\(activationScalar(\"activation_method\"))/\\(activationScalar(\"app_returned\"))/\\(activationScalar(\"final_admission\"))\",\n",
+          "after_lines": [
+            9831,
+            9832
+          ],
+          "before": ""
+        },
+        {
+          "after": "            \"vpn_activation=\\(activationScalar(\"activation_method\"))/\\(activationScalar(\"app_returned\"))/\\(activationScalar(\"final_admission\"))\",\n",
+          "after_lines": [
+            9856,
+            9857
+          ],
+          "before": ""
+        },
+        {
+          "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n",
+          "after_lines": [
+            11036,
+            11039
+          ],
+          "before": ""
+        },
+        {
+          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n",
+          "after_lines": [
+            11053,
+            11055
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // An installation whose *mutation* state is unknown must never offer an\n        // unconditional retry. A pre-dispatch failure (signing, provisioning,\n        // transport) is not a mutation risk, so unknown retry usefulness stays\n        // honestly unknown there.\n        let postDispatchStages: Set<String> = [CombinedFailure.Stage.installation.rawValue,\n                                               CombinedFailure.Stage.refreshVerification.rawValue,\n                                               CombinedFailure.Stage.persistence.rawValue]\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation),\n           retryable == nil, postDispatchStages.contains(stage) {\n            return .blocked\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after_lines": [
+            11064,
+            11078
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if readinessKind != nil { return \"connection\" }\n",
+          "after_lines": [
+            11125,
+            11126
+          ],
+          "before": ""
+        },
+        {
+          "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
+          "after_lines": [
+            11142,
+            11148
+          ],
+          "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "5a04b994d7f0f06c0d6840dd610b62c8b9144726",
-      "after_commit": "d0fc537310c921cd5732e16e16f2037d215ecde2",
-      "after_sha256": "64f496c4ae34a89e7df07be1cd4b8c6f54a7f08944ea2da4bbfab053dd7bd746",
+      "after_blob": "3880e9ffef2f9bcf4e9b9a71b813479f19ae0d28",
+      "after_commit": "33af3d32e53e4082617e117b2de139cade4d031a",
+      "after_sha256": "a49a305c7fdea22f96079ba327d2101f3070d9f3e25ac369b6dfc0134ac897f8",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
       "edits": [
         {
+          "after": "    static func title(phase: V3RefreshAllPhase, activeRunID: String, monitorExpired: Bool = false) -> String {\n        // A presentation monitor ending is not an operation failure.\n        if monitorExpired && ![\"completed\", \"failed\"].contains(phase.rawValue) { return \"Still Running...\" }\n",
+          "after_lines": [
+            3418,
+            3421
+          ],
+          "before": "    static func title(phase: V3RefreshAllPhase, activeRunID: String) -> String {\n"
+        },
+        {
+          "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        // A skipped app was never attempted, so it can never be fully verified.\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0\n",
+          "after_lines": [
+            3432,
+            3469
+          ],
+          "before": ""
+        },
+        {
+          "after": "    private(set) var targets: [V3RefreshAllTargetRow] = []\n    private(set) var counts: V3RefreshAllOutcomeCounts?\n    // The presentation monitor's 600 s window ending is not an operation\n    // failure and does not release the run's ownership.\n    private(set) var monitorExpired = false\n",
+          "after_lines": [
+            3566,
+            3571
+          ],
+          "before": ""
+        },
+        {
+          "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
+          "after_lines": [
+            3579,
+            3582
+          ],
+          "before": ""
+        },
+        {
+          "after": "            loadTargets(record)\n",
+          "after_lines": [
+            3602,
+            3603
+          ],
+          "before": ""
+        },
+        {
+          "after": "            loadTargets(record)\n",
+          "after_lines": [
+            3623,
+            3624
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // Keep the phase: the run may still be active and is still owned by the\n        // scheduler. Only the local presentation window ended.\n        monitorExpired = true\n    }\n\n    mutating func resumeMonitoring() {\n        guard !isTerminal else { return }\n        monitorExpired = false\n",
+          "after_lines": [
+            3646,
+            3654
+          ],
+          "before": "        phase = .failed\n        terminalMessage = \"Refresh did not reach a verified terminal result.\"\n"
+        },
+        {
+          "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
+          "after_lines": [
+            3667,
+            3670
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome,\n                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                    renewal: renewal, certificate: certificate,\n                    acknowledged: acknowledged, dispatched: dispatched),\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind == \"noVPN\" { return \"LocalDevVPN is not connected\" }\n        if failureKind == \"invalidVPN\" { return \"LocalDevVPN connection is not valid\" }\n        if failureKind == \"noDevice\" { return \"Device connection is not ready\" }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
+          "after_lines": [
+            3681,
+            3780
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // An installation whose mutation state is unknown must never offer an\n        // unconditional retry: reconcile against device state first.\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation), retryable == nil {\n            return .blocked\n        }\n",
+          "after_lines": [
+            5069,
+            5074
+          ],
+          "before": ""
+        },
+        {
+          "after": "    /// A bounded acquisition policy. A holder that is suspended rather than\n    /// terminated keeps its flock, so an unbounded wait can stall a caller\n    /// forever. Polling with LOCK_NB either takes the lock atomically or reports\n    /// that it is held; it never takes over a live lock.\n    struct WaitPolicy {\n        let timeout: TimeInterval\n        let pollInterval: TimeInterval\n\n        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {\n            self.timeout = min(max(0, timeout), 3600)\n            self.pollInterval = min(max(0.001, pollInterval), 1)\n        }\n\n        /// Normal critical sections are short Keychain or plist work. Five\n        /// seconds bounds a suspended holder while tolerating a slow live one.\n        static let bounded = WaitPolicy(timeout: 5)\n    }\n\n",
+          "after_lines": [
+            7318,
+            7336
+          ],
+          "before": ""
+        },
+        {
+          "after": "                            wait: WaitPolicy? = nil,\n",
+          "after_lines": [
+            7338,
+            7339
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let wait {\n            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)\n        } else {\n            // Callers that cannot turn a failed acquisition into a safe outcome\n            // keep the historical indefinite wait. LCSharedKeychainFileLock in\n            // Keychain.swift is one: its read/write wrappers collapse a lock\n            // error into a missing value or a logged no-op that callers may\n            // treat as a completed transaction.\n            guard flock(descriptor, LOCK_EX) == 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                           osStatus: Int32(errno))\n            }\n",
+          "after_lines": [
+            7399,
+            7412
+          ],
+          "before": "        guard flock(descriptor, LOCK_EX) == 0 else {\n            onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                       osStatus: Int32(errno))\n"
+        },
+        {
+          "after": "    }\n\n    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,\n                                onFailure: ((String, String, Int) -> Void)?,\n                                diagnostics: V3SecretHandoffDiagnostics?) throws {\n        // systemUptime is monotonic, so a wall-clock change cannot extend or\n        // shorten the wait. The lock either returns from a successful LOCK_NB\n        // or reports that another open file description still owns it.\n        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout\n        while true {\n            // An available lock is taken even by an already-cancelled caller,\n            // matching the old immediate-acquisition behavior for best-effort\n            // cleanup. Cancellation only aborts waiting for a held lock.\n            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }\n            let code = errno\n            guard code == EWOULDBLOCK || code == EINTR else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(code))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(code))\n            }\n            if Task.isCancelled {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ECANCELED))\n                throw CancellationError()\n            }\n            let remaining = deadline - ProcessInfo.processInfo.systemUptime\n            guard remaining > 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ETIMEDOUT))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(ETIMEDOUT))\n            }\n            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))\n        }\n",
+          "after_lines": [
+            7415,
+            7447
+          ],
+          "before": ""
+        },
+        {
+          "after": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup,\n            wait: .bounded) {\n",
+          "after_lines": [
+            7697,
+            7699
+          ],
+          "before": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {\n"
+        },
+        {
+          "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
+          "after_lines": [
+            8055,
+            8056
+          ],
+          "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
+        },
+        {
+          "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
+          "after_lines": [
+            8062,
+            8063
+          ],
+          "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
+        },
+        {
+          "after": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
+          "after_lines": [
+            8116,
+            8117
+          ],
+          "before": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
+        },
+        {
+          "after": "            return try V3AppGroupProcessLock.withLock(containerRoot: root, wait: .bounded,\n",
+          "after_lines": [
+            9134,
+            9135
+          ],
+          "before": "            return try V3AppGroupProcessLock.withLock(containerRoot: root,\n"
+        },
+        {
+          "after": "        var failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n        if [\"install\", \"installURL\", \"installSharedIPA\", \"update\"].contains(kind) {\n            // V3_INSTALL_MUTATION_EVIDENCE_V1: the verification record is the\n            // only authority for what the device may already have applied.\n            // Admission without evidence is fail-closed, and a dispatched or\n            // acknowledged mutation is never offered as a blind retry.\n            let verification = sessions[id]?.group?.verificationSnapshot().values.first\n            let observedBoundary = V3InstallFailureBoundary.forPhase(sessions[id]?.phase.phase ?? .working)\n            let evidence = V3InstallMutationEvidence(verification: verification, boundary: observedBoundary)\n            failure = failure.applyingInstallEvidence(\n                boundary: evidence.resolvedBoundary(observed: observedBoundary), evidence: evidence)\n        }\n",
+          "after_lines": [
+            14166,
+            14178
+          ],
+          "before": "        let failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n"
+        },
+        {
           "after": "        let activeAccount = DatabaseManager.shared.activeAccount()\n        let account = activeAccount?.appleID ?? \"Not signed in\"\n",
           "after_lines": [
-            15003,
-            15005
+            15237,
+            15239
           ],
           "before": "        let account = DatabaseManager.shared.activeAccount()?.appleID ?? \"Not signed in\"\n"
         },
         {
           "after": "                \"activeAccountPresent\": activeAccount != nil,\n                \"activeTeamPresent\": team != nil,\n",
           "after_lines": [
-            15011,
-            15013
+            15245,
+            15247
           ],
           "before": ""
         },
         {
+          "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n",
+          "after_lines": [
+            15518,
+            15519
+          ],
+          "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
+        },
+        {
+          "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
+          "after_lines": [
+            16017,
+            16023
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
+          "after_lines": [
+            16043,
+            16047
+          ],
+          "before": ""
+        },
+        {
+          "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\", \"missingTargetExtension\",\n        \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
+          "after_lines": [
+            16075,
+            16084
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
+          "after_lines": [
+            16090,
+            16091
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
+          "after_lines": [
+            16123,
+            16130
+          ],
+          "before": ""
+        },
+        {
+          "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
+          "after_lines": [
+            16154,
+            16160
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
+          "after_lines": [
+            16229,
+            16234
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text) else { return nil }\n",
+          "after_lines": [
+            16246,
+            16252
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
+          "after_lines": [
+            16469,
+            16484
+          ],
+          "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
+        },
+        {
+          "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
+          "after_lines": [
+            16969,
+            16973
+          ],
+          "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
+        },
+        {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            17619,
-            17621
+            17913,
+            17915
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            17622,
-            17622
+            17916,
+            17916
           ],
           "before": "        var trimmed = fields != raw\n"
         }

@@ -25,6 +25,7 @@ def fixture():
    logs['SideStore-reuse-lifecycle']+=json.dumps({'schema':'reuse-main-producer-consumer-v1','status':'PASS','cases':list(C.REUSE_PRODUCER_CONSUMER_CASES),'device_executed':False})+'\n'
   if kind=='swift':
    logs['LiveContainer']+='\n'.join('PASS '+name for name in C.LC_TRUTH_CASES)+'\nREFRESH_TRUTH_RUNTIME_PASS\n'
+   logs['LiveContainer']+='\n'.join('PASS '+name for name in C.LC_NOTIFICATION_CASES)+'\nREFRESH_NOTIFICATION_RUNTIME_PASS\n'
    logs['SideStore-preservation-serialization']='37 serialization source guards passed; Swift/device not executed\n'+'\n'.join(C.SERIALIZATION_MARKERS)+'\n'
    logs['SideStore-preservation-serialization']+=json.dumps({'source_guard_count':37,'swift_executed':False,'device_executed':False,'inputs':{key:'d'*64 for key in C.SERIALIZATION_INPUTS},'generated_sha256':'f'*64})+'\n'
    logs['SideStore-preservation-outcome']+='PASS 7 actual outcome cases and SS-to-LC wire\n'
@@ -44,6 +45,16 @@ class ReceiptTests(unittest.TestCase):
   v=copy.deepcopy(self.value);change(v)
   if rehash:v['part_sha256']={k:C.digest(p) for k,p in v['parts'].items()}
   with self.assertRaises((ValueError,TypeError,KeyError)):self.verify(v)
+ def test_current_lc_receipt_requires_all_runtime_and_notification_cases(self):
+  logs=self.value['parts']['swift']['logs']
+  original=logs['LiveContainer']
+  for target in ('PASS no_marker_allows_manual_admission\n', 'PASS notification_zh-Hans\n',
+                 'REFRESH_NOTIFICATION_RUNTIME_PASS\n', 'Ran 7 tests '):
+   self.assertIn(target,original)
+   for replacement in ('', target+target):
+    with self.subTest(target=target,replacement=replacement):
+     self.reject(lambda v:v['parts']['swift']['logs'].__setitem__('LiveContainer',original.replace(target,replacement,1)))
+  self.reject(lambda v:v['parts']['swift']['logs'].__setitem__('LiveContainer',original+'PASS unexpected_success\n'))
  def test_origin_transport_visibility_records_and_claims_exact(self):
   owner='SideStore-preservation-origin';original=self.value['parts']['swift']['logs'][owner]
   self.assertEqual(C.SUITES[owner],('tests/preservation_origin/run.sh',5));self.assertEqual(C.SUITE_OWNERS[owner],'SideStore')

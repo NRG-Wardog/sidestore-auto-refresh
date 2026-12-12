@@ -205,7 +205,7 @@ class HostDiagnosticScopeTests(unittest.TestCase):
                         body += declaration(language, "struct V3LocalizedText: View {") + "\n"
                         # Typecheck the exact generated Text/Button UI too. Only
                         # the surrounding View and sample state are scaffolding.
-                        body += "@MainActor struct SettingsDiagnosticsProbe: View {\nlet lastError = \"Failed\"\n@ViewBuilder var body: some View {\n"
+                        body += "@MainActor struct SettingsDiagnosticsProbe: View {\nlet lastError = \"Failed\"\nlet healthState = \"UNKNOWN\"\nlet enabled = false\nlet frequency = \"interval\"\nlet uncertainMutation = \"\"\n@State var showDiagnosticsPreview = false\nfunc refreshDiagnostics() -> String { V3DiagnosticCopy.details(visibleMessage: V3DiagnosticPresentation.label(lastError, context: .refresh), technical: \"health=\\(healthState)\") }\n@ViewBuilder var body: some View {\n"
                         body += declaration(source, "                if !lastError.isEmpty {") + "\n}\n}\n"
                     imports = file_imports(source)
                     probe = root / Path(relative).name

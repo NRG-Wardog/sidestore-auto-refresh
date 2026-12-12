@@ -89,7 +89,7 @@ class KeychainCoordinationSourceTests(unittest.TestCase):
         start = HANDOFF.index("private static func consume(_ token: String, kind: String")
         end = HANDOFF.index("static func sharedKeychainAccessGroup()", start)
         consume = HANDOFF[start:end]
-        self.assertIn("V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup)", consume)
+        self.assertIn("V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded)", consume)
         self.assertLess(consume.index("V3AppGroupProcessLock.withLock"),
                         consume.index("private static func consumeLocked"))
         self.assertLess(consume.index("SecItemCopyMatching"), consume.index("SecItemDelete"))

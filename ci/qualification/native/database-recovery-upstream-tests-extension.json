@@ -172,7 +172,7 @@
   "inputs": {
     "SideStore/AltStore/Core/Model/AltStore.xcdatamodeld/.xccurrentversion": "75bb3e31bc1e1fa0b975ddf9f6a14e634bd64caf309485edf0300325e3e98086",
     "SideStore/AltStore/Core/Model/AltStore.xcdatamodeld/AltStore 17_7.xcdatamodel/contents": "bdf23a608cb75423a59e785d2bde1882d25b201db3f701569b00711a3e643a19",
-    "SideStore/AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "e5aa309b92cd0c8389f0454463c2392096e15f42fadf6443b631d44a4d853bda",
+    "SideStore/AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "bf2d0a6e4819a4fe1fe26a0054448561a61e410aa4ab1cea014d8432a3b441fc",
     "SideStore/AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "d7f119132f3ba7b4eb3e852d51b1bb2c10a2413a3b5c10d6dbaea42e7e40fdce",
     "SideStore/AltStore/Core/Model/InstalledApp.swift": "5112612b8425399cb6930cf989d9247c4216477de28495655912b6260de2e94d",
     "SideStore/SideStore/DatabaseRecovery.swift": "d21d230c238fd6d9df8ccb37ed0fb95ca510c7893891da31f0535585d77505ac",

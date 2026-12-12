@@ -32,7 +32,7 @@ class DirectRefreshProjectionTests(unittest.TestCase):
         old={'input_sha256':dict(G.FILES),'case_names':{'vpn-refresh-recovery':G.historical()}}
         old['input_sha256'][P.PATH]=P.AFTER
         current=G.add(old)
-        self.assertEqual(G.count(current),105)
+        self.assertEqual(G.count(current),110)
         self.assertEqual(current['case_names']['vpn-refresh-recovery'],G.expected_names())
         self.assertEqual(current['input_sha256'][P.PATH],P.AFTER)
 
@@ -47,7 +47,7 @@ class DirectRefreshProjectionTests(unittest.TestCase):
         inputs={**G.FILES,**ext['candidate_inputs'],P.PATH:P.AFTER}
         value={'input_sha256':inputs,'case_names':{'vpn-refresh-recovery':G.historical(),'setup-connection-evidence':F.names()['setup-connection-evidence']}}
         current=F.add(G.add(value))
-        self.assertEqual(F.vpn_count(current),106)
+        self.assertEqual(F.vpn_count(current),111)
         self.assertEqual(F.connection_count(current),26)
         self.assertEqual(current['input_sha256'][P.PATH],P.AFTER)
 
