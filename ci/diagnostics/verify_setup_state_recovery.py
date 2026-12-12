@@ -456,6 +456,16 @@ SSA_SELECTION_KEYS = (
     'More than one profile was supplied for the same extension identity. No installation was started.',
     'The supplied profiles do not match the app and extension identities being refreshed. No installation was started.',
 )
+# Provider-owned VPN guidance presented by the Setup assistant. LiveContainer
+# cannot observe or change those settings; the finite copy still needs cases.
+SSA_VPN_SETUP_KEYS = (
+    'LocalDevVPN',
+    'Auto Connect',
+    'Auto Connect is off by default in LocalDevVPN. Open LocalDevVPN, go to Settings and turn on Auto Connect on Launch so the tunnel reconnects when the app opens. It does not replace On Demand for a background refresh.',
+    'On Demand',
+    "LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings.",
+    'Open LocalDevVPN',
+)
 SSA_COLD_CASES = (
     'background_cold_vpn_defers_to_owned_probe',
     'background_tunnel_does_not_defer',
@@ -476,10 +486,11 @@ def localization_variant_and_cases(contract):
     prefixes = ('actual-source-copy', 'baseline-reproduces-missing-owned-copy')
     extra = {f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_ACK_KEYS}
     extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_SELECTION_KEYS)
+    extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_VPN_SETUP_KEYS)
     extra.update(f'actual-source-copy-{locale}-Cancel' for locale in locales)
     extra.add('baseline-reproduces-missing-owned-copy-ru-Cancel')
-    require(len(extra) == 96 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
-    return {'keys': 226, 'values': 1130, 'cases': 2175, 'baseline_missing': 550}, sorted([*cases, *extra])
+    require(len(extra) == 156 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
+    return {'keys': 232, 'values': 1160, 'cases': 2235, 'baseline_missing': 580}, sorted([*cases, *extra])
 
 
 def ordered_additive_cases(contract, suite):

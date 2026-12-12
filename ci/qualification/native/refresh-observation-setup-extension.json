@@ -203,7 +203,7 @@
   ],
   "baseline_missing": 454,
   "candidate_inputs": {
-    "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "da70cc96d85f692ab2411d1a0fb03ec0921c68d7a9b25b56b8fcbad7f2c7ea64",
+    "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "b6b093713625e5e31c2064fe1e321869516bdfb4fe4fa0ef1b6501b7b77a0089",
     "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "2c7b7870daeec721c648aa65f37d2722e2416b1cb5377732beaa89f49446c1d0",
     "LiveContainer/.ci/refresh-observations/localization_keys.json": "b28ff28aacfde5d5b75c01b586527bc8efa5da388d6f1b0923533db49c91c4ec",
     "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "d9122424ef9edbcc64d8f39980012236567b428630500b37ed1bf4165927949f",

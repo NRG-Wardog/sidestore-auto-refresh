@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "fae4fa8744a0b2457edc545c5d65c991a73d7b54"
+      "97dacccfd4c988095859d906983158aa3d256409"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -91,10 +91,10 @@
         ".ci/certificate-portal-evidence/test_generator.py": "68638b16d53312e0b4aa0cf0f5010bad08ea513a",
         ".ci/cold-vpn-observation/README.md": "c2edc2313e49970dc5ce4d2415cdd1e41a7c9638",
         ".ci/cold-vpn-observation/cases.swift": "62e36ca29e24fb68e489fb0a64265616cc00c731",
-        ".ci/cold-vpn-observation/test_contract.py": "ff29fdfb2367fe4dc93b149172b9b9ffd74b7ee2",
+        ".ci/cold-vpn-observation/test_contract.py": "91738b851737ca71fc075bee42e22a8904825fb8",
         ".ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "9bb194cb86c7368966db0844aaebf01ec4dd57f4",
         ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "89c52b8f693df8ba98323533264ad113774239ec",
-        ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "506bb42eb7aed7b98a39618d3043592b3ba567b8",
+        ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "39784c301eabd724048f68b802343d916b017ca9",
         ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "fa8b73983a98d9fe5706ecaf8cfbc87e9e6f7b98",
         ".ci/comprehensive-diagnostics/refresh_failure_harness.swift": "602c362d23a76150c62b39b7d6cc2c882f787696",
         ".ci/comprehensive-diagnostics/setup_localization_harness.swift": "205a7c0395c2a1db2c9e3ed0e8d024581f172f41",
@@ -229,7 +229,7 @@
         "tests/test_v3_expiration_reconciliation.py": "a008fa9799b33f1bcb56d71d44303b4c978a05f5",
         "tests/test_v3_profile_selection_evidence.py": "c1c8fd428d73eaee0be9a8ce746e9c3a83cfcf31"
       },
-      "tree": "5a0bc1ade9ee39f7cf1c2ccf42b940b98836b69a"
+      "tree": "f863a9b4acfd0bbeb645040d9668767fb762f0f9"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
