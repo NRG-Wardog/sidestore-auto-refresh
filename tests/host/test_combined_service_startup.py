@@ -515,21 +515,20 @@ class ReadinessRegressionTests(unittest.TestCase):
         portal_observer = declaration(api_text, "public enum SideSignPortalDiagnostics {")
         pipeline = owner_source("SideStore/Core/Operations/PipelineExecutor.swift", "SideStore")
         selection_text = owner_source("SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift", "SideStore")
-        # The failure handler references the real installation boundary type;
-        # include its production declaration instead of a simplified double.
+        # The pipeline tail switches over PipelineStep, so a partial copy
+        # silently misses every new case. Extract the production case list
+        # exactly; the stepMap needs every operation type and is not read here.
+        step_text = owner_source("SideStore/Core/Operations/OperationStep.swift", "SideStore")
+        step_start = step_text.index("protocol OperationStep")
+        step_cases_end = step_text.index("    fileprivate static let stepMap", step_start)
+        pipeline_step_source = step_text[step_start:step_cases_end].rstrip() + "\n}\n"
+        # The failure handler reads only the boundary mapping. The install
+        # mutation evidence below it resolves V3RefreshVerification, whose
+        # profile model comes from AltStoreCore, so it stays outside this
+        # portal-signing-context boundary instead of being copied partially.
         install_text = owner_source("SideStore/Core/Operations/InstallFailureBoundary.swift", "SideStore")
-        install_source = "\n".join(line for line in install_text.splitlines() if not line.startswith("import "))
+        install_source = declaration(install_text, "enum V3InstallFailureBoundary:")
         signing_helper_source = (declaration(selection_text, "struct V3RefreshSelectionFailure:") + "\n"
-                                 # Adapter, not the behavior under test: portal
-                                 # signing-context preservation is exercised here.
-                                 # V3RefreshVerification depends on ALTProvisioningProfile,
-                                 # which has no declaration in the pinned sources
-                                 # (it comes from the AltStoreCore module), so only
-                                 # the API the installation boundary reads is provided.
-                                 + "struct V3RefreshVerification {\n"
-                                 + "    var mutationDispatched: Bool = false\n"
-                                 + "    var installAcknowledged: Bool = false\n"
-                                 + "}\n"
                                  + pipeline[pipeline.index("enum V3RefreshFailureBoundary:"):] + "\n" + install_source)
         catch_start = pipeline.index("            result = error")
         catch_end = pipeline.index("\n        }\n    }", catch_start)
@@ -560,6 +559,12 @@ class ReadinessRegressionTests(unittest.TestCase):
         failure_model = _without_imports(read_product_source("combined_failure.swift"))
         behavioral_model = _without_imports(read_product_source("v3_behavioral_primitives.swift"))
         template = (ROOT / "tests/fixtures/v3_portal_failure_harness.swift").read_text(encoding="utf-8")
+        # The fixture is integrity-pinned, so its local PipelineStep double is
+        # replaced at generation time with the exact production case list.
+        fixture_step_start = template.index("enum PipelineStep {")
+        fixture_step_end = _matching_swift_brace(template, template.index("{", fixture_step_start))
+        template = (template[:fixture_step_start] + pipeline_step_source.rstrip()
+                    + template[fixture_step_end:])
 
         def build_source(*, mutate_server_code=False, mutate_source_step=False, mutate_quota=False, mutate_portal_type=False, mutate_9120=False):
             signing_helper = signing_helper_source
