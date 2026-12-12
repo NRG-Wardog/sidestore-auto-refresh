@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "7cd6bb5e460ecf0bbfa68767613a9cd8a632c405"
+      "693773a23f9855ec2be04ef9a2b6012435b85da7"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -143,7 +143,7 @@
         ".github/workflows/refresh-recovery-native.yml": "7ac65cf50f4575a59f6a6a9ba24d61a1999f9cb7",
         ".github/workflows/reviewed-branch-cleanup.yml": "ca5bbae8d856a8bc28b7899ac02e3790faa708ee",
         ".github/workflows/scheduler-preflight-regression.yml": "b1acb621318d11e31b1210926dc0c289c04802b3",
-        "LiveContainer.xcodeproj/project.pbxproj": "15db64d7850e96db256404bc1693c2c24e03b1be",
+        "LiveContainer.xcodeproj/project.pbxproj": "78888fa7541d86b2c547b9e4b62ac7a25701a8f6",
         "LiveContainer/Localization.m": "de9b74a6e6d7b5d93b19021e9d18cbdd6b7892b5",
         "LiveContainerSwiftUI/App/AppDelegate.swift": "106083eb8f99785e2dfe51b65902c52e5beea62f",
         "LiveContainerSwiftUI/Models/LCAppModel.swift": "077602c3435020a433dfdcca7d36b44b1a88d3da",
@@ -176,7 +176,7 @@
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
         "Resources/Localizable.xcstrings": "8b8fdf3a369d11afb6df97782c8f543143621b11",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "34b2af62a736e8b27ff80e3e862298f0644f0f53",
+        "SideStoreSupport/SideStore.swift": "4dcf89bd5c4db6000c5c3728f12866fceaa77d0e",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -227,9 +227,11 @@
         "tests/fixtures/v3_expiration_reconciliation.swift": "df962cf36ee855ecc0aabdc31f073d1bf5d24518",
         "tests/fixtures/v3_profile_selection_evidence.swift": "f4b361128dd23a3dbc218fb7dff9ff8d2fc08bad",
         "tests/test_v3_expiration_reconciliation.py": "a008fa9799b33f1bcb56d71d44303b4c978a05f5",
-        "tests/test_v3_profile_selection_evidence.py": "c1c8fd428d73eaee0be9a8ce746e9c3a83cfcf31"
+        "tests/test_v3_profile_selection_evidence.py": "c1c8fd428d73eaee0be9a8ce746e9c3a83cfcf31",
+        "LiveContainer.xcodeproj/xcshareddata/xcschemes/LiveContainerUITests.xcscheme": "27c89c2e5dad9da65fd9c6be1b29e79f46c11e24",
+        "LiveContainerUITests/LiveContainerUITests.swift": "7b69131ab6d2c3c1a022ea3e0728632be4304dd7"
       },
-      "tree": "b8885684c59f135b776fb1bf36349d0f88cc02dd"
+      "tree": "ef3148037a5302f2e8d919f0e59444e59180e0cb"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
