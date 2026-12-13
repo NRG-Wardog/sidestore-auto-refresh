@@ -169,22 +169,15 @@ function Invoke-AgentFix($State, $Report) {
         return @{ invoked = $false; reason = 'no authenticated agent CLI configured' }
     }
     $worktree = Join-Path $SupervisorDir "agent-worktree-$($State.candidateSha.Substring(0, 8))"
-    $prompt = @"
-You are the SSA CI repair agent. Investigate and correct the actionable CI failures
-described in this report, in the isolated worktree at $worktree (create it from the
-current candidate if absent). Preserve all security, identity and integrity checks.
-Run focused regression tests before pushing. Do not merge pull requests or publish
-releases. Report the exact files changed and the tests executed.
-
-$Report
-"@
+    $reportPath = $State.lastReport
+    $prompt = "SSA CI repair. Read the failure report at $reportPath. Work only in $worktree (create it from the current candidate if absent). Fix the actionable failures, preserve all security, identity and integrity checks, run focused tests before pushing, and do not merge pull requests or publish releases. Report the exact files changed and the tests executed."
     $promptPath = Join-Path $SupervisorDir 'agent-prompt.txt'
     Set-Content -Path $promptPath -Value $prompt -Encoding utf8
     $logFile = Join-Path $SupervisorDir ("agent-{0}.log" -f (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmss'))
     $resolved = (Get-Command $command -ErrorAction SilentlyContinue)
     if (-not $resolved) { return @{ invoked = $false; reason = "agent command not found: $command" } }
     $engineArgs = switch ($resolved.Name) {
-        'opencode.ps1' { @($worktree, '-p', $prompt, '--auto') }
+        'opencode.ps1' { @('run', '-p', $prompt) }
         'claude.ps1' { @('-p', $prompt) }
         'codex.ps1' { @('exec', $prompt) }
         default { @('-p', $prompt) }
@@ -195,8 +188,13 @@ $Report
         $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $file) + $engineArgs
         $file = 'powershell'
     }
+    # Start-Process joins an array with spaces without quoting, so quote each
+    # argument that contains whitespace.
+    $argumentLine = ($arguments | ForEach-Object {
+        if ($_ -match '\s') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
+    }) -join ' '
     try {
-        $process = Start-Process -FilePath $file -ArgumentList $arguments `
+        $process = Start-Process -FilePath $file -ArgumentList $argumentLine `
             -WorkingDirectory $Root -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err" `
             -PassThru -WindowStyle Hidden
         if (-not $process.WaitForExit(1800000)) {
