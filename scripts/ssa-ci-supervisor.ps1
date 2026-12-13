@@ -199,7 +199,8 @@ function Invoke-AgentFix($State, $Report, [string]$CommandOverride = '') {
             -PassThru -WindowStyle Hidden
         if (-not $process.WaitForExit(1200000)) {
             $process.Kill()
-            return @{ invoked = $false; reason = "agent timed out (${command})"; log = $logFile }
+            return @{ invoked = $false; reason = "agent timed out (${command})"; log = $logFile
+                      command = $resolved.Name }
         }
         $stdoutBytes = if (Test-Path $logFile) { (Get-Item $logFile).Length } else { 0 }
         $stderrBytes = if (Test-Path "$logFile.err") { (Get-Item "$logFile.err").Length } else { 0 }
