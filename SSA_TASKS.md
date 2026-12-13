@@ -36,6 +36,7 @@ published as PR #6).
 | SSA-UAT-1-DIAG | High | SideStore | The five unexpectedProfileKeys rejection sites were indistinguishable in exported diagnostics | BUILD_VERIFIED | device reproduction |
 | SSA-UAT-3 | High | LiveContainer | LiveContainer3 installation failed with an uninformative SS-INSTALL-C11 | DISCOVERED | device evidence |
 | SSA-CI-1 | Medium | SSA test layout | New CI test had no workflow caller | TEST_VERIFIED | - |
+| SSA-CI-2 | Medium | SSA CI | Native workflow consumed skipped database-recovery evidence and stale refresh-truth/localization closures | TEST_VERIFIED | macOS native rerun |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
 ## Detail
@@ -254,6 +255,27 @@ published as PR #6).
   `tests/ci/packaging`; the repository requires a workflow caller for every CI
   suite. Fixed by moving the dependency-free suite to root discovery.
   `test_ci_suites_remain_explicitly_discoverable` passes.
+
+### SSA-CI-2
+- **Failure report:** `.audit/supervisor/reports/09d98887-421f5ed1441d.md`
+  (candidate `09d9888`).
+- **Root causes:** `coverage_settings` ran after an earlier failure even though
+  the `database_recovery_tests` step that produces
+  `evidence/database-recovery-tests.json` was skipped; the refresh-truth receipt
+  still described the pre-pin seven-test LiveContainer closure; the preservation
+  localization successor still named the pre-pin generator and contract bytes.
+- **Fix:** `coverage_settings` now also requires `database_recovery_tests`
+  success; `refresh_truth_receipt.py` requires the reviewed eight-test closure
+  and its ten retry-admission case markers; the preservation pins and
+  single-sourced localization counts are applied at `c793b4e`.
+- **Tests:** `ci/contracts/integrity/verify.py`;
+  `test_workflow_failure_collection.py`; `test_refresh_truth_receipt.py`;
+  `test_preservation_native_qualification.py`;
+  `test_preservation_localization_projection.py`;
+  `test_observed_constraints_localization_projection.py`; the setup
+  localization chain reproduced the pinned generator's exact 2235 names and
+  counts from the retained artifact. Remaining Windows errors are host
+  limitations (symlink/mode/Swift/clang), identical at the `c793b4e` baseline.
 
 ### SSA-WIN-1
 - Host limitation only: POSIX APIs, symlink privilege, Unix modes, CRLF and
