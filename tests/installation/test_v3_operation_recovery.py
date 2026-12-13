@@ -205,6 +205,44 @@ class V3OperationRecoveryTests(unittest.TestCase):
         self.assertIn("status.reconcileLostRefreshAfterDeviceCheck()", shell)
         self.assertIn("Recovered run state:", shell)
 
+    def test_delayed_reconciliation_cannot_clear_a_newer_recovery(self):
+        shell = owner_source("LiveContainerSwiftUI/Views/V3UnifiedShell.swift", "LiveContainer")
+        start = shell.index("enum V3RecoveryCompletionPolicy {")
+        end = shell.index("\n    }", start) + len("\n    }")
+        policy = shell[start:end]
+        durable = shell[shell.index("func reconcileDurableOperationAfterDeviceCheck()"):]
+        durable = durable[:durable.index("func operationReadback")]
+        refresh = shell[shell.index("func reconcileLostRefreshAfterDeviceCheck()"):]
+        refresh = refresh[:refresh.index("func inspectDirectRecovery")]
+        for function, assignment in ((durable, "unresolvedOperationRecovery = nil"),
+                                     (refresh, "unresolvedRefreshRecoveryRunID = nil")):
+            clear = function.index(assignment)
+            # Identity is checked before the hold is cleared.
+            self.assertLess(function.rindex("V3RecoveryCompletionPolicy.owns", 0, clear), clear)
+            # Stale failures and notices cannot overwrite a newer recovery.
+            for branch in ("catch let failure as CombinedFailure", "} catch {"):
+                branch_start = function.index(branch)
+                self.assertIn("V3RecoveryCompletionPolicy.owns", function[branch_start:branch_start + 600])
+        if not SWIFTC:
+            self.skipTest("Swift compiler unavailable; the policy executes in macOS CI")
+        with tempfile.TemporaryDirectory() as temporary:
+            main = Path(temporary) / "main.swift"
+            executable = Path(temporary) / "completion"
+            main.write_text(policy + '''
+precondition(!V3RecoveryCompletionPolicy.owns(current: "B", captured: "A"),
+             "a delayed completion must not clear a newer recovery")
+precondition(V3RecoveryCompletionPolicy.owns(current: "A", captured: "A"))
+precondition(!V3RecoveryCompletionPolicy.owns(current: nil, captured: "A"))
+precondition(!V3RecoveryCompletionPolicy.owns(current: "", captured: ""))
+print("V3_RECOVERY_COMPLETION_PASS")
+''', encoding="utf-8")
+            compiled = subprocess.run([SWIFTC, "-parse-as-library", str(main), "-o", str(executable)],
+                                      capture_output=True, text=True)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("V3_RECOVERY_COMPLETION_PASS", result.stdout)
+
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")
         start = service.index("private enum V3DirectMutationRecoveryPhase:")
