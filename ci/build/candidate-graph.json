@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "64535f4639ead51e0e211b7f265679e8c4cec211"
+      "0b2c8304a3d17d6ba2792e0b6a2647b69823b142"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "1158bc0cc814513a92dace885bb2b86d0883df64"
+      "3ea82ac2f311c52b1ef14d8ecc0e3861f95751ae"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -117,7 +117,7 @@
         ".ci/legacy-replacement/localization_keys.json": "6c7c953ba2a47c0f9e905eac311acad454959423",
         ".ci/legacy-replacement/test_contract.py": "2d698eed6db51e16250b62dbf58326b612406c3d",
         ".ci/owned-oda-note/test_source.py": "47858793600ed76f6dd220b899a733744bad33ab",
-        ".ci/refresh-observations/cases.swift": "4a024c5aa1ab3f705d140401fcfa8f4ead586762",
+        ".ci/refresh-observations/cases.swift": "02a426c9adfb65ea00dce9f9082f4b34039cbeb0",
         ".ci/refresh-observations/localization_keys.json": "2844fee75cebb3434f1fc373b3b52c066673d1dd",
         ".ci/refresh-observations/test_refresh_observations.py": "c00914cbb87908594046121186bfd875f37c386e",
         ".ci/refresh-truth/localization_keys.json": "60c05c699ff307a6ea65fc11c75ba2d286e54dc0",
@@ -145,7 +145,7 @@
         ".github/workflows/scheduler-preflight-regression.yml": "b1acb621318d11e31b1210926dc0c289c04802b3",
         "LiveContainer.xcodeproj/project.pbxproj": "78888fa7541d86b2c547b9e4b62ac7a25701a8f6",
         "LiveContainer/Localization.m": "de9b74a6e6d7b5d93b19021e9d18cbdd6b7892b5",
-        "LiveContainerSwiftUI/App/AppDelegate.swift": "106083eb8f99785e2dfe51b65902c52e5beea62f",
+        "LiveContainerSwiftUI/App/AppDelegate.swift": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
         "LiveContainerSwiftUI/Models/LCAppModel.swift": "077602c3435020a433dfdcca7d36b44b1a88d3da",
         "LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift": "d6d9308e42c7919cea916b1f0b150cfd035fd597",
         "LiveContainerSwiftUI/Utilities/LCUtils.h": "f82918ca85707d68d220fc9dce411ce9c03b698d",
@@ -176,7 +176,7 @@
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
         "Resources/Localizable.xcstrings": "8b8fdf3a369d11afb6df97782c8f543143621b11",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "33640525fa5f1d2d804419a103e505fd6e615065",
+        "SideStoreSupport/SideStore.swift": "0df96f5d365d3828ac1ceb3d5fd3a7d03c367cc4",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -218,20 +218,20 @@
         "tests/test_source_app_presentation.py": "1d754f7ec6b7c740ebd05192b7b5bed80437eaf8",
         "tests/test_startup_diagnosis_card.py": "64f5d544c21d538342c988797b94c3c4da856c71",
         "tests/test_startup_diagnostics.py": "ca6d8634f460aea00ceb274d777a8fdff2ff8b49",
-        "tests/test_vpn_activation_evidence.py": "5c30334b3ea2024365ca613cf90ea5dd7183a61b",
+        "tests/test_vpn_activation_evidence.py": "cb3f41e0ff55e058d2fb32040ab26ba1099d1610",
         ".ci/profile-identity-selection/Cases.swift": "2d875e3b335d05c8782440284fcd0de95190bf6a",
         ".ci/profile-identity-selection/Doubles.swift": "fdc2246cfd8e5056485c40b968b95b4d8621d52f",
         ".ci/profile-identity-selection/README.md": "49765fc737ecbf938a92c3f941096e3d9ea50c4a",
         ".ci/profile-identity-selection/generate_fixture.py": "ee256cf66bbc26a7ded7c73225a510ff703b76d0",
         ".ci/profile-identity-selection/run.sh": "031a9d2ac5985620b8b844ba9c4ca20c057834d1",
         "tests/fixtures/v3_expiration_reconciliation.swift": "df962cf36ee855ecc0aabdc31f073d1bf5d24518",
-        "tests/fixtures/v3_profile_selection_evidence.swift": "f4b361128dd23a3dbc218fb7dff9ff8d2fc08bad",
+        "tests/fixtures/v3_profile_selection_evidence.swift": "fbef152c422f0e7c6fd65230ab3330ec11fa89c2",
         "tests/test_v3_expiration_reconciliation.py": "a008fa9799b33f1bcb56d71d44303b4c978a05f5",
-        "tests/test_v3_profile_selection_evidence.py": "c1c8fd428d73eaee0be9a8ce746e9c3a83cfcf31",
+        "tests/test_v3_profile_selection_evidence.py": "50f1f13a146930a298b89228eddf31b030abfed8",
         "LiveContainer.xcodeproj/xcshareddata/xcschemes/LiveContainerUITests.xcscheme": "27c89c2e5dad9da65fd9c6be1b29e79f46c11e24",
         "LiveContainerUITests/LiveContainerUITests.swift": "0a357350bfa06965c9aca51d652b2aa091ae3e97"
       },
-      "tree": "14388ba83fbb94eeb00f8e44edde2aca96860bd9"
+      "tree": "8f484d3a15d038ea8a3c84f6ebe50f4af628a30c"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -268,8 +268,8 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "04b355aec1955971a65254f0e360cc054bba7d22",
-        "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "72f799b0c0a1ce2fb20b475aabd3b0c4f038ec19",
+        "AltStore/AppDelegate.swift": "35ef3c1b986ffb8519caf28c2895f49887448ddd",
+        "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "b45f8b2b4bafc4951756b0dacb930b5c8d5f6e93",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
         "AltStore/Intents/App Intents/RefreshAllAppsIntent.swift": "ae64f71b1008e3c58b0d5d887bf3c12598f6662f",
@@ -290,7 +290,7 @@
         "SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift": "64366e3a21ec3f90cb0e0a19d82ad68f7aa19510",
         "SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift": "464b23b254c88f0f06448e3474402a02ca89000f",
         "SideStore/Core/Operations/PipelineOperations/PreservedProfileDecoder.swift": "52cd939d430e7f9686e89dde4b29c5fb2eb37425",
-        "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "ab6857b1e591760888ff14fd833762969a83db1e",
+        "SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift": "4c4a856a8701fa06c2392d7f79165671f4a18ccb",
         "SideStore/Core/Operations/PipelineOperations/RemoveAppExtensionsOperation.swift": "6b08794d18a5807c40fb2663d458dd63cd2ddf3d",
         "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift": "f756065e0606a10f4c1938d9c124067aed90515c",
         "SideStore/Core/Operations/PipelineOperations/SendAppOperation.swift": "0f968c425515329982e77635c877839aa399e74e",
@@ -321,9 +321,9 @@
         "tests/cache_compatibility/reviewed-transport-observation-host-delta.json": "ea055e1c6eeb66f79f804c670e5b5774f00573c6",
         "tests/cache_compatibility/test_host_preservation.py": "eabae9d85dcd98cd56a87f4d1732eeeabc45c6ea",
         "tests/ci_dependencies/test_maintained_dependencies.py": "08bb33952bc8e6ab48456354e565cca589741d2a",
-        "tests/cold_vpn_readiness/boundary_doubles.swift": "2830f8d52a3ce618463486968ebff3891ea303a5",
+        "tests/cold_vpn_readiness/boundary_doubles.swift": "2c47fa8339e27ddd7389f160c47188b2aa208889",
         "tests/cold_vpn_readiness/runtime_cases.swift": "4235feae804dade1a0ad1e975b5ac80c6b433dd5",
-        "tests/cold_vpn_readiness/test_contract.py": "db43b2c51605dad8178843ce0a1571401e066c52",
+        "tests/cold_vpn_readiness/test_contract.py": "a95d85a88a77cfda3a450d592b49ed8fd0a16be9",
         "tests/cold_vpn_readiness/test_transport_observation.py": "f15645e662bf72d49f247d69085651cc857b4ed9",
         "tests/cold_vpn_readiness/transport_observation_cases.swift": "3b9d51deab31d7bca711d1584dfb6b2971004302",
         "tests/database_recovery/README.md": "3133e934f872d7bafa8501614c8209a83aeb6d66",
@@ -333,7 +333,7 @@
         "tests/database_recovery/test_runner.py": "5c6af387df02c19b67546ff2df8b66e9328c8fb2",
         "tests/database_recovery_coredata/Cases.swift": "031a62a77458ca4206c72a7642f742cc5ab57a99",
         "tests/database_recovery_coredata/run.py": "1f5489915553bb5516d998e6ce160a26ee465d7e",
-        "tests/database_recovery_coredata/test_contract.py": "e8acd1392ee5db683c70530da020ac5bee885307",
+        "tests/database_recovery_coredata/test_contract.py": "99fd6b3309b0df81c77a298454fdd180b15bc100",
         "tests/direct_refresh_evidence/.gitignore": "7a60b85e148f80966a550e5ab6a762a907c69ca6",
         "tests/direct_refresh_evidence/cases.swift": "6a4023e8676f8bc47f8fdc5780ed274f73ea8dd4",
         "tests/direct_refresh_evidence/registration.swift": "16c0b08567c31060360d5b74792d1ac01bd24cce",
@@ -396,10 +396,10 @@
         "tests/refresh_recovery/test_ownerless_snapshot.py": "a33c32bbd817e2ec161cf231ff8924f8029306a8",
         "tests/refresh_truth/README.md": "831f437ddba11e9f861e16b7ced3288023295901",
         "tests/refresh_truth/cases.swift": "2203b7d3f4146fcdae81e61af464b949cf564d0f",
-        "tests/refresh_truth/operation_cases.swift": "1f17f23e5bd211390b3014f05ff3be2731104d9f",
+        "tests/refresh_truth/operation_cases.swift": "1760f09e096c0afe4fe22398c1131a6aa3f7f075",
         "tests/refresh_truth/operation_doubles.swift": "d0e256cb1b30bb7741221d6f38a0f41016894e3d",
         "tests/refresh_truth/runtime.swift": "95a6077b14072c6b86ded670ec09db4390c0fc6b",
-        "tests/refresh_truth/test_contract.py": "489fdc9fe72f44ccf61132969fcfda071b9db0d6",
+        "tests/refresh_truth/test_contract.py": "8731d55b793d4810eaf2c43786f430fd2ee6a023",
         "tests/reuse_main/ExplanationCases.swift": "5a5e49951b1e5e38b466f8b9d3336afd71cfdded",
         "tests/reuse_main/Lifecycle.swift": "b4c1a1f4699176ce31a7ee1faefdeaa3593a454e",
         "tests/reuse_main/PRODUCER-CONSUMER.md": "5ab9f491eb4c60be68cd43ab95c5b7c52763000d",
@@ -425,7 +425,7 @@
         "tests/install_diagnostics/install_evidence_cases.swift": "d6988d68b5f240efd9ef288f28080210f1f47df7",
         "tests/install_diagnostics/test_contract.py": "4492bd1dd7d7e326730374da9e396d337216577a"
       },
-      "tree": "7c32c5a771d5c4eef80cf78b6e54459c687a605b"
+      "tree": "bd7a7e7b49650b81584b9eb143bd3ab48b842f60"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

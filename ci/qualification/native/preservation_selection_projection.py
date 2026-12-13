@@ -7,7 +7,7 @@ if _native_root is not None:
 import copy,hashlib
 from ci.qualification.native import refresh_observation_vpn_projection as prior
 PATH=prior.PATH
-SHA='9c8d91def627e3aab46ea2d2f67e33ba534fdd9acba62a177ee02ab642613df0'
+SHA='b752dacd7dad02c2b1e5f2a18c8aed77dbbb54e9825088d3cbb0564942e3549f'
 ISSUE84_SHA='4aed6fb7e4156ec053ef3504636942d89c2a2d66ea11547f6231dd8f801f9ff3'
 KEY='reviewed_preservation_selection_dependency'
 MAPPER='SideStore/SideStore/Core/DeviceApi/MinimuxerWrapper.swift'
