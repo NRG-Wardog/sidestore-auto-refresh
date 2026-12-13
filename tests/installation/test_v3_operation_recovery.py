@@ -195,6 +195,11 @@ class V3OperationRecoveryTests(unittest.TestCase):
         self.assertIn('request(operation: "opPoll", target: sessionID)', reconcile)
         self.assertIn("V3OperationReconciliationPolicy.readback", reconcile)
         self.assertIn("V3OperationReconciliationPolicy.mayStartNewAttempt", sheet)
+        # Only a proven terminal readback releases uncertainty ownership; an
+        # unavailable readback keeps the exact session blocked.
+        self.assertIn("case .completed, .settledFailure:", reconcile)
+        self.assertIn("case .uncertain, .unavailable:", reconcile)
+        self.assertNotIn("if readback != .uncertain", reconcile)
         # The refresh path reuses refreshAdmissionReconcile and reports the
         # recovered ledger state instead of claiming a renewed app.
         self.assertIn("status.reconcileLostRefreshAfterDeviceCheck()", shell)
