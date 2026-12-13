@@ -158,8 +158,8 @@ function Get-Signature([string[]]$Failures) {
     return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
 }
 
-function Invoke-AgentFix($State, $Report) {
-    $command = $AgentCommand
+function Invoke-AgentFix($State, $Report, [string]$CommandOverride = '') {
+    $command = if ($CommandOverride) { $CommandOverride } else { $AgentCommand }
     if (-not $command) {
         foreach ($candidate in @('opencode', 'claude', 'codex')) {
             if (Get-Command $candidate -ErrorAction SilentlyContinue) { $command = $candidate; break }
@@ -177,7 +177,7 @@ function Invoke-AgentFix($State, $Report) {
     $resolved = (Get-Command $command -ErrorAction SilentlyContinue)
     if (-not $resolved) { return @{ invoked = $false; reason = "agent command not found: $command" } }
     $engineArgs = switch ($resolved.Name) {
-        'opencode.ps1' { @('run', $prompt) }
+        'opencode.ps1' { @('run', $prompt, '--auto') }
         'claude.ps1' { @('-p', $prompt) }
         'codex.ps1' { @('exec', $prompt) }
         default { @('-p', $prompt) }
@@ -197,11 +197,14 @@ function Invoke-AgentFix($State, $Report) {
         $process = Start-Process -FilePath $file -ArgumentList $argumentLine `
             -WorkingDirectory $Root -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err" `
             -PassThru -WindowStyle Hidden
-        if (-not $process.WaitForExit(1800000)) {
+        if (-not $process.WaitForExit(1200000)) {
             $process.Kill()
-            return @{ invoked = $false; reason = 'agent timed out'; log = $logFile }
+            return @{ invoked = $false; reason = "agent timed out (${command})"; log = $logFile }
         }
-        return @{ invoked = $true; exitCode = $process.ExitCode; log = $logFile }
+        $stdoutBytes = if (Test-Path $logFile) { (Get-Item $logFile).Length } else { 0 }
+        $stderrBytes = if (Test-Path "$logFile.err") { (Get-Item "$logFile.err").Length } else { 0 }
+        return @{ invoked = $true; exitCode = $process.ExitCode; log = $logFile
+                  stdoutBytes = $stdoutBytes; stderrBytes = $stderrBytes }
     } catch {
         return @{ invoked = $false; reason = $_.Exception.Message }
     }
@@ -293,6 +296,16 @@ function Step-Tick($State) {
     $State.cycles = [int]$State.cycles + 1
     Write-Log "cycle $($State.cycles): invoking agent repair"
     $agent = Invoke-AgentFix $State $report
+    if (-not $agent.invoked) {
+        # One bounded fallback per other authenticated agent CLI.
+        foreach ($fallback in @('opencode', 'claude', 'codex')) {
+            if ($fallback -eq $AgentCommand) { continue }
+            if (-not (Get-Command $fallback -ErrorAction SilentlyContinue)) { continue }
+            Write-Log "primary agent unavailable; trying $fallback"
+            $agent = Invoke-AgentFix $State $report $fallback
+            if ($agent.invoked) { break }
+        }
+    }
     if (-not $agent.invoked) {
         $State.phase = 'BLOCKED'
         $State.blockedReason = "agent unavailable: $($agent.reason)"
@@ -412,6 +425,7 @@ switch ($Action) {
         $state = Read-State; $state.stopRequested = $false; $state.blockedReason = ''
         # An explicit human resume starts a fresh bounded attempt.
         $state.signatures = @{}
+        $state.cycles = 0
         if ($state.phase -eq 'BLOCKED') { $state.phase = 'QUALIFYING' }
         Save-State $state
         Write-Host 'resumed state; use -Action Start if no supervisor is running'
