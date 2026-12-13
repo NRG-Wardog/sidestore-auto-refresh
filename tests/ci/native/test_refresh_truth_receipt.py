@@ -49,7 +49,7 @@ class ReceiptTests(unittest.TestCase):
   logs=self.value['parts']['swift']['logs']
   original=logs['LiveContainer']
   for target in ('PASS no_marker_allows_manual_admission\n', 'PASS notification_zh-Hans\n',
-                 'REFRESH_NOTIFICATION_RUNTIME_PASS\n', 'Ran 7 tests '):
+                 'REFRESH_NOTIFICATION_RUNTIME_PASS\n', 'Ran 8 tests '):
    self.assertIn(target,original)
    for replacement in ('', target+target):
     with self.subTest(target=target,replacement=replacement):
