@@ -660,7 +660,7 @@ jobs:
           python3 harness/ci/build/record.py snapshot compiler-inputs
       - name: Verify effective Release instrumentation settings for both projects
         id: coverage_settings
-        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' && steps.package_resolution.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' && steps.package_resolution.outcome == 'success' && steps.database_recovery_tests.outcome == 'success' }}
         run: |
           set -euo pipefail
           mkdir -p evidence/release-settings
