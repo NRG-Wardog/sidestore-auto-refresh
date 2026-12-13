@@ -324,6 +324,14 @@ jobs:
               stem = name.rsplit(".", 1)[0] if "." in name else name
               return re.sub(r"_\d+_[0-9A-Fa-f-]{36}$", "", stem)
 
+          def evidence_scenario(name):
+              # The scenario is the suffix after the last dot of
+              # "ssa-evidence.<scenario>", so attachment_stem alone cannot
+              # recover it: it splits at that dot before removing the
+              # uniquifier ("ssa-evidence_0_<UUID>.setup" -> "ssa-evidence").
+              match = re.match(r"^ssa-evidence(?:_\d+_[0-9A-Fa-f-]{36})?\.(.+)$", name)
+              return match.group(1) if match else None
+
           def matches(name, wanted):
               stem = attachment_stem(name)
               return (stem == wanted or stem.endswith("-" + wanted)
@@ -336,7 +344,7 @@ jobs:
               manifest_path = root / "manifest.json"
               if not manifest_path.is_file():
                   continue
-              exported_manifest = json.loads(manifest_path.read_text())
+              exported_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
               # xcresulttool has emitted both a single object and a list of
               # per-test groups; accept either instead of crashing on one.
               groups = exported_manifest if isinstance(exported_manifest, list) else [exported_manifest]
@@ -348,11 +356,12 @@ jobs:
                       source = root / entry.get("exportedFileName", "")
                       if not source.is_file():
                           continue
-                      stem = attachment_stem(name)
-                      if stem.startswith("ssa-evidence."):
-                          scenario = stem.split(".", 1)[1]
+                      scenario = evidence_scenario(name)
+                      if scenario:
                           try:
-                              ui_records[scenario] = json.loads(source.read_text())
+                              # Alert text is localized, so the evidence JSON is UTF-8
+                              # regardless of the host locale.
+                              ui_records[scenario] = json.loads(source.read_text(encoding="utf-8"))
                           except (OSError, ValueError):
                               ui_records[scenario] = {"verdict": "UNREADABLE"}
                           continue
