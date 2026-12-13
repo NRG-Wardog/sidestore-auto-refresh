@@ -204,6 +204,7 @@ function Invoke-AgentFix($State, $Report, [string]$CommandOverride = '') {
         $stdoutBytes = if (Test-Path $logFile) { (Get-Item $logFile).Length } else { 0 }
         $stderrBytes = if (Test-Path "$logFile.err") { (Get-Item "$logFile.err").Length } else { 0 }
         return @{ invoked = $true; exitCode = $process.ExitCode; log = $logFile
+                  command = $resolved.Name
                   stdoutBytes = $stdoutBytes; stderrBytes = $stderrBytes }
     } catch {
         return @{ invoked = $false; reason = $_.Exception.Message }
@@ -296,14 +297,16 @@ function Step-Tick($State) {
     $State.cycles = [int]$State.cycles + 1
     Write-Log "cycle $($State.cycles): invoking agent repair"
     $agent = Invoke-AgentFix $State $report
-    if (-not $agent.invoked) {
-        # One bounded fallback per other authenticated agent CLI.
-        foreach ($fallback in @('opencode', 'claude', 'codex')) {
-            if ($fallback -eq $AgentCommand) { continue }
+    if (-not $agent.invoked -or $agent.exitCode -ne 0) {
+        # One bounded fallback per other authenticated agent CLI. The resolved
+        # primary is excluded so a failed engine is never retried as fallback.
+        $primary = (($agent.command ?? $AgentCommand) -replace '\.ps1$', '')
+        foreach ($fallback in @('opencode', 'codex', 'claude')) {
+            if ($fallback -eq $primary) { continue }
             if (-not (Get-Command $fallback -ErrorAction SilentlyContinue)) { continue }
-            Write-Log "primary agent unavailable; trying $fallback"
+            Write-Log "primary agent unsuccessful; trying $fallback"
             $agent = Invoke-AgentFix $State $report $fallback
-            if ($agent.invoked) { break }
+            if ($agent.invoked -and $agent.exitCode -eq 0) { break }
         }
     }
     if (-not $agent.invoked) {

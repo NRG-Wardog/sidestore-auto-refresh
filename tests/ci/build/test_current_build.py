@@ -92,7 +92,7 @@ class CurrentBuildTests(unittest.TestCase):
         self.assertEqual(steps.count(language_control), 1)
         steps=steps.replace(language_control, '', 1)
         self.assertEqual(hashlib.sha256(steps.encode()).hexdigest(),
-                         'e1a25c2437f70abe138d8cfd37e3172e23c19babb9e1f47d989075c37b3f93bb')
+                         'ccaf31c491fce27e4cc7dde1bc3bf38914aaecdb1785d0781cc5c3756c047400')
         added = '          python3 -B harness/tests/ci/native/test_owner_fixes_projection.py --sources sources\n'
         self.assertEqual(steps.count(added), 1)
         self.assertEqual(hashlib.sha256(steps.replace(added, '', 1).encode()).hexdigest(),

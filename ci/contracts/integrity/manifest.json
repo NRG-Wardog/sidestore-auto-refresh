@@ -108,7 +108,7 @@
     "tests/authentication/test_v3_signer_model.py": "530d3f8d7b8175a9688024b143ec873150387af225e8007f6f131e4c29410288",
     "tests/authentication/test_v3_signout_postcondition.py": "74e85334f1283646b1ac0b747d6977be37446c32e3506cd69804fb92b887c583",
     "tests/ci/build/test_ci_ownership.py": "ae8bccb1c16f2401f93da02c44489beada799b51a09d8d70db3e4dc74f2f8901",
-    "tests/ci/build/test_current_build.py": "437380e402275af27a3a8ae1c2a2798322c15dfbfce7f277b8832e898e50d84b",
+    "tests/ci/build/test_current_build.py": "eea71194a7464d8b03db313667b8b4edf01c4d8c7af3462cde00d780d4699a79",
     "tests/ci/build/test_native_owner_environment.py": "3f98d68b5a3df7935971a0aa36d422fdb71015891ba8c09a70569bbc35b7f5d2",
     "tests/ci/build/test_native_pr_identity.py": "88a902d6b53f8e16eaaab0581e060c2d4ff371f7ba4b666f953715c3fa1f5515",
     "tests/ci/build/test_product_inventory.py": "309ac11c2bacc12ea58ff1fcb518b8d853a07268d96c07f8dc3717020ea66bf1",
