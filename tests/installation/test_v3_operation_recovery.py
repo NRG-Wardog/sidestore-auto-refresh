@@ -229,12 +229,16 @@ class V3OperationRecoveryTests(unittest.TestCase):
             main = Path(temporary) / "main.swift"
             executable = Path(temporary) / "completion"
             main.write_text(policy + '''
-precondition(!V3RecoveryCompletionPolicy.owns(current: "B", captured: "A"),
-             "a delayed completion must not clear a newer recovery")
-precondition(V3RecoveryCompletionPolicy.owns(current: "A", captured: "A"))
-precondition(!V3RecoveryCompletionPolicy.owns(current: nil, captured: "A"))
-precondition(!V3RecoveryCompletionPolicy.owns(current: "", captured: ""))
-print("V3_RECOVERY_COMPLETION_PASS")
+@main struct CompletionChecks {
+    static func main() {
+        precondition(!V3RecoveryCompletionPolicy.owns(current: "B", captured: "A"),
+                     "a delayed completion must not clear a newer recovery")
+        precondition(V3RecoveryCompletionPolicy.owns(current: "A", captured: "A"))
+        precondition(!V3RecoveryCompletionPolicy.owns(current: nil, captured: "A"))
+        precondition(!V3RecoveryCompletionPolicy.owns(current: "", captured: ""))
+        print("V3_RECOVERY_COMPLETION_PASS")
+    }
+}
 ''', encoding="utf-8")
             compiled = subprocess.run([SWIFTC, "-parse-as-library", str(main), "-o", str(executable)],
                                       capture_output=True, text=True)
