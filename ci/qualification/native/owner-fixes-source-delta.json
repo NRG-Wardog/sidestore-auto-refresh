@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "106083eb8f99785e2dfe51b65902c52e5beea62f",
-      "after_commit": "3945893fb3bc21a1638625a1110d7dcefd426ba1",
+      "after_commit": "affd3ef86ce6dbaf1d3e72832d684370af54a53b",
       "after_sha256": "3cdcc8cac1497053ee75042cd7ffc6b18bde50c9dcd366f7d91b75485b3127eb",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -379,9 +379,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "4dcf89bd5c4db6000c5c3728f12866fceaa77d0e",
-      "after_commit": "3945893fb3bc21a1638625a1110d7dcefd426ba1",
-      "after_sha256": "cdd9e47f13347256061d074c6d599e576b3f406703790a09b93bc35af731f057",
+      "after_blob": "33640525fa5f1d2d804419a103e505fd6e615065",
+      "after_commit": "affd3ef86ce6dbaf1d3e72832d684370af54a53b",
+      "after_sha256": "48e45796aa0e1b4b045ad581e28255308effc49baad19161987b8571646fa35e",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -795,51 +795,83 @@
           "before": ""
         },
         {
+          "after": "            // A refresh-readiness failure stopped before any mutation; the\n            // connection settings own its prerequisite even when the generic\n            // stage would not implicate connectivity.\n            if sourceStep == CombinedFailure.SourceStep.refreshReadiness.rawValue { return \"connection\" }\n",
+          "after_lines": [
+            10207,
+            10211
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n                code: code, retryable: retryable) { return .blocked }\n",
+          "after_lines": [
+            10300,
+            10302
+          ],
+          "before": ""
+        },
+        {
+          "after": "// V3_MUTATION_RECONCILIATION_V1: one rule for every failing mutation. A change\n// that may already have reached the device is never retried on a guess: Retry\n// stays closed until an authoritative readback proves the backend settled. The\n// retry gate and the reconciliation action both read this rule, so they cannot\n// disagree about whether a mutation is still in flight.\nenum V3MutationReconciliationPolicy {\n    static let operations: Set<String> = [\n        \"install\", \"update\", \"installURL\", \"installSharedIPA\", \"refresh\"]\n    static let postDispatchStages: Set<String> = [\n        CombinedFailure.Stage.installation.rawValue,\n        CombinedFailure.Stage.refreshVerification.rawValue,\n        CombinedFailure.Stage.persistence.rawValue]\n\n    static func isMutation(_ operation: String) -> Bool { operations.contains(operation) }\n\n    /// Unknown retryability after dispatch, a timeout, an interruption and a\n    /// cancellation all mean the same thing: the mutation may have happened.\n    /// A plain non-retryable failure without one of those lifecycle codes is\n    /// settled evidence and needs no readback.\n    static func requiresReadback(operation: String, stage: String,\n                                 code: String, retryable: Bool?) -> Bool {\n        guard isMutation(operation) else { return false }\n        // A command-stage timeout or interruption can also be a lost dispatch\n        // reply: the request left the host but no session was bound.\n        let postDispatch = postDispatchStages.contains(stage) ||\n            (stage == CombinedFailure.Stage.command.rawValue &&\n                [\"timedOut\", \"interrupted\"].contains(code))\n        guard postDispatch else { return false }\n        if retryable == nil { return true }\n        return [\"timedOut\", \"interrupted\", \"cancelled\"].contains(code)\n    }\n}\n\n// The recovered outcome of an authoritative readback. Only a settled failure\n// reopens a new attempt: a completed operation must not be repeated and an\n// unsettled one may still be mutating the device.\nenum V3OperationReconciliationReadback: Equatable {\n    case completed\n    case settledFailure\n    case uncertain\n    case unavailable\n}\n\nenum V3OperationReconciliationPolicy {\n    static func readback(state: String?, backendSettled: Bool?,\n                         outcomeUnknown: Bool) -> V3OperationReconciliationReadback {\n        guard let state else { return .unavailable }\n        if [\"working\", \"awaitingPrompt\", \"cancelling\"].contains(state) { return .uncertain }\n        guard !outcomeUnknown, backendSettled == true else { return .uncertain }\n        if state == \"completed\" { return .completed }\n        if [\"failed\", \"cancelled\", \"timedOut\", \"requiresSource\", \"waitingForAuthentication\"].contains(state) {\n            return .settledFailure\n        }\n        return .uncertain\n    }\n\n    static func mayStartNewAttempt(_ readback: V3OperationReconciliationReadback?) -> Bool {\n        readback == .settledFailure\n    }\n\n    static func recoveredTitle(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed: return \"The operation completed.\"\n        case .settledFailure: return \"The operation ended without completing.\"\n        case .uncertain: return \"The operation result is still uncertain.\"\n        case .unavailable: return \"No authoritative result was retained.\"\n        }\n    }\n\n    static func explanation(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed:\n            return \"The readback shows this operation completed. Do not run it again.\"\n        case .settledFailure:\n            return \"The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.\"\n        case .uncertain:\n            return \"The readback could not prove the operation ended. It may still be running, so Retry remains closed.\"\n        case .unavailable:\n            return \"Check the app on the device before starting another operation.\"\n        }\n    }\n}\n\n",
+          "after_lines": [
+            11113,
+            11196
+          ],
+          "before": ""
+        },
+        {
           "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n",
           "after_lines": [
-            11120,
-            11123
+            11209,
+            11212
           ],
           "before": ""
         },
         {
-          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n",
+          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n    }\n\n    var requiresReconciliation: Bool {\n        V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n            code: code, retryable: retryable)\n",
           "after_lines": [
-            11137,
-            11139
+            11226,
+            11233
           ],
           "before": ""
         },
         {
-          "after": "        // An installation whose *mutation* state is unknown must never offer an\n        // unconditional retry. A pre-dispatch failure (signing, provisioning,\n        // transport) is not a mutation risk, so unknown retry usefulness stays\n        // honestly unknown there.\n        let postDispatchStages: Set<String> = [CombinedFailure.Stage.installation.rawValue,\n                                               CombinedFailure.Stage.refreshVerification.rawValue,\n                                               CombinedFailure.Stage.persistence.rawValue]\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation),\n           retryable == nil, postDispatchStages.contains(stage) {\n            return .blocked\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after": "        // A dispatched mutation whose outcome is not proven must reconcile\n        // against authoritative state before any retry.\n        if requiresReconciliation { return .blocked }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
           "after_lines": [
-            11148,
-            11162
+            11242,
+            11248
           ],
           "before": ""
         },
         {
           "after": "        if readinessKind != nil { return \"connection\" }\n",
           "after_lines": [
-            11209,
-            11210
+            11295,
+            11296
           ],
           "before": ""
         },
         {
           "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
           "after_lines": [
-            11226,
-            11232
+            11312,
+            11318
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if requiresReconciliation {\n                return \"Check the app on the device, then reconcile this operation before trying again.\"\n            }\n",
+          "after_lines": [
+            11387,
+            11390
           ],
           "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "3880e9ffef2f9bcf4e9b9a71b813479f19ae0d28",
-      "after_commit": "33af3d32e53e4082617e117b2de139cade4d031a",
-      "after_sha256": "a49a305c7fdea22f96079ba327d2101f3070d9f3e25ac369b6dfc0134ac897f8",
+      "after_blob": "04b355aec1955971a65254f0e360cc054bba7d22",
+      "after_commit": "1158bc0cc814513a92dace885bb2b86d0883df64",
+      "after_sha256": "77805d1decd2e382f196a13cc3272a003bfd1af9a655fe771d28f81dd9e7dea8",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -917,210 +949,274 @@
           "before": ""
         },
         {
-          "after": "        // An installation whose mutation state is unknown must never offer an\n        // unconditional retry: reconcile against device state first.\n        if [\"install\", \"update\", \"installURL\", \"installSharedIPA\"].contains(operation), retryable == nil {\n            return .blocked\n        }\n",
+          "after": "            // A refresh-readiness failure stopped before any mutation; the\n            // connection settings own its prerequisite even when the generic\n            // stage would not implicate connectivity.\n            if sourceStep == CombinedFailure.SourceStep.refreshReadiness.rawValue { return \"connection\" }\n",
           "after_lines": [
-            5069,
-            5074
+            4133,
+            4137
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n                code: code, retryable: retryable) { return .blocked }\n",
+          "after_lines": [
+            4226,
+            4228
+          ],
+          "before": ""
+        },
+        {
+          "after": "// V3_MUTATION_RECONCILIATION_V1: one rule for every failing mutation. A change\n// that may already have reached the device is never retried on a guess: Retry\n// stays closed until an authoritative readback proves the backend settled. The\n// retry gate and the reconciliation action both read this rule, so they cannot\n// disagree about whether a mutation is still in flight.\nenum V3MutationReconciliationPolicy {\n    static let operations: Set<String> = [\n        \"install\", \"update\", \"installURL\", \"installSharedIPA\", \"refresh\"]\n    static let postDispatchStages: Set<String> = [\n        CombinedFailure.Stage.installation.rawValue,\n        CombinedFailure.Stage.refreshVerification.rawValue,\n        CombinedFailure.Stage.persistence.rawValue]\n\n    static func isMutation(_ operation: String) -> Bool { operations.contains(operation) }\n\n    /// Unknown retryability after dispatch, a timeout, an interruption and a\n    /// cancellation all mean the same thing: the mutation may have happened.\n    /// A plain non-retryable failure without one of those lifecycle codes is\n    /// settled evidence and needs no readback.\n    static func requiresReadback(operation: String, stage: String,\n                                 code: String, retryable: Bool?) -> Bool {\n        guard isMutation(operation) else { return false }\n        // A command-stage timeout or interruption can also be a lost dispatch\n        // reply: the request left the host but no session was bound.\n        let postDispatch = postDispatchStages.contains(stage) ||\n            (stage == CombinedFailure.Stage.command.rawValue &&\n                [\"timedOut\", \"interrupted\"].contains(code))\n        guard postDispatch else { return false }\n        if retryable == nil { return true }\n        return [\"timedOut\", \"interrupted\", \"cancelled\"].contains(code)\n    }\n}\n\n// The recovered outcome of an authoritative readback. Only a settled failure\n// reopens a new attempt: a completed operation must not be repeated and an\n// unsettled one may still be mutating the device.\nenum V3OperationReconciliationReadback: Equatable {\n    case completed\n    case settledFailure\n    case uncertain\n    case unavailable\n}\n\nenum V3OperationReconciliationPolicy {\n    static func readback(state: String?, backendSettled: Bool?,\n                         outcomeUnknown: Bool) -> V3OperationReconciliationReadback {\n        guard let state else { return .unavailable }\n        if [\"working\", \"awaitingPrompt\", \"cancelling\"].contains(state) { return .uncertain }\n        guard !outcomeUnknown, backendSettled == true else { return .uncertain }\n        if state == \"completed\" { return .completed }\n        if [\"failed\", \"cancelled\", \"timedOut\", \"requiresSource\", \"waitingForAuthentication\"].contains(state) {\n            return .settledFailure\n        }\n        return .uncertain\n    }\n\n    static func mayStartNewAttempt(_ readback: V3OperationReconciliationReadback?) -> Bool {\n        readback == .settledFailure\n    }\n\n    static func recoveredTitle(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed: return \"The operation completed.\"\n        case .settledFailure: return \"The operation ended without completing.\"\n        case .uncertain: return \"The operation result is still uncertain.\"\n        case .unavailable: return \"No authoritative result was retained.\"\n        }\n    }\n\n    static func explanation(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed:\n            return \"The readback shows this operation completed. Do not run it again.\"\n        case .settledFailure:\n            return \"The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.\"\n        case .uncertain:\n            return \"The readback could not prove the operation ended. It may still be running, so Retry remains closed.\"\n        case .unavailable:\n            return \"Check the app on the device before starting another operation.\"\n        }\n    }\n}\n\n",
+          "after_lines": [
+            5039,
+            5122
+          ],
+          "before": ""
+        },
+        {
+          "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n",
+          "after_lines": [
+            5135,
+            5138
+          ],
+          "before": ""
+        },
+        {
+          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n    }\n\n    var requiresReconciliation: Bool {\n        V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n            code: code, retryable: retryable)\n",
+          "after_lines": [
+            5152,
+            5159
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // A dispatched mutation whose outcome is not proven must reconcile\n        // against authoritative state before any retry.\n        if requiresReconciliation { return .blocked }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after_lines": [
+            5168,
+            5174
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if readinessKind != nil { return \"connection\" }\n",
+          "after_lines": [
+            5221,
+            5222
+          ],
+          "before": ""
+        },
+        {
+          "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
+          "after_lines": [
+            5238,
+            5244
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if requiresReconciliation {\n                return \"Check the app on the device, then reconcile this operation before trying again.\"\n            }\n",
+          "after_lines": [
+            5313,
+            5316
           ],
           "before": ""
         },
         {
           "after": "    /// A bounded acquisition policy. A holder that is suspended rather than\n    /// terminated keeps its flock, so an unbounded wait can stall a caller\n    /// forever. Polling with LOCK_NB either takes the lock atomically or reports\n    /// that it is held; it never takes over a live lock.\n    struct WaitPolicy {\n        let timeout: TimeInterval\n        let pollInterval: TimeInterval\n\n        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {\n            self.timeout = min(max(0, timeout), 3600)\n            self.pollInterval = min(max(0.001, pollInterval), 1)\n        }\n\n        /// Normal critical sections are short Keychain or plist work. Five\n        /// seconds bounds a suspended holder while tolerating a slow live one.\n        static let bounded = WaitPolicy(timeout: 5)\n    }\n\n",
           "after_lines": [
-            7318,
-            7336
+            7428,
+            7446
           ],
           "before": ""
         },
         {
           "after": "                            wait: WaitPolicy? = nil,\n",
           "after_lines": [
-            7338,
-            7339
+            7448,
+            7449
           ],
           "before": ""
         },
         {
           "after": "        if let wait {\n            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)\n        } else {\n            // Callers that cannot turn a failed acquisition into a safe outcome\n            // keep the historical indefinite wait. LCSharedKeychainFileLock in\n            // Keychain.swift is one: its read/write wrappers collapse a lock\n            // error into a missing value or a logged no-op that callers may\n            // treat as a completed transaction.\n            guard flock(descriptor, LOCK_EX) == 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                           osStatus: Int32(errno))\n            }\n",
           "after_lines": [
-            7399,
-            7412
+            7509,
+            7522
           ],
           "before": "        guard flock(descriptor, LOCK_EX) == 0 else {\n            onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                       osStatus: Int32(errno))\n"
         },
         {
           "after": "    }\n\n    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,\n                                onFailure: ((String, String, Int) -> Void)?,\n                                diagnostics: V3SecretHandoffDiagnostics?) throws {\n        // systemUptime is monotonic, so a wall-clock change cannot extend or\n        // shorten the wait. The lock either returns from a successful LOCK_NB\n        // or reports that another open file description still owns it.\n        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout\n        while true {\n            // An available lock is taken even by an already-cancelled caller,\n            // matching the old immediate-acquisition behavior for best-effort\n            // cleanup. Cancellation only aborts waiting for a held lock.\n            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }\n            let code = errno\n            guard code == EWOULDBLOCK || code == EINTR else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(code))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(code))\n            }\n            if Task.isCancelled {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ECANCELED))\n                throw CancellationError()\n            }\n            let remaining = deadline - ProcessInfo.processInfo.systemUptime\n            guard remaining > 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ETIMEDOUT))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(ETIMEDOUT))\n            }\n            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))\n        }\n",
           "after_lines": [
-            7415,
-            7447
+            7525,
+            7557
           ],
           "before": ""
         },
         {
           "after": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup,\n            wait: .bounded) {\n",
           "after_lines": [
-            7697,
-            7699
+            7807,
+            7809
           ],
           "before": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8055,
-            8056
+            8165,
+            8166
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8062,
-            8063
+            8172,
+            8173
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8116,
-            8117
+            8226,
+            8227
           ],
           "before": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "            return try V3AppGroupProcessLock.withLock(containerRoot: root, wait: .bounded,\n",
           "after_lines": [
-            9134,
-            9135
+            9244,
+            9245
           ],
           "before": "            return try V3AppGroupProcessLock.withLock(containerRoot: root,\n"
         },
         {
           "after": "        var failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n        if [\"install\", \"installURL\", \"installSharedIPA\", \"update\"].contains(kind) {\n            // V3_INSTALL_MUTATION_EVIDENCE_V1: the verification record is the\n            // only authority for what the device may already have applied.\n            // Admission without evidence is fail-closed, and a dispatched or\n            // acknowledged mutation is never offered as a blind retry.\n            let verification = sessions[id]?.group?.verificationSnapshot().values.first\n            let observedBoundary = V3InstallFailureBoundary.forPhase(sessions[id]?.phase.phase ?? .working)\n            let evidence = V3InstallMutationEvidence(verification: verification, boundary: observedBoundary)\n            failure = failure.applyingInstallEvidence(\n                boundary: evidence.resolvedBoundary(observed: observedBoundary), evidence: evidence)\n        }\n",
           "after_lines": [
-            14166,
-            14178
+            14276,
+            14288
           ],
           "before": "        let failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n"
         },
         {
           "after": "        let activeAccount = DatabaseManager.shared.activeAccount()\n        let account = activeAccount?.appleID ?? \"Not signed in\"\n",
           "after_lines": [
-            15237,
-            15239
+            15347,
+            15349
           ],
           "before": "        let account = DatabaseManager.shared.activeAccount()?.appleID ?? \"Not signed in\"\n"
         },
         {
           "after": "                \"activeAccountPresent\": activeAccount != nil,\n                \"activeTeamPresent\": team != nil,\n",
           "after_lines": [
-            15245,
-            15247
+            15355,
+            15357
           ],
           "before": ""
         },
         {
           "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n",
           "after_lines": [
-            15518,
-            15519
+            15628,
+            15629
           ],
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
           "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16017,
-            16023
+            16127,
+            16133
           ],
           "before": ""
         },
         {
           "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16043,
-            16047
+            16153,
+            16157
           ],
           "before": ""
         },
         {
           "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\", \"missingTargetExtension\",\n        \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
           "after_lines": [
-            16075,
-            16084
+            16185,
+            16194
           ],
           "before": ""
         },
         {
           "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
           "after_lines": [
-            16090,
-            16091
+            16200,
+            16201
           ],
           "before": ""
         },
         {
           "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16123,
-            16130
+            16233,
+            16240
           ],
           "before": ""
         },
         {
           "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
           "after_lines": [
-            16154,
-            16160
+            16264,
+            16270
           ],
           "before": ""
         },
         {
           "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
           "after_lines": [
-            16229,
-            16234
+            16339,
+            16344
           ],
           "before": ""
         },
         {
           "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text) else { return nil }\n",
           "after_lines": [
-            16246,
-            16252
+            16356,
+            16362
           ],
           "before": ""
         },
         {
           "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
           "after_lines": [
-            16469,
-            16484
+            16579,
+            16594
           ],
           "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
         },
         {
           "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
           "after_lines": [
-            16969,
-            16973
+            17079,
+            17083
           ],
           "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
         },
         {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            17913,
-            17915
+            18023,
+            18025
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            17916,
-            17916
+            18026,
+            18026
           ],
           "before": "        var trimmed = fields != raw\n"
         }

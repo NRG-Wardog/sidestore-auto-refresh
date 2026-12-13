@@ -173,11 +173,32 @@ class V3OperationRecoveryTests(unittest.TestCase):
                 details = source[source.index("struct V3OperationFailureDetails {"):]
                 disposition = details[details.index("var retryDisposition"):]
                 disposition = disposition[:disposition.index("\n    }")]
-                self.assertIn('["install", "update", "installURL", "installSharedIPA"].contains(operation)',
-                              disposition)
-                self.assertIn('retryable == nil, postDispatchStages.contains(stage)', disposition)
-                self.assertIn('CombinedFailure.Stage.installation.rawValue', disposition)
-                self.assertLess(disposition.index("retryable == false"), disposition.index("retryable == nil"))
+                self.assertIn("if retryable == false", disposition)
+                self.assertIn("if requiresReconciliation { return .blocked }", disposition)
+                self.assertLess(disposition.index("retryable == false"),
+                                disposition.index("requiresReconciliation"))
+                policy = source[source.index("enum V3MutationReconciliationPolicy {"):]
+                policy = policy[:policy.index("\n}")]
+                for operation in ('"install"', '"update"', '"installURL"',
+                                  '"installSharedIPA"', '"refresh"'):
+                    self.assertIn(operation, policy)
+                for stage in ("installation", "refreshVerification", "persistence"):
+                    self.assertIn("CombinedFailure.Stage." + stage + ".rawValue", policy)
+
+    def test_blocked_mutation_reconciles_before_retrying(self):
+        shell = owner_source("LiveContainerSwiftUI/Views/V3UnifiedShell.swift", "LiveContainer")
+        sheet = shell[shell.index("struct V3OperationSheet: View {"):]
+        self.assertIn("showsReconciliationAction", sheet)
+        self.assertIn('request(operation: "opRecoveryReconcile"', sheet)
+        reconcile = sheet[sheet.index("private func confirmUncertainOperationAfterDeviceCheck()"):]
+        reconcile = reconcile[:reconcile.index("private func finishReconciliationAfterRetirement()")]
+        self.assertIn('request(operation: "opPoll", target: sessionID)', reconcile)
+        self.assertIn("V3OperationReconciliationPolicy.readback", reconcile)
+        self.assertIn("V3OperationReconciliationPolicy.mayStartNewAttempt", sheet)
+        # The refresh path reuses refreshAdmissionReconcile and reports the
+        # recovered ledger state instead of claiming a renewed app.
+        self.assertIn("status.reconcileLostRefreshAfterDeviceCheck()", shell)
+        self.assertIn("Recovered run state:", shell)
 
     def test_executable_journal_slice_keeps_v1_and_v2_production_declarations(self):
         service = (ProductSource('v3_sidestore_service.swift')).read_text(encoding="utf-8")

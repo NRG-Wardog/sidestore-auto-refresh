@@ -71,6 +71,51 @@ struct OperationRetryFailureHarness {
             operation: "install", stage: .installation, id: UUID().uuidString))
         precondition(uncertainInstallDetails.retryDisposition == .blocked,
                      "an uncertain installation must not offer an unconditional retry")
+        precondition(uncertainInstallDetails.requiresReconciliation,
+                     "a blocked mutation must offer a readback instead of a dead end")
+        // Every mutating operation follows the same rule, not only installs.
+        let uncertainRefreshDetails = V3OperationFailureDetails(CombinedFailure(
+            operation: "refresh", stage: .refreshVerification, code: .missingResult,
+            id: UUID().uuidString))
+        precondition(uncertainRefreshDetails.retryDisposition == .blocked &&
+                     uncertainRefreshDetails.requiresReconciliation,
+                     "an unverified refresh result must reconcile, never retry blindly")
+        let settledInstallDetails = V3OperationFailureDetails(CombinedFailure(
+            operation: "install", stage: .installation, id: UUID().uuidString, retryable: false))
+        precondition(settledInstallDetails.retryDisposition == .blocked &&
+                     !settledInstallDetails.requiresReconciliation,
+                     "a service-proven non-retryable failure is settled evidence")
+        let interruptedUpdateDetails = V3OperationFailureDetails(CombinedFailure(
+            operation: "update", stage: .installation, code: .interrupted,
+            id: UUID().uuidString, retryable: true))
+        precondition(interruptedUpdateDetails.retryDisposition == .blocked &&
+                     interruptedUpdateDetails.requiresReconciliation,
+                     "an interruption after dispatch is never retried on a retryable guess")
+        let preDispatchSigningDetails = V3OperationFailureDetails(CombinedFailure(
+            operation: "install", stage: .signing, id: UUID().uuidString))
+        precondition(!preDispatchSigningDetails.requiresReconciliation &&
+                     preDispatchSigningDetails.retryDisposition == .unknown,
+                     "a pre-dispatch failure keeps its honest unknown retryability")
+
+        // Reconcile readback: only a settled failure reopens a new attempt.
+        precondition(V3OperationReconciliationPolicy.readback(state: "working",
+            backendSettled: nil, outcomeUnknown: false) == .uncertain)
+        precondition(V3OperationReconciliationPolicy.readback(state: "failed",
+            backendSettled: false, outcomeUnknown: true) == .uncertain,
+            "an outcome-unknown terminal stays closed")
+        let settledReadback = V3OperationReconciliationPolicy.readback(state: "failed",
+            backendSettled: true, outcomeUnknown: false)
+        precondition(settledReadback == .settledFailure &&
+                     V3OperationReconciliationPolicy.mayStartNewAttempt(settledReadback),
+                     "a settled failure permits a new attempt after the device check")
+        let completedReadback = V3OperationReconciliationPolicy.readback(state: "completed",
+            backendSettled: true, outcomeUnknown: false)
+        precondition(completedReadback == .completed &&
+                     !V3OperationReconciliationPolicy.mayStartNewAttempt(completedReadback),
+                     "a recovered completion must never be offered as a retry")
+        precondition(V3OperationReconciliationPolicy.readback(state: nil,
+            backendSettled: true, outcomeUnknown: false) == .unavailable,
+            "a missing reply is not evidence of settlement")
         let missingCertificate = V3OperationFailureDetails(CombinedFailure(operation: "install", stage: .signing,
             id: UUID().uuidString, safeCause: .certificateUnavailable))
         precondition(missingCertificate.recoveryDestination == "certificates")

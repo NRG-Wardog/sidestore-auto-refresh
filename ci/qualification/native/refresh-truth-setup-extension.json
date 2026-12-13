@@ -24,8 +24,8 @@
   ],
   "candidate_inputs": {
     "LiveContainer/Resources/Localizable.xcstrings": "7832db391def3002e2a73c44b316d50fe49187e3b9f2964fbf30ab6004959489",
-    "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "b6b093713625e5e31c2064fe1e321869516bdfb4fe4fa0ef1b6501b7b77a0089",
-    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "2c7b7870daeec721c648aa65f37d2722e2416b1cb5377732beaa89f49446c1d0",
+    "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "6e784412cbdbb5d6ffb4917c8e10ca205211153d64e3d9db492746a87cb93be8",
+    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "a68eafee56878373fc6837a8723526a5bfe7017a069e2b9a57d8198c77e01b5b",
     "LiveContainer/.ci/refresh-truth/localization_keys.json": "2dba7c5729f042e4f115bb38ba06947eee35e117f181de2892c13652e0a4dfa6"
   },
   "key_count": 186,

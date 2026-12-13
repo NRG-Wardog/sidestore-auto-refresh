@@ -438,6 +438,10 @@ struct RefreshAllAttemptHarness {
             "a known readiness cause must not degrade to unknown")
         precondition(readiness.recovery.contains("VPN"),
             "the recovery must direct the user to the VPN connection")
+        let readinessIssue = V3UserFacingIssue.make(readiness)
+        precondition(readinessIssue.recoveryDestination == "connection" &&
+                     readinessIssue.primaryAction == .openConnectionCheck,
+            "a readiness failure routes to the connection prerequisite, not a blind retry")
 
         // Each unexpectedProfileKeys rejection site names its invariant.
         let rejectionID = UUID().uuidString
@@ -475,6 +479,34 @@ struct RefreshAllAttemptHarness {
                              "profile_selection_evidence": "ps1|expected=SECRET"])
         precondition(poisonedEvidence.signingContext["profile_selection_evidence"] == nil,
             "malformed selection evidence must be dropped")
+
+        // A terminal refresh that may have mutated the device is never retried
+        // until a readback settles it. The same rule covers installs.
+        let uncertainRefresh = V3OperationFailureDetails(CombinedFailure(
+            operation: "refresh", stage: .installation, id: UUID().uuidString))
+        precondition(uncertainRefresh.retryDisposition == .blocked &&
+                     uncertainRefresh.requiresReconciliation,
+            "an uncertain refresh mutation must reconcile before Retry")
+        let settledRefresh = V3OperationFailureDetails(CombinedFailure(
+            operation: "refresh", stage: .installation, id: UUID().uuidString, retryable: false))
+        precondition(settledRefresh.retryDisposition == .blocked &&
+                     !settledRefresh.requiresReconciliation,
+            "a proven non-retryable refresh failure needs no readback")
+        let uncertainInstall = V3OperationFailureDetails(CombinedFailure(
+            operation: "install", stage: .persistence, id: UUID().uuidString))
+        precondition(uncertainInstall.requiresReconciliation,
+            "a persistence outcome that is not proven must reconcile")
+        precondition(V3OperationReconciliationPolicy.readback(state: "failed",
+            backendSettled: true, outcomeUnknown: false) == .settledFailure &&
+                     V3OperationReconciliationPolicy.mayStartNewAttempt(.settledFailure),
+            "a settled readback reopens the next attempt")
+        precondition(V3OperationReconciliationPolicy.readback(state: "completed",
+            backendSettled: true, outcomeUnknown: false) == .completed &&
+                     !V3OperationReconciliationPolicy.mayStartNewAttempt(.completed),
+            "a recovered completion is final, not retryable")
+        precondition(V3OperationReconciliationPolicy.readback(state: "verifying",
+            backendSettled: false, outcomeUnknown: false) == .uncertain,
+            "a still-verifying run keeps Retry closed")
 
         print("V3_REFRESH_ALL_REQUEST_TERMINAL_PASS")
     }
