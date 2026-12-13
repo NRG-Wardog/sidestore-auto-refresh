@@ -19,6 +19,7 @@ from ci.qualification.native.early_progress_fixture_projection import inputs as 
 from ci.qualification.native.current_vpn_guard_projection import verify as verify_current_vpn_guard
 from ci.qualification.native.progress_owner_cache_projection import inputs as cold_cache_inputs, binding as cold_cache_binding, verify_proof as verify_cold_cache_proof
 from ci.qualification.native.observed_constraints_localization_projection import variant as russian_setup_variant
+from ci.qualification.native.preservation_localization_projection import CURRENT as PRIOR_LOCALIZATION
 from ci.qualification.native.preservation_host_projection import inputs as legacy_host_inputs, expected_cases as preservation_host_cases
 from ci.qualification.native.preservation_host_projection import assertions as truth_host_assertions
 
@@ -480,17 +481,24 @@ def localization_variant_and_cases(contract):
     cases = contract['case_names']['setup-localization']
     if contract['input_sha256'].get(SSA_ACK_UI) != SSA_ACK_UI_SHA:
         return prior, cases
-    require(prior == {'keys': 216, 'values': 1080, 'cases': 2079, 'baseline_missing': 504},
+    require(prior == PRIOR_LOCALIZATION,
             'SSA acknowledgment copy requires exact prior localization coverage')
     locales = ('en', 'he', 'ru', 'zh-Hans', 'zh-Hant')
     prefixes = ('actual-source-copy', 'baseline-reproduces-missing-owned-copy')
+    added = set(SSA_ACK_KEYS) | set(SSA_SELECTION_KEYS) | set(SSA_VPN_SETUP_KEYS) | {'Cancel'}
     extra = {f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_ACK_KEYS}
     extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_SELECTION_KEYS)
     extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_VPN_SETUP_KEYS)
     extra.update(f'actual-source-copy-{locale}-Cancel' for locale in locales)
     extra.add('baseline-reproduces-missing-owned-copy-ru-Cancel')
+    baseline_cases = sum(name.startswith('baseline-reproduces-missing-owned-copy-') for name in extra)
     require(len(extra) == 156 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
-    return {'keys': 232, 'values': 1160, 'cases': 2235, 'baseline_missing': 580}, sorted([*cases, *extra])
+    # The SSA copy is an additive successor: every count extends the exact prior
+    # extension state rather than restating an absolute contract.
+    return {'keys': prior['keys'] + len(added),
+            'values': prior['values'] + len(added) * len(locales),
+            'cases': prior['cases'] + len(extra),
+            'baseline_missing': prior['baseline_missing'] + baseline_cases}, sorted([*cases, *extra])
 
 
 def ordered_additive_cases(contract, suite):
