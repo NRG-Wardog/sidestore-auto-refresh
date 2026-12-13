@@ -177,7 +177,7 @@ function Invoke-AgentFix($State, $Report) {
     $resolved = (Get-Command $command -ErrorAction SilentlyContinue)
     if (-not $resolved) { return @{ invoked = $false; reason = "agent command not found: $command" } }
     $engineArgs = switch ($resolved.Name) {
-        'opencode.ps1' { @('run', '-p', $prompt) }
+        'opencode.ps1' { @('run', $prompt) }
         'claude.ps1' { @('-p', $prompt) }
         'codex.ps1' { @('exec', $prompt) }
         default { @('-p', $prompt) }
