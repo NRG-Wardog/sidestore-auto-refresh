@@ -26,6 +26,7 @@ final class HarnessContainerFileManager: FileManager {
     static var error: Error?
     static var checks = 0
     static var runIDs: [String] = []
+    static func recordResumedAdmission(runID: String) { runIDs.append(runID) }
     enum Disposition {
         case tunnelInterfaceObserved(activationAttempted: Bool)
         case deferredToOwnedProbe

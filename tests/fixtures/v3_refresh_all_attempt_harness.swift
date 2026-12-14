@@ -464,7 +464,7 @@ struct RefreshAllAttemptHarness {
             "an unbounded rejection token must be dropped")
 
         // The bounded selection evidence carries counts, categories and dates.
-        let evidenceToken = "ps1|expected=3|actual=2|missing=1|unexpected=0|identity=missingTarget|cached=2026-12-17T10:15:11Z|authoritative=2026-12-10T09:00:00Z|source=mixed|at=2026-12-11T01:00:00Z|certificate=valid|preservation=notApplicable"
+        let evidenceToken = "ps1|expected=3|actual=2|matched=2|missing=1|unexpected=0|duplicated=0|identity=missingTarget|cached=2026-12-17T10:15:11Z|authoritative=2026-12-10T09:00:00Z|source=mixed|at=2026-12-11T01:00:00Z|certificate=valid|preservation=notApplicable"
         let evidenced = CombinedFailure(operation: "refresh", stage: .command, code: .failed,
             id: rejectionID, sourceStep: .refreshApplication,
             signingContext: ["refresh_failure_kind": "invalidParameters",
