@@ -101,6 +101,15 @@ class PreservationSelectionSuccessor(unittest.TestCase):
   with self.assertRaises(ValueError):selection.add(result)
   changed=self.base();changed['input_sha256'][selection.PATH]='0'*64
   with self.assertRaises(ValueError):selection.add(changed)
+ def test_transport_receipt_uses_canonical_text_digest(self):
+  result=selection.add(self.base())
+  self.assertEqual(selection.receipt_hashes(result,[selection.PATH]),
+                   {selection.PATH:selection.RECEIPT_SHA[selection.SHA]})
+  for mutate in [lambda c:c[selection.KEY].__setitem__('transport_receipt_sha256','0'*64),
+                 lambda c:c['input_sha256'].__setitem__(selection.PATH,'0'*64),
+                 lambda c:c.pop(selection.KEY)]:
+   changed=copy.deepcopy(result);mutate(changed)
+   with self.assertRaises(ValueError):selection.receipt_hashes(changed,[selection.PATH])
  def test_upstream_exact_selection_and_unchanged_mapper_only(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);selected=root/selection.PATH;mapper=root/upstream.OBSERVATION_MAPPER

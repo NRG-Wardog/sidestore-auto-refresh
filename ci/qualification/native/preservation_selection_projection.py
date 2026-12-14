@@ -9,6 +9,11 @@ from ci.qualification.native import refresh_observation_vpn_projection as prior
 PATH=prior.PATH
 SHA='b752dacd7dad02c2b1e5f2a18c8aed77dbbb54e9825088d3cbb0564942e3549f'
 ISSUE84_SHA='4aed6fb7e4156ec053ef3504636942d89c2a2d66ea11547f6231dd8f801f9ff3'
+# The LiveContainer transport receipt hashes canonical LF text, not checkout
+# bytes. The reviewed current source is CRLF in Git, so its receipt digest is
+# the LF-normalized digest; the issue84 source is already LF.
+RECEIPT_SHA={SHA:'78bf0a2e976bbf8f0298f11add9ac96c3c5431f080fc1672695b9969c1d04a4f',
+             ISSUE84_SHA:ISSUE84_SHA}
 KEY='reviewed_preservation_selection_dependency'
 MAPPER='SideStore/SideStore/Core/DeviceApi/MinimuxerWrapper.swift'
 MAPPER_SHA='72ca7e68613bf103004507460efc6628c9f168dd6042dbfa589d33d34c5a49ab'
@@ -17,7 +22,24 @@ def require(ok,why):
 def descriptor(selected=None):
  selected=SHA if selected is None else selected
  require(selected in (SHA,ISSUE84_SHA),'Unreviewed selection digest')
- return {'path':PATH,'prior_sha256':prior.SHA,'sha256':selected,'mapper_path':MAPPER,'mapper_sha256':MAPPER_SHA}
+ return {'path':PATH,'prior_sha256':prior.SHA,'sha256':selected,
+         'transport_receipt_sha256':RECEIPT_SHA.get(selected),
+         'mapper_path':MAPPER,'mapper_sha256':MAPPER_SHA}
+def receipt_hashes(contract,paths):
+ # Compare the transport receipt under its canonical text digest convention.
+ result={}
+ for path in paths:
+  value=contract['input_sha256'][path]
+  if path==PATH:
+   descriptor_value=contract.get(KEY)
+   require(descriptor_value is not None,'Selection receipt dependency missing')
+   require(descriptor_value.get('sha256')==value,'Selection receipt source binding differs')
+   receipt=descriptor_value.get('transport_receipt_sha256')
+   require(receipt is not None and receipt==RECEIPT_SHA.get(value),
+           'Unreviewed selection receipt digest')
+   value=receipt
+  result[path]=value
+ return result
 def binding(contract):
  if KEY not in contract:return False
  selected=contract['input_sha256'].get(PATH)

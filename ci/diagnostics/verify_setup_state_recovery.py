@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from ci.qualification.native.preservation_selection_projection import inputs as local_wifi_fixture_inputs
+from ci.qualification.native.preservation_selection_projection import receipt_hashes
 from ci.qualification.native.refresh_truth_flow_projection import vpn_count as grace_recovery_count, connection_count
 from ci.qualification.native.early_progress_fixture_projection import inputs as early_readiness_inputs, verify_static as verify_early_static
 from ci.qualification.native.current_vpn_guard_projection import verify as verify_current_vpn_guard
@@ -702,8 +703,8 @@ def additive_extraction(output, contract, suite):
     require(value.get('support_inputs_sha256', {}) == support_hashes,
             'Additive support source hashes differ')
     if suite == 'vpn-refresh-recovery':
-        require(value.get('transport_fixture_inputs_sha256') == {
-                p: contract['input_sha256'][p] for p in inputs['transport_fixture']},
+        require(value.get('transport_fixture_inputs_sha256') ==
+                receipt_hashes(contract, inputs['transport_fixture']),
                 'VPN transport fixture exact source path or hash closure differs')
         require(value.get('fixture_observation_hook') == VPN_OBSERVATION_HOOK,
                 'VPN deterministic observation hook differs')
