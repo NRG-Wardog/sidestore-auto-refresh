@@ -469,6 +469,7 @@ struct RefreshAllAttemptHarness {
             id: rejectionID, sourceStep: .refreshApplication,
             signingContext: ["refresh_failure_kind": "invalidParameters",
                              "local_precondition": "unexpectedProfileKeys",
+                             "profile_selection_rejection": "missingTargetExtension",
                              "profile_selection_evidence": evidenceToken])
         precondition(evidenced.signingContext["profile_selection_evidence"] == evidenceToken,
             "the bounded selection evidence must survive construction")
