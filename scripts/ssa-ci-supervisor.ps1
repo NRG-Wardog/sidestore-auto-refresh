@@ -9,17 +9,20 @@
   process so the supervisor keeps operating after the terminal closes.
 
   It never merges pull requests and never publishes a stable release. On full
-  success it verifies the packaged IPA and preserves it in a DRAFT pre-release.
+  success it verifies the packaged IPA, preserves it in a DRAFT pre-release,
+  updates the acceptance matrix in SSA_TASKS.md and publishes one marked
+  evidence comment on the pull request.
 
 .EXAMPLE
   ./scripts/ssa-ci-supervisor.ps1 -Action Start
   ./scripts/ssa-ci-supervisor.ps1 -Action Status
   ./scripts/ssa-ci-supervisor.ps1 -Action Stop
   ./scripts/ssa-ci-supervisor.ps1 -Action Resume
+  ./scripts/ssa-ci-supervisor.ps1 -Action Deliver
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Start', 'Run', 'Tick', 'Status', 'Stop', 'Resume')]
+    [ValidateSet('Start', 'Run', 'Tick', 'Status', 'Stop', 'Resume', 'Deliver')]
     [string]$Action = 'Status',
     [string]$Repo = 'NRG-Wardog/sidestore-auto-refresh',
     [string]$Branch = 'fix/ssa-84-85-86',
@@ -41,13 +44,23 @@ param(
     [string]$SyntheticLogsDir = '',
     [string]$SyntheticCandidateSha = '',
     [switch]$AllowAgentInSynthetic,
+    [string]$GhCommand = '',
+    [string]$TasksPath = '',
+    [string]$AcceptanceRecordPath = '',
+    [int]$PullRequest = 87,
+    [switch]$NoDelivery,
     [switch]$NoPreserve
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not $Root) { $Root = Split-Path -Parent (Resolve-Path -LiteralPath $MyInvocation.MyCommand.Path).Path }
 if (-not $StatePath) { $StatePath = Join-Path $Root '.audit/supervisor/state.json' }
+if (-not $TasksPath) { $TasksPath = Join-Path $Root 'SSA_TASKS.md' }
+if (-not $AcceptanceRecordPath) { $AcceptanceRecordPath = Join-Path (Split-Path -Parent $StatePath) 'acceptance.json' }
 $SupervisorDir = Split-Path -Parent $StatePath
+$DeliveryMarker = '<!-- ssa-supervisor-delivery -->'
+$MatrixStart = '<!-- ssa-supervisor-delivery:start -->'
+$MatrixEnd = '<!-- ssa-supervisor-delivery:end -->'
 $LogPath = Join-Path $SupervisorDir 'supervisor.log'
 $ReportDir = Join-Path $SupervisorDir 'reports'
 $MutexName = 'Global\SSA-CI-Supervisor-' + ($Repo -replace '[^A-Za-z0-9]', '-')
@@ -85,6 +98,7 @@ function Read-State {
         candidateSha = ''; componentPins = @{}; requiredWorkflows = @()
         workflows = @{}; phase = 'IDLE'; cycles = 0
         signatures = @{}; previousCandidates = @(); ipa = @{}
+        acceptance = @{}; delivery = @{}
         stopRequested = $false; blockedReason = ''
         startedAt = (Get-Date).ToUniversalTime().ToString('o')
         updatedAt = (Get-Date).ToUniversalTime().ToString('o')
@@ -96,6 +110,19 @@ function Save-State($State) {
     $temp = "$StatePath.tmp"
     ($State | ConvertTo-Json -Depth 12) | Set-Content -Path $temp -Encoding utf8
     Move-Item -Force -Path $temp -Destination $StatePath
+}
+
+function Invoke-Gh {
+    param([string[]]$GhArguments)
+    $command = 'gh'
+    if ($GhCommand) { $command = $GhCommand }
+    $output = & $command @GhArguments 2>&1
+    $code = $LASTEXITCODE
+    if ($null -eq $code) { $code = 0 }
+    if ($code -ne 0) {
+        throw ("gh invocation failed ({0}): {1}" -f ($GhArguments -join ' '), (($output | Out-String).Trim()))
+    }
+    return [string]($output | Out-String)
 }
 
 function Get-RemoteHead {
@@ -301,7 +328,8 @@ function Step-Tick($State) {
     if (-not $agent.invoked -or $agent.exitCode -ne 0) {
         # One bounded fallback per other authenticated agent CLI. The resolved
         # primary is excluded so a failed engine is never retried as fallback.
-        $primary = (($agent.command ?? $AgentCommand) -replace '\.ps1$', '')
+        $primaryCommand = if ($agent.command) { $agent.command } else { $AgentCommand }
+        $primary = ($primaryCommand -replace '\.ps1$', '')
         foreach ($fallback in @('opencode', 'codex', 'claude')) {
             if ($fallback -eq $primary) { continue }
             if (-not (Get-Command $fallback -ErrorAction SilentlyContinue)) { continue }
@@ -356,7 +384,11 @@ function Invoke-RunLoop {
             if ($outcome -eq 'stop') { Write-Log 'stop requested'; return 0 }
             if ($outcome -eq 'blocked') { Write-Log 'blocked: ' + $state.blockedReason; return 3 }
             if ($outcome -eq 'qualified') {
-                if (-not $SyntheticRunsPath) { Complete-Qualification $state; Save-State $state }
+                if (-not $SyntheticRunsPath) {
+                    Complete-Qualification $state
+                    Complete-Delivery $state
+                    Save-State $state
+                }
                 return 0
             }
             $ticks++
@@ -378,10 +410,10 @@ function Complete-Qualification($State) {
     if (-not $native) { Write-Log 'no successful native run to preserve'; return }
     $download = Join-Path $SupervisorDir ("artifact-" + $head.Substring(0, 8))
     New-Item -ItemType Directory -Force -Path $download | Out-Null
-    $artifacts = gh api "repos/$Repo/actions/runs/$($native.databaseId)/artifacts" | ConvertFrom-Json
+    $artifacts = (Invoke-Gh @('api', "repos/$Repo/actions/runs/$($native.databaseId)/artifacts")) | ConvertFrom-Json
     $artifact = $artifacts.artifacts | Where-Object { $_.name -like 'experimental-issues*' } | Select-Object -First 1
     if (-not $artifact) { Write-Log 'experimental artifact not found'; return }
-    gh run download $native.databaseId --repo $Repo --name $artifact.name --dir $download | Out-Null
+    Invoke-Gh @('run', 'download', [string]$native.databaseId, '--repo', $Repo, '--name', $artifact.name, '--dir', $download) | Out-Null
     $ipa = Get-ChildItem -Path $download -Filter '*.ipa' -Recurse | Select-Object -First 1
     if (-not $ipa) { Write-Log 'IPA missing from artifact'; return }
     $sums = Get-ChildItem -Path $download -Filter 'SHA256SUMS' -Recurse | Select-Object -First 1
@@ -389,17 +421,383 @@ function Complete-Qualification($State) {
     $expected = if ($sums) { ((Get-Content $sums.FullName | Select-Object -First 1) -split '\s+')[0].ToLower() } else { '' }
     $verified = $expected -and ($expected -eq $actual)
     $State.ipa = @{ verified = [bool]$verified; sha256 = $actual; bytes = $ipa.Length
-                   artifact = $artifact.name; run = $native.databaseId }
+                   artifact = $artifact.name; run = $native.databaseId; candidateSha = $head }
     Write-Log "IPA verified=$verified sha256=$actual"
-    if ($verified) {
-        $tag = 'ssa-supervisor-' + $head.Substring(0, 8)
-        $result = gh release create $tag --draft --prerelease --target $head --repo $Repo `
-            --title "SSA experimental candidate $($head.Substring(0,8)) (supervisor)" `
-            --notes 'Experimental candidate preserved by the CI supervisor. Not a stable release.' `
-            $ipa.FullName $sums.FullName 2>&1 | Out-String
-        Write-Log "preservation: $($result.Trim())"
-        $State.ipa.release = $tag
+    if (-not $verified) { return }
+    $tag = 'ssa-supervisor-' + $head.Substring(0, 8)
+    $readbackJson = ''
+    try {
+        $readbackJson = Invoke-Gh @('release', 'view', $tag, '--repo', $Repo, '--json', 'tagName,isDraft,isPrerelease,assets')
+    } catch {
+        $readbackJson = ''
     }
+    if ($readbackJson.Trim()) {
+        Write-Log "preservation: draft pre-release $tag already exists; verifying readback"
+    } else {
+        $releaseArguments = @('release', 'create', $tag, '--draft', '--prerelease', '--target', $head,
+            '--repo', $Repo, '--title', "SSA experimental candidate $($head.Substring(0,8)) (supervisor)",
+            '--notes', 'Experimental candidate preserved by the CI supervisor. Not a stable release.',
+            $ipa.FullName)
+        if ($sums) { $releaseArguments += $sums.FullName }
+        $result = Invoke-Gh $releaseArguments
+        Write-Log "preservation: $($result.Trim())"
+        try {
+            $readbackJson = Invoke-Gh @('release', 'view', $tag, '--repo', $Repo, '--json', 'tagName,isDraft,isPrerelease,assets')
+        } catch {
+            $readbackJson = ''
+        }
+    }
+    $releaseVerified = $false
+    if ($readbackJson.Trim()) {
+        try {
+            $readback = $readbackJson | ConvertFrom-Json
+            $assetNames = @($readback.assets | ForEach-Object { $_.name })
+            $releaseVerified = ($readback.tagName -eq $tag) -and [bool]$readback.isDraft -and [bool]$readback.isPrerelease `
+                -and ($assetNames -contains $ipa.Name)
+            if ($sums) { $releaseVerified = $releaseVerified -and ($assetNames -contains $sums.Name) }
+        } catch {
+            $releaseVerified = $false
+        }
+    }
+    $State.ipa.release = $tag
+    $State.ipa.releaseVerified = [bool]$releaseVerified
+    Write-Log "preservation readback: tag=$tag verified=$releaseVerified"
+}
+
+function Get-DefaultDeliveryTasks {
+    # The durable acceptance record may override every field. Defaults map the
+    # T01-T10 matrix onto the SSA owner-acceptance domains; device evidence is
+    # never inferred from CI.
+    return @(
+        @{ id = 'T01'; title = 'Physical installation and launch'; evidence = 'device' },
+        @{ id = 'T02'; title = 'Pairing and account sign-in'; evidence = 'device' },
+        @{ id = 'T03'; title = 'Manual refresh and per-app outcomes'; evidence = 'device' },
+        @{ id = 'T04'; title = 'Refresh All with a deliberately failing app'; evidence = 'device' },
+        @{ id = 'T05'; title = 'Interrupted refresh recovery and exact-run acknowledgment'; evidence = 'device' },
+        @{ id = 'T06'; title = 'Preservation refresh (Spotify, PR #83 case)'; evidence = 'device' },
+        @{ id = 'T07'; title = 'Background schedule, trigger and VPN readiness'; evidence = 'device' },
+        @{ id = 'T08'; title = 'LiveContainer2/3 clone creation and launch'; evidence = 'device' },
+        @{ id = 'T09'; title = 'Expiration advance after a verified refresh'; evidence = 'device' },
+        @{ id = 'T10'; title = 'Diagnostic export and redaction'; evidence = 'device' }
+    )
+}
+
+function Get-CiQualification($State) {
+    $workflows = @()
+    $missing = @()
+    if (-not $State.candidateSha) { $missing += 'candidate SHA' }
+    $required = @($State.requiredWorkflows)
+    if ($required.Count -eq 0) { $missing += 'required workflow list' }
+    foreach ($name in $required) {
+        $run = $State.workflows[$name]
+        if (-not $run) { $missing += "$name (absent)"; continue }
+        $isStale = [bool]$run.stale
+        $ok = (-not $isStale) -and ($run.status -eq 'completed') -and ($run.conclusion -eq 'success')
+        $workflows += @{ name = $name; id = $run.id; conclusion = [string]$run.conclusion
+                         stale = $isStale; ok = [bool]$ok }
+        if (-not $ok) {
+            $observed = "$($run.status)/$($run.conclusion)"
+            if ($isStale) { $observed += ', stale' }
+            $missing += "$name ($observed)"
+        }
+    }
+    if (-not $State.componentPins -or $State.componentPins.Count -eq 0) { $missing += 'component pins' }
+    return @{ qualified = ($missing.Count -eq 0); workflows = $workflows; missing = $missing }
+}
+
+function Get-IpaEvidence($State) {
+    $ipa = $State.ipa
+    $sha = ''
+    $bytes = 0
+    $verified = $false
+    $release = ''
+    $releaseVerified = $false
+    $artifact = ''
+    $run = ''
+    if ($ipa) {
+        if ($ipa.sha256) { $sha = ([string]$ipa.sha256).ToLower() }
+        if ($ipa.bytes) { $bytes = [int64]$ipa.bytes }
+        if ($ipa.artifact) { $artifact = [string]$ipa.artifact }
+        if ($ipa.run) { $run = [string]$ipa.run }
+        if ($ipa.release) { $release = [string]$ipa.release }
+        if ($ipa.verified -eq $true) { $verified = $true }
+        if ($ipa.releaseVerified -eq $true) { $releaseVerified = $true }
+        # An IPA preserved for another candidate is not evidence for this one.
+        if ($ipa.candidateSha -and $State.candidateSha -and ([string]$ipa.candidateSha -ne [string]$State.candidateSha)) {
+            $verified = $false
+        }
+    }
+    $verified = $verified -and ($sha -match '^[0-9a-f]{64}$') -and ($bytes -gt 0) -and [bool]$artifact
+    $releaseVerified = $releaseVerified -and $verified -and [bool]$release
+    return @{ verified = [bool]$verified; sha256 = $sha; bytes = $bytes; artifact = $artifact
+              run = $run; release = $release; releaseVerified = [bool]$releaseVerified }
+}
+
+function Import-MatrixRecords([string]$Path) {
+    $records = @{}
+    if (-not (Test-Path $Path)) { return $records }
+    $text = [IO.File]::ReadAllText($Path)
+    $startIndex = $text.IndexOf($MatrixStart)
+    $endIndex = $text.IndexOf($MatrixEnd)
+    if ($startIndex -lt 0 -or $endIndex -le $startIndex) { return $records }
+    $block = $text.Substring($startIndex, $endIndex - $startIndex)
+    foreach ($line in ($block -split '\r?\n')) {
+        if ($line -notmatch '^\|\s*(T\d+)\s*\|') { continue }
+        $cells = [regex]::Split($line.Trim().Trim('|'), '(?<!\\)\|')
+        if ($cells.Count -lt 4) { continue }
+        $id = $cells[0].Trim()
+        $statusText = $cells[2].Trim().ToLower()
+        $status = 'NOT_ESTABLISHED'
+        if ($statusText -eq 'verified') { $status = 'VERIFIED' }
+        elseif ($statusText -eq 'implemented-pending-device') { $status = 'IMPLEMENTED_PENDING_DEVICE' }
+        $records[$id] = @{
+            id = $id
+            title = $cells[1].Trim()
+            status = $status
+            provenance = ('preserved from the existing matrix block: ' + ($cells[3].Trim() -replace '\\\|', '|'))
+        }
+    }
+    return $records
+}
+
+function Get-DeliveryRecord($State) {
+    $tasks = @{}
+    $source = 'none'
+    if ($State.acceptance -and $State.acceptance.Count -gt 0) {
+        $source = 'state.json'
+        foreach ($key in $State.acceptance.Keys) {
+            $tasks[$key] = ConvertTo-Hashtable $State.acceptance[$key]
+        }
+    }
+    if ($AcceptanceRecordPath -and (Test-Path $AcceptanceRecordPath)) {
+        $document = ConvertTo-Hashtable (Get-Content -Raw $AcceptanceRecordPath | ConvertFrom-Json)
+        $source = $AcceptanceRecordPath
+        $entries = @()
+        if ($document.tasks) {
+            if ($document.tasks -is [System.Collections.IDictionary]) {
+                foreach ($key in $document.tasks.Keys) {
+                    $entry = ConvertTo-Hashtable $document.tasks[$key]
+                    if (-not $entry.ContainsKey('id')) { $entry.id = $key }
+                    $entries += $entry
+                }
+            } else {
+                foreach ($item in @($document.tasks)) {
+                    $entries += (ConvertTo-Hashtable $item)
+                }
+            }
+        }
+        foreach ($entry in $entries) {
+            $id = [string]$entry.id
+            if (-not $id) { continue }
+            if ($tasks.ContainsKey($id)) {
+                $merged = $tasks[$id]
+                foreach ($key in $entry.Keys) { $merged[$key] = $entry[$key] }
+                $tasks[$id] = $merged
+            } else {
+                $tasks[$id] = $entry
+            }
+        }
+    }
+    return @{ tasks = $tasks; source = $source }
+}
+
+function Get-DeliveryTaskList($Record) {
+    $catalog = @{}
+    foreach ($task in (Get-DefaultDeliveryTasks)) { $catalog[$task.id] = $task }
+    $ids = @(@($catalog.Keys) + @($Record.tasks.Keys) | Sort-Object -Unique)
+    $result = @()
+    foreach ($id in $ids) {
+        $title = 'Recorded acceptance task'
+        $evidence = 'device'
+        if ($catalog.ContainsKey($id)) { $title = $catalog[$id].title; $evidence = $catalog[$id].evidence }
+        $taskRecord = $Record.tasks[$id]
+        if ($taskRecord) {
+            if ($taskRecord.title) { $title = [string]$taskRecord.title }
+            if ($taskRecord.evidence) { $evidence = [string]$taskRecord.evidence }
+        }
+        $result += @{ id = $id; title = $title; evidence = $evidence; record = $taskRecord }
+    }
+    return $result
+}
+
+function Get-TaskDeliveryStatus($Task, $Ci, $Ipa) {
+    $record = $Task.record
+    if ($record) {
+        $raw = [string]$record.status
+        $upper = $raw.ToUpperInvariant()
+        $provenance = [string]$record.provenance
+        if (-not $provenance) { $provenance = [string]$record.basis }
+        $categories = ''
+        if ($record.categories) { $categories = (@($record.categories) -join ', ') }
+        $recordedAt = [string]$record.candidateSha
+        $semantics = [string]$record.semantics
+        if ($upper -eq 'VERIFIED' -or $upper -eq 'DEVICE_VERIFIED' -or $upper -eq 'HISTORICALLY_VERIFIED' -or $upper -eq 'PASS' -or $upper -eq 'COMPLETE') {
+            $basis = 'device record'
+            if ($categories) { $basis += ": $categories" }
+            if ($provenance) { $basis += "; $provenance" }
+            if ($recordedAt) { $basis += " (candidate $($recordedAt.Substring(0, [Math]::Min(8, $recordedAt.Length))))" }
+            if ($semantics) { $basis += "; $semantics" }
+            return @{ status = 'verified'; basis = $basis; raw = $raw }
+        }
+        if ($upper -eq 'IMPLEMENTED_PENDING_DEVICE' -or $upper -eq 'PENDING_DEVICE' -or $upper -eq 'IMPLEMENTED') {
+            $basis = 'durable record: implemented, device validation pending'
+            if ($provenance) { $basis += "; $provenance" }
+            if ($semantics) { $basis += "; $semantics" }
+            return @{ status = 'implemented-pending-device'; basis = $basis; raw = $raw }
+        }
+        if ($upper) {
+            $basis = "durable record: $raw"
+            if ($provenance) { $basis += "; $provenance" }
+            if ($semantics) { $basis += "; $semantics" }
+            return @{ status = 'not-established'; basis = $basis; raw = $raw }
+        }
+    }
+    if ($Task.evidence -eq 'ci') {
+        if ($Ci.qualified) { return @{ status = 'verified'; basis = 'CI qualification at the candidate (not device evidence)'; raw = '' } }
+        return @{ status = 'not-established'; basis = 'CI qualification incomplete'; raw = '' }
+    }
+    if ($Ci.qualified -and $Ipa.verified) {
+        return @{ status = 'implemented-pending-device'; basis = 'candidate CI and IPA verified; no durable device record'; raw = '' }
+    }
+    return @{ status = 'not-established'; basis = 'no durable device record and no verified candidate evidence'; raw = '' }
+}
+
+function Format-DeliveryCell([string]$Text) {
+    if (-not $Text) { return '-' }
+    $value = ($Text -replace '\r?\n', ' ').Trim()
+    if (-not $value) { return '-' }
+    return ($value -replace '\|', '\|')
+}
+
+function Format-DeliveryLines($State, $Record, $Ci, $Ipa) {
+    $lines = @()
+    $candidate = [string]$State.candidateSha
+    if (-not $candidate) { $candidate = 'unknown' }
+    $lines += "Candidate: ``$candidate`` on branch ``$($State.branch)``"
+    $ciText = 'NOT QUALIFIED'
+    if ($Ci.qualified) { $ciText = 'QUALIFIED' }
+    $lines += "CI: ``$ciText``"
+    foreach ($workflow in $Ci.workflows) {
+        $observed = 'success'
+        if (-not $workflow.ok) { $observed = [string]$workflow.conclusion }
+        if (-not $observed) { $observed = 'unknown' }
+        if ($workflow.stale) { $observed += ', stale' }
+        $lines += "- $($workflow.name): run ``$($workflow.id)`` = ``$observed``"
+    }
+    if ($Ci.missing.Count -gt 0) { $lines += "- Missing: $($Ci.missing -join '; ')" }
+    $pins = @()
+    foreach ($owner in ($State.componentPins.Keys | Sort-Object)) {
+        $pin = [string]$State.componentPins[$owner]
+        $pins += "$owner@$($pin.Substring(0, [Math]::Min(8, $pin.Length)))"
+    }
+    if ($pins.Count -gt 0) { $lines += "Components: $($pins -join ', ')" }
+    if ($Ipa.verified) {
+        $lines += "IPA: ``$($Ipa.sha256)`` ($($Ipa.bytes) bytes, artifact ``$($Ipa.artifact)``, run ``$($Ipa.run)``)"
+    } else {
+        $lines += 'IPA: not verified'
+    }
+    if ($Ipa.releaseVerified) {
+        $lines += "Preservation: draft pre-release ``$($Ipa.release)`` verified by readback"
+    } elseif ($Ipa.release) {
+        $lines += "Preservation: pre-release ``$($Ipa.release)`` recorded but not verified by readback"
+    } else {
+        $lines += 'Preservation: no draft pre-release recorded'
+    }
+    $lines += "Acceptance record: $($Record.source) ($($Record.tasks.Count) task record(s))"
+    $lines += ''
+    $lines += '| Task | Capability | Status | Basis |'
+    $lines += '|---|---|---|---|'
+    foreach ($task in (Get-DeliveryTaskList $Record)) {
+        $resolved = Get-TaskDeliveryStatus $task $Ci $Ipa
+        $lines += "| $($task.id) | $(Format-DeliveryCell $task.title) | $($resolved.status) | $(Format-DeliveryCell $resolved.basis) |"
+    }
+    return $lines
+}
+
+function Update-TasksMatrix([string]$Path, [string]$Block) {
+    if (-not (Test-Path $Path)) { Write-Log "matrix target missing: $Path"; return $false }
+    $text = [IO.File]::ReadAllText($Path)
+    $newline = "`n"
+    if ($text.Contains("`r`n")) { $newline = "`r`n" }
+    $blockText = (($Block -replace "`r`n", "`n") -replace "`n", $newline)
+    $startIndex = $text.IndexOf($MatrixStart)
+    $endIndex = $text.IndexOf($MatrixEnd)
+    if ($startIndex -ge 0 -and $endIndex -gt $startIndex) {
+        $endIndex += $MatrixEnd.Length
+        $updated = $text.Substring(0, $startIndex) + $blockText + $text.Substring($endIndex)
+    } elseif ($startIndex -ge 0 -or $endIndex -ge 0) {
+        Write-Log 'matrix markers are incomplete; refusing to rewrite the tasks file'
+        return $false
+    } else {
+        $updated = $text
+        if (-not $updated.EndsWith($newline)) { $updated += $newline }
+        $updated += $newline + $blockText + $newline
+    }
+    if ($updated -eq $text) { Write-Log 'matrix unchanged'; return $true }
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText($Path, $updated, $encoding)
+    Write-Log "matrix updated: $Path"
+    return $true
+}
+
+function Publish-DeliveryComment([string]$Body) {
+    $comments = @()
+    $raw = Invoke-Gh @('api', "repos/$Repo/issues/$PullRequest/comments", '--paginate')
+    if ($raw -and $raw.Trim()) {
+        $parsed = $raw | ConvertFrom-Json
+        if ($parsed) { $comments = @($parsed) }
+    }
+    $marked = @($comments | Where-Object { $_.body -and ([string]$_.body).Contains($DeliveryMarker) })
+    if ($marked.Count -gt 0) {
+        $target = $marked[0]
+        if ([string]$target.body -eq $Body) {
+            Write-Log "delivery comment unchanged: id=$($target.id)"
+            return 'unchanged'
+        }
+        Invoke-Gh @('api', '-X', 'PATCH', "repos/$Repo/issues/comments/$($target.id)", '-f', "body=$Body") | Out-Null
+        Write-Log "delivery comment updated: id=$($target.id)"
+        return 'updated'
+    }
+    Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/issues/$PullRequest/comments", '-f', "body=$Body") | Out-Null
+    Write-Log 'delivery comment posted'
+    return 'posted'
+}
+
+function Complete-Delivery($State) {
+    if ($NoDelivery) { Write-Log 'delivery disabled by flag'; return }
+    $ci = Get-CiQualification $State
+    $ipa = Get-IpaEvidence $State
+    if (-not $ci.qualified) {
+        Write-Log "delivery skipped: qualification not verified ($($ci.missing -join '; '))"
+        return
+    }
+    if (-not $ipa.verified) { Write-Log 'delivery skipped: IPA not verified for this candidate'; return }
+    $record = Get-DeliveryRecord $State
+    # The existing marked block is the last-resort durable record: when no
+    # record exists at all, a result it already states is preserved rather
+    # than downgraded because the record is absent.
+    $existing = @{}
+    if ($record.tasks.Count -eq 0) { $existing = Import-MatrixRecords $TasksPath }
+    foreach ($id in $existing.Keys) {
+        if (-not $record.tasks.ContainsKey($id)) { $record.tasks[$id] = $existing[$id] }
+    }
+    $State.acceptance = $record.tasks
+    $lines = Format-DeliveryLines $State $record $ci $ipa
+    $block = (@($MatrixStart) + $lines + @($MatrixEnd)) -join "`n"
+    $matrixOk = Update-TasksMatrix $TasksPath $block
+    $commentAction = 'skipped'
+    if ($matrixOk) {
+        $commentBody = (@($DeliveryMarker) + $lines + @('',
+            'Generated by `scripts/ssa-ci-supervisor.ps1` from persisted supervisor state and verified evidence. CI alone never proves a device task; this step never merges a pull request or publishes a release.')) -join "`n"
+        $commentAction = Publish-DeliveryComment $commentBody
+    }
+    $State.delivery = @{
+        matrix = $TasksPath; matrixUpdated = [bool]$matrixOk
+        pullRequest = $PullRequest; commentMarker = $DeliveryMarker
+        commentAction = $commentAction; candidateSha = $State.candidateSha
+        updatedAt = (Get-Date).ToUniversalTime().ToString('o')
+    }
+    Write-Log "delivery: matrix=$matrixOk comment=$commentAction pr=$PullRequest"
 }
 
 function Show-Status {
@@ -449,6 +847,13 @@ switch ($Action) {
         break
     }
     'Run' { exit (Invoke-RunLoop) }
+    'Deliver' {
+        $state = Read-State
+        Complete-Delivery $state
+        Save-State $state
+        Write-Host "delivery matrix=$($state.delivery.matrixUpdated) comment=$($state.delivery.commentAction)"
+        break
+    }
     'Tick' {
         $state = Read-State
         $outcome = Step-Tick $state
