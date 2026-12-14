@@ -32,7 +32,8 @@ param(
         'Check current documentation',
         'Verify reusable custom integration contracts',
         'Validate current repository contracts',
-        'Build and package pinned maintained graph (6.0.1 basis)'
+        'Build and package pinned maintained graph (6.0.1 basis)',
+        'Simulator UI preview'
     ),
     [int]$PollSeconds = 60,
     [int]$MaxCycles = 8,
@@ -46,6 +47,7 @@ param(
     [switch]$AllowAgentInSynthetic,
     [string]$GhCommand = '',
     [string]$TasksPath = '',
+    [string]$DeviceChecklistPath = '',
     [string]$AcceptanceRecordPath = '',
     [int]$PullRequest = 87,
     [switch]$NoDelivery,
@@ -56,11 +58,16 @@ $ErrorActionPreference = 'Stop'
 if (-not $Root) { $Root = Split-Path -Parent (Resolve-Path -LiteralPath $MyInvocation.MyCommand.Path).Path }
 if (-not $StatePath) { $StatePath = Join-Path $Root '.audit/supervisor/state.json' }
 if (-not $TasksPath) { $TasksPath = Join-Path $Root 'SSA_TASKS.md' }
+if (-not $DeviceChecklistPath) { $DeviceChecklistPath = Join-Path $Root 'SSA_DEVICE_CHECKLIST.md' }
 if (-not $AcceptanceRecordPath) { $AcceptanceRecordPath = Join-Path (Split-Path -Parent $StatePath) 'acceptance.json' }
 $SupervisorDir = Split-Path -Parent $StatePath
 $DeliveryMarker = '<!-- ssa-supervisor-delivery -->'
 $MatrixStart = '<!-- ssa-supervisor-delivery:start -->'
 $MatrixEnd = '<!-- ssa-supervisor-delivery:end -->'
+$ChecklistStart = '<!-- ssa-device-checklist:start -->'
+$ChecklistEnd = '<!-- ssa-device-checklist:end -->'
+$SimulatorWorkflow = 'Simulator UI preview'
+$SimulatorLabel = 'simulator-preview'
 $LogPath = Join-Path $SupervisorDir 'supervisor.log'
 $ReportDir = Join-Path $SupervisorDir 'reports'
 $MutexName = 'Global\SSA-CI-Supervisor-' + ($Repo -replace '[^A-Za-z0-9]', '-')
@@ -98,7 +105,7 @@ function Read-State {
         candidateSha = ''; componentPins = @{}; requiredWorkflows = @()
         workflows = @{}; phase = 'IDLE'; cycles = 0
         signatures = @{}; previousCandidates = @(); ipa = @{}
-        acceptance = @{}; delivery = @{}
+        acceptance = @{}; delivery = @{}; simulatorTriggered = @{}
         stopRequested = $false; blockedReason = ''
         startedAt = (Get-Date).ToUniversalTime().ToString('o')
         updatedAt = (Get-Date).ToUniversalTime().ToString('o')
@@ -239,6 +246,30 @@ function Invoke-AgentFix($State, $Report, [string]$CommandOverride = '') {
     }
 }
 
+function Request-SimulatorPreview($State, $Latest) {
+    # The simulator workflow is label-triggered. Request it at most once per
+    # candidate; a run for any other head stays stale in Step-Tick.
+    if ($RequiredWorkflows -notcontains $SimulatorWorkflow) { return }
+    $run = $Latest[$SimulatorWorkflow]
+    if ($run -and ([string]$run.headSha -eq [string]$State.candidateSha)) { return }
+    if (-not $State.simulatorTriggered) { $State.simulatorTriggered = @{} }
+    $key = [string]$State.candidateSha
+    if (-not $key -or $State.simulatorTriggered.ContainsKey($key)) { return }
+    if ($SyntheticRunsPath -and -not $GhCommand) {
+        Write-Log 'synthetic mode: simulator-preview label trigger suppressed'
+        $State.simulatorTriggered[$key] = 'suppressed'
+        return
+    }
+    try {
+        Invoke-Gh @('pr', 'edit', [string]$PullRequest, '--repo', $Repo, '--add-label', $SimulatorLabel) | Out-Null
+        $State.simulatorTriggered[$key] = 'requested'
+        Write-Log "simulator preview requested via label '$SimulatorLabel' for $($key.Substring(0, 8))"
+    } catch {
+        $State.simulatorTriggered[$key] = 'failed'
+        Write-Log "simulator preview trigger failed: $($_.Exception.Message)"
+    }
+}
+
 function Step-Tick($State) {
     if ($State.stopRequested) { $State.phase = 'STOPPED'; return 'stop' }
     $head = Get-RemoteHead
@@ -247,6 +278,10 @@ function Step-Tick($State) {
         $State.previousCandidates = @($State.previousCandidates + $State.candidateSha) | Select-Object -Last 10
         Write-Log "candidate advanced $($State.candidateSha.Substring(0,8)) -> $($head.Substring(0,8)); previous evidence retired"
         $State.signatures = @{}
+        # Artifact and delivery evidence belongs to one candidate only.
+        # Acceptance records are historical device evidence and are kept.
+        $State.ipa = @{}
+        $State.delivery = @{}
     }
     $State.candidateSha = $head
     $State.componentPins = Get-ComponentPins
@@ -260,6 +295,7 @@ function Step-Tick($State) {
             $latest[$name] = $run
         }
     }
+    Request-SimulatorPreview $State $latest
     $records = @{}
     $pending = 0; $failed = @(); $succeeded = 0; $stale = 0
     foreach ($name in $RequiredWorkflows) {
@@ -384,12 +420,29 @@ function Invoke-RunLoop {
             if ($outcome -eq 'stop') { Write-Log 'stop requested'; return 0 }
             if ($outcome -eq 'blocked') { Write-Log 'blocked: ' + $state.blockedReason; return 3 }
             if ($outcome -eq 'qualified') {
-                if (-not $SyntheticRunsPath) {
-                    Complete-Qualification $state
-                    Complete-Delivery $state
+                # Synthetic polling without a gh override never touches the
+                # remote; it is a qualification simulation only.
+                if ($SyntheticRunsPath -and -not $GhCommand) { return 0 }
+                $qualification = Complete-Qualification $state
+                $delivery = @{ verified = $false; reason = 'qualification incomplete' }
+                if ($qualification.verified) { $delivery = Complete-Delivery $state }
+                if ($delivery.verified) {
+                    $state.phase = 'DELIVERED'
                     Save-State $state
+                    Write-Log "delivery verified for $($state.candidateSha.Substring(0, 8))"
+                    return 0
                 }
-                return 0
+                # Persist the incomplete delivery and retry on the next tick
+                # without rebuilding or re-qualifying the same candidate.
+                $state.phase = 'DELIVERING'
+                Save-State $state
+                $ticks++
+                if ($MaxTicks -gt 0 -and $ticks -ge $MaxTicks) {
+                    Write-Log "max ticks reached before delivery verified: $($delivery.reason)"
+                    return 4
+                }
+                Start-Sleep -Seconds $PollSeconds
+                continue
             }
             $ticks++
             if ($MaxTicks -gt 0 -and $ticks -ge $MaxTicks) { Write-Log "max ticks reached ($MaxTicks)"; return 0 }
@@ -401,67 +454,213 @@ function Invoke-RunLoop {
     }
 }
 
+function Get-CandidateGraphAtCommit([string]$Sha) {
+    # The graph must come from the exact qualified commit, never from the
+    # working checkout, which may have advanced or carry local edits.
+    if (-not $Sha) { return $null }
+    $relative = 'ci/build/candidate-graph.json'
+    $raw = @(git -C $Root show "$($Sha):$relative" 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $raw.Count -eq 0) {
+        git -C $Root fetch --no-tags origin $Branch 2>$null | Out-Null
+        $raw = @(git -C $Root show "$($Sha):$relative" 2>$null)
+    }
+    if ($LASTEXITCODE -ne 0 -or $raw.Count -eq 0) { return $null }
+    return (ConvertTo-Hashtable (($raw -join "`n") | ConvertFrom-Json))
+}
+
+function Test-GraphClosure($Graph, $Provenance) {
+    if (-not $Graph -or -not $Graph.owners) {
+        return @{ ok = $false; reason = 'candidate graph unavailable at the qualified commit' }
+    }
+    if (-not $Provenance -or -not $Provenance.source_graph) {
+        return @{ ok = $false; reason = 'artifact provenance has no source_graph' }
+    }
+    $expected = $Graph.owners
+    $actual = $Provenance.source_graph
+    $expectedKeys = @($expected.Keys | Sort-Object)
+    $actualKeys = @($actual.Keys | Sort-Object)
+    if (($expectedKeys -join ',') -ne ($actualKeys -join ',')) {
+        return @{ ok = $false; reason = 'component set differs from the candidate graph' }
+    }
+    foreach ($owner in $expectedKeys) {
+        $want = @($expected[$owner])
+        $got = @($actual[$owner])
+        if (($want.Count -lt 2) -or ($got.Count -lt 2) -or
+            ([string]$want[0] -ne [string]$got[0]) -or ([string]$want[1] -ne [string]$got[1])) {
+            return @{ ok = $false; reason = "component pin mismatch for $owner" }
+        }
+    }
+    return @{ ok = $true; reason = "source_graph equals the candidate graph ($($expectedKeys.Count) owners)" }
+}
+
+function Get-ReleaseEvidence([string]$Tag, [string]$Head, [string]$IpaPath, [string]$IpaSha, [string]$SumsPath) {
+    $result = @{ ok = $false; reason = ''; release = $null }
+    $raw = ''
+    try {
+        $raw = Invoke-Gh @('api', "repos/$Repo/releases/tags/$Tag")
+    } catch {
+        $result.reason = "release readback failed: $($_.Exception.Message)"
+        return $result
+    }
+    $release = $null
+    try { $release = $raw | ConvertFrom-Json } catch { $release = $null }
+    if (-not $release) { $result.reason = 'release readback is not JSON'; return $result }
+    $result.release = $release
+    if ([string]$release.tag_name -ne $Tag) { $result.reason = "release tag $($release.tag_name) != $Tag"; return $result }
+    if (-not [bool]$release.draft) { $result.reason = 'release is not a draft'; return $result }
+    if (-not [bool]$release.prerelease) { $result.reason = 'release is not a prerelease'; return $result }
+    if ([string]$release.target_commitish -ne $Head) {
+        $result.reason = "release target $($release.target_commitish) != qualified candidate $Head"
+        return $result
+    }
+    $assets = @($release.assets)
+    $ipaName = Split-Path -Leaf $IpaPath
+    $ipaAsset = $assets | Where-Object { [string]$_.name -eq $ipaName } | Select-Object -First 1
+    if (-not $ipaAsset) { $result.reason = "release lacks IPA asset $ipaName"; return $result }
+    $ipaSize = (Get-Item -LiteralPath $IpaPath).Length
+    if ([int64]$ipaAsset.size -ne [int64]$ipaSize) {
+        $result.reason = "release IPA size $($ipaAsset.size) != $ipaSize"
+        return $result
+    }
+    $digest = ([string]$ipaAsset.digest).ToLower()
+    if ($digest -ne ('sha256:' + $IpaSha)) {
+        $result.reason = "release IPA digest $digest != sha256:$IpaSha"
+        return $result
+    }
+    if ($SumsPath) {
+        $sumsName = Split-Path -Leaf $SumsPath
+        $sumsAsset = $assets | Where-Object { [string]$_.name -eq $sumsName } | Select-Object -First 1
+        if (-not $sumsAsset) { $result.reason = "release lacks $sumsName"; return $result }
+        if ([int64]$sumsAsset.size -ne (Get-Item -LiteralPath $SumsPath).Length) {
+            $result.reason = "$sumsName size mismatch"
+            return $result
+        }
+    }
+    $result.ok = $true
+    $result.reason = "release $Tag targets $Head with matching IPA digest and size"
+    return $result
+}
+
 function Complete-Qualification($State) {
-    if ($NoPreserve) { Write-Log 'preservation disabled by flag'; return }
-    $head = $State.candidateSha
+    if ($NoPreserve) {
+        Write-Log 'preservation disabled by flag'
+        return @{ verified = $false; reason = 'preservation disabled by flag' }
+    }
+    $head = [string]$State.candidateSha
+    if (-not $head) { return @{ verified = $false; reason = 'no candidate' } }
+    if ($State.ipa -and ($State.ipa.qualificationVerified -eq $true) -and ([string]$State.ipa.candidateSha -eq $head) -and
+        ($State.ipa.provenanceVerified -eq $true) -and ($State.ipa.graphVerified -eq $true) -and
+        ($State.ipa.nativeClosureVerified -eq $true) -and ($State.ipa.releaseVerified -eq $true)) {
+        Write-Log 'qualification already verified for the candidate; not rebuilding'
+        return @{ verified = $true; reason = 'already verified for the candidate' }
+    }
     $runs = Get-Runs
     $native = $runs | Where-Object { $_.headSha -eq $head -and $_.name -like 'Build and package*' -and $_.conclusion -eq 'success' } |
         Sort-Object createdAt -Descending | Select-Object -First 1
-    if (-not $native) { Write-Log 'no successful native run to preserve'; return }
+    if (-not $native) {
+        $State.ipa = @{ qualificationVerified = $false; qualificationReason = 'no successful native run'
+                        candidateSha = $head }
+        Write-Log 'no successful native run to preserve'
+        return @{ verified = $false; reason = 'no successful native run' }
+    }
     $download = Join-Path $SupervisorDir ("artifact-" + $head.Substring(0, 8))
     New-Item -ItemType Directory -Force -Path $download | Out-Null
     $artifacts = (Invoke-Gh @('api', "repos/$Repo/actions/runs/$($native.databaseId)/artifacts")) | ConvertFrom-Json
     $artifact = $artifacts.artifacts | Where-Object { $_.name -like 'experimental-issues*' } | Select-Object -First 1
-    if (-not $artifact) { Write-Log 'experimental artifact not found'; return }
+    if (-not $artifact) {
+        $State.ipa = @{ qualificationVerified = $false; qualificationReason = 'experimental artifact not found'
+                        candidateSha = $head }
+        Write-Log 'experimental artifact not found'
+        return @{ verified = $false; reason = 'experimental artifact not found' }
+    }
     Invoke-Gh @('run', 'download', [string]$native.databaseId, '--repo', $Repo, '--name', $artifact.name, '--dir', $download) | Out-Null
     $ipa = Get-ChildItem -Path $download -Filter '*.ipa' -Recurse | Select-Object -First 1
-    if (-not $ipa) { Write-Log 'IPA missing from artifact'; return }
+    if (-not $ipa) {
+        $State.ipa = @{ qualificationVerified = $false; qualificationReason = 'IPA missing from artifact'
+                        candidateSha = $head }
+        Write-Log 'IPA missing from artifact'
+        return @{ verified = $false; reason = 'IPA missing from artifact' }
+    }
     $sums = Get-ChildItem -Path $download -Filter 'SHA256SUMS' -Recurse | Select-Object -First 1
     $actual = (Get-FileHash -Algorithm SHA256 -Path $ipa.FullName).Hash.ToLower()
     $expected = if ($sums) { ((Get-Content $sums.FullName | Select-Object -First 1) -split '\s+')[0].ToLower() } else { '' }
-    $verified = $expected -and ($expected -eq $actual)
-    $State.ipa = @{ verified = [bool]$verified; sha256 = $actual; bytes = $ipa.Length
-                   artifact = $artifact.name; run = $native.databaseId; candidateSha = $head }
-    Write-Log "IPA verified=$verified sha256=$actual"
-    if (-not $verified) { return }
+    $localOk = [bool]($expected -and ($expected -eq $actual))
+    Write-Log "IPA local digest verified=$localOk sha256=$actual"
+
+    $provenanceFile = Get-ChildItem -Path $download -Filter 'provenance.json' -Recurse | Select-Object -First 1
+    $provenance = $null
+    if ($provenanceFile) {
+        $provenance = ConvertTo-Hashtable (Get-Content -Raw $provenanceFile.FullName | ConvertFrom-Json)
+    }
+    $provenanceOk = $false
+    if ($provenance) {
+        $provenanceOk = ([string]$provenance.ipa_sha256 -eq $actual) -and
+            ([int64]$provenance.ipa_bytes -eq [int64]$ipa.Length)
+    }
+    $graph = Get-CandidateGraphAtCommit $head
+    $closure = Test-GraphClosure $graph $provenance
+
+    $nativeEvidenceFile = Get-ChildItem -Path $download -Filter 'LiveContainer-build.exit-code.txt' -Recurse | Select-Object -First 1
+    $nativeReceiptFile = Get-ChildItem -Path $download -Filter 'native-receipt.json' -Recurse | Select-Object -First 1
+    $nativeOk = $false
+    $nativeReason = 'no native closure evidence in the artifact'
+    if ($nativeEvidenceFile) {
+        $nativeOk = $true
+        $nativeReason = 'LiveContainer-build.exit-code.txt present'
+    } elseif ($nativeReceiptFile) {
+        $receipt = ConvertTo-Hashtable (Get-Content -Raw $nativeReceiptFile.FullName | ConvertFrom-Json)
+        $builds = $receipt.native_builds
+        if ($builds -and ([string]$builds['LiveContainer'] -like 'PASS*') -and ([string]$builds['SideStore'] -like 'PASS*')) {
+            $nativeOk = $true
+            $nativeReason = 'native receipt reports passing LiveContainer and SideStore builds'
+        } else {
+            $nativeReason = 'native receipt does not report passing LiveContainer and SideStore builds'
+        }
+    }
+
     $tag = 'ssa-supervisor-' + $head.Substring(0, 8)
-    $readbackJson = ''
-    try {
-        $readbackJson = Invoke-Gh @('release', 'view', $tag, '--repo', $Repo, '--json', 'tagName,isDraft,isPrerelease,assets')
-    } catch {
-        $readbackJson = ''
-    }
-    if ($readbackJson.Trim()) {
-        Write-Log "preservation: draft pre-release $tag already exists; verifying readback"
-    } else {
-        $releaseArguments = @('release', 'create', $tag, '--draft', '--prerelease', '--target', $head,
-            '--repo', $Repo, '--title', "SSA experimental candidate $($head.Substring(0,8)) (supervisor)",
-            '--notes', 'Experimental candidate preserved by the CI supervisor. Not a stable release.',
-            $ipa.FullName)
-        if ($sums) { $releaseArguments += $sums.FullName }
-        $result = Invoke-Gh $releaseArguments
-        Write-Log "preservation: $($result.Trim())"
-        try {
-            $readbackJson = Invoke-Gh @('release', 'view', $tag, '--repo', $Repo, '--json', 'tagName,isDraft,isPrerelease,assets')
-        } catch {
-            $readbackJson = ''
+    $releaseEvidence = @{ ok = $false; reason = 'skipped: prerequisite verification failed' }
+    $prerequisites = $localOk -and $provenanceOk -and $closure.ok -and $nativeOk
+    if ($prerequisites) {
+        $releaseJson = ''
+        try { $releaseJson = Invoke-Gh @('api', "repos/$Repo/releases/tags/$tag") } catch { $releaseJson = '' }
+        if (-not $releaseJson.Trim()) {
+            $releaseArguments = @('release', 'create', $tag, '--draft', '--prerelease', '--target', $head,
+                '--repo', $Repo, '--title', "SSA experimental candidate $($head.Substring(0,8)) (supervisor)",
+                '--notes', 'Experimental candidate preserved by the CI supervisor. Not a stable release.',
+                $ipa.FullName)
+            if ($sums) { $releaseArguments += $sums.FullName }
+            try {
+                $created = Invoke-Gh $releaseArguments
+                Write-Log "preservation: $($created.Trim())"
+            } catch {
+                Write-Log "preservation create failed: $($_.Exception.Message)"
+            }
+        } else {
+            Write-Log "preservation: draft pre-release $tag already exists; verifying readback"
         }
+        $releaseEvidence = Get-ReleaseEvidence $tag $head $ipa.FullName $actual $(if ($sums) { $sums.FullName } else { '' })
     }
-    $releaseVerified = $false
-    if ($readbackJson.Trim()) {
-        try {
-            $readback = $readbackJson | ConvertFrom-Json
-            $assetNames = @($readback.assets | ForEach-Object { $_.name })
-            $releaseVerified = ($readback.tagName -eq $tag) -and [bool]$readback.isDraft -and [bool]$readback.isPrerelease `
-                -and ($assetNames -contains $ipa.Name)
-            if ($sums) { $releaseVerified = $releaseVerified -and ($assetNames -contains $sums.Name) }
-        } catch {
-            $releaseVerified = $false
-        }
+
+    $allVerified = [bool]($prerequisites -and $releaseEvidence.ok)
+    $reasons = @()
+    if (-not $localOk) { $reasons += 'local IPA digest != SHA256SUMS' }
+    if (-not $provenanceOk) { $reasons += 'artifact provenance IPA identity mismatch' }
+    if (-not $closure.ok) { $reasons += $closure.reason }
+    if (-not $nativeOk) { $reasons += $nativeReason }
+    if (-not $releaseEvidence.ok) { $reasons += $releaseEvidence.reason }
+    $reasonText = if ($reasons.Count -eq 0) { 'all qualification evidence verified' } else { $reasons -join '; ' }
+
+    $State.ipa = @{
+        verified = $localOk; sha256 = $actual; bytes = $ipa.Length
+        artifact = $artifact.name; run = $native.databaseId; candidateSha = $head
+        provenanceVerified = [bool]$provenanceOk; graphVerified = [bool]$closure.ok
+        nativeClosureVerified = [bool]$nativeOk
+        release = $tag; releaseVerified = [bool]$releaseEvidence.ok
+        qualificationVerified = $allVerified; qualificationReason = $reasonText
     }
-    $State.ipa.release = $tag
-    $State.ipa.releaseVerified = [bool]$releaseVerified
-    Write-Log "preservation readback: tag=$tag verified=$releaseVerified"
+    Write-Log "qualification verified=$allVerified reason=$reasonText"
+    return @{ verified = $allVerified; reason = $reasonText }
 }
 
 function Get-DefaultDeliveryTasks {
@@ -522,6 +721,11 @@ function Get-IpaEvidence($State) {
         if ($ipa.release) { $release = [string]$ipa.release }
         if ($ipa.verified -eq $true) { $verified = $true }
         if ($ipa.releaseVerified -eq $true) { $releaseVerified = $true }
+        # Delivery requires the full qualification chain, not just a local hash.
+        if ($ipa.qualificationVerified -ne $true) { $verified = $false }
+        if (($ipa.provenanceVerified -ne $true) -or ($ipa.graphVerified -ne $true) -or ($ipa.nativeClosureVerified -ne $true)) {
+            $verified = $false
+        }
         # An IPA preserved for another candidate is not evidence for this one.
         if ($ipa.candidateSha -and $State.candidateSha -and ([string]$ipa.candidateSha -ne [string]$State.candidateSha)) {
             $verified = $false
@@ -714,30 +918,66 @@ function Format-DeliveryLines($State, $Record, $Ci, $Ipa) {
     return $lines
 }
 
-function Update-TasksMatrix([string]$Path, [string]$Block) {
-    if (-not (Test-Path $Path)) { Write-Log "matrix target missing: $Path"; return $false }
+function Update-MarkedFile([string]$Path, [string]$StartMarker, [string]$EndMarker, [string]$Block, [bool]$CreateIfMissing, [string]$Header = '') {
+    if (-not (Test-Path $Path)) {
+        if (-not $CreateIfMissing) { Write-Log "marked target missing: $Path"; return $false }
+        $encoding = New-Object System.Text.UTF8Encoding($false)
+        [IO.File]::WriteAllText($Path, $Header, $encoding)
+    }
     $text = [IO.File]::ReadAllText($Path)
     $newline = "`n"
     if ($text.Contains("`r`n")) { $newline = "`r`n" }
     $blockText = (($Block -replace "`r`n", "`n") -replace "`n", $newline)
-    $startIndex = $text.IndexOf($MatrixStart)
-    $endIndex = $text.IndexOf($MatrixEnd)
+    $startIndex = $text.IndexOf($StartMarker)
+    $endIndex = $text.IndexOf($EndMarker)
     if ($startIndex -ge 0 -and $endIndex -gt $startIndex) {
-        $endIndex += $MatrixEnd.Length
+        $endIndex += $EndMarker.Length
         $updated = $text.Substring(0, $startIndex) + $blockText + $text.Substring($endIndex)
     } elseif ($startIndex -ge 0 -or $endIndex -ge 0) {
-        Write-Log 'matrix markers are incomplete; refusing to rewrite the tasks file'
+        Write-Log "marked block is incomplete in $Path; refusing to rewrite"
         return $false
     } else {
         $updated = $text
         if (-not $updated.EndsWith($newline)) { $updated += $newline }
         $updated += $newline + $blockText + $newline
     }
-    if ($updated -eq $text) { Write-Log 'matrix unchanged'; return $true }
+    if ($updated -eq $text) { Write-Log "marked block unchanged: $Path"; return $true }
     $encoding = New-Object System.Text.UTF8Encoding($false)
     [IO.File]::WriteAllText($Path, $updated, $encoding)
-    Write-Log "matrix updated: $Path"
+    Write-Log "marked block updated: $Path"
     return $true
+}
+
+function Update-TasksMatrix([string]$Path, [string]$Block) {
+    return (Update-MarkedFile $Path $MatrixStart $MatrixEnd $Block $false)
+}
+
+function Update-DeviceChecklist([string]$Path, [string]$Block) {
+    $header = "# SSA Device Checklist`n`nCandidate-specific owner checklist generated by ``scripts/ssa-ci-supervisor.ps1``.`nHistorical physical-device results keep their original candidate identity. Do not edit the marked block; it is replaced on each delivery.`n"
+    return (Update-MarkedFile $Path $ChecklistStart $ChecklistEnd $Block $true $header)
+}
+
+function Format-DeviceChecklistLines($State, $Record, $Ci, $Ipa) {
+    $lines = @()
+    $candidate = [string]$State.candidateSha
+    if (-not $candidate) { $candidate = 'unknown' }
+    $lines += "## Device checklist for candidate ``$candidate``"
+    $lines += ''
+    if ($Ipa.verified) {
+        $lines += "IPA: ``$($Ipa.sha256)`` ($($Ipa.bytes) bytes, artifact ``$($Ipa.artifact)``)"
+    } else {
+        $lines += 'IPA: not verified for this candidate'
+    }
+    $lines += 'Record every result with the IPA SHA-256, device model, iOS version and LocalDevVPN version. Categories are separate: REGISTER_PASS, SCHEDULE_PASS, TRIGGER, OPERATION_START, verified COMPLETE.'
+    $lines += ''
+    foreach ($task in (Get-DeliveryTaskList $Record)) {
+        $resolved = Get-TaskDeliveryStatus $task $Ci $Ipa
+        $box = '[ ]'
+        if ($resolved.status -eq 'verified') { $box = '[x]' }
+        $lines += "- $box $($task.id) $($task.title) - $($resolved.status)"
+        $lines += "  - evidence: $($resolved.basis)"
+    }
+    return $lines
 }
 
 function Publish-DeliveryComment([string]$Body) {
@@ -764,14 +1004,31 @@ function Publish-DeliveryComment([string]$Body) {
 }
 
 function Complete-Delivery($State) {
-    if ($NoDelivery) { Write-Log 'delivery disabled by flag'; return }
+    if ($NoDelivery) {
+        Write-Log 'delivery disabled by flag'
+        return @{ verified = $false; reason = 'delivery disabled by flag' }
+    }
+    $head = [string]$State.candidateSha
+    if ($State.delivery -and ($State.delivery.verified -eq $true) -and ([string]$State.delivery.candidateSha -eq $head)) {
+        Write-Log 'delivery already verified for the candidate; not rebuilding'
+        return @{ verified = $true; reason = 'already delivered for the candidate' }
+    }
+    $attempts = 0
+    if ($State.delivery -and $State.delivery.attempts) { $attempts = [int]$State.delivery.attempts }
+    $attempts++
     $ci = Get-CiQualification $State
     $ipa = Get-IpaEvidence $State
-    if (-not $ci.qualified) {
-        Write-Log "delivery skipped: qualification not verified ($($ci.missing -join '; '))"
-        return
+    $reason = ''
+    if (-not $ci.qualified) { $reason = "qualification not verified: $($ci.missing -join '; ')" }
+    elseif (-not $ipa.verified) { $reason = 'IPA and qualification evidence not verified for this candidate' }
+    if ($reason) {
+        Write-Log "delivery pending: $reason"
+        $State.delivery = @{ verified = $false; status = 'pending'; reason = $reason; attempts = $attempts
+                            candidateSha = $head; matrixUpdated = $false; commentAction = 'skipped'
+                            updatedAt = (Get-Date).ToUniversalTime().ToString('o') }
+        $State.phase = 'DELIVERING'
+        return @{ verified = $false; reason = $reason }
     }
-    if (-not $ipa.verified) { Write-Log 'delivery skipped: IPA not verified for this candidate'; return }
     $record = Get-DeliveryRecord $State
     # The existing marked block is the last-resort durable record: when no
     # record exists at all, a result it already states is preserved rather
@@ -785,19 +1042,43 @@ function Complete-Delivery($State) {
     $lines = Format-DeliveryLines $State $record $ci $ipa
     $block = (@($MatrixStart) + $lines + @($MatrixEnd)) -join "`n"
     $matrixOk = Update-TasksMatrix $TasksPath $block
+    $checklistLines = Format-DeviceChecklistLines $State $record $ci $ipa
+    $checklistBlock = (@($ChecklistStart) + $checklistLines + @($ChecklistEnd)) -join "`n"
+    $checklistOk = Update-DeviceChecklist $DeviceChecklistPath $checklistBlock
     $commentAction = 'skipped'
-    if ($matrixOk) {
+    $failure = ''
+    if ($matrixOk -and $checklistOk) {
         $commentBody = (@($DeliveryMarker) + $lines + @('',
             'Generated by `scripts/ssa-ci-supervisor.ps1` from persisted supervisor state and verified evidence. CI alone never proves a device task; this step never merges a pull request or publishes a release.')) -join "`n"
-        $commentAction = Publish-DeliveryComment $commentBody
+        try {
+            $commentAction = Publish-DeliveryComment $commentBody
+        } catch {
+            $commentAction = 'failed'
+            $failure = $_.Exception.Message
+        }
+    } else {
+        $failure = 'marked matrix or checklist update failed'
+    }
+    $verified = [bool]($matrixOk -and $checklistOk -and ($commentAction -ne 'failed'))
+    if ($verified) {
+        $reason = "matrix, checklist and PR comment are current (comment=$commentAction)"
+        $statusText = 'verified'
+    } else {
+        $reason = "delivery incomplete: $failure"
+        $statusText = 'pending'
+        $State.phase = 'DELIVERING'
     }
     $State.delivery = @{
+        verified = $verified; status = $statusText
+        reason = $reason; attempts = $attempts
         matrix = $TasksPath; matrixUpdated = [bool]$matrixOk
+        checklist = $DeviceChecklistPath; checklistUpdated = [bool]$checklistOk
         pullRequest = $PullRequest; commentMarker = $DeliveryMarker
-        commentAction = $commentAction; candidateSha = $State.candidateSha
+        commentAction = $commentAction; candidateSha = $head
         updatedAt = (Get-Date).ToUniversalTime().ToString('o')
     }
-    Write-Log "delivery: matrix=$matrixOk comment=$commentAction pr=$PullRequest"
+    Write-Log "delivery verified=$verified matrix=$matrixOk checklist=$checklistOk comment=$commentAction pr=$PullRequest"
+    return @{ verified = $verified; reason = $reason }
 }
 
 function Show-Status {
@@ -807,7 +1088,8 @@ function Show-Status {
     Write-Host "cycles      : $($state.cycles)"
     Write-Host "blocked     : $($state.blockedReason)"
     Write-Host "updated     : $($state.updatedAt)"
-    if ($state.ipa) { Write-Host "ipa         : $($state.ipa.sha256) verified=$($state.ipa.verified)" }
+    if ($state.ipa) { Write-Host "ipa         : $($state.ipa.sha256) verified=$($state.ipa.verified) qualified=$($state.ipa.qualificationVerified)" }
+    if ($state.delivery) { Write-Host "delivery    : verified=$($state.delivery.verified) status=$($state.delivery.status) comment=$($state.delivery.commentAction)" }
     foreach ($name in $state.workflows.Keys) {
         $run = $state.workflows[$name]
         Write-Host ("  {0,-55} {1}/{2} stale={3} run={4}" -f $name, $run.status, $run.conclusion, $run.stale, $run.id)
@@ -849,9 +1131,10 @@ switch ($Action) {
     'Run' { exit (Invoke-RunLoop) }
     'Deliver' {
         $state = Read-State
-        Complete-Delivery $state
+        $result = Complete-Delivery $state
         Save-State $state
-        Write-Host "delivery matrix=$($state.delivery.matrixUpdated) comment=$($state.delivery.commentAction)"
+        Write-Host "delivery verified=$($result.verified) reason=$($result.reason)"
+        if (-not $result.verified) { exit 4 }
         break
     }
     'Tick' {
