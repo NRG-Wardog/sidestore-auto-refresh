@@ -877,9 +877,9 @@
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "6aca0678ec855c9691681fbf111fd39d31c099a5",
-      "after_commit": "50a2a10db1327dc3a3d9a7922655e4f51d8a380a",
-      "after_sha256": "cf3fd084d21fd07555cfaecdd8641d28c6f692c2ab353b1b649d8e948168f1f8",
+      "after_blob": "6b4a27ac6c01ca18977b3d6cc01599dc762dee59",
+      "after_commit": "6abd7dfc083cb6d54719a7b3b566c0a037966f4f",
+      "after_sha256": "fc52a21f2040d4cf5aa23b0e2e6e770876e3a14058acbb2945af4c77336658e5",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -1133,106 +1133,106 @@
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
-          "after": "    }\n}\n\npublic enum V3ProfileSelectionInvariant: String, CaseIterable {\n    case duplicateTargetExtensionKey\n    case installedExtensionMismatch\n    case installedExtensionKeyMissing\n    case installedExtensionSignedIDMismatch\n    case installedExtensionDuplicate\n    case missingTargetExtension\n    case duplicateExtensionProfile\n    case profileInventoryMismatch\n\n    public var identity: V3ProfileSelectionEvidence.Identity {\n        switch self {\n        case .duplicateTargetExtensionKey: return .duplicateTarget\n        case .installedExtensionMismatch, .installedExtensionKeyMissing,\n             .installedExtensionSignedIDMismatch, .installedExtensionDuplicate:\n            return .unexpectedInstalled\n        case .missingTargetExtension: return .missingTarget\n        case .duplicateExtensionProfile: return .duplicateProfile\n        case .profileInventoryMismatch: return .inventoryMismatch\n        }\n    }\n\n    /// What the bounded `expected` count means at this throw site.\n    public var expectedMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"target extensions in the bundle\"\n        case .installedExtensionMismatch: return \"target extension identities\"\n        case .installedExtensionKeyMissing: return \"target extension keys\"\n        case .installedExtensionSignedIDMismatch: return \"target extension identities\"\n        case .installedExtensionDuplicate: return \"target extension keys\"\n        case .missingTargetExtension: return \"target extension keys\"\n        case .duplicateExtensionProfile: return \"target extension keys\"\n        case .profileInventoryMismatch: return \"allowed profile keys\"\n        }\n    }\n\n    /// What the bounded `actual` count means at this throw site.\n    public var actualMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"unique target keys accepted so far\"\n        case .installedExtensionMismatch: return \"installed extensions\"\n        case .installedExtensionKeyMissing: return \"installed extension keys\"\n        case .installedExtensionSignedIDMismatch: return \"installed extension identities\"\n        case .installedExtensionDuplicate: return \"installed extension entries\"\n        case .missingTargetExtension: return \"target signed identities\"\n        case .duplicateExtensionProfile: return \"allowed keys accepted so far\"\n        case .profileInventoryMismatch: return \"supplied profiles\"\n        }\n    }\n\n    /// Whether the two set sizes alone identify this site. At the inventory\n    /// site `allowedKeys` is always a subset of the supplied keys, so an\n    /// inventory mismatch always shows extra supplied profiles. The other\n    /// sites can fail while both sets are the same size (an identity predicate)\n    /// or with a repeated entry, so their sizes are not proof.\n    public var countDeltaIsSufficient: Bool {\n        switch self {\n        case .duplicateTargetExtensionKey, .profileInventoryMismatch: return true\n        case .installedExtensionMismatch, .installedExtensionKeyMissing,\n             .installedExtensionSignedIDMismatch, .installedExtensionDuplicate,\n             .missingTargetExtension, .duplicateExtensionProfile: return false\n        }\n    }\n\n    /// `missingTargetExtension` is guarded by a dictionary lookup that every\n    /// key in the loop was inserted into immediately before, and\n    /// `duplicateExtensionProfile` inserts keys that are already unique and can\n    /// never equal the main key. Both remain fail-closed guards, but the current\n    /// construction cannot throw them.\n    public var isReachable: Bool {\n        self != .missingTargetExtension && self != .duplicateExtensionProfile\n    }\n\n    /// Fixed explanation for the SSA surface. The guards run before any\n    /// installation mutation, so every message says that no install started.\n    public var explanation: String {\n        let detail: String\n        switch self {\n        case .duplicateTargetExtensionKey:\n            detail = \"Two extensions of this app resolve to the same profile identity.\"\n        case .installedExtensionMismatch:\n            detail = \"An installed extension does not match the extension identity being refreshed.\"\n        case .installedExtensionKeyMissing:\n            detail = \"An installed extension has no matching target extension key.\"\n        case .installedExtensionSignedIDMismatch:\n            detail = \"An installed extension's signed identity does not match the extension being refreshed.\"\n        case .installedExtensionDuplicate:\n            detail = \"More than one installed extension resolves to the same extension key.\"\n        case .missingTargetExtension:\n            detail = \"An extension profile refers to an extension that is no longer part of the app.\"\n        case .duplicateExtensionProfile:\n            detail = \"More than one profile was supplied for the same extension identity.\"\n        case .profileInventoryMismatch:\n            detail = \"The supplied profiles do not match the app and extension identities being refreshed.\"\n        }\n        return detail + \" No installation was started.\"\n",
+          "after": "    }\n}\n\npublic enum V3ProfileSelectionInvariant: String, CaseIterable {\n    case duplicateTargetExtensionKey\n    case installedExtensionMismatch\n    case installedExtensionKeyMissing\n    case installedExtensionSignedIDMismatch\n    case installedExtensionDuplicate\n    case missingTargetExtension\n    case duplicateExtensionProfile\n    case profileInventoryMismatch\n\n    public var identity: V3ProfileSelectionEvidence.Identity {\n        switch self {\n        case .duplicateTargetExtensionKey: return .duplicateTarget\n        case .installedExtensionMismatch, .installedExtensionKeyMissing,\n             .installedExtensionSignedIDMismatch, .installedExtensionDuplicate:\n            return .unexpectedInstalled\n        case .missingTargetExtension: return .missingTarget\n        case .duplicateExtensionProfile: return .duplicateProfile\n        case .profileInventoryMismatch: return .inventoryMismatch\n        }\n    }\n\n    /// What the bounded `expected` count means at this throw site.\n    public var expectedMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"target extensions in the bundle\"\n        case .installedExtensionMismatch: return \"target extension identities\"\n        case .installedExtensionKeyMissing: return \"target extension keys\"\n        case .installedExtensionSignedIDMismatch: return \"target extension identities\"\n        case .installedExtensionDuplicate: return \"target extension keys\"\n        case .missingTargetExtension: return \"target extension keys\"\n        case .duplicateExtensionProfile: return \"target extension keys\"\n        case .profileInventoryMismatch: return \"allowed profile keys\"\n        }\n    }\n\n    /// What the bounded `actual` count means at this throw site.\n    public var actualMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"unique target keys accepted so far\"\n        case .installedExtensionMismatch: return \"installed extensions\"\n        case .installedExtensionKeyMissing: return \"installed extension keys\"\n        case .installedExtensionSignedIDMismatch: return \"installed extension identities\"\n        case .installedExtensionDuplicate: return \"installed extension entries\"\n        case .missingTargetExtension: return \"target signed identities\"\n        case .duplicateExtensionProfile: return \"allowed keys accepted so far\"\n        case .profileInventoryMismatch: return \"supplied profiles\"\n        }\n    }\n\n    /// Whether the two set sizes alone identify this site. At the inventory\n    /// site `allowedKeys` is always a subset of the supplied keys, so an\n    /// inventory mismatch always shows extra supplied profiles. The other\n    /// sites can fail while both sets are the same size (an identity predicate)\n    /// or with a repeated entry, so their sizes are not proof.\n    public var countDeltaIsSufficient: Bool {\n        switch self {\n        case .duplicateTargetExtensionKey, .profileInventoryMismatch: return true\n        case .installedExtensionMismatch, .installedExtensionKeyMissing,\n             .installedExtensionSignedIDMismatch, .installedExtensionDuplicate,\n             .missingTargetExtension, .duplicateExtensionProfile: return false\n        }\n    }\n\n    /// `missingTargetExtension` is guarded by a dictionary lookup that every\n    /// key in the loop was inserted into immediately before, and\n    /// `duplicateExtensionProfile` inserts keys that are already unique and can\n    /// never equal the main key. Both remain fail-closed guards, but the current\n    /// construction cannot throw them.\n    public var isReachable: Bool {\n        self != .missingTargetExtension && self != .duplicateExtensionProfile\n    }\n\n    /// Fixed explanation for the SSA surface. The guards run before any\n    /// installation mutation, so every message says that no install started.\n    public var explanation: String {\n        let detail: String\n        switch self {\n        case .duplicateTargetExtensionKey:\n            detail = \"Two extensions of this app resolve to the same profile identity.\"\n        case .installedExtensionMismatch:\n            detail = \"An installed extension does not match the extension identity being refreshed.\"\n        case .installedExtensionKeyMissing:\n            detail = \"An installed extension has no matching target extension key.\"\n        case .installedExtensionSignedIDMismatch:\n            detail = \"An installed extension's signed identity does not match the extension being refreshed.\"\n        case .installedExtensionDuplicate:\n            detail = \"More than one installed extension resolves to the same extension key.\"\n        case .missingTargetExtension:\n            detail = \"An extension profile refers to an extension that is no longer part of the app.\"\n        case .duplicateExtensionProfile:\n            detail = \"More than one profile was supplied for the same extension identity.\"\n        case .profileInventoryMismatch:\n            detail = \"The supplied profiles do not match the app and extension identities being refreshed.\"\n        }\n        return detail + \" No installation was started.\"\n    }\n}\n\npublic struct V3ProfileSelectionEvidence: Equatable {\n    public enum Identity: String {\n        case matched, missingTarget, unexpectedInstalled, duplicateTarget, duplicateProfile, inventoryMismatch\n    }\n    public enum Source: String {\n        case cachedOnly, readback, mixed\n    }\n    public enum Certificate: String {\n        case valid, expired, unknown\n    }\n    public enum Preservation: String {\n        case preserved, notAuthorized, notApplicable, unknown\n    }\n\n    public static let fieldOrder = [\"expected\", \"actual\", \"matched\", \"missing\", \"unexpected\", \"duplicated\", \"identity\",\n                                    \"cached\", \"authoritative\", \"source\", \"at\", \"certificate\", \"preservation\"]\n\n    public let expected: Int\n    public let actual: Int\n    public let matched: Int\n    public let missing: Int\n    public let unexpected: Int\n    public let duplicated: Int\n    public let identity: Identity\n    public let cached: Date?\n    public let authoritative: Date?\n    public let source: Source\n    public let observedAt: Date\n    public let certificate: Certificate\n    public let preservation: Preservation\n\n    public init?(_ value: String) {\n        guard value.utf8.count <= 320 else { return nil }\n        let parts = value.components(separatedBy: \"|\")\n        guard parts.count == Self.fieldOrder.count + 1, parts.first == \"ps1\" else { return nil }\n        var values: [String: String] = [:]\n        for (index, field) in parts.dropFirst().enumerated() {\n            guard field == field.trimmingCharacters(in: .whitespaces),\n                  let separator = field.firstIndex(of: \"=\"),\n                  String(field[..<separator]) == Self.fieldOrder[index] else { return nil }\n            let raw = String(field[field.index(after: separator)...])\n            guard values[Self.fieldOrder[index]] == nil else { return nil }\n            values[Self.fieldOrder[index]] = raw\n        }\n        guard let expected = Self.count(values[\"expected\"]),\n              let actual = Self.count(values[\"actual\"]),\n              let matched = Self.count(values[\"matched\"]),\n              let missing = Self.count(values[\"missing\"]),\n              let unexpected = Self.count(values[\"unexpected\"]),\n              let duplicated = Self.count(values[\"duplicated\"]),\n              // Genuine set arithmetic, not a net count difference. `expected`\n              // is the expected key set, `actual` is the installed entry\n              // multiset, `matched` is the intersection, `missing` and\n              // `unexpected` are the two set differences, and `duplicated`\n              // counts repeated actual entries. Equal expected/actual counts\n              // therefore do not force missing/unexpected to zero.\n              expected == matched + missing,\n              actual == matched + unexpected + duplicated,\n              matched <= expected, matched <= actual,\n              let identity = values[\"identity\"].flatMap(Identity.init),\n              let source = values[\"source\"].flatMap(Source.init),\n              let certificate = values[\"certificate\"].flatMap(Certificate.init),\n              let preservation = values[\"preservation\"].flatMap(Preservation.init),\n              let observedAt = Self.date(values[\"at\"]),\n              let cached = Self.optionalDate(values[\"cached\"]),\n              let authoritative = Self.optionalDate(values[\"authoritative\"]),\n              Self.sourceIsConsistent(source, cached: cached, authoritative: authoritative) else { return nil }\n        self.expected = expected\n        self.actual = actual\n        self.matched = matched\n        self.missing = missing\n        self.unexpected = unexpected\n        self.duplicated = duplicated\n        self.identity = identity\n        self.cached = cached\n        self.authoritative = authoritative\n        self.source = source\n        self.observedAt = observedAt\n        self.certificate = certificate\n        self.preservation = preservation\n    }\n\n    /// The identity token must describe the named invariant, and the set\n    /// comparison must support the named installed-extension condition.\n    /// Evidence that disagrees is not proof for that rejection and is dropped.\n    public func isConsistent(withRejection rejection: String?) -> Bool {\n        guard let rejection else { return identity == .matched }\n        guard let invariant = V3ProfileSelectionInvariant(rawValue: rejection) else { return false }\n        switch invariant {\n        case .installedExtensionKeyMissing:\n            guard missing > 0 else { return false }\n        case .installedExtensionSignedIDMismatch:\n            guard matched > 0 else { return false }\n        case .installedExtensionDuplicate:\n            guard matched > 0, duplicated > 0 else { return false }\n        default:\n            break\n        }\n        return identity == invariant.identity\n    }\n\n    /// A matched identity is only meaningful when the two sets are equal and\n    /// no actual entry is repeated.\n    public var isPlausibleMatch: Bool {\n        identity != .matched || (missing == 0 && unexpected == 0 && duplicated == 0 && expected == actual)\n    }\n\n    private static let datePattern = \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$\"\n\n    private static func dateFormatter() -> DateFormatter {\n        let formatter = DateFormatter()\n        formatter.locale = Locale(identifier: \"en_US_POSIX\")\n        formatter.calendar = Calendar(identifier: .gregorian)\n        formatter.timeZone = TimeZone(secondsFromGMT: 0)\n        formatter.dateFormat = \"yyyy-MM-dd'T'HH:mm:ss'Z'\"\n        return formatter\n    }\n\n    private static func date(_ raw: String?) -> Date? {\n        guard let raw, raw.range(of: datePattern, options: .regularExpression) != nil else { return nil }\n        let formatter = dateFormatter()\n        guard let date = formatter.date(from: raw), formatter.string(from: date) == raw else { return nil }\n        return date\n    }\n\n    private static func optionalDate(_ raw: String?) -> Date?? {\n        guard let raw else { return nil }\n        if raw == \"unavailable\" { return .some(nil) }\n        return date(raw).map { .some($0) }\n    }\n\n    private static func count(_ raw: String?) -> Int? {\n        guard let raw, (1...4).contains(raw.count), raw.allSatisfy({ $0.isASCII && $0.isNumber }),\n              let value = Int(raw), (0...1024).contains(value), String(value) == raw else { return nil }\n        return value\n    }\n\n    private static func sourceIsConsistent(_ source: Source, cached: Date?, authoritative: Date?) -> Bool {\n        switch source {\n        case .cachedOnly: return cached != nil && authoritative == nil\n        case .readback: return cached == nil && authoritative != nil\n        case .mixed: return cached != nil && authoritative != nil\n        }\n",
           "after_lines": [
             15688,
-            15787
+            15933
           ],
           "before": ""
         },
         {
           "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16226,
-            16232
+            16372,
+            16378
           ],
           "before": ""
         },
         {
           "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16252,
-            16256
+            16398,
+            16402
           ],
           "before": ""
         },
         {
           "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\",\n        \"installedExtensionKeyMissing\", \"installedExtensionSignedIDMismatch\", \"installedExtensionDuplicate\",\n        \"missingTargetExtension\", \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    // Strict bounded wire for the identity-set comparison. Counts are numeric\n    // and the only text is a finite category; no bundle identifier or key ever\n    // appears. The parser additionally enforces expected = matched + missing\n    // and actual = matched + unexpected + duplicated.\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|matched=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|duplicated=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
           "after_lines": [
-            16284,
-            16298
+            16430,
+            16444
           ],
           "before": ""
         },
         {
           "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
           "after_lines": [
-            16304,
-            16305
+            16450,
+            16451
           ],
           "before": ""
         },
         {
           "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16337,
-            16344
+            16483,
+            16490
           ],
           "before": ""
         },
         {
           "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
           "after_lines": [
-            16368,
-            16374
+            16514,
+            16520
           ],
           "before": ""
         },
         {
           "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
           "after_lines": [
-            16443,
-            16448
+            16589,
+            16594
           ],
           "before": ""
         },
         {
           "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text),\n                    let parsed = V3ProfileSelectionEvidence(text),\n                    let rejection = fields[\"profile_selection_rejection\"],\n                    parsed.isConsistent(withRejection: rejection) else { return nil }\n",
           "after_lines": [
-            16460,
-            16469
+            16606,
+            16615
           ],
           "before": ""
         },
         {
           "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"installedExtensionKeyMissing\":\n                return \"An installed extension has no matching target extension key. No installation was started.\"\n            case \"installedExtensionSignedIDMismatch\":\n                return \"An installed extension's signed identity does not match the extension being refreshed. No installation was started.\"\n            case \"installedExtensionDuplicate\":\n                return \"More than one installed extension resolves to the same extension key. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
           "after_lines": [
-            16686,
-            16707
+            16832,
+            16853
           ],
           "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
         },
         {
           "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
           "after_lines": [
-            17192,
-            17196
+            17338,
+            17342
           ],
           "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
         },
         {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            18136,
-            18138
+            18282,
+            18284
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            18139,
-            18139
+            18285,
+            18285
           ],
           "before": "        var trimmed = fields != raw\n"
         }
