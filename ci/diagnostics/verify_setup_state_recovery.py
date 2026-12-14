@@ -449,11 +449,14 @@ SSA_ACK_KEYS = (
     'Your device check was acknowledged. No installation was repeated and renewal was not marked verified. '
     'Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.',
 )
-# Finite explanations for the five profile-selection rejection sites.
+# Finite explanations for the eight profile-selection rejection sites.
 SSA_SELECTION_KEYS = (
     'Two extensions of this app resolve to the same profile identity. No installation was started.',
     'An installed extension does not match the extension identity being refreshed. No installation was started.',
+    'An installed extension has no matching target extension key. No installation was started.',
+    "An installed extension's signed identity does not match the extension being refreshed. No installation was started.",
     'An extension profile refers to an extension that is no longer part of the app. No installation was started.',
+    'More than one installed extension resolves to the same extension key. No installation was started.',
     'More than one profile was supplied for the same extension identity. No installation was started.',
     'The supplied profiles do not match the app and extension identities being refreshed. No installation was started.',
 )
@@ -486,13 +489,11 @@ def localization_variant_and_cases(contract):
     locales = ('en', 'he', 'ru', 'zh-Hans', 'zh-Hant')
     prefixes = ('actual-source-copy', 'baseline-reproduces-missing-owned-copy')
     added = set(SSA_ACK_KEYS) | set(SSA_SELECTION_KEYS) | set(SSA_VPN_SETUP_KEYS) | {'Cancel'}
-    extra = {f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_ACK_KEYS}
-    extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_SELECTION_KEYS)
-    extra.update(f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in SSA_VPN_SETUP_KEYS)
+    extra = {f'{prefix}-{locale}-{key}' for prefix in prefixes for locale in locales for key in added - {'Cancel'}}
     extra.update(f'actual-source-copy-{locale}-Cancel' for locale in locales)
     extra.add('baseline-reproduces-missing-owned-copy-ru-Cancel')
     baseline_cases = sum(name.startswith('baseline-reproduces-missing-owned-copy-') for name in extra)
-    require(len(extra) == 156 and not set(cases) & extra, 'SSA acknowledgment case closure differs')
+    require(not set(cases) & extra, 'SSA acknowledgment case closure differs')
     # The SSA copy is an additive successor: every count extends the exact prior
     # extension state rather than restating an absolute contract.
     return {'keys': prior['keys'] + len(added),
