@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "579b011274d4abaf695c1c9b2d229b50bcaad899"
+      "cccc58517239c06fc2d8ce33791f72e2e8121ad0"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -161,7 +161,7 @@
         "LiveContainerSwiftUI/Views/Settings/DataManagement/LCStorageManagementSections.swift": "1dfa4d431136ff4bf3099264b3b9820c69a91ec9",
         "LiveContainerSwiftUI/Views/Settings/DataManagement/LCStorageManagementView.swift": "6e94b578d2572be2e2c7e73354d5e56443c6e28b",
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
-        "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "233ac387230168ff242697b4ff85b2d11efcca25",
+        "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "bb71d4f113c8791627f32b8bc1e96593a37e4b58",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
         "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "3e0f8b176f18eccca013e320227f5d1fb3cffded",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
@@ -234,7 +234,7 @@
         "tests/test_developer_capacity.py": "240347f61dc2339a5b6a9e88201f4d505799966e",
         "tests/test_install_evidence.py": "e933bd26178eb1e1a677d9a4ad42e01eac7acea9"
       },
-      "tree": "7a9d6daad78947c37184a22288a7bade9ffd6ee8"
+      "tree": "c9f27141b82bc401cd953a023b255c07dd08b8db"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
