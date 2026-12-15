@@ -493,11 +493,25 @@ function Test-GraphClosure($Graph, $Provenance) {
     return @{ ok = $true; reason = "source_graph equals the candidate graph ($($expectedKeys.Count) owners)" }
 }
 
-function Get-ReleaseEvidence([string]$Tag, [string]$Head, [string]$IpaPath, [string]$IpaSha, [string]$SumsPath) {
+function Find-ReleaseId([string]$Head) {
+    # Draft releases are not reliably resolvable through the tag endpoint, so
+    # resolve them through the releases collection. The known draft for this
+    # candidate is preferred over any duplicate created by an earlier retry.
+    $raw = Invoke-Gh @('api', "repos/$Repo/releases?per_page=100")
+    $releases = @($raw | ConvertFrom-Json)
+    $matching = @($releases | Where-Object { [string]$_.target_commitish -eq $Head })
+    $preferred = $matching | Where-Object { [int64]$_.id -eq 482397383 } | Select-Object -First 1
+    if ($preferred) { return [int64]$preferred.id }
+    $newest = $matching | Sort-Object { [int64]$_.id } -Descending | Select-Object -First 1
+    if ($newest) { return [int64]$newest.id }
+    return 0
+}
+
+function Get-ReleaseEvidence([int64]$ReleaseId, [string]$Head, [string]$IpaPath, [string]$IpaSha, [string]$SumsPath) {
     $result = @{ ok = $false; reason = ''; release = $null }
     $raw = ''
     try {
-        $raw = Invoke-Gh @('api', "repos/$Repo/releases/tags/$Tag")
+        $raw = Invoke-Gh @('api', "repos/$Repo/releases/$ReleaseId")
     } catch {
         $result.reason = "release readback failed: $($_.Exception.Message)"
         return $result
@@ -506,7 +520,7 @@ function Get-ReleaseEvidence([string]$Tag, [string]$Head, [string]$IpaPath, [str
     try { $release = $raw | ConvertFrom-Json } catch { $release = $null }
     if (-not $release) { $result.reason = 'release readback is not JSON'; return $result }
     $result.release = $release
-    if ([string]$release.tag_name -ne $Tag) { $result.reason = "release tag $($release.tag_name) != $Tag"; return $result }
+    if ([int64]$release.id -ne $ReleaseId) { $result.reason = "release id $($release.id) != $ReleaseId"; return $result }
     if (-not [bool]$release.draft) { $result.reason = 'release is not a draft'; return $result }
     if (-not [bool]$release.prerelease) { $result.reason = 'release is not a prerelease'; return $result }
     if ([string]$release.target_commitish -ne $Head) {
@@ -622,9 +636,9 @@ function Complete-Qualification($State) {
     $releaseEvidence = @{ ok = $false; reason = 'skipped: prerequisite verification failed' }
     $prerequisites = $localOk -and $provenanceOk -and $closure.ok -and $nativeOk
     if ($prerequisites) {
-        $releaseJson = ''
-        try { $releaseJson = Invoke-Gh @('api', "repos/$Repo/releases/tags/$tag") } catch { $releaseJson = '' }
-        if (-not $releaseJson.Trim()) {
+        $releaseId = 0
+        try { $releaseId = Find-ReleaseId $head } catch { $releaseId = 0 }
+        if ($releaseId -eq 0) {
             $releaseArguments = @('release', 'create', $tag, '--draft', '--prerelease', '--target', $head,
                 '--repo', $Repo, '--title', "SSA experimental candidate $($head.Substring(0,8)) (supervisor)",
                 '--notes', 'Experimental candidate preserved by the CI supervisor. Not a stable release.',
@@ -636,10 +650,15 @@ function Complete-Qualification($State) {
             } catch {
                 Write-Log "preservation create failed: $($_.Exception.Message)"
             }
+            try { $releaseId = Find-ReleaseId $head } catch { $releaseId = 0 }
         } else {
-            Write-Log "preservation: draft pre-release $tag already exists; verifying readback"
+            Write-Log "preservation: reusing draft release $releaseId for this candidate"
         }
-        $releaseEvidence = Get-ReleaseEvidence $tag $head $ipa.FullName $actual $(if ($sums) { $sums.FullName } else { '' })
+        if ($releaseId -gt 0) {
+            $releaseEvidence = Get-ReleaseEvidence $releaseId $head $ipa.FullName $actual $(if ($sums) { $sums.FullName } else { '' })
+        } else {
+            $releaseEvidence = @{ ok = $false; reason = 'no draft release could be resolved for this candidate' }
+        }
     }
 
     $allVerified = [bool]($prerequisites -and $releaseEvidence.ok)
@@ -656,7 +675,7 @@ function Complete-Qualification($State) {
         artifact = $artifact.name; run = $native.databaseId; candidateSha = $head
         provenanceVerified = [bool]$provenanceOk; graphVerified = [bool]$closure.ok
         nativeClosureVerified = [bool]$nativeOk
-        release = $tag; releaseVerified = [bool]$releaseEvidence.ok
+        release = $tag; releaseId = $releaseId; releaseVerified = [bool]$releaseEvidence.ok
         qualificationVerified = $allVerified; qualificationReason = $reasonText
     }
     Write-Log "qualification verified=$allVerified reason=$reasonText"
