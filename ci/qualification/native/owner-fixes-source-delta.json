@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "a9d3d338b62387754b3f9ee17ba1e9ee20449148",
+      "after_commit": "579b011274d4abaf695c1c9b2d229b50bcaad899",
       "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -387,9 +387,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "0df96f5d365d3828ac1ceb3d5fd3a7d03c367cc4",
-      "after_commit": "a9d3d338b62387754b3f9ee17ba1e9ee20449148",
-      "after_sha256": "3ebaf95a5483f08f6a9b5c4ce3e7b45bd1b6100f3d58843a558924bc5a2a42ab",
+      "after_blob": "97234c7833cc29c6d1e335f5bd24e0d7f2d2e809",
+      "after_commit": "579b011274d4abaf695c1c9b2d229b50bcaad899",
+      "after_sha256": "16d6ecefc4c29617038bd1b6a8f3e3d3451ea8f91b4c1266f978eb39871b9bab",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -515,371 +515,499 @@
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
+          "after": "    }\n}\n\n// V3_INSTALL_EVIDENCE_WIRE_V1: host-side finite view of the install record.\n// The service owns the derivation; the host validates the same grammar before\n// the record may influence retry or reconciliation. A malformed record is\n// dropped, never repaired, so the primary failure stays honest. The boundary\n// token vocabulary is maintained beside V3InstallFailureBoundary in SideStore.\npublic enum V3InstallRetryDisposition: String, CaseIterable {\n    case notRequired, blocked, unknown\n}\n\n// Whether the failure was observed before the install pipeline existed or\n// inside it. This is the one fact that separates a preparation refusal from an\n// unproven device mutation.\npublic enum V3InstallOrigin: String, CaseIterable {\n    case preparation, pipeline\n}\n\npublic enum V3InstallRecoveryAction: String, CaseIterable {\n    case rebuildPackage, reviewProvisioning, reviewSigning, checkConnection, reconcileDevice, reloadStatus\n\n    public var destination: String? {\n        switch self {\n        case .rebuildPackage: return \"ipa\"\n        case .reviewProvisioning, .reviewSigning: return \"certificates\"\n        case .checkConnection: return \"connection\"\n        case .reconcileDevice, .reloadStatus: return nil\n        }\n    }\n}\n\npublic struct V3InstallEvidence: Equatable {\n    public static let maximumBytes = 192\n    private static let boundaryTokens: Set<String> = [\n        \"packaging\", \"provisioning\", \"signing\", \"transport\",\n        \"installationDispatch\", \"acknowledgment\", \"verification\", \"reconciliation\"\n    ]\n\n    public let origin: V3InstallOrigin\n    public let boundary: String?\n    public let admitted: Bool?\n    public let dispatched: Bool?\n    public let acknowledged: Bool?\n    public let verified: Bool?\n    public let retry: V3InstallRetryDisposition\n    public let recovery: V3InstallRecoveryAction\n\n    private static func token(_ value: Bool?) -> String {\n        guard let value else { return \"unknown\" }\n        return value ? \"yes\" : \"no\"\n    }\n\n    // The double optional distinguishes a malformed token (nil) from the\n    // legitimate \"unknown\" token (.some(nil)).\n    private static func parse(_ value: String?) -> Bool?? {\n        switch value {\n        case \"yes\": return .some(true)\n        case \"no\": return .some(false)\n        case \"unknown\": return .some(nil)\n        default: return nil\n        }\n    }\n\n    private static func consistent(admitted: Bool?, dispatched: Bool?,\n                                   acknowledged: Bool?, verified: Bool?,\n                                   retry: V3InstallRetryDisposition) -> Bool {\n        if acknowledged == true && dispatched != true { return false }\n        if dispatched == true && admitted != true { return false }\n        if admitted == false && (dispatched == true || acknowledged == true) { return false }\n        if verified == true && acknowledged != true { return false }\n        switch retry {\n        case .notRequired:\n            return admitted == false && dispatched == false && acknowledged == false\n        case .blocked:\n            return !(admitted == false && dispatched == false && acknowledged == false)\n        case .unknown:\n            return admitted == nil && dispatched == nil && acknowledged == nil\n        }\n    }\n\n    public var encoded: String {\n        [\"v1\",\n         \"o=\" + origin.rawValue,\n         \"b=\" + (boundary ?? \"unknown\"),\n         \"a=\" + Self.token(admitted),\n         \"d=\" + Self.token(dispatched),\n         \"k=\" + Self.token(acknowledged),\n         \"v=\" + Self.token(verified),\n         \"r=\" + retry.rawValue,\n         \"x=\" + recovery.rawValue].joined(separator: \"|\")\n    }\n\n    public init?(encoded: String) {\n        guard encoded.utf8.count <= Self.maximumBytes else { return nil }\n        let parts = encoded.split(separator: \"|\", omittingEmptySubsequences: false)\n        guard parts.count == 9, parts[0] == \"v1\" else { return nil }\n        var values: [String: String] = [:]\n        for part in parts.dropFirst() {\n            let pair = part.split(separator: \"=\", maxSplits: 1, omittingEmptySubsequences: false)\n            guard pair.count == 2, values[String(pair[0])] == nil else { return nil }\n            values[String(pair[0])] = String(pair[1])\n        }\n        guard values.count == 8,\n              let origin = values[\"o\"].flatMap(V3InstallOrigin.init(rawValue:)),\n              let rawBoundary = values[\"b\"],\n              rawBoundary == \"unknown\" || Self.boundaryTokens.contains(rawBoundary),\n              let admitted = Self.parse(values[\"a\"]),\n              let dispatched = Self.parse(values[\"d\"]),\n              let acknowledged = Self.parse(values[\"k\"]),\n              let verified = Self.parse(values[\"v\"]),\n              let retry = values[\"r\"].flatMap(V3InstallRetryDisposition.init(rawValue:)),\n              let recovery = values[\"x\"].flatMap(V3InstallRecoveryAction.init(rawValue:)),\n              Self.consistent(admitted: admitted, dispatched: dispatched,\n                              acknowledged: acknowledged, verified: verified,\n                              retry: retry) else { return nil }\n        self.origin = origin\n        boundary = rawBoundary == \"unknown\" ? nil : rawBoundary\n        self.admitted = admitted\n        self.dispatched = dispatched\n        self.acknowledged = acknowledged\n        self.verified = verified\n        self.retry = retry\n        self.recovery = recovery\n    }\n\n    public var technicalDetails: String {\n        let installStage: String\n        if dispatched == true || acknowledged == true {\n            installStage = \"post_dispatch\"\n        } else if retry == .notRequired {\n            installStage = \"pre_dispatch\"\n        } else {\n            installStage = \"unknown\"\n        }\n        let retrySafety: String\n        switch retry {\n        case .notRequired: retrySafety = \"not_required\"\n        case .blocked: retrySafety = \"no\"\n        case .unknown: retrySafety = \"unknown\"\n        }\n        return \"install_origin=\\(origin.rawValue)\" +\n            \" install_boundary=\\(boundary ?? \"unknown\")\" +\n            \" install_stage=\\(installStage)\" +\n            \" mutation_admitted=\\(Self.token(admitted))\" +\n            \" mutation_dispatched=\\(Self.token(dispatched))\" +\n            \" mutation_acknowledged=\\(Self.token(acknowledged))\" +\n            \" mutation_verified=\\(Self.token(verified))\" +\n            \" retry_safe=\\(retrySafety)\" +\n            \" install_recovery=\\(recovery.rawValue)\"\n",
+          "after_lines": [
+            1376,
+            1526
+          ],
+          "before": ""
+        },
+        {
+          "after": "    // V3_INSTALL_EVIDENCE_WIRE_V1: bounded install boundary and mutation\n    // lifecycle evidence. It crosses the service boundary as finite tokens so\n    // the host can distinguish a pre-dispatch failure from an uncertain\n    // post-dispatch outcome without inventing a cause.\n    public let installContext: V3InstallEvidence?\n",
+          "after_lines": [
+            1912,
+            1917
+          ],
+          "before": ""
+        },
+        {
+          "after": "                launchContext: LaunchContext? = nil, installContext: V3InstallEvidence? = nil) {\n",
+          "after_lines": [
+            1920,
+            1921
+          ],
+          "before": "                launchContext: LaunchContext? = nil) {\n"
+        },
+        {
           "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            1815,
-            1821
+            1970,
+            1976
+          ],
+          "before": ""
+        },
+        {
+          "after": "        self.installContext = installContext\n",
+          "after_lines": [
+            1980,
+            1981
           ],
           "before": ""
         },
         {
           "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            1841,
-            1845
+            1997,
+            2001
           ],
           "before": ""
         },
         {
           "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\",\n        \"installedExtensionKeyMissing\", \"installedExtensionSignedIDMismatch\", \"installedExtensionDuplicate\",\n        \"missingTargetExtension\", \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    // Strict bounded wire for the identity-set comparison. Counts are numeric\n    // and the only text is a finite category; no bundle identifier or key ever\n    // appears. The parser additionally enforces expected = matched + missing\n    // and actual = matched + unexpected + duplicated.\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|matched=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|duplicated=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
           "after_lines": [
-            1873,
-            1887
+            2029,
+            2043
           ],
           "before": ""
         },
         {
           "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
           "after_lines": [
-            1893,
-            1894
+            2049,
+            2050
           ],
           "before": ""
         },
         {
           "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            1926,
-            1933
+            2082,
+            2089
           ],
           "before": ""
         },
         {
           "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
           "after_lines": [
-            1957,
-            1963
+            2113,
+            2119
           ],
           "before": ""
         },
         {
           "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
           "after_lines": [
-            2032,
-            2037
+            2188,
+            2193
           ],
           "before": ""
         },
         {
           "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text),\n                    let parsed = V3ProfileSelectionEvidence(text),\n                    let rejection = fields[\"profile_selection_rejection\"],\n                    parsed.isConsistent(withRejection: rejection) else { return nil }\n",
           "after_lines": [
-            2049,
-            2058
+            2205,
+            2214
           ],
           "before": ""
         },
         {
           "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"installedExtensionKeyMissing\":\n                return \"An installed extension has no matching target extension key. No installation was started.\"\n            case \"installedExtensionSignedIDMismatch\":\n                return \"An installed extension's signed identity does not match the extension being refreshed. No installation was started.\"\n            case \"installedExtensionDuplicate\":\n                return \"More than one installed extension resolves to the same extension key. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
           "after_lines": [
-            2275,
-            2296
+            2431,
+            2452
           ],
           "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
         },
         {
+          "after": "            }\n        }\n        if let installContext {\n            switch installContext.recovery {\n            case .rebuildPackage:\n                return \"SideStore could not prepare the app package, so installation did not start.\"\n            case .reviewProvisioning:\n                return \"SideStore could not prepare provisioning data for signing.\"\n            case .reviewSigning:\n                return \"SideStore could not sign the app locally.\"\n            case .checkConnection:\n                return \"SideStore could not transfer the app to the device, so installation did not start.\"\n            case .reconcileDevice:\n                return \"SideStore could not confirm the installation result.\"\n            case .reloadStatus:\n                return \"SideStore finished the installation step but could not confirm the saved result.\"\n",
+          "after_lines": [
+            2632,
+            2648
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let installContext {\n            switch installContext.recovery {\n            case .rebuildPackage:\n                return \"Select the app again so SideStore can rebuild its signed package.\"\n            case .reviewProvisioning:\n                return \"Copy Diagnostics and review the selected certificate and provisioning profiles before retrying.\"\n            case .reviewSigning:\n                return \"Copy Diagnostics and review the app's signing identity before retrying.\"\n            case .checkConnection:\n                return \"Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything.\"\n            case .reconcileDevice:\n                return \"Check whether the app is installed and whether its expiration changed before starting another attempt. Do not repeat the installation until its state is known.\"\n            case .reloadStatus:\n                return \"Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed.\"\n            }\n        }\n",
+          "after_lines": [
+            2919,
+            2935
+          ],
+          "before": ""
+        },
+        {
           "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
           "after_lines": [
-            2781,
-            2785
+            2969,
+            2973
           ],
           "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
         },
         {
-          "after": "    }\n}\n\nextension CombinedFailure.LaunchContext {\n    /// Bounded `domain:code` tokens for the recorded native chain. Domains were\n    /// already reduced to the fixed allowlist when this context was built, so a\n    /// token never carries an error description, a path or a userInfo value.\n    var errorChainTokens: [String] {\n        errorChain.map { cause in\n            cause.code.map { \"\\(cause.domain):\\($0)\" } ?? \"\\(cause.domain):unknown\"\n        }\n    }\n\n    /// Host-only recovery for the outer launch error. The shared failure model\n    /// redacts every domain outside its fixed allowlist; these two domains are\n    /// fixed constants of the extension launch (this project's LiveProcess\n    /// cancellation domain and Foundation's extension domain), so their name\n    /// and numeric code are safe to keep. Nothing from userInfo is read.\n    static func launchNativeToken(_ error: Error?) -> String? {\n        guard let native = error as NSError? else { return nil }\n        let safe = CombinedFailure.safeDiagnosticUnderlying(domain: native.domain, code: native.code)\n        if safe.domain != \"redacted\" { return \"\\(safe.domain):\\(safe.code)\" }\n        guard [\"LiveProcess\", \"NSExtensionErrorDomain\"].contains(native.domain) else { return nil }\n        return \"\\(native.domain):\\(native.code)\"\n",
+          "after": "        return \"schema=1 diagnostic_code=\\(diagnosticCode) builder_commit=\\(V3DiagnosticBuild.commit) operation=\\(operation) stage=\\(stage.rawValue) code=\\(code.rawValue) correlation=\\(correlationID) underlying_domain=\\(underlyingDomain) underlying_code=\\(displayedUnderlyingCode) retryable=\\(retryable.map(String.init) ?? \"unknown\") source_step=\\(sourceStep?.rawValue ?? \"unknown\") safe_cause=\\(safeCause?.rawValue ?? \"unknown\")\" + (installContext.map { \" \" + $0.technicalDetails } ?? \"\") + signingDetails + (signingContext[V3CMSSignerDiagnostic.contextKey].flatMap(V3CMSSignerDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + authenticationState + (signingContext[V3ProvisioningCauseDiagnostic.contextKey].flatMap(V3ProvisioningCauseDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3ConstructorFaultDiagnostic.contextKey].flatMap(V3ConstructorFaultDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + installVerdict + requestContextSuffix + (launchContext?.technicalDetails ?? \"\") + (temporaryAnisetteTrace?.technicalDetails ?? \"\") + (signingContext[V3TemporaryADIConsumption.contextKey].flatMap(V3TemporaryADIConsumption.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3LoginDiagnosticSnapshot.contextKey].flatMap(V3LoginDiagnosticSnapshot.init(encoded:))?.technicalDetails ?? \"\") + (operation == \"signIn\" ? V3AuthenticationDiagnostics.technicalDetails(signingContext) : \"\")\n",
+          "after_lines": [
+            2992,
+            2993
+          ],
+          "before": "        return \"schema=1 diagnostic_code=\\(diagnosticCode) builder_commit=\\(V3DiagnosticBuild.commit) operation=\\(operation) stage=\\(stage.rawValue) code=\\(code.rawValue) correlation=\\(correlationID) underlying_domain=\\(underlyingDomain) underlying_code=\\(displayedUnderlyingCode) retryable=\\(retryable.map(String.init) ?? \"unknown\") source_step=\\(sourceStep?.rawValue ?? \"unknown\") safe_cause=\\(safeCause?.rawValue ?? \"unknown\")\" + signingDetails + (signingContext[V3CMSSignerDiagnostic.contextKey].flatMap(V3CMSSignerDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + authenticationState + (signingContext[V3ProvisioningCauseDiagnostic.contextKey].flatMap(V3ProvisioningCauseDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3ConstructorFaultDiagnostic.contextKey].flatMap(V3ConstructorFaultDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + installVerdict + requestContextSuffix + (launchContext?.technicalDetails ?? \"\") + (temporaryAnisetteTrace?.technicalDetails ?? \"\") + (signingContext[V3TemporaryADIConsumption.contextKey].flatMap(V3TemporaryADIConsumption.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3LoginDiagnosticSnapshot.contextKey].flatMap(V3LoginDiagnosticSnapshot.init(encoded:))?.technicalDetails ?? \"\") + (operation == \"signIn\" ? V3AuthenticationDiagnostics.technicalDetails(signingContext) : \"\")\n"
+        },
+        {
+          "after": "            launchContext: launchContext, installContext: installContext)\n",
+          "after_lines": [
+            3032,
+            3033
+          ],
+          "before": "            launchContext: launchContext)\n"
+        },
+        {
+          "after": "        if let installContext { result[\"installContext\"] = installContext.encoded }\n",
+          "after_lines": [
+            3042,
+            3043
+          ],
+          "before": ""
+        },
+        {
+          "after": "        guard Set(value.keys).isSubset(of: [\"version\", \"operation\", \"stage\", \"code\", \"correlationID\", \"underlyingDomain\", \"underlyingCode\", \"retryable\", \"safeCause\", \"sourceStep\", \"signingContext\", \"installContext\"]),\n",
+          "after_lines": [
+            3060,
+            3061
+          ],
+          "before": "        guard Set(value.keys).isSubset(of: [\"version\", \"operation\", \"stage\", \"code\", \"correlationID\", \"underlyingDomain\", \"underlyingCode\", \"retryable\", \"safeCause\", \"sourceStep\", \"signingContext\"]),\n"
+        },
+        {
+          "after": "        let installContext: V3InstallEvidence?\n        if let raw = value[\"installContext\"] {\n            // Optional evidence never invalidates the primary failure. A\n            // malformed record is dropped and the host falls back to its\n            // fail-closed mutation heuristic.\n            guard let encoded = raw as? String else { return nil }\n            installContext = V3InstallEvidence(encoded: encoded)\n        } else { installContext = nil }\n",
+          "after_lines": [
+            3086,
+            3094
+          ],
+          "before": ""
+        },
+        {
+          "after": "            safeCause: safeCause, sourceStep: sourceStep, signingContext: signingContext,\n            installContext: installContext)\n",
+          "after_lines": [
+            3096,
+            3098
+          ],
+          "before": "            safeCause: safeCause, sourceStep: sourceStep, signingContext: signingContext)\n"
+        },
+        {
+          "after": "                signingContext: known.signingContext, launchContext: retainedContext,\n                installContext: known.installContext)\n",
+          "after_lines": [
+            3122,
+            3124
+          ],
+          "before": "                signingContext: known.signingContext, launchContext: retainedContext)\n"
+        },
+        {
+          "after": "                signingContext: context, launchContext: known.launchContext,\n                installContext: known.installContext)\n",
+          "after_lines": [
+            3179,
+            3181
+          ],
+          "before": "                signingContext: context, launchContext: known.launchContext)\n"
+        },
+        {
+          "after": "                signingContext: context, launchContext: known.launchContext,\n                installContext: known.installContext)\n",
           "after_lines": [
             3190,
-            3214
+            3192
+          ],
+          "before": "                signingContext: context, launchContext: known.launchContext)\n"
+        },
+        {
+          "after": "    }\n}\n\nextension CombinedFailure.LaunchContext {\n    /// Bounded `domain:code` tokens for the recorded native chain. Domains were\n    /// already reduced to the fixed allowlist when this context was built, so a\n    /// token never carries an error description, a path or a userInfo value.\n    var errorChainTokens: [String] {\n        errorChain.map { cause in\n            cause.code.map { \"\\(cause.domain):\\($0)\" } ?? \"\\(cause.domain):unknown\"\n        }\n    }\n\n    /// Host-only recovery for the outer launch error. The shared failure model\n    /// redacts every domain outside its fixed allowlist; these two domains are\n    /// fixed constants of the extension launch (this project's LiveProcess\n    /// cancellation domain and Foundation's extension domain), so their name\n    /// and numeric code are safe to keep. Nothing from userInfo is read.\n    static func launchNativeToken(_ error: Error?) -> String? {\n        guard let native = error as NSError? else { return nil }\n        let safe = CombinedFailure.safeDiagnosticUnderlying(domain: native.domain, code: native.code)\n        if safe.domain != \"redacted\" { return \"\\(safe.domain):\\(safe.code)\" }\n        guard [\"LiveProcess\", \"NSExtensionErrorDomain\"].contains(native.domain) else { return nil }\n        return \"\\(native.domain):\\(native.code)\"\n",
+          "after_lines": [
+            3391,
+            3415
           ],
           "before": ""
         },
         {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            3749,
-            3751
+            3950,
+            3952
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            3752,
-            3752
+            3953,
+            3953
           ],
           "before": "        var trimmed = fields != raw\n"
         },
         {
           "after": "    var onFailure: (@MainActor (CombinedFailure) -> Void)?\n",
           "after_lines": [
-            5440,
-            5441
+            5641,
+            5642
           ],
           "before": "    var onFailure: ((CombinedFailure) -> Void)?\n"
         },
         {
           "after": "    /// Accepts only bounded `domain:code` tokens. Domains reaching this point\n    /// are already allowlisted by CombinedFailure; this second boundary keeps\n    /// prose, paths or arbitrary peer text out even if a caller passes one.\n    private static func sanitizedChain(_ chain: [String]?) -> String? {\n        guard let chain else { return nil }\n        var text = \"\"\n        for token in chain.prefix(5) {\n            let parts = token.split(separator: \":\", maxSplits: 1, omittingEmptySubsequences: false)\n            guard parts.count == 2, !parts[0].isEmpty, parts[0].utf8.count <= 64,\n                  parts[0].utf8.allSatisfy({ byte in\n                      (48...57).contains(byte) || (65...90).contains(byte) ||\n                      (97...122).contains(byte) || byte == 46 || byte == 95 || byte == 45\n                  }) else { break }\n            let code = parts[1]\n            guard code == \"unknown\" || (!code.isEmpty && code.utf8.count <= 10 &&\n                  code.utf8.allSatisfy({ (48...57).contains($0) })) else { break }\n            let candidate = text.isEmpty ? token : text + \">\" + token\n            guard candidate.utf8.count <= 256 else { break }\n            text = candidate\n        }\n        return text.isEmpty ? nil : text\n    }\n",
           "after_lines": [
-            5669,
-            5691
+            5870,
+            5892
           ],
           "before": ""
         },
         {
           "after": "                                code: String? = nil, cause: String? = nil,\n                                underlying: [String]? = nil) {\n",
           "after_lines": [
-            5692,
-            5694
+            5893,
+            5895
           ],
           "before": "                                code: String? = nil, cause: String? = nil) {\n"
         },
         {
           "after": "            if let underlying = Self.sanitizedChain(underlying) {\n                line += \" underlying=\" + underlying\n            }\n",
           "after_lines": [
-            5704,
-            5707
+            5905,
+            5908
           ],
           "before": ""
         },
         {
           "after": "        service.onFailure = { [weak self] failure in self?.recordServiceSettlement(failure) }\n",
           "after_lines": [
-            5791,
-            5792
+            5992,
+            5993
           ],
           "before": ""
         },
         {
           "after": "        // The embedded SideStore guest is packaged into Frameworks. Record\n        // only its presence: a simulator build of the bare project has no\n        // guest, and its extension cannot start the service.\n        let guestPresent = UserDefaults.lcMainBundle().map {\n            FileManager.default.fileExists(atPath: $0.bundleURL\n                .appendingPathComponent(\"Frameworks/SideStoreApp.framework\").path)\n        } ?? false\n        NSLog(\"[V3_SERVICE_START] PROCESS_LAUNCH_BEGIN id=%@ guest_present=%@\", id.uuidString, guestPresent ? \"yes\" : \"no\")\n",
           "after_lines": [
-            5865,
-            5873
+            6066,
+            6074
           ],
           "before": "        NSLog(\"[V3_SERVICE_START] PROCESS_LAUNCH_BEGIN id=%@\", id.uuidString)\n"
         },
         {
           "after": "        ext.setRequestCancellationBlock { [weak self, weak ext] uuid, error in\n            // The cancellation callback is the only place the system's launch\n            // error is delivered. Keep its safe chain and the two observations\n            // it can still establish; never invent a PID from the request UUID.\n            let pidObserved = uuid.map { ext?.pid(forRequestIdentifier: $0) ?? 0 } ?? 0\n",
           "after_lines": [
-            5884,
-            5889
+            6085,
+            6090
           ],
           "before": "        ext.setRequestCancellationBlock { [weak self] _, error in\n"
         },
         {
           "after": "                launchSourceStep: .requestCancellation,\n                requestIdentifierObserved: uuid != nil, pidObserved: pidObserved > 0) }\n",
           "after_lines": [
-            5890,
-            5892
+            6091,
+            6093
           ],
           "before": "                launchSourceStep: .requestCancellation) }\n"
         },
         {
           "after": "        var errorChain = failure.launchContext?.errorChainTokens ?? []\n        if errorChain.first == \"redacted:unknown\",\n           let native = CombinedFailure.LaunchContext.launchNativeToken(underlying) {\n            errorChain[0] = native\n        }\n",
           "after_lines": [
-            6096,
-            6101
+            6297,
+            6302
           ],
           "before": ""
         },
         {
           "after": "            cause: failure.safeCause?.rawValue, underlying: errorChain)\n        NSLog(\"[V3_SERVICE_START] START_FAILED id=%@ stage=%@ code=%@ source_step=%@ error_chain=%@\",\n            id.uuidString, failure.stage.rawValue, failure.code.rawValue,\n            failure.launchContext?.sourceStep.rawValue ?? \"unknown\",\n            errorChain.isEmpty ? \"none\" : errorChain.joined(separator: \">\"))\n",
           "after_lines": [
-            6102,
-            6107
+            6303,
+            6308
           ],
           "before": "            cause: failure.safeCause?.rawValue)\n        NSLog(\"[V3_SERVICE_START] START_FAILED id=%@ stage=%@ code=%@\", id.uuidString, failure.stage.rawValue, failure.code.rawValue)\n"
         },
         {
           "after": "    }\n    /// The launch deadline settles inside the service state machine without a\n    /// host callback. Record it once so a launch that never called back cannot\n    /// disappear from the diagnostics. An explicit stop is not recorded here:\n    /// it also retires a service that already became ready.\n    private func recordServiceSettlement(_ failure: CombinedFailure) {\n        guard failure.launchContext?.sourceStep == .startupTimeout else { return }\n        let errorChain = failure.launchContext?.errorChainTokens ?? []\n        startupDiagnostics.record(.failed, stage: failure.stage.rawValue, code: failure.code.rawValue,\n            cause: failure.safeCause?.rawValue, underlying: errorChain)\n        NSLog(\"[V3_SERVICE_START] START_FAILED id=%@ stage=%@ code=%@ source_step=startupTimeout error_chain=%@\",\n            failure.correlationID, failure.stage.rawValue, failure.code.rawValue,\n            errorChain.isEmpty ? \"none\" : errorChain.joined(separator: \">\"))\n",
           "after_lines": [
-            6109,
-            6122
+            6310,
+            6323
           ],
           "before": ""
         },
         {
           "after": "    static func title(phase: V3RefreshAllPhase, activeRunID: String, monitorExpired: Bool = false) -> String {\n        // A presentation monitor ending is not an operation failure.\n        if monitorExpired && ![\"completed\", \"failed\"].contains(phase.rawValue) { return \"Still Running...\" }\n",
           "after_lines": [
-            9525,
-            9528
+            9726,
+            9729
           ],
           "before": "    static func title(phase: V3RefreshAllPhase, activeRunID: String) -> String {\n"
         },
         {
           "after": "    }\n}\n\n// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.\n// Success is still decided by the verified manifest/summary, never by a row.\nstruct V3RefreshAllTargetRow: Identifiable, Equatable {\n    let id: Int\n    let bundleID: String\n    let name: String\n    let outcome: String\n    let reason: String\n    let expiration: String\n    let previousExpiration: String\n\n    var isFailure: Bool { outcome == \"failed\" }\n    var isUnconfirmed: Bool { outcome == \"unconfirmed\" }\n    var isSkipped: Bool { outcome == \"skipped\" }\n}\n\nstruct V3RefreshAllOutcomeCounts: Equatable {\n    var expected = 0\n    var verified = 0\n    var failed = 0\n    var unconfirmed = 0\n    var skipped = 0\n\n    var summary: String {\n        var parts = [\"\\(verified) of \\(expected) verified\"]\n        if failed > 0 { parts.append(\"\\(failed) failed\") }\n        if unconfirmed > 0 { parts.append(\"\\(unconfirmed) unconfirmed\") }\n        if skipped > 0 { parts.append(\"\\(skipped) skipped\") }\n        return parts.joined(separator: \" · \")\n    }\n\n    var isFullyVerified: Bool {\n        // A skipped app was never attempted, so it can never be fully verified.\n        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0\n",
           "after_lines": [
-            9539,
-            9576
+            9740,
+            9777
           ],
           "before": ""
         },
         {
           "after": "    private(set) var targets: [V3RefreshAllTargetRow] = []\n    private(set) var counts: V3RefreshAllOutcomeCounts?\n    // The presentation monitor's 600 s window ending is not an operation\n    // failure and does not release the run's ownership.\n    private(set) var monitorExpired = false\n",
           "after_lines": [
-            9678,
-            9683
+            9879,
+            9884
           ],
           "before": ""
         },
         {
           "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
           "after_lines": [
-            9691,
-            9694
+            9892,
+            9895
           ],
           "before": ""
         },
         {
           "after": "            loadTargets(record)\n",
           "after_lines": [
-            9714,
-            9715
+            9915,
+            9916
           ],
           "before": ""
         },
         {
           "after": "            loadTargets(record)\n",
           "after_lines": [
-            9735,
-            9736
+            9936,
+            9937
           ],
           "before": ""
         },
         {
           "after": "        // Keep the phase: the run may still be active and is still owned by the\n        // scheduler. Only the local presentation window ended.\n        monitorExpired = true\n    }\n\n    mutating func resumeMonitoring() {\n        guard !isTerminal else { return }\n        monitorExpired = false\n",
           "after_lines": [
-            9767,
-            9775
+            9968,
+            9976
           ],
           "before": "        phase = .failed\n        terminalMessage = \"Refresh did not reach a verified terminal result.\"\n"
         },
         {
           "after": "        targets = []\n        counts = nil\n        monitorExpired = false\n",
           "after_lines": [
-            9788,
-            9791
+            9989,
+            9992
           ],
           "before": ""
         },
         {
           "after": "    }\n\n    private mutating func loadTargets(_ record: [String: Any]) {\n        guard let summary = record[\"manifest_summary\"] as? [String: Any] else {\n            targets = []\n            counts = nil\n            return\n        }\n        let presentation = Self.presentationByTarget(summary[\"target_presentation\"])\n        let diagnostics = (summary[\"target_diagnostics\"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }\n            result[target.intValue] = row\n        }\n        var rows: [V3RefreshAllTargetRow] = []\n        for target in presentation.keys.sorted() {\n            guard let identity = presentation[target] else { continue }\n            let diagnostic = diagnostics[target] ?? [:]\n            let operation = identity[\"operation\"] ?? \"failed\"\n            let renewal = diagnostic[\"renewal\"] as? String ?? \"unknown\"\n            let acknowledged = diagnostic[\"acknowledged\"] as? String ?? \"unknown\"\n            let dispatched = diagnostic[\"dispatched\"] as? String ?? \"unknown\"\n            let certificate = diagnostic[\"certificate\"] as? String ?? \"unknown\"\n            let guardToken = diagnostic[\"guard\"] as? String ?? \"notRecorded\"\n            let failureKind = diagnostic[\"failureKind\"] as? String ?? \"notRecorded\"\n            let outcome: String\n            if operation == \"completed\" {\n                if renewal == \"extended\" && certificate == \"valid\" { outcome = \"verified\" }\n                else if acknowledged == \"yes\" { outcome = \"installed\" }\n                else if dispatched == \"yes\" { outcome = \"unconfirmed\" }\n                else { outcome = \"completed\" }\n            } else {\n                outcome = dispatched == \"yes\" && acknowledged != \"yes\" ? \"unconfirmed\" : \"failed\"\n            }\n            var reason = Self.targetReason(guardToken: guardToken, failureKind: failureKind,\n                renewal: renewal, certificate: certificate,\n                acknowledged: acknowledged, dispatched: dispatched)\n            // V3_PROFILE_SELECTION_EVIDENCE_V1: name the exact invariant\n            // instead of collapsing every unexpectedProfileKeys guard into S35.\n            if guardToken == \"unexpectedProfileKeys\",\n               let rejection = diagnostic[\"selectionRejection\"] as? String,\n               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {\n                reason = invariant.explanation\n            }\n            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity[\"bundleID\"] ?? \"\",\n                name: identity[\"name\"] ?? \"\", outcome: outcome, reason: reason,\n                expiration: identity[\"expiration\"] ?? \"\",\n                previousExpiration: identity[\"previousExpiration\"] ?? \"\"))\n        }\n        let skipped = (summary[\"skipped_ids\"] as? [String] ?? []).prefix(32)\n        for (index, bundle) in skipped.enumerated() {\n            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: \"\",\n                outcome: \"skipped\", reason: \"App was running and was skipped\",\n                expiration: \"\", previousExpiration: \"\"))\n        }\n        targets = rows\n        var counts = V3RefreshAllOutcomeCounts()\n        counts.expected = V3RefreshAllTerminalEvidencePolicy.count(\"expected_count\", in: summary)\n            ?? rows.filter { !$0.isSkipped }.count\n        counts.verified = rows.filter { $0.outcome == \"verified\" }.count\n        counts.failed = rows.filter { $0.isFailure }.count\n        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count\n        counts.skipped = rows.filter { $0.isSkipped }.count\n        self.counts = counts\n    }\n\n    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {\n        guard let rows = value as? [[String: Any]] else { return [:] }\n        var result: [Int: [String: String]] = [:]\n        for row in rows {\n            guard let target = row[\"target\"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),\n                  (1...64).contains(target.intValue),\n                  let bundle = row[\"bundleID\"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,\n                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),\n                  let operation = row[\"operation\"] as? String, [\"completed\", \"failed\"].contains(operation) else { continue }\n            var item = [\"bundleID\": bundle, \"operation\": operation]\n            if let name = row[\"name\"] as? String, name.count <= 80,\n               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item[\"name\"] = name }\n            for key in [\"expiration\", \"refreshed\", \"previousExpiration\"] {\n                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }\n            }\n            result[target.intValue] = item\n        }\n        return result\n    }\n\n    private static func targetReason(guardToken: String, failureKind: String, renewal: String,\n                                     certificate: String, acknowledged: String, dispatched: String) -> String {\n        switch guardToken {\n        case \"preservationAuthorityConflict\": return \"Preserved profile authority conflict\"\n        case \"preservationEvidenceUnavailable\": return \"Preserved profile evidence unavailable\"\n        default: break\n        }\n        if certificate == \"invalid\" { return \"Certificate is not valid\" }\n        if renewal == \"shortened\" { return \"Expiration was shortened\" }\n        if renewal == \"unchanged\" { return \"Expiration did not advance\" }\n        if dispatched == \"yes\" && acknowledged == \"no\" {\n            return \"Installed but not acknowledged - check the app before retrying\"\n        }\n        if dispatched == \"yes\" && acknowledged != \"yes\" {\n            return \"Change may have been applied - verify before retrying\"\n        }\n        if failureKind == \"noVPN\" { return \"LocalDevVPN is not connected\" }\n        if failureKind == \"invalidVPN\" { return \"LocalDevVPN connection is not valid\" }\n        if failureKind == \"noDevice\" { return \"Device connection is not ready\" }\n        if failureKind != \"notRecorded\" { return \"Failed: \\(failureKind)\" }\n        return \"\"\n",
           "after_lines": [
-            9802,
-            9908
+            10003,
+            10109
           ],
           "before": ""
         },
         {
           "after": "        func activationScalar(_ key: String) -> String {\n            let value = ((record[\"vpn_activation\"] as? [String: Any])?[key] as? String ?? \"unknown\")\n            return String(value.filter { $0.isASCII && $0 != \"\\n\" && $0 != \"\\r\" }.prefix(40))\n        }\n",
           "after_lines": [
-            9964,
-            9968
+            10165,
+            10169
           ],
           "before": ""
         },
         {
           "after": "                \"vpn_activation=\\(activationScalar(\"activation_method\"))/\\(activationScalar(\"app_returned\"))/\\(activationScalar(\"final_admission\"))\",\n",
           "after_lines": [
-            9977,
-            9978
+            10178,
+            10179
           ],
           "before": ""
         },
         {
           "after": "            \"vpn_activation=\\(activationScalar(\"activation_method\"))/\\(activationScalar(\"app_returned\"))/\\(activationScalar(\"final_admission\"))\",\n",
           "after_lines": [
-            10002,
-            10003
+            10203,
+            10204
           ],
           "before": ""
         },
         {
           "after": "            // A refresh-readiness failure stopped before any mutation; the\n            // connection settings own its prerequisite even when the generic\n            // stage would not implicate connectivity.\n            if sourceStep == CombinedFailure.SourceStep.refreshReadiness.rawValue { return \"connection\" }\n",
           "after_lines": [
-            10269,
-            10273
+            10470,
+            10474
           ],
           "before": ""
         },
         {
           "after": "            if V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n                code: code, retryable: retryable) { return .blocked }\n",
           "after_lines": [
-            10362,
-            10364
+            10563,
+            10565
           ],
           "before": ""
         },
         {
-          "after": "// V3_MUTATION_RECONCILIATION_V1: one rule for every failing mutation. A change\n// that may already have reached the device is never retried on a guess: Retry\n// stays closed until an authoritative readback proves the backend settled. The\n// retry gate and the reconciliation action both read this rule, so they cannot\n// disagree about whether a mutation is still in flight.\nenum V3MutationReconciliationPolicy {\n    static let operations: Set<String> = [\n        \"install\", \"update\", \"installURL\", \"installSharedIPA\", \"refresh\"]\n    static let postDispatchStages: Set<String> = [\n        CombinedFailure.Stage.installation.rawValue,\n        CombinedFailure.Stage.refreshVerification.rawValue,\n        CombinedFailure.Stage.persistence.rawValue]\n\n    static func isMutation(_ operation: String) -> Bool { operations.contains(operation) }\n\n    /// Unknown retryability after dispatch, a timeout, an interruption and a\n    /// cancellation all mean the same thing: the mutation may have happened.\n    /// A plain non-retryable failure without one of those lifecycle codes is\n    /// settled evidence and needs no readback.\n    static func requiresReadback(operation: String, stage: String,\n                                 code: String, retryable: Bool?) -> Bool {\n        guard isMutation(operation) else { return false }\n        // A command-stage timeout or interruption can also be a lost dispatch\n        // reply: the request left the host but no session was bound.\n        let postDispatch = postDispatchStages.contains(stage) ||\n            (stage == CombinedFailure.Stage.command.rawValue &&\n                [\"timedOut\", \"interrupted\"].contains(code))\n        guard postDispatch else { return false }\n        if retryable == nil { return true }\n        return [\"timedOut\", \"interrupted\", \"cancelled\"].contains(code)\n    }\n}\n\n// The recovered outcome of an authoritative readback. Only a settled failure\n// reopens a new attempt: a completed operation must not be repeated and an\n// unsettled one may still be mutating the device.\nenum V3OperationReconciliationReadback: Equatable {\n    case completed\n    case settledFailure\n    case uncertain\n    case unavailable\n}\n\nenum V3OperationReconciliationPolicy {\n    static func readback(state: String?, backendSettled: Bool?,\n                         outcomeUnknown: Bool) -> V3OperationReconciliationReadback {\n        guard let state else { return .unavailable }\n        if [\"working\", \"awaitingPrompt\", \"cancelling\"].contains(state) { return .uncertain }\n        guard !outcomeUnknown, backendSettled == true else { return .uncertain }\n        if state == \"completed\" { return .completed }\n        if [\"failed\", \"cancelled\", \"timedOut\", \"requiresSource\", \"waitingForAuthentication\"].contains(state) {\n            return .settledFailure\n        }\n        return .uncertain\n    }\n\n    static func mayStartNewAttempt(_ readback: V3OperationReconciliationReadback?) -> Bool {\n        readback == .settledFailure\n    }\n\n    static func recoveredTitle(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed: return \"The operation completed.\"\n        case .settledFailure: return \"The operation ended without completing.\"\n        case .uncertain: return \"The operation result is still uncertain.\"\n        case .unavailable: return \"No authoritative result was retained.\"\n        }\n    }\n\n    static func explanation(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed:\n            return \"The readback shows this operation completed. Do not run it again.\"\n        case .settledFailure:\n            return \"The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.\"\n        case .uncertain:\n            return \"The readback could not prove the operation ended. It may still be running, so Retry remains closed.\"\n        case .unavailable:\n            return \"Check the app on the device before starting another operation.\"\n        }\n    }\n}\n\n",
+          "after": "// V3_MUTATION_RECONCILIATION_V1: one rule for every failing mutation. A change\n// that may already have reached the device is never retried on a guess: Retry\n// stays closed until an authoritative readback proves the backend settled. The\n// retry gate and the reconciliation action both read this rule, so they cannot\n// disagree about whether a mutation is still in flight.\nenum V3MutationReconciliationPolicy {\n    static let operations: Set<String> = [\n        \"install\", \"update\", \"installURL\", \"installSharedIPA\", \"refresh\"]\n    static let postDispatchStages: Set<String> = [\n        CombinedFailure.Stage.installation.rawValue,\n        CombinedFailure.Stage.refreshVerification.rawValue,\n        CombinedFailure.Stage.persistence.rawValue]\n\n    static func isMutation(_ operation: String) -> Bool { operations.contains(operation) }\n\n    /// Unknown retryability after dispatch, a timeout, an interruption and a\n    /// cancellation all mean the same thing: the mutation may have happened.\n    /// A plain non-retryable failure without one of those lifecycle codes is\n    /// settled evidence and needs no readback.\n    static func requiresReadback(operation: String, stage: String,\n                                 code: String, retryable: Bool?,\n                                 installEvidence: V3InstallEvidence? = nil) -> Bool {\n        guard isMutation(operation) else { return false }\n        // V3_INSTALL_EVIDENCE_WIRE_V1: the owned install record decides when it\n        // is present. A proven pre-dispatch failure needs no device readback;\n        // every other state (blocked or unknown) stays fail-closed.\n        if let installEvidence { return installEvidence.retry != .notRequired }\n        // A command-stage timeout or interruption can also be a lost dispatch\n        // reply: the request left the host but no session was bound.\n        let postDispatch = postDispatchStages.contains(stage) ||\n            (stage == CombinedFailure.Stage.command.rawValue &&\n                [\"timedOut\", \"interrupted\"].contains(code))\n        guard postDispatch else { return false }\n        if retryable == nil { return true }\n        return [\"timedOut\", \"interrupted\", \"cancelled\"].contains(code)\n    }\n}\n\n// The recovered outcome of an authoritative readback. Only a settled failure\n// reopens a new attempt: a completed operation must not be repeated and an\n// unsettled one may still be mutating the device.\nenum V3OperationReconciliationReadback: Equatable {\n    case completed\n    case settledFailure\n    case uncertain\n    case unavailable\n}\n\nenum V3OperationReconciliationPolicy {\n    static func readback(state: String?, backendSettled: Bool?,\n                         outcomeUnknown: Bool) -> V3OperationReconciliationReadback {\n        guard let state else { return .unavailable }\n        if [\"working\", \"awaitingPrompt\", \"cancelling\"].contains(state) { return .uncertain }\n        guard !outcomeUnknown, backendSettled == true else { return .uncertain }\n        if state == \"completed\" { return .completed }\n        if [\"failed\", \"cancelled\", \"timedOut\", \"requiresSource\", \"waitingForAuthentication\"].contains(state) {\n            return .settledFailure\n        }\n        return .uncertain\n    }\n\n    static func mayStartNewAttempt(_ readback: V3OperationReconciliationReadback?) -> Bool {\n        readback == .settledFailure\n    }\n\n    static func recoveredTitle(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed: return \"The operation completed.\"\n        case .settledFailure: return \"The operation ended without completing.\"\n        case .uncertain: return \"The operation result is still uncertain.\"\n        case .unavailable: return \"No authoritative result was retained.\"\n        }\n    }\n\n    static func explanation(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed:\n            return \"The readback shows this operation completed. Do not run it again.\"\n        case .settledFailure:\n            return \"The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.\"\n        case .uncertain:\n            return \"The readback could not prove the operation ended. It may still be running, so Retry remains closed.\"\n        case .unavailable:\n            return \"Check the app on the device before starting another operation.\"\n        }\n    }\n}\n\n",
           "after_lines": [
-            11175,
-            11258
+            11376,
+            11464
           ],
           "before": ""
         },
         {
-          "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n",
+          "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n    // V3_INSTALL_EVIDENCE_WIRE_V1: bounded install boundary and mutation\n    // lifecycle, decoded from the service reply.\n    let installContext: V3InstallEvidence?\n",
           "after_lines": [
-            11271,
-            11274
+            11477,
+            11483
           ],
           "before": ""
         },
         {
-          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n    }\n\n    var requiresReconciliation: Bool {\n        V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n            code: code, retryable: retryable)\n",
+          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n        installContext = failure.installContext\n    }\n\n    var requiresReconciliation: Bool {\n        V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n            code: code, retryable: retryable, installEvidence: installContext)\n",
           "after_lines": [
-            11288,
-            11295
+            11497,
+            11505
           ],
           "before": ""
         },
         {
-          "after": "        // A dispatched mutation whose outcome is not proven must reconcile\n        // against authoritative state before any retry.\n        if requiresReconciliation { return .blocked }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after": "        // An install record that cannot prove a pre-dispatch failure never\n        // reopens Retry, even when the legacy retryable field is absent.\n        if let installContext, installContext.retry != .notRequired { return .blocked }\n",
           "after_lines": [
-            11304,
-            11310
+            11513,
+            11516
           ],
           "before": ""
         },
         {
-          "after": "        if readinessKind != nil { return \"connection\" }\n",
+          "after": "        // A dispatched mutation whose outcome is not proven must reconcile\n        // against authoritative state before any retry.\n        if requiresReconciliation { return .blocked }\n        if let installContext {\n            switch installContext.recovery {\n            case .checkConnection, .rebuildPackage, .reviewProvisioning, .reviewSigning:\n                return .prerequisite\n            case .reconcileDevice: return .blocked\n            case .reloadStatus: return .unknown\n            }\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
           "after_lines": [
-            11357,
-            11358
+            11517,
+            11531
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let installContext, let destination = installContext.recovery.destination {\n            return destination\n        }\n        if readinessKind != nil { return \"connection\" }\n",
+          "after_lines": [
+            11578,
+            11582
           ],
           "before": ""
         },
         {
           "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
           "after_lines": [
-            11374,
-            11380
+            11598,
+            11604
           ],
           "before": ""
         },
         {
           "after": "            if requiresReconciliation {\n                return \"Check the app on the device, then reconcile this operation before trying again.\"\n            }\n",
           "after_lines": [
-            11449,
-            11452
+            11673,
+            11676
           ],
           "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "6b4a27ac6c01ca18977b3d6cc01599dc762dee59",
-      "after_commit": "1d4b25ea0e47ce9e6630e3244979508820e63d76",
-      "after_sha256": "fc52a21f2040d4cf5aa23b0e2e6e770876e3a14058acbb2945af4c77336658e5",
+      "after_blob": "1976ce18f90c4dd4da797c559fc8c65f3bdf0131",
+      "after_commit": "01df2f64ea362c9d598223d7f3f299f7afeda8fd",
+      "after_sha256": "ff9011754c946a8b8575b36f832c42f43e70b1605b991fb3740b50fc2d824b02",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -973,266 +1101,426 @@
           "before": ""
         },
         {
-          "after": "// V3_MUTATION_RECONCILIATION_V1: one rule for every failing mutation. A change\n// that may already have reached the device is never retried on a guess: Retry\n// stays closed until an authoritative readback proves the backend settled. The\n// retry gate and the reconciliation action both read this rule, so they cannot\n// disagree about whether a mutation is still in flight.\nenum V3MutationReconciliationPolicy {\n    static let operations: Set<String> = [\n        \"install\", \"update\", \"installURL\", \"installSharedIPA\", \"refresh\"]\n    static let postDispatchStages: Set<String> = [\n        CombinedFailure.Stage.installation.rawValue,\n        CombinedFailure.Stage.refreshVerification.rawValue,\n        CombinedFailure.Stage.persistence.rawValue]\n\n    static func isMutation(_ operation: String) -> Bool { operations.contains(operation) }\n\n    /// Unknown retryability after dispatch, a timeout, an interruption and a\n    /// cancellation all mean the same thing: the mutation may have happened.\n    /// A plain non-retryable failure without one of those lifecycle codes is\n    /// settled evidence and needs no readback.\n    static func requiresReadback(operation: String, stage: String,\n                                 code: String, retryable: Bool?) -> Bool {\n        guard isMutation(operation) else { return false }\n        // A command-stage timeout or interruption can also be a lost dispatch\n        // reply: the request left the host but no session was bound.\n        let postDispatch = postDispatchStages.contains(stage) ||\n            (stage == CombinedFailure.Stage.command.rawValue &&\n                [\"timedOut\", \"interrupted\"].contains(code))\n        guard postDispatch else { return false }\n        if retryable == nil { return true }\n        return [\"timedOut\", \"interrupted\", \"cancelled\"].contains(code)\n    }\n}\n\n// The recovered outcome of an authoritative readback. Only a settled failure\n// reopens a new attempt: a completed operation must not be repeated and an\n// unsettled one may still be mutating the device.\nenum V3OperationReconciliationReadback: Equatable {\n    case completed\n    case settledFailure\n    case uncertain\n    case unavailable\n}\n\nenum V3OperationReconciliationPolicy {\n    static func readback(state: String?, backendSettled: Bool?,\n                         outcomeUnknown: Bool) -> V3OperationReconciliationReadback {\n        guard let state else { return .unavailable }\n        if [\"working\", \"awaitingPrompt\", \"cancelling\"].contains(state) { return .uncertain }\n        guard !outcomeUnknown, backendSettled == true else { return .uncertain }\n        if state == \"completed\" { return .completed }\n        if [\"failed\", \"cancelled\", \"timedOut\", \"requiresSource\", \"waitingForAuthentication\"].contains(state) {\n            return .settledFailure\n        }\n        return .uncertain\n    }\n\n    static func mayStartNewAttempt(_ readback: V3OperationReconciliationReadback?) -> Bool {\n        readback == .settledFailure\n    }\n\n    static func recoveredTitle(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed: return \"The operation completed.\"\n        case .settledFailure: return \"The operation ended without completing.\"\n        case .uncertain: return \"The operation result is still uncertain.\"\n        case .unavailable: return \"No authoritative result was retained.\"\n        }\n    }\n\n    static func explanation(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed:\n            return \"The readback shows this operation completed. Do not run it again.\"\n        case .settledFailure:\n            return \"The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.\"\n        case .uncertain:\n            return \"The readback could not prove the operation ended. It may still be running, so Retry remains closed.\"\n        case .unavailable:\n            return \"Check the app on the device before starting another operation.\"\n        }\n    }\n}\n\n",
+          "after": "// V3_MUTATION_RECONCILIATION_V1: one rule for every failing mutation. A change\n// that may already have reached the device is never retried on a guess: Retry\n// stays closed until an authoritative readback proves the backend settled. The\n// retry gate and the reconciliation action both read this rule, so they cannot\n// disagree about whether a mutation is still in flight.\nenum V3MutationReconciliationPolicy {\n    static let operations: Set<String> = [\n        \"install\", \"update\", \"installURL\", \"installSharedIPA\", \"refresh\"]\n    static let postDispatchStages: Set<String> = [\n        CombinedFailure.Stage.installation.rawValue,\n        CombinedFailure.Stage.refreshVerification.rawValue,\n        CombinedFailure.Stage.persistence.rawValue]\n\n    static func isMutation(_ operation: String) -> Bool { operations.contains(operation) }\n\n    /// Unknown retryability after dispatch, a timeout, an interruption and a\n    /// cancellation all mean the same thing: the mutation may have happened.\n    /// A plain non-retryable failure without one of those lifecycle codes is\n    /// settled evidence and needs no readback.\n    static func requiresReadback(operation: String, stage: String,\n                                 code: String, retryable: Bool?,\n                                 installEvidence: V3InstallEvidence? = nil) -> Bool {\n        guard isMutation(operation) else { return false }\n        // V3_INSTALL_EVIDENCE_WIRE_V1: the owned install record decides when it\n        // is present. A proven pre-dispatch failure needs no device readback;\n        // every other state (blocked or unknown) stays fail-closed.\n        if let installEvidence { return installEvidence.retry != .notRequired }\n        // A command-stage timeout or interruption can also be a lost dispatch\n        // reply: the request left the host but no session was bound.\n        let postDispatch = postDispatchStages.contains(stage) ||\n            (stage == CombinedFailure.Stage.command.rawValue &&\n                [\"timedOut\", \"interrupted\"].contains(code))\n        guard postDispatch else { return false }\n        if retryable == nil { return true }\n        return [\"timedOut\", \"interrupted\", \"cancelled\"].contains(code)\n    }\n}\n\n// The recovered outcome of an authoritative readback. Only a settled failure\n// reopens a new attempt: a completed operation must not be repeated and an\n// unsettled one may still be mutating the device.\nenum V3OperationReconciliationReadback: Equatable {\n    case completed\n    case settledFailure\n    case uncertain\n    case unavailable\n}\n\nenum V3OperationReconciliationPolicy {\n    static func readback(state: String?, backendSettled: Bool?,\n                         outcomeUnknown: Bool) -> V3OperationReconciliationReadback {\n        guard let state else { return .unavailable }\n        if [\"working\", \"awaitingPrompt\", \"cancelling\"].contains(state) { return .uncertain }\n        guard !outcomeUnknown, backendSettled == true else { return .uncertain }\n        if state == \"completed\" { return .completed }\n        if [\"failed\", \"cancelled\", \"timedOut\", \"requiresSource\", \"waitingForAuthentication\"].contains(state) {\n            return .settledFailure\n        }\n        return .uncertain\n    }\n\n    static func mayStartNewAttempt(_ readback: V3OperationReconciliationReadback?) -> Bool {\n        readback == .settledFailure\n    }\n\n    static func recoveredTitle(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed: return \"The operation completed.\"\n        case .settledFailure: return \"The operation ended without completing.\"\n        case .uncertain: return \"The operation result is still uncertain.\"\n        case .unavailable: return \"No authoritative result was retained.\"\n        }\n    }\n\n    static func explanation(_ readback: V3OperationReconciliationReadback) -> String {\n        switch readback {\n        case .completed:\n            return \"The readback shows this operation completed. Do not run it again.\"\n        case .settledFailure:\n            return \"The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.\"\n        case .uncertain:\n            return \"The readback could not prove the operation ended. It may still be running, so Retry remains closed.\"\n        case .unavailable:\n            return \"Check the app on the device before starting another operation.\"\n        }\n    }\n}\n\n",
           "after_lines": [
             5039,
-            5122
+            5127
           ],
           "before": ""
         },
         {
-          "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n",
+          "after": "    // A finite readiness observation (LocalDevVPN / transport / peer), kept so\n    // the UI can offer the right prerequisite action instead of a generic retry.\n    let readinessKind: String?\n    // V3_INSTALL_EVIDENCE_WIRE_V1: bounded install boundary and mutation\n    // lifecycle, decoded from the service reply.\n    let installContext: V3InstallEvidence?\n",
           "after_lines": [
-            5135,
-            5138
+            5140,
+            5146
           ],
           "before": ""
         },
         {
-          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n    }\n\n    var requiresReconciliation: Bool {\n        V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n            code: code, retryable: retryable)\n",
+          "after": "        readinessKind = failure.sourceStep == .refreshReadiness\n            ? failure.signingContext[\"refresh_failure_kind\"] : nil\n        installContext = failure.installContext\n    }\n\n    var requiresReconciliation: Bool {\n        V3MutationReconciliationPolicy.requiresReadback(operation: operation, stage: stage,\n            code: code, retryable: retryable, installEvidence: installContext)\n",
           "after_lines": [
-            5152,
-            5159
+            5160,
+            5168
           ],
           "before": ""
         },
         {
-          "after": "        // A dispatched mutation whose outcome is not proven must reconcile\n        // against authoritative state before any retry.\n        if requiresReconciliation { return .blocked }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
+          "after": "        // An install record that cannot prove a pre-dispatch failure never\n        // reopens Retry, even when the legacy retryable field is absent.\n        if let installContext, installContext.retry != .notRequired { return .blocked }\n",
           "after_lines": [
-            5168,
-            5174
+            5176,
+            5179
           ],
           "before": ""
         },
         {
-          "after": "        if readinessKind != nil { return \"connection\" }\n",
+          "after": "        // A dispatched mutation whose outcome is not proven must reconcile\n        // against authoritative state before any retry.\n        if requiresReconciliation { return .blocked }\n        if let installContext {\n            switch installContext.recovery {\n            case .checkConnection, .rebuildPackage, .reviewProvisioning, .reviewSigning:\n                return .prerequisite\n            case .reconcileDevice: return .blocked\n            case .reloadStatus: return .unknown\n            }\n        }\n        // A readiness failure stopped before any mutation; the prerequisite must\n        // be fixed first, and retrying blindly cannot help.\n        if readinessKind != nil { return .prerequisite }\n",
           "after_lines": [
-            5221,
-            5222
+            5180,
+            5194
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let installContext, let destination = installContext.recovery.destination {\n            return destination\n        }\n        if readinessKind != nil { return \"connection\" }\n",
+          "after_lines": [
+            5241,
+            5245
           ],
           "before": ""
         },
         {
           "after": "        switch readinessKind {\n        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n        case \"invalidVPN\": return \"Check the LocalDevVPN connection and its SideStore peer configuration, then retry.\"\n        case \"noDevice\": return \"The device connection is not ready. Check the pairing and LocalDevVPN, then retry.\"\n        default: break\n        }\n",
           "after_lines": [
-            5238,
-            5244
+            5261,
+            5267
           ],
           "before": ""
         },
         {
           "after": "            if requiresReconciliation {\n                return \"Check the app on the device, then reconcile this operation before trying again.\"\n            }\n",
           "after_lines": [
-            5313,
-            5316
+            5336,
+            5339
           ],
           "before": ""
         },
         {
           "after": "    /// A bounded acquisition policy. A holder that is suspended rather than\n    /// terminated keeps its flock, so an unbounded wait can stall a caller\n    /// forever. Polling with LOCK_NB either takes the lock atomically or reports\n    /// that it is held; it never takes over a live lock.\n    struct WaitPolicy {\n        let timeout: TimeInterval\n        let pollInterval: TimeInterval\n\n        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {\n            self.timeout = min(max(0, timeout), 3600)\n            self.pollInterval = min(max(0.001, pollInterval), 1)\n        }\n\n        /// Normal critical sections are short Keychain or plist work. Five\n        /// seconds bounds a suspended holder while tolerating a slow live one.\n        static let bounded = WaitPolicy(timeout: 5)\n    }\n\n",
           "after_lines": [
-            7428,
-            7446
+            7451,
+            7469
           ],
           "before": ""
         },
         {
           "after": "                            wait: WaitPolicy? = nil,\n",
           "after_lines": [
-            7448,
-            7449
+            7471,
+            7472
           ],
           "before": ""
         },
         {
           "after": "        if let wait {\n            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)\n        } else {\n            // Callers that cannot turn a failed acquisition into a safe outcome\n            // keep the historical indefinite wait. LCSharedKeychainFileLock in\n            // Keychain.swift is one: its read/write wrappers collapse a lock\n            // error into a missing value or a logged no-op that callers may\n            // treat as a completed transaction.\n            guard flock(descriptor, LOCK_EX) == 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                           osStatus: Int32(errno))\n            }\n",
           "after_lines": [
-            7509,
-            7522
+            7532,
+            7545
           ],
           "before": "        guard flock(descriptor, LOCK_EX) == 0 else {\n            onFailure?(\"flock\", NSPOSIXErrorDomain, Int(errno))\n            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: \"lock\",\n                       osStatus: Int32(errno))\n"
         },
         {
           "after": "    }\n\n    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,\n                                onFailure: ((String, String, Int) -> Void)?,\n                                diagnostics: V3SecretHandoffDiagnostics?) throws {\n        // systemUptime is monotonic, so a wall-clock change cannot extend or\n        // shorten the wait. The lock either returns from a successful LOCK_NB\n        // or reports that another open file description still owns it.\n        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout\n        while true {\n            // An available lock is taken even by an already-cancelled caller,\n            // matching the old immediate-acquisition behavior for best-effort\n            // cleanup. Cancellation only aborts waiting for a held lock.\n            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }\n            let code = errno\n            guard code == EWOULDBLOCK || code == EINTR else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(code))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(code))\n            }\n            if Task.isCancelled {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ECANCELED))\n                throw CancellationError()\n            }\n            let remaining = deadline - ProcessInfo.processInfo.systemUptime\n            guard remaining > 0 else {\n                onFailure?(\"flock\", NSPOSIXErrorDomain, Int(ETIMEDOUT))\n                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,\n                           operation: \"lock\", osStatus: Int32(ETIMEDOUT))\n            }\n            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))\n        }\n",
           "after_lines": [
-            7525,
-            7557
+            7548,
+            7580
           ],
           "before": ""
         },
         {
           "after": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup,\n            wait: .bounded) {\n",
           "after_lines": [
-            7807,
-            7809
+            7830,
+            7832
           ],
           "before": "        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8165,
-            8166
+            8188,
+            8189
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8172,
-            8173
+            8195,
+            8196
           ],
           "before": "        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {\n",
           "after_lines": [
-            8226,
-            8227
+            8249,
+            8250
           ],
           "before": "        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {\n"
         },
         {
           "after": "            return try V3AppGroupProcessLock.withLock(containerRoot: root, wait: .bounded,\n",
           "after_lines": [
-            9244,
-            9245
+            9267,
+            9268
           ],
           "before": "            return try V3AppGroupProcessLock.withLock(containerRoot: root,\n"
         },
         {
-          "after": "        var failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n        if [\"install\", \"installURL\", \"installSharedIPA\", \"update\"].contains(kind) {\n            // V3_INSTALL_MUTATION_EVIDENCE_V1: the verification record is the\n            // only authority for what the device may already have applied.\n            // Admission without evidence is fail-closed, and a dispatched or\n            // acknowledged mutation is never offered as a blind retry.\n            let verification = sessions[id]?.group?.verificationSnapshot().values.first\n            let observedBoundary = V3InstallFailureBoundary.forPhase(sessions[id]?.phase.phase ?? .working)\n            let evidence = V3InstallMutationEvidence(verification: verification, boundary: observedBoundary)\n            failure = failure.applyingInstallEvidence(\n                boundary: evidence.resolvedBoundary(observed: observedBoundary), evidence: evidence)\n        }\n",
+          "after": "            return try await accountScopedReadEnvelope { try await V3BackendCommands.developerAppIDInventory() }\n",
           "after_lines": [
-            14276,
-            14288
+            11114,
+            11115
+          ],
+          "before": "            return try await accountScopedRead(\"appIDs\") { try await V3BackendCommands.developerAppIDs() }\n"
+        },
+        {
+          "after": "    }\n\n    // Same identity binding as accountScopedRead, for replies that carry more\n    // than one named value (inventory plus its derived capacity).\n    private func accountScopedReadEnvelope(\n        fetch: () async throws -> [String: Any]) async throws -> [String: Any] {\n        let auth = AuthManager.shared\n        guard auth.v3IdentityIsStable,\n              !V3HeadlessRuntime.shared.auth.hasActiveSession else {\n            throw V3SideStoreServiceError.authRequired\n        }\n        let capturedStamp = auth.v3IdentityStamp\n        var value = try await V3RemoteRequestLeases.withAuthorizedRoute { try await fetch() }\n        guard auth.v3IdentityIsStable, auth.v3IdentityStamp == capturedStamp,\n              !V3HeadlessRuntime.shared.auth.hasActiveSession else {\n            throw V3SideStoreServiceError.authRequired\n        }\n        value[\"identityStamp\"] = capturedStamp\n        value[\"identityStable\"] = true\n        return value\n",
+          "after_lines": [
+            11378,
+            11398
+          ],
+          "before": ""
+        },
+        {
+          "after": "            var failure = terminalFailure(id: id, kind: kind, error: error,\n                                          pipelineStarted: false)\n",
+          "after_lines": [
+            13998,
+            14000
+          ],
+          "before": "            var failure = terminalFailure(id: id, kind: kind, error: error)\n"
+        },
+        {
+          "after": "    // A typed service refusal raised while preparing an operation is local,\n    // finite evidence. It must keep its own stage/code instead of inheriting the\n    // requested operation's default stage.\n    private func preparationFailure(_ error: Error, kind: String,\n                                    id: String) -> CombinedFailure? {\n        guard let service = error as? V3SideStoreServiceError else { return nil }\n        let stage: CombinedFailure.Stage\n        let code: CombinedFailure.Code\n        let retryable: Bool?\n        let safeCause: CombinedFailure.SafeCause?\n        switch service {\n        case .notReady:\n            stage = .serviceReadiness; code = .notReady; retryable = true; safeCause = nil\n        case .invalidRequest:\n            stage = .command; code = .invalidConfiguration; retryable = false; safeCause = nil\n        case .notFound:\n            stage = .command; code = .unavailable; retryable = false; safeCause = nil\n        case .unsupported:\n            stage = .command; code = .unsupported; retryable = false; safeCause = nil\n        case .busy:\n            stage = .command; code = .busy; retryable = true; safeCause = .operationInProgress\n        case .authRequired:\n            stage = .authentication; code = .notReady; retryable = false; safeCause = nil\n        case .persistenceUnverified:\n            stage = .persistence; code = .failed; retryable = false; safeCause = nil\n        case .catalogSourceUnavailable:\n            stage = .catalog; code = .unavailable; retryable = false; safeCause = .catalogSourceUnavailable\n        }\n        return CombinedFailure(operation: kind, stage: stage, code: code, id: id,\n            retryable: retryable, safeCause: safeCause)\n    }\n\n    private func terminalFailure(id: String, kind: String, error: Error,\n                                 pipelineStarted: Bool = true) -> [String: Any] {\n",
+          "after_lines": [
+            14299,
+            14333
+          ],
+          "before": "    private func terminalFailure(id: String, kind: String, error: Error) -> [String: Any] {\n"
+        },
+        {
+          "after": "        var failure = !pipelineStarted\n            ? (preparationFailure(error, kind: kind, id: id)\n                ?? CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id))\n            : CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n        if [\"install\", \"installURL\", \"installSharedIPA\", \"update\"].contains(kind) {\n            // V3_INSTALL_MUTATION_EVIDENCE_V1: the verification record is the\n            // only authority for what the device may already have applied.\n            // Admission without evidence is fail-closed, and a dispatched or\n            // acknowledged mutation is never offered as a blind retry.\n            let verification = sessions[id]?.group?.verificationSnapshot().values.first\n            var observedBoundary = V3InstallFailureBoundary.forPhase(sessions[id]?.phase.phase ?? .working)\n            // A preparation failure that never created the pipeline context is\n            // still a real install sub-stage when its typed error names one.\n            if !pipelineStarted, observedBoundary == nil, error is CombinedIPAFileError {\n                observedBoundary = .packaging\n            }\n            let evidence = V3InstallMutationEvidence(verification: verification,\n                boundary: observedBoundary, pipelineStarted: pipelineStarted)\n            failure = failure.applyingInstallEvidence(\n                boundary: evidence.resolvedBoundary(observed: observedBoundary), evidence: evidence)\n        }\n",
+          "after_lines": [
+            14353,
+            14374
           ],
           "before": "        let failure = CombinedFailure.capture(classifiedError, operation: kind, stage: stage, id: id)\n"
         },
         {
+          "after": "    // Every number below is either an observed portal count or the documented\n    // free-account policy. Paid/unknown limits and reserved identifiers stay\n    // unknown instead of being filled with a plausible number.\n    static func developerAppIDCapacity(team: ALTTeam, appIDs: [ALTAppID], now: Date = Date()) -> [String: Any] {\n        let accountType = AppIDCapacityAccountType(portalType: \"\\(team.type)\")\n        let applicableLimit = AppIDCapacityPolicy.applicableLimit(for: accountType)\n        let context = DatabaseManager.shared.viewContext\n        let activeApps = InstalledApp.fetch(InstalledApp.activeAppsFetchRequest(), in: context)\n            .filter { $0.team?.identifier == team.identifier && ($0.team?.type ?? .unknown) == .free }\n        let activeUsage = activeApps.map { $0.requiredActiveSlots }.reduce(0, +)\n        let activeLimit: Int? = team.type == .free ? UserDefaults.standard.activeAppsLimit : nil\n        let expired = appIDs.filter {\n            guard let date = $0.expirationDate else { return false }\n            return date.timeIntervalSince1970.isFinite && date <= now\n        }.count\n        let availability = AppIDCapacityPolicy.availability(registeredCount: appIDs.count,\n            expiredCount: expired, applicableLimit: applicableLimit)\n\n        var capacity: [String: Any] = [\n            \"accountType\": accountType.rawValue,\n            \"teamIdentifier\": team.identifier,\n            \"teamType\": \"\\(team.type)\",\n            \"limitBasis\": AppIDCapacityPolicy.limitBasis(for: accountType).rawValue,\n            \"registeredAppIDs\": appIDs.count,\n            \"expiredAppIDs\": expired,\n            \"activeAppUsage\": activeUsage,\n            \"activeAppLimitIncludesExtensions\": UserDefaults.standard.activeAppLimitIncludesExtensions,\n            \"observedAt\": now,\n            \"authority\": AppIDCapacityAuthority.authoritative.rawValue\n        ]\n        if let applicableLimit { capacity[\"applicableLimit\"] = applicableLimit }\n        if let activeLimit { capacity[\"activeAppLimit\"] = activeLimit }\n        switch availability {\n        case .exact(let value):\n            capacity[\"availabilityKind\"] = \"exact\"\n            capacity[\"availableAppIDs\"] = value\n        case .upperBound(let value):\n            capacity[\"availabilityKind\"] = \"upperBound\"\n            capacity[\"availableAppIDs\"] = value\n        case .unknown(let reason):\n            capacity[\"availabilityKind\"] = \"unknown\"\n            capacity[\"unknownReason\"] = reason.rawValue\n        }\n        return capacity\n    }\n\n    static func developerAppIDInventory() async throws -> [String: Any] {\n        _ = try await AuthManager.shared.getAuthenticatedSession()\n        let team = try await AuthManager.shared.getAuthenticatedTeam()\n        let appIDs = try await DeveloperPortalProxy.shared.fetchAppIDs(team: team)\n        return [\"appIDs\": appIDs.map(developerAppIDRow),\n                \"capacity\": developerAppIDCapacity(team: team, appIDs: appIDs)]\n    }\n\n",
+          "after_lines": [
+            15119,
+            15173
+          ],
+          "before": ""
+        },
+        {
           "after": "        let activeAccount = DatabaseManager.shared.activeAccount()\n        let account = activeAccount?.appleID ?? \"Not signed in\"\n",
           "after_lines": [
-            15347,
-            15349
+            15487,
+            15489
           ],
           "before": "        let account = DatabaseManager.shared.activeAccount()?.appleID ?? \"Not signed in\"\n"
         },
         {
           "after": "                \"activeAccountPresent\": activeAccount != nil,\n                \"activeTeamPresent\": team != nil,\n",
           "after_lines": [
-            15355,
-            15357
+            15495,
+            15497
           ],
           "before": ""
         },
         {
           "after": "            for key in [\"refreshed_date\", \"expiration_date\", \"previous_expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n",
           "after_lines": [
-            15628,
-            15629
+            15768,
+            15769
           ],
           "before": "            for key in [\"refreshed_date\", \"expiration_date\"] { if let value = entry[key] as? Date { item[key] = value } }\n"
         },
         {
           "after": "    }\n}\n\npublic enum V3ProfileSelectionInvariant: String, CaseIterable {\n    case duplicateTargetExtensionKey\n    case installedExtensionMismatch\n    case installedExtensionKeyMissing\n    case installedExtensionSignedIDMismatch\n    case installedExtensionDuplicate\n    case missingTargetExtension\n    case duplicateExtensionProfile\n    case profileInventoryMismatch\n\n    public var identity: V3ProfileSelectionEvidence.Identity {\n        switch self {\n        case .duplicateTargetExtensionKey: return .duplicateTarget\n        case .installedExtensionMismatch, .installedExtensionKeyMissing,\n             .installedExtensionSignedIDMismatch, .installedExtensionDuplicate:\n            return .unexpectedInstalled\n        case .missingTargetExtension: return .missingTarget\n        case .duplicateExtensionProfile: return .duplicateProfile\n        case .profileInventoryMismatch: return .inventoryMismatch\n        }\n    }\n\n    /// What the bounded `expected` count means at this throw site.\n    public var expectedMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"target extensions in the bundle\"\n        case .installedExtensionMismatch: return \"target extension identities\"\n        case .installedExtensionKeyMissing: return \"target extension keys\"\n        case .installedExtensionSignedIDMismatch: return \"target extension identities\"\n        case .installedExtensionDuplicate: return \"target extension keys\"\n        case .missingTargetExtension: return \"target extension keys\"\n        case .duplicateExtensionProfile: return \"target extension keys\"\n        case .profileInventoryMismatch: return \"allowed profile keys\"\n        }\n    }\n\n    /// What the bounded `actual` count means at this throw site.\n    public var actualMeaning: String {\n        switch self {\n        case .duplicateTargetExtensionKey: return \"unique target keys accepted so far\"\n        case .installedExtensionMismatch: return \"installed extensions\"\n        case .installedExtensionKeyMissing: return \"installed extension keys\"\n        case .installedExtensionSignedIDMismatch: return \"installed extension identities\"\n        case .installedExtensionDuplicate: return \"installed extension entries\"\n        case .missingTargetExtension: return \"target signed identities\"\n        case .duplicateExtensionProfile: return \"allowed keys accepted so far\"\n        case .profileInventoryMismatch: return \"supplied profiles\"\n        }\n    }\n\n    /// Whether the two set sizes alone identify this site. At the inventory\n    /// site `allowedKeys` is always a subset of the supplied keys, so an\n    /// inventory mismatch always shows extra supplied profiles. The other\n    /// sites can fail while both sets are the same size (an identity predicate)\n    /// or with a repeated entry, so their sizes are not proof.\n    public var countDeltaIsSufficient: Bool {\n        switch self {\n        case .duplicateTargetExtensionKey, .profileInventoryMismatch: return true\n        case .installedExtensionMismatch, .installedExtensionKeyMissing,\n             .installedExtensionSignedIDMismatch, .installedExtensionDuplicate,\n             .missingTargetExtension, .duplicateExtensionProfile: return false\n        }\n    }\n\n    /// `missingTargetExtension` is guarded by a dictionary lookup that every\n    /// key in the loop was inserted into immediately before, and\n    /// `duplicateExtensionProfile` inserts keys that are already unique and can\n    /// never equal the main key. Both remain fail-closed guards, but the current\n    /// construction cannot throw them.\n    public var isReachable: Bool {\n        self != .missingTargetExtension && self != .duplicateExtensionProfile\n    }\n\n    /// Fixed explanation for the SSA surface. The guards run before any\n    /// installation mutation, so every message says that no install started.\n    public var explanation: String {\n        let detail: String\n        switch self {\n        case .duplicateTargetExtensionKey:\n            detail = \"Two extensions of this app resolve to the same profile identity.\"\n        case .installedExtensionMismatch:\n            detail = \"An installed extension does not match the extension identity being refreshed.\"\n        case .installedExtensionKeyMissing:\n            detail = \"An installed extension has no matching target extension key.\"\n        case .installedExtensionSignedIDMismatch:\n            detail = \"An installed extension's signed identity does not match the extension being refreshed.\"\n        case .installedExtensionDuplicate:\n            detail = \"More than one installed extension resolves to the same extension key.\"\n        case .missingTargetExtension:\n            detail = \"An extension profile refers to an extension that is no longer part of the app.\"\n        case .duplicateExtensionProfile:\n            detail = \"More than one profile was supplied for the same extension identity.\"\n        case .profileInventoryMismatch:\n            detail = \"The supplied profiles do not match the app and extension identities being refreshed.\"\n        }\n        return detail + \" No installation was started.\"\n    }\n}\n\npublic struct V3ProfileSelectionEvidence: Equatable {\n    public enum Identity: String {\n        case matched, missingTarget, unexpectedInstalled, duplicateTarget, duplicateProfile, inventoryMismatch\n    }\n    public enum Source: String {\n        case cachedOnly, readback, mixed\n    }\n    public enum Certificate: String {\n        case valid, expired, unknown\n    }\n    public enum Preservation: String {\n        case preserved, notAuthorized, notApplicable, unknown\n    }\n\n    public static let fieldOrder = [\"expected\", \"actual\", \"matched\", \"missing\", \"unexpected\", \"duplicated\", \"identity\",\n                                    \"cached\", \"authoritative\", \"source\", \"at\", \"certificate\", \"preservation\"]\n\n    public let expected: Int\n    public let actual: Int\n    public let matched: Int\n    public let missing: Int\n    public let unexpected: Int\n    public let duplicated: Int\n    public let identity: Identity\n    public let cached: Date?\n    public let authoritative: Date?\n    public let source: Source\n    public let observedAt: Date\n    public let certificate: Certificate\n    public let preservation: Preservation\n\n    public init?(_ value: String) {\n        guard value.utf8.count <= 320 else { return nil }\n        let parts = value.components(separatedBy: \"|\")\n        guard parts.count == Self.fieldOrder.count + 1, parts.first == \"ps1\" else { return nil }\n        var values: [String: String] = [:]\n        for (index, field) in parts.dropFirst().enumerated() {\n            guard field == field.trimmingCharacters(in: .whitespaces),\n                  let separator = field.firstIndex(of: \"=\"),\n                  String(field[..<separator]) == Self.fieldOrder[index] else { return nil }\n            let raw = String(field[field.index(after: separator)...])\n            guard values[Self.fieldOrder[index]] == nil else { return nil }\n            values[Self.fieldOrder[index]] = raw\n        }\n        guard let expected = Self.count(values[\"expected\"]),\n              let actual = Self.count(values[\"actual\"]),\n              let matched = Self.count(values[\"matched\"]),\n              let missing = Self.count(values[\"missing\"]),\n              let unexpected = Self.count(values[\"unexpected\"]),\n              let duplicated = Self.count(values[\"duplicated\"]),\n              // Genuine set arithmetic, not a net count difference. `expected`\n              // is the expected key set, `actual` is the installed entry\n              // multiset, `matched` is the intersection, `missing` and\n              // `unexpected` are the two set differences, and `duplicated`\n              // counts repeated actual entries. Equal expected/actual counts\n              // therefore do not force missing/unexpected to zero.\n              expected == matched + missing,\n              actual == matched + unexpected + duplicated,\n              matched <= expected, matched <= actual,\n              let identity = values[\"identity\"].flatMap(Identity.init),\n              let source = values[\"source\"].flatMap(Source.init),\n              let certificate = values[\"certificate\"].flatMap(Certificate.init),\n              let preservation = values[\"preservation\"].flatMap(Preservation.init),\n              let observedAt = Self.date(values[\"at\"]),\n              let cached = Self.optionalDate(values[\"cached\"]),\n              let authoritative = Self.optionalDate(values[\"authoritative\"]),\n              Self.sourceIsConsistent(source, cached: cached, authoritative: authoritative) else { return nil }\n        self.expected = expected\n        self.actual = actual\n        self.matched = matched\n        self.missing = missing\n        self.unexpected = unexpected\n        self.duplicated = duplicated\n        self.identity = identity\n        self.cached = cached\n        self.authoritative = authoritative\n        self.source = source\n        self.observedAt = observedAt\n        self.certificate = certificate\n        self.preservation = preservation\n    }\n\n    /// The identity token must describe the named invariant, and the set\n    /// comparison must support the named installed-extension condition.\n    /// Evidence that disagrees is not proof for that rejection and is dropped.\n    public func isConsistent(withRejection rejection: String?) -> Bool {\n        guard let rejection else { return identity == .matched }\n        guard let invariant = V3ProfileSelectionInvariant(rawValue: rejection) else { return false }\n        switch invariant {\n        case .installedExtensionKeyMissing:\n            guard missing > 0 else { return false }\n        case .installedExtensionSignedIDMismatch:\n            guard matched > 0 else { return false }\n        case .installedExtensionDuplicate:\n            guard matched > 0, duplicated > 0 else { return false }\n        default:\n            break\n        }\n        return identity == invariant.identity\n    }\n\n    /// A matched identity is only meaningful when the two sets are equal and\n    /// no actual entry is repeated.\n    public var isPlausibleMatch: Bool {\n        identity != .matched || (missing == 0 && unexpected == 0 && duplicated == 0 && expected == actual)\n    }\n\n    private static let datePattern = \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$\"\n\n    private static func dateFormatter() -> DateFormatter {\n        let formatter = DateFormatter()\n        formatter.locale = Locale(identifier: \"en_US_POSIX\")\n        formatter.calendar = Calendar(identifier: .gregorian)\n        formatter.timeZone = TimeZone(secondsFromGMT: 0)\n        formatter.dateFormat = \"yyyy-MM-dd'T'HH:mm:ss'Z'\"\n        return formatter\n    }\n\n    private static func date(_ raw: String?) -> Date? {\n        guard let raw, raw.range(of: datePattern, options: .regularExpression) != nil else { return nil }\n        let formatter = dateFormatter()\n        guard let date = formatter.date(from: raw), formatter.string(from: date) == raw else { return nil }\n        return date\n    }\n\n    private static func optionalDate(_ raw: String?) -> Date?? {\n        guard let raw else { return nil }\n        if raw == \"unavailable\" { return .some(nil) }\n        return date(raw).map { .some($0) }\n    }\n\n    private static func count(_ raw: String?) -> Int? {\n        guard let raw, (1...4).contains(raw.count), raw.allSatisfy({ $0.isASCII && $0.isNumber }),\n              let value = Int(raw), (0...1024).contains(value), String(value) == raw else { return nil }\n        return value\n    }\n\n    private static func sourceIsConsistent(_ source: Source, cached: Date?, authoritative: Date?) -> Bool {\n        switch source {\n        case .cachedOnly: return cached != nil && authoritative == nil\n        case .readback: return cached == nil && authoritative != nil\n        case .mixed: return cached != nil && authoritative != nil\n        }\n",
           "after_lines": [
-            15688,
-            15933
+            15828,
+            16073
           ],
           "before": ""
         },
         {
+          "after": "    // V3_INSTALL_EVIDENCE_WIRE_V1: bounded install boundary and mutation\n    // lifecycle evidence. It crosses the service boundary as finite tokens so\n    // the host can distinguish a pre-dispatch failure from an uncertain\n    // post-dispatch outcome without inventing a cause.\n    public let installContext: V3InstallEvidence?\n",
+          "after_lines": [
+            16459,
+            16464
+          ],
+          "before": ""
+        },
+        {
+          "after": "                launchContext: LaunchContext? = nil, installContext: V3InstallEvidence? = nil) {\n",
+          "after_lines": [
+            16467,
+            16468
+          ],
+          "before": "                launchContext: LaunchContext? = nil) {\n"
+        },
+        {
           "after": "        // Portal-list observations are optional and only describe this signing guard.\n        if !preservationScope ||\n            (self.safeCause != nil && self.safeCause != .unknownSigningCause) ||\n            context[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" {\n            context.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16372,
-            16378
+            16517,
+            16523
+          ],
+          "before": ""
+        },
+        {
+          "after": "        self.installContext = installContext\n",
+          "after_lines": [
+            16527,
+            16528
           ],
           "before": ""
         },
         {
           "after": "        if fields[\"preservation_portal_identity\"] != nil &&\n            (!(fields[\"preservation_portal_identity\"] is String) || fields.count > 20) {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16398,
-            16402
+            16544,
+            16548
           ],
           "before": ""
         },
         {
           "after": "    public static let preservationPortalIdentityKinds: Set<String> = [\"invalidHTTPResponse\", \"httpFailure\", \"missingStatus\", \"unsuccessfulStatus\", \"missingList\", \"nullList\", \"malformedList\", \"malformedRecord\", \"conflictingRecord\", \"requestUnavailable\", \"emptyList\", \"noExactMatch\", \"ambiguousMatch\", \"caseOnlyMatch\"]\n    // One finite token per unexpectedProfileKeys rejection site.\n    public static let selectionRejectionKinds: Set<String> = [\n        \"duplicateTargetExtensionKey\", \"installedExtensionMismatch\",\n        \"installedExtensionKeyMissing\", \"installedExtensionSignedIDMismatch\", \"installedExtensionDuplicate\",\n        \"missingTargetExtension\", \"duplicateExtensionProfile\", \"profileInventoryMismatch\"]\n    // Strict bounded wire for the identity-set comparison. Counts are numeric\n    // and the only text is a finite category; no bundle identifier or key ever\n    // appears. The parser additionally enforces expected = matched + missing\n    // and actual = matched + unexpected + duplicated.\n    public static let profileSelectionEvidencePattern = \"^ps1\\\\|expected=\\\\d{1,4}\\\\|actual=\\\\d{1,4}\\\\|matched=\\\\d{1,4}\\\\|missing=\\\\d{1,4}\\\\|unexpected=\\\\d{1,4}\\\\|duplicated=\\\\d{1,4}\\\\|identity=(matched|missingTarget|unexpectedInstalled|duplicateTarget|duplicateProfile|inventoryMismatch)\\\\|cached=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|authoritative=(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ|unavailable)\\\\|source=(cachedOnly|readback|mixed)\\\\|at=\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT\\\\d\\\\d:\\\\d\\\\d:\\\\d\\\\dZ\\\\|certificate=(valid|expired|unknown)\\\\|preservation=(preserved|notAuthorized|notApplicable|unknown)$\"\n    public static func validProfileSelectionEvidence(_ value: String) -> Bool {\n        value.utf8.count <= 320 && value.range(of: profileSelectionEvidencePattern, options: .regularExpression) != nil\n    }\n",
           "after_lines": [
-            16430,
-            16444
+            16576,
+            16590
           ],
           "before": ""
         },
         {
           "after": "        if supplied.count > 20 { supplied.removeValue(forKey: \"preservation_portal_identity\") }\n",
           "after_lines": [
-            16450,
-            16451
+            16596,
+            16597
           ],
           "before": ""
         },
         {
           "after": "        if let reason = fields[\"preservation_portal_identity\"],\n           !Self.preservationPortalIdentityKinds.contains(reason) ||\n           fields[\"refresh_target_scope\"] != \"nonHost\" ||\n           fields[\"local_precondition\"] != \"preservationPortalIdentityUnavailable\" ||\n           fields[\"refresh_failure_kind\"] != \"invalidParameters\" {\n            fields.removeValue(forKey: \"preservation_portal_identity\")\n        }\n",
           "after_lines": [
-            16483,
-            16490
+            16629,
+            16636
           ],
           "before": ""
         },
         {
           "after": "        }\n        // The rejection site is only meaningful on the matching primary guard.\n        if let rejection = fields[\"profile_selection_rejection\"] {\n            let eligible = fields[\"local_precondition\"] == \"unexpectedProfileKeys\" &&\n                Self.selectionRejectionKinds.contains(rejection)\n            if !eligible || fields.count > 20 { fields.removeValue(forKey: \"profile_selection_rejection\") }\n",
           "after_lines": [
-            16514,
-            16520
+            16660,
+            16666
           ],
           "before": ""
         },
         {
           "after": "            case \"preservation_portal_identity\":\n                guard Self.preservationPortalIdentityKinds.contains(text),\n                      fields[\"refresh_target_scope\"] == \"nonHost\",\n                      fields[\"local_precondition\"] == \"preservationPortalIdentityUnavailable\",\n                      fields[\"refresh_failure_kind\"] == \"invalidParameters\" else { return nil }\n",
           "after_lines": [
-            16589,
-            16594
+            16735,
+            16740
           ],
           "before": ""
         },
         {
           "after": "            case \"profile_selection_rejection\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.selectionRejectionKinds.contains(text) else { return nil }\n            case \"profile_selection_evidence\":\n                guard fields[\"local_precondition\"] == \"unexpectedProfileKeys\",\n                    Self.validProfileSelectionEvidence(text),\n                    let parsed = V3ProfileSelectionEvidence(text),\n                    let rejection = fields[\"profile_selection_rejection\"],\n                    parsed.isConsistent(withRejection: rejection) else { return nil }\n",
           "after_lines": [
-            16606,
-            16615
+            16752,
+            16761
           ],
           "before": ""
         },
         {
           "after": "        case \"unexpectedProfileKeys\":\n            switch signingContext[\"profile_selection_rejection\"] {\n            case \"duplicateTargetExtensionKey\":\n                return \"Two extensions of this app resolve to the same profile identity. No installation was started.\"\n            case \"installedExtensionMismatch\":\n                return \"An installed extension does not match the extension identity being refreshed. No installation was started.\"\n            case \"installedExtensionKeyMissing\":\n                return \"An installed extension has no matching target extension key. No installation was started.\"\n            case \"installedExtensionSignedIDMismatch\":\n                return \"An installed extension's signed identity does not match the extension being refreshed. No installation was started.\"\n            case \"installedExtensionDuplicate\":\n                return \"More than one installed extension resolves to the same extension key. No installation was started.\"\n            case \"missingTargetExtension\":\n                return \"An extension profile refers to an extension that is no longer part of the app. No installation was started.\"\n            case \"duplicateExtensionProfile\":\n                return \"More than one profile was supplied for the same extension identity. No installation was started.\"\n            case \"profileInventoryMismatch\":\n                return \"The supplied profiles do not match the app and extension identities being refreshed. No installation was started.\"\n            default:\n                return \"The profile selection contains unexpected app identities.\"\n            }\n",
           "after_lines": [
-            16832,
-            16853
+            16978,
+            16999
           ],
           "before": "        case \"unexpectedProfileKeys\": return \"The profile selection contains unexpected app identities.\"\n"
         },
         {
+          "after": "            }\n        }\n        if let installContext {\n            switch installContext.recovery {\n            case .rebuildPackage:\n                return \"SideStore could not prepare the app package, so installation did not start.\"\n            case .reviewProvisioning:\n                return \"SideStore could not prepare provisioning data for signing.\"\n            case .reviewSigning:\n                return \"SideStore could not sign the app locally.\"\n            case .checkConnection:\n                return \"SideStore could not transfer the app to the device, so installation did not start.\"\n            case .reconcileDevice:\n                return \"SideStore could not confirm the installation result.\"\n            case .reloadStatus:\n                return \"SideStore finished the installation step but could not confirm the saved result.\"\n",
+          "after_lines": [
+            17179,
+            17195
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let installContext {\n            switch installContext.recovery {\n            case .rebuildPackage:\n                return \"Select the app again so SideStore can rebuild its signed package.\"\n            case .reviewProvisioning:\n                return \"Copy Diagnostics and review the selected certificate and provisioning profiles before retrying.\"\n            case .reviewSigning:\n                return \"Copy Diagnostics and review the app's signing identity before retrying.\"\n            case .checkConnection:\n                return \"Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything.\"\n            case .reconcileDevice:\n                return \"Check whether the app is installed and whether its expiration changed before starting another attempt. Do not repeat the installation until its state is known.\"\n            case .reloadStatus:\n                return \"Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed.\"\n            }\n        }\n",
+          "after_lines": [
+            17466,
+            17482
+          ],
+          "before": ""
+        },
+        {
           "after": "        // A validated finite local guard is a safe local observation, not a raw\n        // error. It covers selection preconditions, VPN readiness and the\n        // certificate-verification observation.\n        if let local = localRefreshMessage { return local }\n",
           "after_lines": [
-            17338,
-            17342
+            17516,
+            17520
           ],
           "before": "        // A validated finite selection guard is a safe local observation, not a raw error.\n        if refreshSelectionPrecondition != nil, let local = localRefreshMessage { return local }\n"
         },
         {
+          "after": "        return \"schema=1 diagnostic_code=\\(diagnosticCode) builder_commit=\\(V3DiagnosticBuild.commit) operation=\\(operation) stage=\\(stage.rawValue) code=\\(code.rawValue) correlation=\\(correlationID) underlying_domain=\\(underlyingDomain) underlying_code=\\(displayedUnderlyingCode) retryable=\\(retryable.map(String.init) ?? \"unknown\") source_step=\\(sourceStep?.rawValue ?? \"unknown\") safe_cause=\\(safeCause?.rawValue ?? \"unknown\")\" + (installContext.map { \" \" + $0.technicalDetails } ?? \"\") + signingDetails + (signingContext[V3CMSSignerDiagnostic.contextKey].flatMap(V3CMSSignerDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + authenticationState + (signingContext[V3ProvisioningCauseDiagnostic.contextKey].flatMap(V3ProvisioningCauseDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3ConstructorFaultDiagnostic.contextKey].flatMap(V3ConstructorFaultDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + installVerdict + requestContextSuffix + (launchContext?.technicalDetails ?? \"\") + (temporaryAnisetteTrace?.technicalDetails ?? \"\") + (signingContext[V3TemporaryADIConsumption.contextKey].flatMap(V3TemporaryADIConsumption.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3LoginDiagnosticSnapshot.contextKey].flatMap(V3LoginDiagnosticSnapshot.init(encoded:))?.technicalDetails ?? \"\") + (operation == \"signIn\" ? V3AuthenticationDiagnostics.technicalDetails(signingContext) : \"\")\n",
+          "after_lines": [
+            17539,
+            17540
+          ],
+          "before": "        return \"schema=1 diagnostic_code=\\(diagnosticCode) builder_commit=\\(V3DiagnosticBuild.commit) operation=\\(operation) stage=\\(stage.rawValue) code=\\(code.rawValue) correlation=\\(correlationID) underlying_domain=\\(underlyingDomain) underlying_code=\\(displayedUnderlyingCode) retryable=\\(retryable.map(String.init) ?? \"unknown\") source_step=\\(sourceStep?.rawValue ?? \"unknown\") safe_cause=\\(safeCause?.rawValue ?? \"unknown\")\" + signingDetails + (signingContext[V3CMSSignerDiagnostic.contextKey].flatMap(V3CMSSignerDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + authenticationState + (signingContext[V3ProvisioningCauseDiagnostic.contextKey].flatMap(V3ProvisioningCauseDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3ConstructorFaultDiagnostic.contextKey].flatMap(V3ConstructorFaultDiagnostic.init(encoded:))?.technicalDetails ?? \"\") + installVerdict + requestContextSuffix + (launchContext?.technicalDetails ?? \"\") + (temporaryAnisetteTrace?.technicalDetails ?? \"\") + (signingContext[V3TemporaryADIConsumption.contextKey].flatMap(V3TemporaryADIConsumption.init(encoded:))?.technicalDetails ?? \"\") + (signingContext[V3LoginDiagnosticSnapshot.contextKey].flatMap(V3LoginDiagnosticSnapshot.init(encoded:))?.technicalDetails ?? \"\") + (operation == \"signIn\" ? V3AuthenticationDiagnostics.technicalDetails(signingContext) : \"\")\n"
+        },
+        {
+          "after": "            launchContext: launchContext, installContext: installContext)\n",
+          "after_lines": [
+            17579,
+            17580
+          ],
+          "before": "            launchContext: launchContext)\n"
+        },
+        {
+          "after": "        if let installContext { result[\"installContext\"] = installContext.encoded }\n",
+          "after_lines": [
+            17589,
+            17590
+          ],
+          "before": ""
+        },
+        {
+          "after": "        guard Set(value.keys).isSubset(of: [\"version\", \"operation\", \"stage\", \"code\", \"correlationID\", \"underlyingDomain\", \"underlyingCode\", \"retryable\", \"safeCause\", \"sourceStep\", \"signingContext\", \"installContext\"]),\n",
+          "after_lines": [
+            17607,
+            17608
+          ],
+          "before": "        guard Set(value.keys).isSubset(of: [\"version\", \"operation\", \"stage\", \"code\", \"correlationID\", \"underlyingDomain\", \"underlyingCode\", \"retryable\", \"safeCause\", \"sourceStep\", \"signingContext\"]),\n"
+        },
+        {
+          "after": "        let installContext: V3InstallEvidence?\n        if let raw = value[\"installContext\"] {\n            // Optional evidence never invalidates the primary failure. A\n            // malformed record is dropped and the host falls back to its\n            // fail-closed mutation heuristic.\n            guard let encoded = raw as? String else { return nil }\n            installContext = V3InstallEvidence(encoded: encoded)\n        } else { installContext = nil }\n",
+          "after_lines": [
+            17633,
+            17641
+          ],
+          "before": ""
+        },
+        {
+          "after": "            safeCause: safeCause, sourceStep: sourceStep, signingContext: signingContext,\n            installContext: installContext)\n",
+          "after_lines": [
+            17643,
+            17645
+          ],
+          "before": "            safeCause: safeCause, sourceStep: sourceStep, signingContext: signingContext)\n"
+        },
+        {
+          "after": "                signingContext: known.signingContext, launchContext: retainedContext,\n                installContext: known.installContext)\n",
+          "after_lines": [
+            17669,
+            17671
+          ],
+          "before": "                signingContext: known.signingContext, launchContext: retainedContext)\n"
+        },
+        {
+          "after": "                signingContext: context, launchContext: known.launchContext,\n                installContext: known.installContext)\n",
+          "after_lines": [
+            17726,
+            17728
+          ],
+          "before": "                signingContext: context, launchContext: known.launchContext)\n"
+        },
+        {
+          "after": "                signingContext: context, launchContext: known.launchContext,\n                installContext: known.installContext)\n",
+          "after_lines": [
+            17737,
+            17739
+          ],
+          "before": "                signingContext: context, launchContext: known.launchContext)\n"
+        },
+        {
           "after": "        // Adding the observer state is bookkeeping, not loss of diagnostic evidence.\n        var trimmed = fields != raw\n",
           "after_lines": [
-            18282,
-            18284
+            18473,
+            18475
           ],
           "before": ""
         },
         {
           "after": "",
           "after_lines": [
-            18285,
-            18285
+            18476,
+            18476
           ],
           "before": "        var trimmed = fields != raw\n"
         }

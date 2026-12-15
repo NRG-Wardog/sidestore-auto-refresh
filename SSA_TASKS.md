@@ -280,3 +280,29 @@ published as PR #6).
 ### SSA-WIN-1
 - Host limitation only: POSIX APIs, symlink privilege, Unix modes, CRLF and
   path separators. Not a product defect and not a supported CI platform.
+
+<!-- ssa-supervisor-delivery:start -->
+Candidate: `0f68f92c52c071f5364507c03ab465e732a6a3d9` on branch `fix/ssa-84-85-86`
+CI: `QUALIFIED`
+- Check current documentation: run `49399440496` = `success`
+- Verify reusable custom integration contracts: run `49399440283` = `success`
+- Validate current repository contracts: run `49399440314` = `success`
+- Build and package pinned maintained graph (6.0.1 basis): run `49399440259` = `success`
+Components: AnisetteKit@25fc5b5d, idevice@72c0044c, idevice/cpp/plist_ffi@66e6e636, jktcp@a46594f6, LiveContainer@a9d3d338, LiveContainer/litehook@a7e9f599, LiveContainer/OpenSSL@623c84da, RemotePairingKit@e3f70d16, SideStore@1d4b25ea, SideStore/Dependencies/minimuxer@254097c2, SideStore/Dependencies/SideSign@3036cfb7
+IPA: `8db6ea41e107858beb95d13da11560aa33fd96dabcd429315fc70eca9eb7edb5` (25268351 bytes, artifact `experimental-issues-514f9493598f05e4fafcd07b51fdd6d0179e13d0-49399440259-1`, run `49399440259`)
+Preservation: draft pre-release `ssa-supervisor-0f68f92c` verified by readback
+Acceptance record: none (0 task record(s))
+
+| Task | Capability | Status | Basis |
+|---|---|---|---|
+| T01 | Physical installation and launch | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T02 | Pairing and account sign-in | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T03 | Manual refresh and per-app outcomes | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T04 | Refresh All with a deliberately failing app | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T05 | Interrupted refresh recovery and exact-run acknowledgment | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T06 | Preservation refresh (Spotify, PR #83 case) | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T07 | Background schedule, trigger and VPN readiness | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T08 | LiveContainer2/3 clone creation and launch | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T09 | Expiration advance after a verified refresh | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+| T10 | Diagnostic export and redaction | implemented-pending-device | candidate CI and IPA verified; no durable device record |
+<!-- ssa-supervisor-delivery:end -->
