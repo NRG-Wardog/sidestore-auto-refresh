@@ -1,6 +1,6 @@
 {
   "schema": "reviewed-russian-setup-extension-v1",
-  "frozen_contract_sha256": "18351c665a7d48055670216715ebc751a9e60da1de3617cc204d9620ba68e46d",
+  "frozen_contract_sha256": "fc7d79b71e1bfb530248c44c7d3aabd6d1963d6ba05901df87197f1be7c2d79d",
   "original_case_count": 1292,
   "additional_cases": [
     "actual-pairing-live-result-producer-ru-adoptedConnectionNotReady",

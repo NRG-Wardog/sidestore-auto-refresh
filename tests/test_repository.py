@@ -104,6 +104,14 @@ _PUBLIC_PAIRING_MANIFEST_INPUTS = {
     "LiveContainer/Resources/Localizable.xcstrings",
 }
 _PUBLIC_PAIRING_OBJECT_LIMIT = 8192
+# Explicitly reviewed generations of the frozen setup contract digest. The
+# setup contract must track the current source bytes, so each reviewed rebind
+# adds one exact generation here; historical blobs stay accepted by digest
+# only, never by wildcard or path exemption.
+_PUBLIC_PAIRING_FROZEN_SHA256 = {
+    "858106577241aef930f9dc4fb976d74c66625bb86217b78e769f07f0f4fd7750",
+    "6bfe5b7ecacb447e966bc7056b25e3048e8a0ef2cccfdf7cab42aeb5bc06cb96",
+}
 
 
 def _unique_json_object(pairs):
@@ -143,7 +151,7 @@ def _is_reviewed_public_pairing_blob(path: str, object_type: str, content: bytes
         return False
     if value["schema"] != "reviewed-russian-pairing-extension-v1":
         return False
-    if value["frozen_contract_sha256"] != "858106577241aef930f9dc4fb976d74c66625bb86217b78e769f07f0f4fd7750":
+    if value["frozen_contract_sha256"] not in _PUBLIC_PAIRING_FROZEN_SHA256:
         return False
     inputs = value["candidate_inputs"]
     return (isinstance(inputs, dict) and set(inputs) == _PUBLIC_PAIRING_MANIFEST_INPUTS and
@@ -241,7 +249,7 @@ class RepositoryTests(unittest.TestCase):
     def test_public_pairing_manifest_accepts_only_closed_hash_inventory(self):
         manifest = {
             "schema": "reviewed-russian-pairing-extension-v1",
-            "frozen_contract_sha256": "858106577241aef930f9dc4fb976d74c66625bb86217b78e769f07f0f4fd7750",
+            "frozen_contract_sha256": "6bfe5b7ecacb447e966bc7056b25e3048e8a0ef2cccfdf7cab42aeb5bc06cb96",
             "candidate_inputs": {path: "a" * 64 for path in _PUBLIC_PAIRING_MANIFEST_INPUTS},
         }
         encoded = json.dumps(manifest).encode()
