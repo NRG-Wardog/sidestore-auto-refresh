@@ -170,7 +170,7 @@
     "tests/installation/test_v3_known_source_policy_execution.py": "b38d511071dc914caa5cf1aa281c1cbcc74b29dd9842c1ac0c39523c0b7bd541",
     "tests/installation/test_v3_operation_recovery.py": "165dec251f38fe46598a6268ba4acb91b7618276232131d1bf2fcbdbd166abb8",
     "tests/installation/test_v3_operation_ux.py": "8ba9dd4195920c312253f52deea6dad6b5aa486b9ff1f993809259d8363a776f",
-    "tests/installation/test_v3_provisioning_extension_identity.py": "ed3a2f7713bcb4cf8262695009205e56f26942ec94efea432626725ef17c9c92",
+    "tests/installation/test_v3_provisioning_extension_identity.py": "a383c85ac9e86a529e5a2fa20499458f29bdbd99e4bfaebd2af42cbd0bb66de4",
     "tests/installation/test_v3_provisioning_recovery.py": "baf17f0fc66d562fd5b2051e29f1c67b3036d7e7d67e8e996a497434dc3a8ede",
     "tests/installation/test_v3_resign_acknowledgment.py": "9cd3fc3c595ec3a0ab43822ec617983decc1046d6a3c37c8b81af1765a43e578",
     "tests/installation/test_v3_source_and_certificate_repair.py": "f76f859fc78ebc82fe419eabea352b5a5f829ae077405be77d48bd2797b0bb56",

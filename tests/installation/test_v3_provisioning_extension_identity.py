@@ -63,9 +63,14 @@ def harness_source() -> tuple[str, str, str]:
     pinned_method = mutant.replace("private func provisionAndFetchProfile(", "func provisionAndFetchProfilePinned(", 1)
     generated_method = production.replace("private func provisionAndFetchProfile(", "func provisionAndFetchProfileGenerated(", 1)
     fixture = HARNESS_PATH.read_text(encoding="utf-8")
+    parent_lookup = swift_declaration(source, "    private func parentBundleIdentifier(preferredBundleID:")
+    parent_lookup_async = swift_declaration(source, "    private func parentBundleIdentifier(for ")
     program = mapping + "\n" + fixture.replace("// {{PINNED_PROVISION_AND_FETCH_PROFILE}}", pinned_method)
     program = program.replace("// {{GENERATED_PROVISION_AND_FETCH_PROFILE}}", generated_method)
-    program = program.replace("// {{GENERATED_PREFERRED_BUNDLE_LOOKUP}}", preferred_lookup)
+    # The current provisioning path resolves its parent through this pair; compose
+    # the real declarations instead of an incomplete harness copy.
+    program = program.replace("// {{GENERATED_PREFERRED_BUNDLE_LOOKUP}}",
+                              preferred_lookup + "\n" + parent_lookup + "\n" + parent_lookup_async)
     if "{{PINNED_" in program or "{{GENERATED_" in program:
         raise AssertionError("A production source declaration was not inserted into the harness")
     return program, pinned_method, generated_method
