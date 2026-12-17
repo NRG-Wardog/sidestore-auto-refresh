@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "97f41138da56fa8a601061ab58fc7fb790e0638f"
+      "08097bf9065744564cd554d1007b228ff6fca91d"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -161,7 +161,7 @@
         "LiveContainerSwiftUI/Views/Settings/DataManagement/LCStorageManagementSections.swift": "1dfa4d431136ff4bf3099264b3b9820c69a91ec9",
         "LiveContainerSwiftUI/Views/Settings/DataManagement/LCStorageManagementView.swift": "6e94b578d2572be2e2c7e73354d5e56443c6e28b",
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
-        "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "bb71d4f113c8791627f32b8bc1e96593a37e4b58",
+        "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "277d3bc625b35a05676649d1b614fd1622857049",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
         "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "3e0f8b176f18eccca013e320227f5d1fb3cffded",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
@@ -231,10 +231,10 @@
         "LiveContainer.xcodeproj/xcshareddata/xcschemes/LiveContainerUITests.xcscheme": "27c89c2e5dad9da65fd9c6be1b29e79f46c11e24",
         "LiveContainerUITests/LiveContainerUITests.swift": "0a357350bfa06965c9aca51d652b2aa091ae3e97",
         "tests/fixtures/developer_capacity.swift": "cfce03b766ffb554a040cc13f0dfba13b365ca5e",
-        "tests/test_developer_capacity.py": "240347f61dc2339a5b6a9e88201f4d505799966e",
+        "tests/test_developer_capacity.py": "beed73589be3629e6ee610d3fd619bea5758cf49",
         "tests/test_install_evidence.py": "e933bd26178eb1e1a677d9a4ad42e01eac7acea9"
       },
-      "tree": "9fb5d70d4acc88caa04cffce3d22117fc5876289"
+      "tree": "238f10a08a6ac5a3adb4080afe8b8fa9e5813547"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",

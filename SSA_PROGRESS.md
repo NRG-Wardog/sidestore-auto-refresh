@@ -209,14 +209,105 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   failure (SSA-UAT-1, SSA-UAT-3); automatic VPN activation and On Demand remain
   device/provider questions. No fix is claimed for those.
 
+## M13 - Install evidence closure, frozen contract rebind and candidate requalification
+- Protected baseline: the physically verified `0f68f92` candidate, its IPA
+  (`8db6ea41…`) and every existing draft release/rollback candidate are
+  preserved; Release ID `482397383` readback still carries the exact IPA. A
+  duplicate draft (`482466444`, created by the old supervisor lookup) is left
+  in place because releases are never deleted to resolve duplicates.
+- Recurring failure class: the capacity/installation integration made
+  `CombinedFailure`'s public surface name `V3InstallEvidence`, but the
+  source-composed Swift harnesses did not compose that declaration, and the
+  app's own evidence type stayed internal. The refresh-truth, wire-copy, portal
+  and profile fixtures failed with `cannot find type 'V3InstallEvidence' in
+  scope` and cascading inference errors.
+- Owner repairs (never by weakening a check):
+  - SideStore `708140d9` (`fix/ssa-install-evidence-closure`): the install
+    evidence type is public because the public failure API carries it; the
+    refresh-failure closure composes the four host declarations; the
+    provisioning rebase count records the reviewed four sites.
+  - LiveContainer `97f41138` (same branch name): the shared wire helper
+    composes the install evidence declarations once, and the profile fixture
+    extracts only the install boundary enum its pipeline handler names instead
+    of appending the whole file (which duplicated the model).
+- SSA rebinding: candidate graph owners/reviewed blobs/trees, presentation
+  coverage, patch surface, multitask source, owner-fixes source delta,
+  comprehensive-diagnostics contract, setup-state-recovery contract, Russian
+  setup extension pair, initial-provider rejection pins, profile static
+  closure pins and the integrity manifest.
+- Local verification (Windows host plus a Swift 6.0.3 Linux container; not
+  native iOS): SideStore refresh-truth contract 8/8 with real `swiftc`; wire
+  service/host and profile fixtures compile with only Linux Foundation gaps;
+  owner-fixes projection 5/5; Russian setup projection 6/6; repository
+  integrity 11/11; current-source bindings pass against the exact-pin
+  worktrees. The full Linux discovery (1496 tests) shows only container
+  toolchain gaps (missing `CryptoKit`, Objective-C interop, `URLError.Code`
+  optionality, `#keyPath`, `NSPredicate(format:)`), never a product defect.
+- CI for `c2c95ec`: all five required workflows pass on the exact head
+  (documentation `49553894306`, custom integration `49553894228`, bounded
+  contracts `49553894286`, native build `49553894334`, simulator preview
+  `49553916144`). The simulator evidence remains rendering-only
+  (`DEGRADED_UI`, `SS-LAUNCH-C11-L12`), so the capacity and installation
+  diagnostic screens are not exercised there.
+- Artifact: IPA `3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0`
+  (25,330,379 bytes, artifact `experimental-issues-385a0ef6…-49553894334-1`),
+  verified from the downloaded bytes; its provenance graph equals the candidate
+  pins. Preserved as draft pre-release `ssa-supervisor-c2c95ec6`, immutable
+  Release ID `483394441`. A duplicate draft (`483781999`) exists because the
+  supervisor's release-collection lookup failed despite the existing draft; it
+  is preserved, never deleted.
+- Delivery: `%USERPROFILE%\Downloads\SSA-c2c95ec.ipa`, local SHA-256 and size
+  re-verified after copy; Explorer opened with the file selected. The marked PR
+  evidence comment (`7716262025`) was reconciled in place and read back.
+
+## M14 - Secondary container evidence: launch-priority synchronization
+- New owner evidence on `c2c95ec`: the clone capacity preflight is displayed
+  (seven registered App IDs, one new main App ID required, zero extension App
+  IDs, up to three available, active apps `1/3`); LiveContainer3 installed and
+  its application UI launched; LiveContainer2 was intentionally not installed
+  and is not classified as failed.
+- Agent A (secondary container architecture, source determination): the clone
+  packaging removes `PlugIns` by design (`LCUtils.m:515`), so a secondary
+  container has no `LiveProcess.appex`. `LCUtils.liveProcessBundleIdentifier`
+  resolves its own extension first and only guesses the primary's identifier
+  for LC2 (`LCUtils.m:90-104`), while the embedded service's
+  `discoverExtension()` reads the running app's own bundle and requires its
+  local `PlugIns/LiveProcess.appex` (`SideStoreSupport/SideStore.swift:6021-6062`,
+  main bundle from `LCBootstrap.m:967`). Cross-container reuse of the primary
+  extension or routing through the primary app is therefore not established;
+  locating the extension would not prove XPC ownership, authentication or
+  lifecycle work across containers. The one-main-ID/zero-extension clone
+  architecture is preserved and the mismatch is recorded as
+  ROOT_CAUSE_CONFIRMED pending device validation. No speculative
+  cross-container redesign was integrated.
+- Agent B (correction, implemented at LiveContainer `08097bf9`): the install
+  indicator refreshed on foreground activation while the launch priority list
+  was rebuilt only on view appearance. `LCMultiLCManagementView` now owns one
+  `canOpenURL` observation, passes it to both indicators and the priority
+  list, and refreshes on appearance and foreground. Saved ordering is kept.
+- Agent C (capacity): active apps is the sum of `requiredActiveSlots` over the
+  local `InstalledApp` CoreData inventory with `UserDefaults.activeAppsLimit`
+  as the free-account limit (`DeveloperServicesViewModel.swift:42-48`). It is
+  a local inventory snapshot, not Apple-authoritative state; the displayed
+  `1/3` can lag an installation and is presented as inventory.
+- Integration: LiveContainer pin advanced to `08097bf9` with the reviewed
+  blobs and tree rebound in the candidate graph, presentation coverage, patch
+  surface, multitask source, owner-fixes delta and integrity manifest.
+- Qualification: pending at the time of writing; the five-workflow result and
+  the artifact are recorded at delivery.
+
 ## Current status
-- Tasks completed: SSA-88, SSA-88-PIN, SSA-EOL-1, SSA-INT-1, SSA-86, SSA-84,
-  SSA-CI-1, SSA-UI-1..4, SSA-84-HOST, SSA-86-LOCK, SSA-INT-2 (partial).
-- Tasks remaining: device scenarios SSA-88-DEVICE, SSA-84-DEVICE,
-  SSA-85-DEVICE, SSA-86-DEVICE; SSA-INT-2 remainder / SSA-INT-3 owner closure;
-  simulator rendering once the preview workflow is on the default branch.
-- Native build status: SUCCESS at `def9eba` (`48445377296`); artifact validated.
-- Artifact status: experimental IPA `sha256 9ca5d8cc…a9c5` for the exact
-  candidate source graph; installer resigning required.
-- Blockers: physical device, and the simulator workflow's default-branch registration.
-- Next objective: owner device acceptance.
+- Candidate: `c2c95ec` on `fix/ssa-84-85-86`; component pins
+  LiveContainer `97f41138`, SideStore `708140d9`.
+- Qualification: all five required workflows pass on `c2c95ec`.
+- Artifact: IPA `3936973c…a1e0` (25,330,379 bytes) preserved in draft Release
+  ID `483394441`; delivered to `%USERPROFILE%\Downloads\SSA-c2c95ec.ipa`.
+- Successor: LiveContainer `08097bf9` (launch-priority observation
+  synchronization) is integrated; its five-workflow qualification and artifact
+  are pending.
+- Physical acceptance stays with the owner: T02, T03, T04, T05, T06 and the
+  device halves of T01/T07/T10 are not transferable from CI. The original LC2
+  install failure remains ROOT_CAUSE_PENDING; the new diagnostics are the
+  evidence path for the next attempt.
+- No merge and no stable release: PR #87 stays draft and every preserved
+  release stays a draft pre-release.

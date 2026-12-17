@@ -467,6 +467,146 @@
         "preserved_release": "ssa-candidate-c33353f"
       },
       "interpretation": "Qualified UAT diagnostic candidate; Spotify and clone-install root causes remain open device issues."
+    },
+    {
+      "id": "EV-M13-HARNESS-CLOSURE",
+      "kind": "test_run",
+      "command": "swiftc 6.0.3 in a Linux container against exact-pin worktrees",
+      "source_identity": "candidate c2c95ec pins: LiveContainer 97f41138, SideStore 708140d9",
+      "result": {
+        "sidestore_refresh_truth": "8/8 pass",
+        "sidestore_refresh_failure": "compiles; Linux Foundation gaps only",
+        "livecontainer_postdispatch_wire": "compiles; Linux Foundation gaps only",
+        "wire_service_and_host": "compile; Linux URLError.Code optionality only",
+        "profile_preconditions": "compiles; no duplicate install declarations",
+        "provisioning_identity": "composes parent lookups; reaches Linux NSPredicate(format:) gap",
+        "owner_fixes_projection": "5/5 pass",
+        "russian_setup_projection": "6/6 pass",
+        "repository_integrity": "11/11 pass"
+      },
+      "interpretation": "The install evidence closure is repaired at the owners. Linux Foundation differences are not product failures; native iOS remains CI evidence."
+    },
+    {
+      "id": "EV-M13-FULL-DISCOVERY-LINUX",
+      "kind": "test_run",
+      "command": "python3 -B -m unittest discover -s tests -v (Swift 6.0.3 Linux container)",
+      "source_identity": "candidate c2c95ec pins",
+      "result": {
+        "ran": 1496,
+        "failures": 106,
+        "errors": 17,
+        "skipped": 25
+      },
+      "interpretation": "Every failure class is a container toolchain gap (missing CryptoKit, Objective-C interop, URLError.Code optionality, #keyPath, NSPredicate(format:), Security/CoreGraphics modules). No product defect is demonstrated; macOS CI is the authority."
+    },
+    {
+      "id": "EV-M13-BASELINE-PRESERVATION",
+      "kind": "external_verification",
+      "command": "gh api repos/NRG-Wardog/sidestore-auto-refresh/releases",
+      "result": {
+        "protected_release_id": "482397383",
+        "tag": "ssa-supervisor-0f68f92c",
+        "ipa_sha256": "8db6ea41e107858beb95d13da11560aa33fd96dabcd429315fc70eca9eb7edb5",
+        "ipa_bytes": 25268351,
+        "duplicate_draft_id": "482466444",
+        "duplicate_action": "left intact; releases are never deleted to resolve duplicates"
+      },
+      "interpretation": "The physically verified baseline artifact is preserved by immutable Release ID; no rollback candidate was removed."
+    },
+    {
+      "id": "EV-M13-CLONE-PREFLIGHT-SOURCE",
+      "kind": "source_check",
+      "command": "source inspection of LiveContainer LCUtils.m at 97f41138",
+      "source_identity": "LiveContainerSwiftUI/Utilities/LCUtils.m:515",
+      "result": {
+        "clone_removes": ["PlugIns", "Frameworks/SideStore.framework", "Frameworks/SideStoreApp.framework"],
+        "required_app_ids": "one main App ID per generated clone; zero extension App IDs",
+        "side_store_support_framework": "retained (SSA-88)"
+      },
+      "interpretation": "SOURCE_VERIFIED only. The effective signing transformation and App ID consumption remain device-pending; nominal availability is never presented as authoritative Apple capacity."
+    },
+    {
+      "id": "EV-M13-SUPERVISOR",
+      "kind": "test_run",
+      "command": "scripts/test-ssa-ci-supervisor.ps1",
+      "result": {
+        "result": "SYNTHETIC_SUPERVISOR_TESTS_PASS",
+        "restored_commits": ["d5e0b82", "e4ed061"],
+        "release_readback": "immutable Release ID"
+      },
+      "interpretation": "The corrected supervisor implementation is restored; draft releases are resolved by ID and verified by collection readback."
+    },
+    {
+      "id": "EV-M13-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 49553894334; SHA256SUMS, provenance and Release ID readback",
+      "source_identity": "candidate c2c95ec67df94d4cc14d7727658667078faf09a4",
+      "result": {
+        "native_run": 49553894334,
+        "artifact_id": 16894660072,
+        "artifact": "experimental-issues-385a0ef6b0aa7e31c1dfd74733f68216f53a8a53-49553894334-1",
+        "ipa_sha256": "3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0",
+        "ipa_bytes": 25330379,
+        "sha256sums_equal": true,
+        "provenance_source_graph_equal": true,
+        "release_id": 483394441,
+        "release_tag": "ssa-supervisor-c2c95ec6",
+        "release_draft_prerelease": true,
+        "duplicate_draft_ids": ["483781999"]
+      },
+      "interpretation": "The IPA was downloaded and hashed from its bytes, not metadata. The duplicate draft was created when the supervisor's release collection lookup failed despite the existing draft; releases are preserved, never deleted, and the delivery record uses the immutable Release ID."
+    },
+    {
+      "id": "EV-M13-DELIVERY",
+      "kind": "external_verification",
+      "command": "Copy-Item to Downloads; Get-FileHash; explorer /select",
+      "result": {
+        "path": "%USERPROFILE%\\Downloads\\SSA-c2c95ec.ipa",
+        "sha256": "3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0",
+        "bytes": 25330379,
+        "matches_qualified_artifact": true,
+        "explorer_opened_with_selection": true,
+        "pull_request_comment_id": 7716262025
+      },
+      "interpretation": "Owner delivery completed and independently verified from the local file. Installation remains an owner action."
+    },
+    {
+      "id": "EV-M14-PRIORITY-SYNC",
+      "kind": "test_run",
+      "command": "swiftc 6.0.3 container: swiftc -parse LCMultiLCManagementView.swift; python3 -B tests/test_developer_capacity.py -v",
+      "source_identity": "LiveContainer 08097bf9",
+      "result": {
+        "parse": "clean",
+        "capacity_contract": "7/7 pass",
+        "new_regression": "one installation observation shared by indicator and launch priority, refreshed on appearance and foreground"
+      },
+      "interpretation": "Source-level and executable Python contract evidence. SwiftUI rendering and on-device canOpenURL behavior remain CI/simulator and device evidence."
+    },
+    {
+      "id": "EV-M14-SECONDARY-ARCH",
+      "kind": "source_check",
+      "command": "source inspection of LCUtils.m, SideStoreSupport/SideStore.swift, LCMultiLCManagementView.swift, V3UnifiedShell.swift",
+      "source_identity": "LiveContainer 08097bf9 / SideStore 708140d9",
+      "result": {
+        "clone_packaging": "removes PlugIns (LCUtils.m:515)",
+        "host_resolution": "own extension first, primary identifier guessed only for LC2 (LCUtils.m:90-104)",
+        "service_discovery": "requires the running app's own PlugIns/LiveProcess.appex (SideStore.swift:6021-6062; main bundle LCBootstrap.m:967)",
+        "cross_container_reuse": "not established",
+        "no_speculative_redesign": true
+      },
+      "interpretation": "Root cause confirmed for SS-DISC-C01-L03 in a secondary container. Secure reuse or routing through the primary needs device validation of extension access, app-group permissions, IPC ownership, authentication and lifecycle; no such capability is claimed."
+    },
+    {
+      "id": "EV-M14-ACTIVE-APPS",
+      "kind": "source_check",
+      "command": "source inspection of DeveloperServicesViewModel activeAppFacts",
+      "result": {
+        "displayed": "1/3",
+        "usage_source": "sum of requiredActiveSlots over local InstalledApp CoreData inventory",
+        "limit_source": "UserDefaults.activeAppsLimit for free accounts",
+        "authoritative_apple_count": false
+      },
+      "interpretation": "The value is a local inventory snapshot that can lag an installation; it is not authoritative device capacity. No product change is claimed for it."
     }
   ],
   "limitations": [

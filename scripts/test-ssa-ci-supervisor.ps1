@@ -284,6 +284,23 @@ Check 'provenance/graph mismatch posts no comment' (@($mismatchResult.comments).
 
 # 5. Without a record, CI never promotes device tasks.
 $noRecord = SeedDelivery 'delivery-norecord'
+# Isolate this property from the checked-in matrix's current content: the
+# seeded block states only pending statuses, so the assertion tests the
+# no-record path rather than whatever the real delivery record last rendered.
+$pendingBlock = @"
+<!-- ssa-supervisor-delivery:start -->
+| Task | Capability | Status | Basis |
+|---|---|---|---|
+| T02 | Pairing and account sign-in | implemented-pending-device | seeded pending |
+| T03 | Manual refresh and per-app outcomes | implemented-pending-device | seeded pending |
+| T07 | Background schedule, trigger and VPN readiness | implemented-pending-device | seeded pending |
+| T10 | Diagnostic export and redaction | implemented-pending-device | seeded pending |
+<!-- ssa-supervisor-delivery:end -->
+"@
+$seededTasks = [IO.File]::ReadAllText($noRecord.tasks)
+$seededTasks = [regex]::Replace($seededTasks,
+    '(?s)<!-- ssa-supervisor-delivery:start -->.*?<!-- ssa-supervisor-delivery:end -->', $pendingBlock.TrimEnd())
+[IO.File]::WriteAllText($noRecord.tasks, $seededTasks)
 $noRecordResult = Invoke-Deliver $noRecord (Join-Path $noRecord.dir 'absent.json')
 Check 'record-free delivery succeeds with truthful statuses' ($noRecordResult.exit -eq 0)
 foreach ($id in @('T02', 'T03', 'T07', 'T10')) {

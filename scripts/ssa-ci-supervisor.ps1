@@ -498,7 +498,10 @@ function Find-ReleaseId([string]$Head) {
     # resolve them through the releases collection. The known draft for this
     # candidate is preferred over any duplicate created by an earlier retry.
     $raw = Invoke-Gh @('api', "repos/$Repo/releases?per_page=100")
+    # Invoke-Gh returns one string; ConvertFrom-Json yields a JSON array as a
+    # single pipeline object, so unwrap it explicitly before filtering.
     $releases = @($raw | ConvertFrom-Json)
+    if ($releases.Count -eq 1 -and $releases[0] -is [array]) { $releases = @($releases[0]) }
     $matching = @($releases | Where-Object { [string]$_.target_commitish -eq $Head })
     $preferred = $matching | Where-Object { [int64]$_.id -eq 482397383 } | Select-Object -First 1
     if ($preferred) { return [int64]$preferred.id }
@@ -1003,7 +1006,8 @@ function Publish-DeliveryComment([string]$Body) {
     $comments = @()
     $raw = Invoke-Gh @('api', "repos/$Repo/issues/$PullRequest/comments", '--paginate')
     if ($raw -and $raw.Trim()) {
-        $parsed = $raw | ConvertFrom-Json
+        $parsed = @($raw | ConvertFrom-Json)
+        if ($parsed.Count -eq 1 -and $parsed[0] -is [array]) { $parsed = @($parsed[0]) }
         if ($parsed) { $comments = @($parsed) }
     }
     $marked = @($comments | Where-Object { $_.body -and ([string]$_.body).Contains($DeliveryMarker) })
