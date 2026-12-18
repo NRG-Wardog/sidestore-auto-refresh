@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "7a831f4a876e411f3ab318901690be6214bc740b"
+      "a04ca01628959d393486c4697742f94267184660"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "81c70f310c8c76583862e5741fe297ce4eabded5"
+      "5bf92868c6aaec18d3584d934c14f50d01272453"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -129,7 +129,7 @@
         ".ci/setup-connection-evidence/README.md": "26b5967d75d817dbc82ece5c6d2e2c6502e94f33",
         ".ci/setup-connection-evidence/cases.swift": "da8860f28c7ba8c8881ff4f7fac9301aa4ce8df5",
         ".ci/setup-connection-evidence/generate_fixture.py": "b6d909411f49273648950022f488271e1b47cbb7",
-        ".ci/vpn-refresh-recovery/PlatformDoubles.swift": "1e773086bfdc8f4d7d50fe55b3bc0ac233fb4e28",
+        ".ci/vpn-refresh-recovery/PlatformDoubles.swift": "2d14d52b1b0b2ede5251d69bf615a7f9155b5bc1",
         ".ci/vpn-refresh-recovery/README.md": "d7b2d9873336cf6e57e42b5958a7512ee4c3a6e6",
         ".ci/vpn-refresh-recovery/cases.swift": "02d1d48e70d2e734f3c6523a731d876050db4eb3",
         ".ci/vpn-refresh-recovery/cold-peer-source.json": "d5979feca26c824928a8b4c9375ed27de03dfa14",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "b0aef93daa958145b1410ebcc41ddfbe3ece8c21",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "6e5e19e304450d4d08e2da4e5c6a1ff219649c50",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "7aa893257fa2c09a111af174265bc0707b96548e",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -237,7 +237,7 @@
         "tests/test_container_placement.py": "2fb5b97078d0335013fda0174d114d9c59462ec4",
         "tests/test_install_diagnostic_localization.py": "6c7ea54d8bf654774f040c51c892d6a8e778923f"
       },
-      "tree": "953e2c5b279d94017c31a6fb0ba319602c2e09c2"
+      "tree": "3837db42bda83dfb4f046680d21b58ee30a029d3"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -317,12 +317,12 @@
         "tests/authentication/diagnostic_bounding.swift": "3383b0e9a7e3f02bf410ae3b831a0d4179d5b6c1",
         "tests/authentication/test_diagnostic_bounding.py": "e2c57dc06c9d61b06158bbcc5b7593338ad4786a",
         "tests/cache_compatibility/Cases.swift": "d456a44ded7e01e0ebb15dd9ac2a884309fb16ac",
-        "tests/cache_compatibility/generate_fixture.py": "38f53715e303f78a7e011350d1049975acc8b8e3",
+        "tests/cache_compatibility/generate_fixture.py": "e2b217530032dcc9d9a8eba94aebb4cb75eda282",
         "tests/cache_compatibility/reviewed-cold-vpn-host-delta.json": "3c2fa15bf65e3aa1c6515fa8a688daf309ffee7e",
         "tests/cache_compatibility/reviewed-legacy-replacement-host-delta.json": "97516a7dacdc068ce218a048cf09d234b54da2b5",
         "tests/cache_compatibility/reviewed-preservation-registry-host-delta.json": "043ce4c0155dc572998b603a5a2a9fb140410e5b",
         "tests/cache_compatibility/reviewed-profile-transaction-host-delta.json": "89455ff0c2a99e686fe33e8d42fa2193389886aa",
-        "tests/cache_compatibility/reviewed-progress-owner-host-delta.json": "e47feafe84ace05597e7177ff2164706b066c2c8",
+        "tests/cache_compatibility/reviewed-progress-owner-host-delta.json": "98fd73516788641315742c9f2776e637afecb359",
         "tests/cache_compatibility/reviewed-refresh-truth-host-delta.json": "19a4e9d97f504999e66805536a2555491480b1fd",
         "tests/cache_compatibility/reviewed-transport-observation-host-delta.json": "ea055e1c6eeb66f79f804c670e5b5774f00573c6",
         "tests/cache_compatibility/test_host_preservation.py": "eabae9d85dcd98cd56a87f4d1732eeeabc45c6ea",
@@ -438,7 +438,7 @@
         "tests/app_id_capacity/test_contract.py": "ca0bdb6cd53d2d285b63832ff77bbe6f3c88441c",
         "tests/install_diagnostics/README.md": "c74fb9e24e8b2858f4506b12f922c89d4f2eff84"
       },
-      "tree": "74c278c24515537e326565a3df22d293a1002d91"
+      "tree": "e0d937bf8883afbf6e55b4af1afcee81a9683dae"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

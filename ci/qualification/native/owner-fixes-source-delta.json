@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "7a831f4a876e411f3ab318901690be6214bc740b",
+      "after_commit": "a04ca01628959d393486c4697742f94267184660",
       "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -388,7 +388,7 @@
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
       "after_blob": "97234c7833cc29c6d1e335f5bd24e0d7f2d2e809",
-      "after_commit": "7a831f4a876e411f3ab318901690be6214bc740b",
+      "after_commit": "a04ca01628959d393486c4697742f94267184660",
       "after_sha256": "16d6ecefc4c29617038bd1b6a8f3e3d3451ea8f91b4c1266f978eb39871b9bab",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -1006,7 +1006,7 @@
     },
     "SideStore/AltStore/AppDelegate.swift": {
       "after_blob": "1976ce18f90c4dd4da797c559fc8c65f3bdf0131",
-      "after_commit": "81c70f310c8c76583862e5741fe297ce4eabded5",
+      "after_commit": "5bf92868c6aaec18d3584d934c14f50d01272453",
       "after_sha256": "ff9011754c946a8b8575b36f832c42f43e70b1605b991fb3740b50fc2d824b02",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
