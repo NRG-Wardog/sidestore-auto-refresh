@@ -293,6 +293,62 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Integration: LiveContainer pin advanced to `08097bf9` with the reviewed
   blobs and tree rebound in the candidate graph, presentation coverage, patch
   surface, multitask source, owner-fixes delta and integrity manifest.
+- Qualification: all five required workflows pass on `d9e165b` (documentation
+  `50174742284`, custom integration `50174742273`, bounded contracts
+  `50174742302`, native build `50174742252`, simulator preview `50174752280`).
+  The simulator is rendering-only (`DEGRADED_UI`, `SS-LAUNCH-C11-L12`).
+- Artifact: IPA `cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a`
+  (25,330,441 bytes), provenance equal to the pins, preserved in draft Release
+  ID `487204182` (`ssa-supervisor-d9e165b6`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-d9e165b.ipa`, where the local SHA-256 and size
+  were recomputed. The corrected supervisor finished with phase `DELIVERED`
+  (`verified=True matrix=True checklist=True comment=updated`).
+
+## M15 - Multi-LiveContainer closure batch (2026-12-18)
+- Owner evidence: LC3 installed and launched; LC2 installation failed with
+  `SS-INSTALL-C11` (`install_origin=pipeline`, `install_boundary=unknown`,
+  `install_stage=pre_dispatch`, no admitted/dispatched/acknowledged mutation,
+  `retry_safe=not_required`, `install_recovery=reloadStatus`, unknown source
+  step and safe cause); capacity showed seven registered App IDs, one required
+  main ID, zero extension IDs, up to three available and active apps `1/3`;
+  the secondary container reported `SS-DISC-C01-L03`; LC3 was detected but
+  absent from Launch Priority. The correlation ID exists nowhere locally, so
+  the device export is the only evidence and the diagnostic gap is repaired at
+  its source rather than guessed.
+- Investigation: six parallel read-only agents (pipeline boundaries,
+  localization, secondary startup, guest launch, capacity, install UI); one
+  live ledger at `.audit/local/task-ledger.md`.
+- Owner implementations:
+  - LiveContainer `7a831f4a` (`fix/ssa-multi-lc-observation-sync`): one
+    installation observation feeds the clone indicator and Launch Priority and
+    refreshes on appearance and foreground; the install flow is single-owner
+    with an immediate busy state, visible error alert, off-main package
+    generation and a checked built-in handoff; positive container placement
+    (`livecontainer2/3` only) gates the embedded service snapshot, mutation and
+    cleanup paths and Home shows an explicit route to the primary instead of a
+    false fault; the twelve install explanation/recovery strings are in the
+    host catalog for en/he/ru/zh-Hans/zh-Hant.
+  - SideStore `81c70f31` (`fix/ssa-install-evidence-closure`): the
+    readiness/preflight preserving boundary now keeps typed evidence for a
+    homogeneous install population instead of returning the raw error; and the
+    install evidence type is public because the public failure API carries it.
+- Determinations (source, not device): the LiveProcess extension is the
+  primary app's, a clone requests it by identifier and hosts its scene, and
+  cross-container authorization, app-group sharing, IPC ownership and
+  lifecycle are unestablished - locating the extension is not proof. The
+  active-app figure is local CoreData inventory, not Apple capacity. The guest
+  launch path's three-second shared handoff has stale, duplicate and
+  non-atomic consume behavior; no guest readiness is claimed from a PID, open
+  call or window.
+- SSA rebinding: both owner pins with every reviewed blob and tree,
+  presentation coverage, patch surface, multitask source, owner-fixes delta,
+  six native projection records and the integrity manifest.
+- Local verification: LiveContainer capacity 7/7 (real Swift 6.0.3),
+  placement 4/4, install localization regression 1/1, language suites pass,
+  `swiftc -parse` clean on every edited Swift file; SideStore refresh-truth
+  8/8, install diagnostics 9/9, provisioning identity composition reaches the
+  Linux-only `NSPredicate(format:)` gap; SSA projection and repository suites
+  41/41.
 - Qualification: pending at the time of writing; the five-workflow result and
   the artifact are recorded at delivery.
 
@@ -303,8 +359,8 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Artifact: IPA `3936973c…a1e0` (25,330,379 bytes) preserved in draft Release
   ID `483394441`; delivered to `%USERPROFILE%\Downloads\SSA-c2c95ec.ipa`.
 - Successor: LiveContainer `08097bf9` (launch-priority observation
-  synchronization) is integrated; its five-workflow qualification and artifact
-  are pending.
+  synchronization) is qualified at `d9e165b` and its IPA `cdc8bd3c…011a` was
+  delivered to Downloads.
 - Physical acceptance stays with the owner: T02, T03, T04, T05, T06 and the
   device halves of T01/T07/T10 are not transferable from CI. The original LC2
   install failure remains ROOT_CAUSE_PENDING; the new diagnostics are the

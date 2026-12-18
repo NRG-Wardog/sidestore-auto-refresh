@@ -607,6 +607,74 @@
         "authoritative_apple_count": false
       },
       "interpretation": "The value is a local inventory snapshot that can lag an installation; it is not authoritative device capacity. No product change is claimed for it."
+    },
+    {
+      "id": "EV-M14-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 50174742252; SHA256SUMS, provenance and Release ID 487204182 readback",
+      "source_identity": "candidate d9e165b63d8787c81318a02468b82be430e2fb6f",
+      "result": {
+        "native_run": 50174742252,
+        "artifact_id": 17175403893,
+        "artifact": "experimental-issues-f559d876777a4aa1982d3b641b2ef4cf138c9a72-50174742252-1",
+        "ipa_sha256": "cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a",
+        "ipa_bytes": 25330441,
+        "sha256sums_equal": true,
+        "provenance_source_graph_equal": true,
+        "release_id": 487204182,
+        "release_tag": "ssa-supervisor-d9e165b6",
+        "release_draft_prerelease": true,
+        "simulator_run": 50174752280,
+        "simulator_verdict": "PASS rendering only; embedded service DEGRADED_UI (SS-LAUNCH-C11-L12)"
+      },
+      "interpretation": "All five required workflows passed on the exact candidate. The IPA was hashed from its bytes and its provenance equals the candidate pins; the draft release was read back by immutable ID. The simulator proves rendering only, so capacity and installation-diagnostic screens are not claimed from it."
+    },
+    {
+      "id": "EV-M14-DELIVERY",
+      "kind": "external_verification",
+      "command": "Copy-Item to Downloads; Get-FileHash; explorer /select; supervisor delivery readback",
+      "result": {
+        "path": "%USERPROFILE%\\Downloads\\SSA-d9e165b.ipa",
+        "sha256": "cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a",
+        "bytes": 25330441,
+        "matches_qualified_artifact": true,
+        "explorer_opened_with_selection": true,
+        "supervisor_phase": "DELIVERED",
+        "supervisor_delivery": "verified=True matrix=True checklist=True comment=updated",
+        "pull_request_comment_id": 7716262025
+      },
+      "interpretation": "Owner delivery completed and independently verified from the local file; the marked PR evidence was updated in place by the corrected supervisor. Installation remains an owner action."
+    },
+    {
+      "id": "EV-M15-MULTI-LC-LOCAL",
+      "kind": "test_run",
+      "command": "Swift 6.0.3 Linux container and Windows Python against exact-pin worktrees",
+      "source_identity": "LiveContainer 7a831f4a, SideStore 81c70f31",
+      "result": {
+        "livecontainer_capacity_contract": "7/7 pass with real swiftc",
+        "container_placement_contract": "4/4 pass",
+        "install_localization_regression": "1/1 pass",
+        "language_suites": "pass",
+        "swift_parse": "clean on every edited Swift file",
+        "sidestore_refresh_truth": "8/8 pass",
+        "sidestore_install_diagnostics": "9/9 pass",
+        "ssa_projection_and_repository": "41/41 pass"
+      },
+      "interpretation": "Local evidence only. Native iOS compilation, simulator rendering and device behavior remain CI or device evidence."
+    },
+    {
+      "id": "EV-M15-DETERMINATIONS",
+      "kind": "source_check",
+      "command": "six parallel read-only source investigations against the pinned owners",
+      "source_identity": "LiveContainer 7a831f4a, SideStore 81c70f31",
+      "result": {
+        "secondary_service": "the LiveProcess extension belongs to the primary; a clone requests it by identifier and hosts the scene; cross-container authorization, app-group sharing, IPC ownership and lifecycle are not established",
+        "capacity": "active apps is local InstalledApp inventory plus a configured limit; the preflight blocks on App ID availability only",
+        "guest_handoff": "three-second single-slot handoff is non-atomic and does not clear stale requests; open result is ignored",
+        "install_ui": "per-tap Tasks, shared alert continuation, no single-flight or visible errors",
+        "pipeline": "the preserving boundary dropped typed readiness/preflight evidence for install operations"
+      },
+      "interpretation": "Source-confirmed facts and remaining device-validation questions. No claim is made that locating an extension proves cross-container execution or guest readiness."
     }
   ],
   "limitations": [

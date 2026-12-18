@@ -44,6 +44,10 @@ published as PR #6).
 | SSA-MLC-1 | High | LiveContainer | Clone indicator and Launch Priority consumed different installation observations | TEST_VERIFIED | native build |
 | SSA-MLC-2 | High | LiveContainer, SideStore | Secondary containers remove their LiveProcess extension while the embedded service requires it | ROOT_CAUSE_CONFIRMED | device validation |
 | SSA-MLC-3 | Medium | SideStore | Active-app count is local inventory, not authoritative device state | DISCOVERED | device evidence |
+| SSA-MLC-4 | High | LiveContainer | Secondary containers started the embedded service that requires their removed LiveProcess extension | TEST_VERIFIED | native build |
+| SSA-MLC-5 | High | LiveContainer | Repeated taps started overlapping clone installs with no busy state or visible error | TEST_VERIFIED | native build |
+| SSA-MLC-6 | Medium | LiveContainer | Install explanation and recovery prose was absent from every localization catalog | TEST_VERIFIED | - |
+| SSA-MLC-7 | High | SideStore | Pre-dispatch install failures lost their typed source step and safe cause | TEST_VERIFIED | native build |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
 ## Detail
@@ -325,35 +329,53 @@ published as PR #6).
 - **Source determination:** the value is the sum of `requiredActiveSlots` over the local `InstalledApp` CoreData inventory, with `UserDefaults.activeAppsLimit` as the free-account limit (`DeveloperServicesViewModel.swift:42-48`). It is a local inventory snapshot refreshed on foreground, not an Apple-authoritative count, so it can lag an installation.
 - **No change claimed:** the presentation already labels the rows as inventory; authoritative device comparison remains owner evidence.
 
+### SSA-MLC-4
+- **Evidence:** a clone opens with `SS-DISC-C01-L03`; the primary works.
+- **Root cause:** clone packaging removes `PlugIns` (`LCUtils.m:515`) while `discoverExtension()` requires the running app's own `PlugIns/LiveProcess.appex` (`SideStoreSupport/SideStore.swift:6021-6062`).
+- **Fix (LiveContainer `7a831f4a`):** `V3ContainerPlacement` reads only the shipped URL-scheme family; `livecontainer2/3` are secondary, everything else stays on the primary path so a damaged primary still reports its real error. `reload`, `reloadAndWait`, orphan cleanup and `perform` are guarded, and Home shows an explicit route to the primary instead of the false fault.
+- **Not done:** refresh-scheduler guards in `App/AppDelegate.swift` were deferred because the owner-fixes delta is an exact inverse-edit record; they remain a recorded requirement.
+
+### SSA-MLC-5
+- **Evidence:** the owner needed several taps before the install UI responded, and the failure had no visible error presentation.
+- **Fix (LiveContainer `7a831f4a`):** one attempt owns the view (`installInFlight`), the first tap shows a busy indicator and disables the buttons, package generation runs off the main actor with Sendable captures, `errorShow/errorInfo` now back a real alert, and a rejected `stageSharedIPA` handoff surfaces its error instead of returning silently.
+
+### SSA-MLC-6
+- **Evidence:** both explanation and recovery showed "Some details are unavailable in the selected language" in an English UI.
+- **Root cause:** the twelve install-specific strings had no exact catalog key in any language (the fail-closed `V3Localization.prose` fallback); SideStore has no catalog at this pin.
+- **Fix (LiveContainer `7a831f4a`):** all twelve entries added with en/he/ru/zh-Hans/zh-Hant, plus `tests/test_install_diagnostic_localization.py`, which derives every branch from the production switches and requires a translated entry per language.
+
+### SSA-MLC-7
+- **Evidence:** `SS-INSTALL-C11` with `source_step=unknown`, `safe_cause=unknown`, `retryable=unknown`, `install_stage=pre_dispatch`.
+- **Root cause:** `V3RefreshEarlyFailureBoundary.preserving` enriched only all-refresh populations, so a readiness or preflight failure in an install pipeline returned the raw error and lost its typed identity.
+- **Fix (SideStore `81c70f31`):** the guard accepts a homogeneous install population as well; the checks and throws are unchanged. The install boundary token and safe cause remain unknown by design until a reviewed admission token exists.
+
 ### SSA-WIN-1
 - Host limitation only: POSIX APIs, symlink privilege, Unix modes, CRLF and
   path separators. Not a product defect and not a supported CI platform.
 
 <!-- ssa-supervisor-delivery:start -->
-Candidate: `c2c95ec67df94d4cc14d7727658667078faf09a4` on branch `fix/ssa-84-85-86`
-CI: `QUALIFIED` (all five required workflows on this exact head)
-- Check current documentation: run `49553894306` = `success`
-- Verify reusable custom integration contracts: run `49553894228` = `success`
-- Validate current repository contracts: run `49553894286` = `success`
-- Build and package pinned maintained graph (6.0.1 basis): run `49553894334` = `success`
-- Simulator UI preview: run `49553916144` = `success` (rendering only; embedded service `DEGRADED_UI`, error `SS-LAUNCH-C11-L12`)
-Components: AnisetteKit@25fc5b5d, idevice@72c0044c, idevice/cpp/plist_ffi@66e6e636, jktcp@a46594f6, LiveContainer@97f41138, LiveContainer/litehook@a7e9f599, LiveContainer/OpenSSL@623c84da, RemotePairingKit@e3f70d16, SideStore@708140d9, SideStore/Dependencies/minimuxer@254097c2, SideStore/Dependencies/SideSign@3036cfb7
-IPA: `3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0` (25330379 bytes, artifact `experimental-issues-385a0ef6b0aa7e31c1dfd74733f68216f53a8a53-49553894334-1`, run `49553894334`)
-Preservation: draft pre-release `ssa-supervisor-c2c95ec6` verified by immutable Release ID `483394441` (target `c2c95ec`, IPA asset digest and size verified by readback). Duplicate draft `483781999` is left intact; releases are never deleted to resolve duplicate records.
-Delivery: `%USERPROFILE%\Downloads\SSA-c2c95ec.ipa`; local SHA-256 and size recomputed from the delivered bytes and equal to the qualified artifact.
-Acceptance record: 10 durable task entries in `.audit/supervisor/acceptance.json`. Historical device results keep their original candidate identity and are never transferred by CI.
+Candidate: `d9e165b63d8787c81318a02468b82be430e2fb6f` on branch `fix/ssa-84-85-86`
+CI: `QUALIFIED`
+- Check current documentation: run `50174742284` = `success`
+- Verify reusable custom integration contracts: run `50174742273` = `success`
+- Validate current repository contracts: run `50174742302` = `success`
+- Build and package pinned maintained graph (6.0.1 basis): run `50174742252` = `success`
+- Simulator UI preview: run `50174752280` = `success`
+Components: AnisetteKit@25fc5b5d, idevice@72c0044c, idevice/cpp/plist_ffi@66e6e636, jktcp@a46594f6, LiveContainer@08097bf9, LiveContainer/litehook@a7e9f599, LiveContainer/OpenSSL@623c84da, RemotePairingKit@e3f70d16, SideStore@708140d9, SideStore/Dependencies/minimuxer@254097c2, SideStore/Dependencies/SideSign@3036cfb7
+IPA: `cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a` (25330441 bytes, artifact `experimental-issues-f559d876777a4aa1982d3b641b2ef4cf138c9a72-50174742252-1`, run `50174742252`)
+Preservation: draft pre-release `ssa-supervisor-d9e165b6` verified by readback
+Acceptance record: C:\Users\Cyber_User\Desktop\phone\sidestore-auto-refresh\.audit\supervisor\acceptance.json (10 task record(s))
 
 | Task | Capability | Status | Basis |
 |---|---|---|---|
-| T01 | Automatic foreground VPN activation and refresh resumption | PHYSICAL_DEVICE_VERIFIED on `0f68f92` | historical device record; not transferred to `c2c95ec` |
-| T02 | Background On Demand activation | DEVICE_VALIDATION_PENDING | provider rules inspected; background activation not observed on hardware |
-| T03 | LC2 and LC3 installation and launch | ROOT_CAUSE_PENDING | install failed on `0f68f92` (`SS-INSTALL-C11`); the new bounded diagnostics are the next evidence path, not a fix claim |
-| T04 | Installation diagnostic coverage | PHYSICAL_DIAGNOSTIC_GAP_CONFIRMED | the device export still reported unknown source step, cause and retry safety |
-| T05 | Unified error contract | PARTIAL | typed readiness and selection evidence; broad cross-component contract incomplete |
-| T06 | Retry and reconciliation | CI_VERIFIED | fail-closed admission and exact-run identity; physical reconciliation unverified |
-| T07 | Authoritative expiration and renewal | PHYSICAL_DEVICE_VERIFIED on `0f68f92` | tested applications only |
-| T08 | Simulator UI validation | SIMULATOR_VERIFIED (rendering) at `c2c95ec` | eight scenarios render, but the embedded service is `DEGRADED_UI`; Developer Services capacity and installation diagnostics were not reached |
-| T09 | Simbox and external Apple assets | EXTERNALLY_BLOCKED | not a current delivery blocker |
-| T10 | Spotify refresh and provisioning | PHYSICAL_DEVICE_VERIFIED on `0f68f92` | tested renewal only; does not establish every configuration |
-
+| T01 | Foreground automatic VPN activation | verified | device record: PHYSICAL_DEVICE_VERIFIED; Owner-confirmed on 0f68f92 (builder 514f9493598f05e4fafcd07b51fdd6d0179e13d0) (candidate 0f68f92c); Foreground activation only. T02 background On Demand remains pending. |
+| T02 | Background VPN On Demand | not-established | durable record: implemented-pending-device |
+| T03 | LiveContainer2/3 installation | not-established | durable record: failed; Owner-observed on 0f68f92 (builder 514f9493598f05e4fafcd07b51fdd6d0179e13d0); ROOT_CAUSE_PENDING: Apple account capacity versus implementation defect is not established. |
+| T04 | Installation diagnostics | not-established | durable record: implemented-pending-device |
+| T05 | Unified error contract | not-established | durable record: implemented-pending-device |
+| T06 | Safe retry and reconciliation | not-established | durable record: implemented-pending-device; CI verification only; live reconciliation against the device service is unverified. |
+| T07 | Authoritative expiration reconciliation | verified | device record: PHYSICAL_DEVICE_VERIFIED; Owner-confirmed on 0f68f92 (builder 514f9493598f05e4fafcd07b51fdd6d0179e13d0) (candidate 0f68f92c); For the two tested applications only. |
+| T08 | Native simulator infrastructure | verified | device record: SIMULATOR_VERIFIED; Simulator UI preview workflow on the SSA candidate branch (candidate 0f68f92c); Simulator verification only; it does not establish device signing, installation, VPN activation or background execution. |
+| T09 | Simbox feasibility | not-established | durable record: not-established; No qualification was attempted; nothing is claimed. |
+| T10 | Spotify provisioning remediation | verified | device record: PHYSICAL_DEVICE_VERIFIED; Owner-confirmed on 0f68f92 (builder 514f9493598f05e4fafcd07b51fdd6d0179e13d0) (candidate 0f68f92c); Does not establish every Spotify configuration. |
 <!-- ssa-supervisor-delivery:end -->
