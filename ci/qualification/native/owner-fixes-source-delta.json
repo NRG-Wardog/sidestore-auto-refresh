@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "2ac856de814313fadf8c759b66b1484ba914df55",
+      "after_commit": "6de85ecee1cf66540dad7920f43920c84b18ce45",
       "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -387,9 +387,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "97234c7833cc29c6d1e335f5bd24e0d7f2d2e809",
-      "after_commit": "2ac856de814313fadf8c759b66b1484ba914df55",
-      "after_sha256": "16d6ecefc4c29617038bd1b6a8f3e3d3451ea8f91b4c1266f978eb39871b9bab",
+      "after_blob": "53735e5de2cbc3e5095fd3c86a53c39ee6d3ce49",
+      "after_commit": "6de85ecee1cf66540dad7920f43920c84b18ce45",
+      "after_sha256": "a37e19395965c6a37a0e3bcd46ba71d84c4c4fdf20f47aad30a838734c4dd049",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1001,13 +1001,29 @@
             11676
           ],
           "before": ""
+        },
+        {
+          "after_lines": [
+            2647,
+            2653
+          ],
+          "before": "",
+          "after": "                // Pre-dispatch evidence: no mutation was admitted or\n                // dispatched, so the installation never started and there is\n                // no saved result to confirm.\n                if installContext.retry == .notRequired && installContext.dispatched != true {\n                    return \"SideStore did not start the installation, so no installation result exists to confirm.\"\n                }\n"
+        },
+        {
+          "after_lines": [
+            2938,
+            2941
+          ],
+          "before": "",
+          "after": "                if installContext.retry == .notRequired && installContext.dispatched != true {\n                    return \"Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.\"\n                }\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "1976ce18f90c4dd4da797c559fc8c65f3bdf0131",
-      "after_commit": "5bf92868c6aaec18d3584d934c14f50d01272453",
-      "after_sha256": "ff9011754c946a8b8575b36f832c42f43e70b1605b991fb3740b50fc2d824b02",
+      "after_blob": "94da595477c14da6bd0a95b4140b3574155f7393",
+      "after_commit": "227635116b41fd38d080b151bbf9f19c10dec8f5",
+      "after_sha256": "6e943d1e6d61defddc6acff1100629055c1a494ec34596485d61f06293176d90",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -1523,6 +1539,22 @@
             18476
           ],
           "before": "        var trimmed = fields != raw\n"
+        },
+        {
+          "after_lines": [
+            17194,
+            17200
+          ],
+          "before": "",
+          "after": "                // Pre-dispatch evidence: no mutation was admitted or\n                // dispatched, so the installation never started and there is\n                // no saved result to confirm.\n                if installContext.retry == .notRequired && installContext.dispatched != true {\n                    return \"SideStore did not start the installation, so no installation result exists to confirm.\"\n                }\n"
+        },
+        {
+          "after_lines": [
+            17485,
+            17488
+          ],
+          "before": "",
+          "after": "                if installContext.retry == .notRequired && installContext.dispatched != true {\n                    return \"Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.\"\n                }\n"
         }
       ]
     }

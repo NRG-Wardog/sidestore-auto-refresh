@@ -207,8 +207,8 @@
     "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "87434d030dcf1e0615c883f0b2ec0bb489bf1a7388d5bd45069e0e40448196f9",
     "LiveContainer/.ci/refresh-observations/localization_keys.json": "b28ff28aacfde5d5b75c01b586527bc8efa5da388d6f1b0923533db49c91c4ec",
     "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "b812ae76e4765889b4c64f49d47dfd210e4cb341b7da57c021463a161ae44719",
-    "LiveContainer/Resources/Localizable.xcstrings": "e12c83e821ab275faa90598ab00ab7f8b545f72987523156be98c2f1a94e84c8",
-    "LiveContainer/SideStoreSupport/SideStore.swift": "16d6ecefc4c29617038bd1b6a8f3e3d3451ea8f91b4c1266f978eb39871b9bab"
+    "LiveContainer/Resources/Localizable.xcstrings": "39572d60a5c2c076378f60492e1bfed034c3b5448335003312204790118c8f45",
+    "LiveContainer/SideStoreSupport/SideStore.swift": "a37e19395965c6a37a0e3bcd46ba71d84c4c4fdf20f47aad30a838734c4dd049"
   },
   "expected_case_count": 1979,
   "key_count": 206,
