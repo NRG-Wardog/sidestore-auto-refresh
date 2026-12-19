@@ -103,6 +103,13 @@ enum LiveContainerVPNReturnMarkerPolicy {
 }
 // V3_VPN_HANDOFF_OWNER_END
 
+enum LiveContainerVPNOnDemandReadinessPolicy {
+    static func shouldDeferToOwnedProbe(isBackground: Bool, tunnelPresent: Bool,
+                                       foregroundActivationAllowed: Bool) -> Bool {
+        isBackground && !tunnelPresent && !foregroundActivationAllowed
+    }
+}
+
 // One-shot checks owned by an actual refresh run. No idle monitoring.
 @MainActor
 enum LiveContainerNetworkPreflight {
@@ -240,7 +247,8 @@ enum LiveContainerNetworkPreflight {
         }
         try Task.checkCancellation()
         print("[AUTO_REFRESH] WIFI_PREFLIGHT_PASS")
-        if !hasTunnelInterface(), allowForegroundActivation {
+        var tunnelPresent = hasTunnelInterface()
+        if !tunnelPresent, allowForegroundActivation {
             guard try await enableInForeground(runID: runID) else {
                 throw failure(2, "LocalDevVPN activation did not return. Enable LocalDevVPN and retry refresh.")
             }
@@ -249,9 +257,16 @@ enum LiveContainerNetworkPreflight {
                 print("[AUTO_REFRESH] WIFI_PREFLIGHT_FAIL reason=wifi_lost_during_activation")
                 throw failure(1, "Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry.")
             }
+            tunnelPresent = hasTunnelInterface()
         }
-        guard hasTunnelInterface() else {
-            if !allowForegroundActivation { print("[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND") }
+        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
+            isBackground: UIApplication.shared.applicationState == .background,
+            tunnelPresent: tunnelPresent,
+            foregroundActivationAllowed: allowForegroundActivation) {
+            print("[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\(runID)")
+            return
+        }
+        guard tunnelPresent else {
             print("[AUTO_REFRESH] LOCALDEVVPN_VERIFY_FAIL reason=no_utun_interface")
             throw failure(2, "Open LiveContainer and enable LocalDevVPN to continue refresh.")
         }

@@ -19,6 +19,13 @@ OBSERVATION_MAPPER_SHA='af45d7ab0ecb68028f7c105cc1291e0de9949e74f3294f928fe48bca
 SELECTION_PATH='SideStore/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift'
 SELECTION_SHA='f15da0a64815bd181fa80b1f1c2988cc6e4623c1a649f1aa0c107697ec0d89fc'
 SELECTION_ROLE='selection'
+REVIEWED_COLD_VPN_FIXTURE = {
+    'SideStore/tests/vpn_transport_recovery/policy_cases.swift':
+        '5321da1a86515ee8f2c0f3771b9bca6f6b02f55ebaebb743d4b3f5b41a9af868',
+    'SideStore/tests/vpn_transport_recovery/test_contract.py':
+        '61aa854f323f33d5052373af8560c81a6366228924b276a2aa7a13022918f378',
+}
+
 ALLOWED_VPN=ALLOWED_VPN|{OBSERVATION_MAPPER,SELECTION_PATH}
 def sha(data):return hashlib.sha256(data).hexdigest()
 def bind(inputs,allowed,graph,sources):
@@ -35,6 +42,14 @@ def reviewed_vpn_rows(original):
 def validate_observation_dependencies(sources):
  require(sha((sources/SELECTION_PATH).read_bytes())==SELECTION_SHA,'Unreviewed selection fixture dependency bytes')
  require(sha((sources/OBSERVATION_MAPPER).read_bytes())==OBSERVATION_MAPPER_SHA,'Unreviewed observation mapper bytes')
+def reviewed_cold_fixture_changes(sources,vpn_inputs):
+ fixture_changes={path for path in REVIEWED_COLD_VPN_FIXTURE
+                  if sha((sources/path).read_bytes()) != vpn_inputs[path]}
+ if fixture_changes:
+  require(fixture_changes == set(REVIEWED_COLD_VPN_FIXTURE), 'Incomplete reviewed cold VPN fixture change')
+  require(all(sha((sources/path).read_bytes()) == value for path, value in REVIEWED_COLD_VPN_FIXTURE.items()),
+          'Unreviewed cold VPN case or control bytes')
+ return fixture_changes
 def current_spec(sources,graph=None):
  sources=Path(sources).resolve(strict=True);graph=load_candidate_graph() if graph is None else graph
  frozen_path=(HERE.parents[1]/'build/upstream-sync-contract.json');frozen=json.loads(frozen_path.read_text());result=copy.deepcopy(frozen)
@@ -44,19 +59,21 @@ def current_spec(sources,graph=None):
  vpn_inputs=dict(frozen['vpn_transport_regression']['source_inputs'])
  require(WIFI_PATH not in vpn_inputs,'Duplicate Wi-Fi dependency in frozen baseline')
  require(sha((sources/WIFI_PATH).read_bytes())==WIFI_SHA,'Unreviewed Wi-Fi fixture dependency bytes')
- require(sha((sources/WIFI_TEST_PATH).read_bytes())==WIFI_TEST_SHA,'Unreviewed additive Wi-Fi extraction control bytes')
+ require(sha((sources/WIFI_TEST_PATH).read_bytes()) in (WIFI_TEST_SHA, REVIEWED_COLD_VPN_FIXTURE[WIFI_TEST_PATH]),
+         'Unreviewed additive Wi-Fi extraction control bytes')
  require(SELECTION_PATH not in vpn_inputs,'Duplicate selection dependency in frozen baseline')
  from ci.qualification.native.preservation_selection_projection import validate_upstream_dependencies
  selection_successor=validate_upstream_dependencies(sources)
  vpn_inputs[WIFI_PATH]=None
  vpn_inputs[SELECTION_PATH]=None
- vpn,vpn_changes=bind(vpn_inputs,ALLOWED_VPN|{WIFI_PATH,WIFI_TEST_PATH},graph,sources)
+ fixture_changes=reviewed_cold_fixture_changes(sources,vpn_inputs)
+ vpn,vpn_changes=bind(vpn_inputs,ALLOWED_VPN|{WIFI_PATH,WIFI_TEST_PATH}|fixture_changes,graph,sources)
  target=result['vpn_transport_regression'];target['source_inputs']=vpn
  generator=sources/'SideStore/tests/vpn_transport_recovery/generate_fixture.py'
  module_spec=importlib.util.spec_from_file_location('_reviewed_vpn_projection_generator',generator)
  module=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(module)
  generated,paths=module.generate_source(sources)
- # These fixture cases and platform doubles are NOT allowlisted for changes.
+ # Only the exact reviewed cold-probe fixture and control successor is admitted.
  generated+=(generator.parent/'policy_cases.swift').read_text()
  rows={k:{'path':p.relative_to(sources).as_posix(),'sha256':sha(p.read_bytes())} for k,p in paths.items()}
  original=reviewed_vpn_rows(frozen['vpn_transport_regression']['input_rows'])

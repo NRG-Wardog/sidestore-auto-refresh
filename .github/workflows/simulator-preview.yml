@@ -1,0 +1,520 @@
+name: Simulator UI preview
+
+# Evidence from run 48984835183 (head 0b76d2f): the simulator build succeeded
+# and the production process launched, but the embedded SideStore extension
+# launch was cancelled before any process ID was observed. Home was covered by
+# the production startup alert SS-LAUNCH-C11-L12 ("The embedded SideStore
+# process could not be launched."), and livecontainer://setup never reached
+# the production dispatchURL handler.
+#
+# The Error ID is composed from production tokens in
+# sources/LiveContainer/SideStoreSupport/SideStore.swift: LAUNCH is
+# CombinedFailure.Stage.extensionLaunch, C11 is CombinedFailure.Code.failed and
+# L12 is LaunchContext.Step.requestCancellation (the NSExtension
+# setRequestCancellationBlock callback).
+#
+# The LiveContainerUITests XCUITest target drives the production UI and
+# asserts on production accessibility identifiers instead of localized labels:
+# Home, Setup Assistant and Refresh Manager each expose a stable identifier.
+# Setup and Refresh Manager are opened through their real livecontainer://
+# routes: the test launches the production app, this workflow waits for that
+# process and runs xcrun simctl openurl, and the captured app log must contain
+# the production [V3_SETUP] OPEN source=deep-link line (and the tunnel evidence
+# line) for Setup. A startup alert is acknowledged by the test, never accepted as Home,
+# and any dismissed alert labels that scenario DEGRADED_UI in the JSON
+# evidence summary, so a degraded-service UI is not reported as a successful
+# embedded SideStore startup.
+#
+# Every exported screenshot is validated by
+# tests/support/simulator_screenshot_evidence.py (valid PNG, one portrait
+# screen size, non-uniform content) and compared per scenario; the per-scenario
+# verdicts are recorded in evidence/ui-screenshot-manifest.json.
+
+# Manual dispatch works once this file is on the default branch; the labeled
+# pull_request event lets it run on a candidate branch without merging.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: >-
+      github.repository == 'NRG-Wardog/sidestore-auto-refresh' &&
+      (github.event_name == 'workflow_dispatch' || github.event.label.name == 'simulator-preview')
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_ALLOW_PROTOCOL: https
+      GIT_NO_REPLACE_OBJECTS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Acquire the exact candidate graph
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -B ci/build/record.py acquire 2>&1 | tee evidence/acquisition.log
+          python3 -B ci/build/verify_candidate_graph.py 2>&1 | tee evidence/owner-identity.log
+      - name: Generate the pinned OpenSSL LTS inputs with the existing pipeline
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          # Reuse the repository's own generation pipeline; it already emits
+          # ios-arm64, sim-arm64 and sim-x86_64 slices into the XCFramework.
+          python3 -B ci/qualification/crypto/acquire.py --output openssl-qualification-inputs 2>&1 | tee evidence/comparison-acquisition.log
+          python3 -B ci/qualification/crypto/consumer.py acquire --inputs openssl-qualification-inputs 2>&1 | tee evidence/signer-acquisition.log
+          python3 -B ci/build/openssl/build.py --output lts-host-build --optimization Os 2>&1 | tee evidence/lts-build-driver.log
+          cp lts-host-build/build-receipt.json evidence/openssl-host-build-receipt.json
+          python3 -B ci/build/openssl/qualify.py --built lts-host-build --inputs openssl-qualification-inputs --evidence evidence 2>&1 | tee evidence/lts-qualification-driver.log
+          python3 -B ci/build/openssl/build_ios.py --output lts-ios-build --archive lts-host-build/openssl-3.5.9.tar.gz --optimization Os 2>&1 | tee evidence/openssl-ios-build-driver.log
+          cp lts-ios-build/ios-build-receipt.json evidence/openssl-ios-build-receipt.json
+          python3 -B ci/packaging/openssl_size/measure.py --mac lts-host-build --ios lts-ios-build --evidence evidence 2>&1 | tee evidence/openssl-size-measurement.log
+          python3 -B ci/build/record.py stage-openssl lts-ios-build
+          python3 -B ci/build/record.py stage-embedded-openssl lts-ios-build sources/RemotePairingKit
+      - name: Build LiveContainer for the iOS Simulator
+        run: |
+          set -euo pipefail
+          # macos-26 runners are Apple Silicon, so the simulator is arm64. The
+          # generic destination otherwise also cross-builds x86_64, where
+          # LiveContainerShared's arm64-only inline asm (_builtin_vm_protect in
+          # dyld_bypass_validation.m) cannot assemble. Restrict the whole build
+          # to the host architecture; the project supplies no ARCHS of its own.
+          xcodebuild -project sources/LiveContainer/LiveContainer.xcodeproj -scheme LiveContainer \
+            -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/sim-LiveContainer" \
+            -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
+            build 2>&1 | tee evidence/simulator-build.log
+      - name: Record UI automation capabilities
+        run: |
+          set -euo pipefail
+          # XCUITest is the in-process input channel used below. Record which
+          # external drivers also exist instead of pretending to tap with them.
+          {
+            echo "simctl_input_api:"
+            xcrun simctl help > evidence/simctl-help.txt 2>&1 || true
+            grep -Ei '\b(tap|touch|keyboard|hid)\b' evidence/simctl-help.txt \
+              || echo "  none (simctl exposes no tap/touch/keyboard command)"
+            echo "xcuitest_target:"
+            grep -R 'com.apple.product-type.bundle.ui-testing' \
+              sources/LiveContainer/LiveContainer.xcodeproj/project.pbxproj \
+              || echo "  none (no XCUITest target in the project)"
+            echo "external_drivers:"
+            for tool in idb applesimutils cliclick; do
+              if command -v "$tool" >/dev/null 2>&1; then
+                echo "  $tool=$(command -v "$tool")"
+              else
+                echo "  $tool=absent"
+              fi
+            done
+            echo "  osascript=$(command -v osascript || echo absent)"
+          } | tee evidence/ui-automation-capabilities.txt
+
+      - name: Run the XCUITest UI suite and validate exported screenshots
+        run: |
+          set -euo pipefail
+          APP=$(find "$RUNNER_TEMP/sim-LiveContainer/Build/Products" -maxdepth 3 -name 'LiveContainer.app' -type d | head -1)
+          test -n "$APP"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          test -n "$UDID"
+          printf 'app=%s\nbundle=%s\nexecutable=%s\ndevice=%s\n' "$APP" "$BUNDLE_ID" "$EXECUTABLE" "$UDID" | tee evidence/simulator-identity.txt
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryLevel 100 2>/dev/null || true
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl ui "$UDID" content_size large
+
+          TEST_STATUSES=()
+          TEST_TARGET=LiveContainerUITests/LiveContainerUITests
+
+          export_attachments() {
+            local label=$1 result="evidence/UI-$1.xcresult"
+            # Export attachments even after a failed suite: the .xcresult is
+            # the only record of what the UI actually rendered.
+            if [ -d "$result" ]; then
+              rm -rf "evidence/ui-test-attachments-$label"
+              xcrun xcresulttool export attachments --path "$result" \
+                --output-path "evidence/ui-test-attachments-$label" \
+                2>&1 | tee "evidence/ui-test-attachment-export-$label.log" || true
+            fi
+          }
+
+          run_ui_tests() {
+            local label=$1
+            shift
+            local result="evidence/UI-$label.xcresult"
+            rm -rf "$result"
+            set +e
+            xcodebuild test -project sources/LiveContainer/LiveContainer.xcodeproj -scheme LiveContainerUITests \
+              -sdk iphonesimulator -configuration Debug \
+              -destination "id=$UDID" \
+              -derivedDataPath "$RUNNER_TEMP/sim-LiveContainer" \
+              -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+              CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
+              -resultBundlePath "$result" "$@" \
+              2>&1 | tee "evidence/ui-test-$label.log"
+            local status=${PIPESTATUS[0]}
+            set -e
+            TEST_STATUSES+=("$label=$status")
+            export_attachments "$label"
+          }
+
+          # Runs one deep-link scenario. The UI test launches the production
+          # app itself; once that process exists the host waits out the suite's
+          # 10s Home settle window and opens the real URL, so LaunchServices
+          # delivers it to a running app. The app log is captured from the
+          # openurl timestamp so the deep-link marker and the Setup tunnel
+          # evidence belong to this scenario.
+          run_deep_link_ui_tests() {
+            local label=$1 link=$2 expect_setup=$3
+            shift 3
+            local result="evidence/UI-$label.xcresult"
+            local log="evidence/ui-test-$label.log"
+            rm -rf "$result"
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+            set +e
+            xcodebuild test -project sources/LiveContainer/LiveContainer.xcodeproj -scheme LiveContainerUITests \
+              -sdk iphonesimulator -configuration Debug \
+              -destination "id=$UDID" \
+              -derivedDataPath "$RUNNER_TEMP/sim-LiveContainer" \
+              -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+              CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
+              -resultBundlePath "$result" "$@" > "$log" 2>&1 &
+            local test_pid=$!
+            local deadline=$((SECONDS + 600)) launched=0
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              # Poll the running process instead of buffered log output. A
+              # numeric PID and the main app's UIKitApplication label are
+              # required, so a leftover or extension registration never counts.
+              if xcrun simctl spawn "$UDID" launchctl list 2>/dev/null \
+                   | awk -v id="UIKitApplication:$BUNDLE_ID[" \
+                       '$1 ~ /^[0-9]+$/ && index($0, id) { found = 1 } END { exit !found }'; then
+                launched=1
+                break
+              fi
+              if ! kill -0 "$test_pid" 2>/dev/null; then break; fi
+              sleep 2
+            done
+            local started=""
+            if [ "$launched" -eq 1 ]; then
+              sleep 15
+              started=$(date '+%Y-%m-%d %H:%M:%S')
+              if ! xcrun simctl openurl "$UDID" "$link" 2>&1 | tee "evidence/openurl-$label.log"; then
+                echo "FAILED: could not open $link for $label" >&2
+                TEST_STATUSES+=("$label-openurl=1")
+              fi
+            else
+              echo "FAILED: $label never launched $BUNDLE_ID" >&2
+            fi
+            wait "$test_pid"
+            local status=$?
+            set -e
+            cat "$log"
+            TEST_STATUSES+=("$label=$status")
+            export_attachments "$label"
+            if [ "$launched" -eq 1 ] && [ -n "$started" ]; then
+              sleep 5
+              xcrun simctl spawn "$UDID" log show --start "$started" --style compact \
+                --predicate "process == '$EXECUTABLE'" > "evidence/runtime-$label.log" 2>&1 || true
+              if [ "$expect_setup" = yes ]; then
+                if ! grep -q '\[V3_SETUP\] OPEN source=deep-link' "evidence/runtime-$label.log"; then
+                  echo "FAILED: $label did not reach the production setup deep-link route" >&2
+                  TEST_STATUSES+=("$label-deep-link=1")
+                fi
+                local evidence_value
+                evidence_value=$(sed -nE 's/.*step=tunnel evidence=([A-Za-z]+).*/\1/p' "evidence/runtime-$label.log" | tail -1)
+                case "$evidence_value" in
+                  notDetected|detected|checking|vpnNotReady|readinessFailed|verified)
+                    printf 'vpn_tunnel_evidence=%s\n' "$evidence_value" | tee "evidence/vpn-$label.txt" ;;
+                  *)
+                    echo "FAILED: $label rendered no owned tunnel evidence (got '${evidence_value:-none}')" >&2
+                    TEST_STATUSES+=("$label-vpn=1") ;;
+                esac
+              fi
+              # Refresh Manager has no production log marker. Its observable
+              # marker is the V3_REFRESH_SCREEN assertion in the UI test plus the
+              # changed-pixel comparison recorded in the manifest.
+            fi
+          }
+
+          # Home scenarios run in one pass. Deep-link scenarios run separately
+          # because each one needs the host to open its URL mid-test.
+          run_ui_tests baseline \
+            -skip-testing:$TEST_TARGET/testHomeDark \
+            -skip-testing:$TEST_TARGET/testHomeAccessibilityXXL \
+            -skip-testing:$TEST_TARGET/testSetupAssistant \
+            -skip-testing:$TEST_TARGET/testSetupHebrewRTL \
+            -skip-testing:$TEST_TARGET/testRefreshManager \
+            -skip-testing:$TEST_TARGET/testRefreshManagerHebrewRTL
+
+          xcrun simctl ui "$UDID" appearance dark
+          run_ui_tests dark -only-testing:$TEST_TARGET/testHomeDark
+          xcrun simctl ui "$UDID" appearance light
+
+          xcrun simctl ui "$UDID" content_size accessibility-extra-extra-large
+          run_ui_tests ax-xxl -only-testing:$TEST_TARGET/testHomeAccessibilityXXL
+          xcrun simctl ui "$UDID" content_size large
+
+          run_deep_link_ui_tests setup 'livecontainer://setup' yes \
+            -only-testing:$TEST_TARGET/testSetupAssistant
+          run_deep_link_ui_tests setup-he-rtl 'livecontainer://setup' yes \
+            -only-testing:$TEST_TARGET/testSetupHebrewRTL
+          run_deep_link_ui_tests refresh-manager 'livecontainer://refresh' no \
+            -only-testing:$TEST_TARGET/testRefreshManager
+          run_deep_link_ui_tests refresh-manager-he-rtl 'livecontainer://refresh' no \
+            -only-testing:$TEST_TARGET/testRefreshManagerHebrewRTL
+
+          EVIDENCE_STATUS=0
+          python3 - <<'PY' 2>&1 | tee evidence/ui-screenshot-review.log || EVIDENCE_STATUS=$?
+          import json
+          import os
+          import re
+          import shutil
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "tests")
+          from support import simulator_screenshot_evidence as evidence
+
+          SCENARIOS = ["home-default", "home-dark", "home-ax-xxl", "home-he-rtl",
+                       "setup", "refresh-manager", "setup-he-rtl", "refresh-manager-he-rtl"]
+          COMPARISONS = [
+              ("home-dark-vs-default", "home-default", "home-dark",
+               {"expect_darker": "b", "min_luminance_delta": 10.0}),
+              ("home-ax-xxl-vs-default", "home-default", "home-ax-xxl",
+               {"min_changed_fraction": 0.01}),
+              ("home-he-rtl-vs-default", "home-default", "home-he-rtl",
+               {"min_changed_fraction": 0.01}),
+              ("setup-vs-home", "home-default", "setup",
+               {"min_changed_fraction": 0.10}),
+              ("refresh-manager-vs-home", "home-default", "refresh-manager",
+               {"min_changed_fraction": 0.10}),
+              ("setup-he-rtl-vs-setup", "setup", "setup-he-rtl",
+               {"min_changed_fraction": 0.01}),
+              ("refresh-manager-he-rtl-vs-refresh-manager", "refresh-manager",
+               "refresh-manager-he-rtl", {"min_changed_fraction": 0.01}),
+          ]
+
+          output = Path("evidence/ui-screenshots")
+          output.mkdir(parents=True, exist_ok=True)
+
+          def attachment_stem(name):
+              # xcresulttool uniquifies attachment names as "_<n>_<UUID>.<ext>".
+              stem = name.rsplit(".", 1)[0] if "." in name else name
+              return re.sub(r"_\d+_[0-9A-Fa-f-]{36}$", "", stem)
+
+          def evidence_scenario(name):
+              # The scenario is the suffix after the last dot of
+              # "ssa-evidence.<scenario>", so attachment_stem alone cannot
+              # recover it: it splits at that dot before removing the
+              # uniquifier ("ssa-evidence_0_<UUID>.setup" -> "ssa-evidence").
+              match = re.match(r"^ssa-evidence(?:_\d+_[0-9A-Fa-f-]{36})?\.(.+)$", name)
+              return match.group(1) if match else None
+
+          def matches(name, wanted):
+              stem = attachment_stem(name)
+              return (stem == wanted or stem.endswith("-" + wanted)
+                      or stem.endswith("_" + wanted) or stem.endswith(" " + wanted))
+
+          exported = {}
+          ui_records = {}
+          startup_alert_attachments = []
+          for root in sorted(Path("evidence").glob("ui-test-attachments-*")):
+              manifest_path = root / "manifest.json"
+              if not manifest_path.is_file():
+                  continue
+              exported_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              # xcresulttool has emitted both a single object and a list of
+              # per-test groups; accept either instead of crashing on one.
+              groups = exported_manifest if isinstance(exported_manifest, list) else [exported_manifest]
+              for group in groups:
+                  if not isinstance(group, dict):
+                      continue
+                  for entry in group.get("attachments", []):
+                      name = entry.get("suggestedHumanReadableName") or ""
+                      source = root / entry.get("exportedFileName", "")
+                      if not source.is_file():
+                          continue
+                      scenario = evidence_scenario(name)
+                      if scenario:
+                          try:
+                              # Alert text is localized, so the evidence JSON is UTF-8
+                              # regardless of the host locale.
+                              ui_records[scenario] = json.loads(source.read_text(encoding="utf-8"))
+                          except (OSError, ValueError):
+                              ui_records[scenario] = {"verdict": "UNREADABLE"}
+                          continue
+                      if "startup-alert" in name:
+                          startup_alert_attachments.append(name)
+                      if source.suffix.lower() != ".png":
+                          continue
+                      match = next((wanted for wanted in SCENARIOS if matches(name, wanted)), None)
+                      if match and match not in exported:
+                          shutil.copyfile(source, output / (match + ".png"))
+                          exported[match] = str(source)
+
+          screen_size = Path("evidence/screen-size-ui-tests.txt")
+          if screen_size.exists():
+              screen_size.unlink()
+
+          manifest = {
+              "schema": "ssa-ui-screenshot-manifest-v1",
+              "scenarios": {},
+              "comparisons": {},
+          }
+          failures = []
+
+          for name in SCENARIOS:
+              png = output / (name + ".png")
+              record = ui_records.get(name)
+              entry = {
+                  "png": str(png),
+                  "ui_evidence": record,
+                  "degraded_ui": bool(record and record.get("verdict") == "DEGRADED_UI"),
+                  "comparisons": {},
+                  "verdict": "PASS",
+                  "errors": [],
+              }
+              if not png.is_file():
+                  entry["verdict"] = "FAIL"
+                  entry["errors"].append("screenshot attachment was not exported")
+              else:
+                  try:
+                      entry["check"] = evidence.check_screenshot(
+                          png, None, None, str(screen_size), 24, 0.01, 10000, 640, 960)
+                  except evidence.EvidenceError as error:
+                      entry["verdict"] = "FAIL"
+                      entry["errors"].append(str(error))
+              manifest["scenarios"][name] = entry
+              if entry["verdict"] != "PASS":
+                  failures.append(name)
+
+          for label, first, second, expectation in COMPARISONS:
+              entry = {"a": first, "b": second, "verdict": "PASS"}
+              a = output / (first + ".png")
+              b = output / (second + ".png")
+              if not a.is_file() or not b.is_file():
+                  entry["verdict"] = "SKIP"
+                  entry["reason"] = "a screenshot is missing"
+              else:
+                  try:
+                      result = evidence.compare(evidence.decode(a), evidence.decode(b))
+                      minimum = expectation.get("min_changed_fraction", 0.0)
+                      if result["changed_fraction"] < minimum:
+                          raise evidence.EvidenceError(
+                              f"only {result['changed_fraction']:.4f} of sampled pixels changed; "
+                              f"expected at least {minimum}")
+                      darker = expectation.get("expect_darker")
+                      if darker:
+                          delta = expectation.get("min_luminance_delta", 5.0)
+                          actual = result["mean_luminance_" + darker]
+                          other = result["mean_luminance_" + ("a" if darker == "b" else "b")]
+                          if other - actual < delta:
+                              raise evidence.EvidenceError(
+                                  f"screenshot {darker} is not darker by {delta} "
+                                  f"(luminance {result['mean_luminance_a']} vs "
+                                  f"{result['mean_luminance_b']})")
+                      entry["result"] = result
+                  except evidence.EvidenceError as error:
+                      entry["verdict"] = "FAIL"
+                      entry["errors"] = [str(error)]
+              manifest["comparisons"][label] = entry
+              if second in manifest["scenarios"]:
+                  manifest["scenarios"][second]["comparisons"][label] = entry["verdict"]
+              if entry["verdict"] != "PASS":
+                  failures.append(label)
+
+          degraded = [name for name, entry in manifest["scenarios"].items() if entry["degraded_ui"]]
+          manifest["degraded_ui_scenarios"] = degraded
+          # UI evidence never establishes embedded service startup. A
+          # dismissed startup alert is recorded as degraded, not as success.
+          manifest["embedded_service"] = ("DEGRADED_UI" if degraded
+                                          else "NOT_ASSESSED_BY_UI_EVIDENCE")
+          manifest["startup_alert_attachments"] = startup_alert_attachments
+          manifest["failures"] = failures
+          manifest["verdict"] = "PASS" if not failures else "FAIL"
+          Path("evidence/ui-screenshot-manifest.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          print(json.dumps({
+              "verdict": manifest["verdict"],
+              "embedded_service": manifest["embedded_service"],
+              "failures": failures,
+              "degraded_ui_scenarios": degraded,
+              "startup_alert_attachments": startup_alert_attachments,
+          }, indent=2, sort_keys=True))
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              lines = ["## Simulator UI evidence", "",
+                       "| Scenario | Screenshot | Comparison | UI evidence |",
+                       "|---|---|---|---|"]
+              for name in SCENARIOS:
+                  entry = manifest["scenarios"][name]
+                  comparison = ", ".join(f"{key}={value}"
+                                         for key, value in sorted(entry["comparisons"].items())) or "-"
+                  record = entry["ui_evidence"] or {}
+                  lines.append(f"| {name} | {entry['verdict']} | {comparison} | "
+                               f"{record.get('verdict', 'missing')} |")
+              if degraded:
+                  lines += ["", "**DEGRADED UI**: a startup alert was dismissed. These "
+                            "screenshots prove UI rendering only, not a successful "
+                            "embedded SideStore service: " + ", ".join(degraded)]
+              with open(summary_path, "a", encoding="utf-8") as summary:
+                  summary.write("\n".join(lines) + "\n")
+
+          if degraded:
+              print("DEGRADED UI: the embedded SideStore service did not start cleanly; "
+                    "this run proves UI rendering only, not a successful embedded service.",
+                    file=sys.stderr)
+          raise SystemExit(0 if manifest["verdict"] == "PASS" else 1)
+          PY
+
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl shutdown "$UDID" 2>/dev/null || true
+
+          # A failed launch or assertion is never suppressed.
+          TEST_STATUS=0
+          for entry in "${TEST_STATUSES[@]}"; do
+            label=${entry%%=*}
+            status=${entry#*=}
+            if [ "$status" -ne 0 ]; then
+              echo "FAILED: $label exited $status" >&2
+              TEST_STATUS=$status
+            fi
+          done
+          if [ "$TEST_STATUS" -ne 0 ]; then
+            exit "$TEST_STATUS"
+          fi
+          if [ "$EVIDENCE_STATUS" -ne 0 ]; then
+            echo "FAILED: UI-test screenshot evidence is incomplete or invalid" >&2
+            exit 1
+          fi
+      - name: Preserve simulator evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: simulator-preview-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

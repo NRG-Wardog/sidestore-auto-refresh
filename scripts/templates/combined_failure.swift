@@ -120,7 +120,13 @@ public enum CombinedVerification {
             guard let identifier = entry["bundle_id"] as? String, expected.contains(identifier),
                   let success = strictBoolean(entry["success"]) else { return [:] }
             var item: [String: Any] = ["bundle_id": identifier, "success": success]
-            for key in ["refreshed_date", "expiration_date"] { if let value = entry[key] as? Date { item[key] = value } }
+            for key in ["refreshed_date", "expiration_date", "previous_expiration_date"] { if let value = entry[key] as? Date { item[key] = value } }
+            if let name = entry["name"] as? String {
+                // Presentation only: printable ASCII, bounded, never an identity.
+                let scalars = name.unicodeScalars.filter { $0.isASCII && !CharacterSet.controlCharacters.contains($0) }
+                let safeName = String(scalars.prefix(80).map { Character($0) })
+                if !safeName.isEmpty { item["name"] = safeName }
+            }
             if !success {
                 let native = NSError(domain: entry["error_domain"] as? String ?? "redacted", code: entry["error_code"] as? Int ?? 0,
                     userInfo: [NSLocalizedDescriptionKey: entry["error"] as? String ?? ""])

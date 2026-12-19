@@ -26,17 +26,16 @@ class DirectHostProjectionTests(unittest.TestCase):
     def test_composed_russian_truth_observation_preservation_chain(self):
         helper=historical.LocalizationSuccessor();helper.setUp();self.addCleanup(helper.doCleanups)
         value=json.loads((historical.HERE/'setup-state-recovery-contract.json').read_text())
+        value['input_sha256'].update(L.PINS)
         for module in (russian,truth,observation):
             extension=module.extension()[0]
             value['input_sha256'].update(extension['candidate_inputs'])
-        value['input_sha256'].update(L.PINS)
-        actual=P.specification()['after_sha256']
-        value['input_sha256'][P.PATH]=actual
         before=copy.deepcopy(value)
-        composed=L.add(observation.add(truth.add(russian.add(value))))
+        observed=observation.add(truth.add(russian.add(value)))
+        composed=L.add(observed)
         self.assertEqual(value,before)
         self.assertEqual(L.variant(composed),L.CURRENT)
-        self.assertEqual(composed['input_sha256'][P.PATH],actual)
+        self.assertEqual(composed['input_sha256'][P.PATH],value['input_sha256'][P.PATH])
         self.assertEqual(len(composed['case_names']['setup-localization']),2079)
         tampered=copy.deepcopy(composed)
         tampered['input_sha256'][P.PATH]='0'*64

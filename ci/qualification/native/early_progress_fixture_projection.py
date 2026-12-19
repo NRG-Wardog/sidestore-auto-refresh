@@ -14,7 +14,7 @@ PINS = {
     GENERATOR: GENERATOR_SHA,
     prior.TEST_SOURCE: 'a0e26b10398aac3f9171b8d70cc95fd786f64c2f672993e2e735b75b19a1a3bd',
     'LiveContainer/.ci/early-refresh-boundaries/README.md': '3490ee5abbe6b9927e6a918ac33bba7412605ece28a5313a243c8e6b64a27eef',
-    'LiveContainer/.ci/early-refresh-boundaries/early_cases.swift': 'b3953b8bdb52860048b1bb0db64856568cb1d2e84f7d9a53120ba1e77ac4e215',
+    'LiveContainer/.ci/early-refresh-boundaries/early_cases.swift': 'fec309fcb1d7709f1c1767aabe529a5fa8f6714ed0e7fe48834412d428dac817',
     'LiveContainer/.ci/early-refresh-boundaries/early_doubles.swift': 'c975369dc2d3ed25734995c8a9034e95ce723bc291e7ea467e6b99003a128cda',
 }
 require = prior.require
