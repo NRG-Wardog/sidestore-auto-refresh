@@ -391,8 +391,30 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   `482397383` are unchanged.
 - Device state: not verified. The cause of the owner's failure is unconfirmed.
 
+## M17 - Sign-in client spelling (2026-12-23)
+- Finding: Apple's sign-in address answered HTTP 503 for the `macOS;` client
+  description the app sent and did not for `Mac OS X;`. Reproduced without an
+  account (SSA-AUTH-6).
+- Owner decision: support both, because Apple may reverse which one it blocks
+  (D21).
+- Repair: SideSign `b410728` sends `Mac OS X;` to the sign-in address and falls
+  back to `macOS;` only on the refused opening handshake. SideStore `41c2d0df`
+  moves the submodule pointer; SSA rebound at `f56d9c0`.
+- Qualification of `f56d9c0`: documentation `51398143410`, custom integration
+  `51398143585`, contracts `51398143337` (1,504 required tests, 0 skips), native
+  build `51398143370`, simulator preview `51398179636`, all successful.
+- Artifact: IPA `ba8c8edb…0117` (25,415,524 bytes), preserved as draft
+  pre-release ID `495077739` (`ssa-supervisor-f56d9c07`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-f56d9c0.ipa`. The `a90e4fc` and `c1f82ab` files
+  and releases are unchanged.
+- Code size: the SideStore binary's code grew by 184,064 bytes. A rebuild of the
+  previous pins differs by 256 bytes, with the same Xcode and packages, so the
+  growth comes from this change. Compiler duplication at call sites is a likely
+  but unconfirmed explanation.
+- Device state: not verified. No real sign-in has used the new build.
+
 ## Current status
-- Candidate: `a90e4fc` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
+- Candidate: `f56d9c0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.

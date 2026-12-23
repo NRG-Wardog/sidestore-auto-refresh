@@ -729,6 +729,66 @@
         "integrated_upstream_repairs": 0,
         "record": "SSA_UPSTREAM_REVIEW.md"
       }
+    },
+    {
+      "id": "EV-M17-LABEL",
+      "kind": "source_check",
+      "command": "account-free requests to Apple's sign-in, lookup, provisioning and developer-service addresses with each client spelling, certificate verification on",
+      "source_identity": "snapshot 2026-12-23",
+      "result": {
+        "sign_in_macos_status": 503,
+        "sign_in_mac_os_x": "not refused",
+        "other_addresses": "same answer for both",
+        "real_sign_in": false
+      }
+    },
+    {
+      "id": "EV-M17-LOCAL",
+      "kind": "local_test",
+      "command": "Swift 6.0.3 on Linux: the new test and SideSign .ci/owned-oda/run.sh; Windows: full Python discovery before and after",
+      "source_identity": "SideSign b410728252f50eac02f601437e5a069ef90a074c",
+      "result": {
+        "spelling_tests": "2/2",
+        "owned_oda_runs": "10/10",
+        "windows_before": "1475 run, 11 failures, 90 errors",
+        "windows_after": "1480 run, 11 failures, 89 errors",
+        "failures_only_after": 0
+      },
+      "interpretation": "Windows failures are missing POSIX interfaces, privileges and compilers; they are not passes."
+    },
+    {
+      "id": "EV-M17-CI",
+      "kind": "ci",
+      "command": "five required GitHub Actions workflows",
+      "source_identity": "SSA f56d9c0762972436f752876da30b55a7084cf61e",
+      "result": {
+        "documentation": 51398143410,
+        "custom_integration": 51398143585,
+        "contracts": 51398143337,
+        "required_tests": 1504,
+        "required_tests_skipped": 0,
+        "native_build": 51398143370,
+        "simulator_preview": 51398179636,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M17-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare binaries with the previous candidate",
+      "source_identity": "run 51398143370",
+      "result": {
+        "ipa_sha256": "ba8c8edb28ca0e417c3e8ea3a879410b94f6505e26dab65a102ade25fd450117",
+        "ipa_bytes": 25415524,
+        "builder_commit": "c8ad76227fbd04a319113ca4825cb7f4a7a76ea4",
+        "owners_match_graph": 11,
+        "native_receipt": "COMPILE_ONLY_PASS_REQUIRES_REVIEW",
+        "draft_release_id": 495077739,
+        "sidestore_code_growth_bytes": 184064,
+        "same_pin_rebuild_code_difference_bytes": 256,
+        "device": false
+      }
     }
   ],
   "limitations": [

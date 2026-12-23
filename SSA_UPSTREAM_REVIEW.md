@@ -148,10 +148,10 @@ replaced automatically.
 
 ## Packaged dependency provenance
 
-IPA SHA-256 `bb3c8da35a56dddab8bd98a9a7a2302012ec893e5d116b8dca005b4da55a4e61`
-(25,348,107 bytes), artifact
-`experimental-issues-e80c86edcda866c908f7d7381a6de3471aee7158-51357081299-1`.
-The app records `LCBuilderCommit` `e80c86edcda866c908f7d7381a6de3471aee7158`,
+IPA SHA-256 `ba8c8edb28ca0e417c3e8ea3a879410b94f6505e26dab65a102ade25fd450117`
+(25,415,524 bytes), artifact
+`experimental-issues-c8ad76227fbd04a319113ca4825cb7f4a7a76ea4-51398143370-1`.
+The app records `LCBuilderCommit` `c8ad76227fbd04a319113ca4825cb7f4a7a76ea4`,
 the pull-request merge commit whose tree equals the candidate's.
 
 | Owner | Commit |
@@ -161,8 +161,8 @@ the pull-request merge commit whose tree equals the candidate's.
 | LiveContainer/OpenSSL | `623c84da314e85363236507ca38a4bde65df21c3` |
 | LiveContainer/litehook | `a7e9f599d7f0b3d77008ad62bf10cb10dab6eca9` |
 | RemotePairingKit | `e3f70d16c0c551540a533a39d540e78e5b0a60a8` |
-| SideStore | `302c19679278b50dff3913e55ddcd1e829725892` |
-| SideStore/Dependencies/SideSign | `3036cfb7803844842d604d17d9697ddbbbc4d50f` |
+| SideStore | `41c2d0dfc4bc1ea38037998807c5560fe26ec7a1` |
+| SideStore/Dependencies/SideSign | `b410728252f50eac02f601437e5a069ef90a074c` |
 | SideStore/Dependencies/minimuxer | `254097c229ccbe7b37c8b64c055ecfb68243ab4f` |
 | idevice | `72c0044c62b4b28e813fb6670dfd4651622bf20a` |
 | idevice/cpp/plist_ffi | `66e6e6362b58bc361725c3e1b0a34af498aa2b3a` |

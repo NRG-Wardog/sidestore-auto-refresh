@@ -4,16 +4,19 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `a90e4fc` (2026-12-23)
+## Current candidate `f56d9c0` (2026-12-23)
 
-- IPA: `%USERPROFILE%\Downloads\SSA-a90e4fc.ipa`
-- SHA-256: `bb3c8da35a56dddab8bd98a9a7a2302012ec893e5d116b8dca005b4da55a4e61`
+- IPA: `%USERPROFILE%\Downloads\SSA-f56d9c0.ipa`
+- SHA-256: `ba8c8edb28ca0e417c3e8ea3a879410b94f6505e26dab65a102ade25fd450117`
 - Diagnostics from it show
-  `builder_commit=e80c86edcda866c908f7d7381a6de3471aee7158`.
+  `builder_commit=c8ad76227fbd04a319113ca4825cb7f4a7a76ea4`.
+- It replaces `a90e4fc`; the added change is the sign-in fallback (SSA-AUTH-6).
+  Apple refuses a new sign-in on `a90e4fc`.
 
 **Safety:** install over the current app. Do not delete LiveContainer or Spotify
 (an expired app keeps its data until deleted). Do not sign out, reset the Remote
-Mac identity, reset `adi.pb` or revoke a certificate during this pass. If iLoader
+Mac identity, reset `adi.pb` or revoke a certificate during this pass (step 15 is
+the one sign-out, and it comes last). If iLoader
 fails with `-29004`, stop and report it; do not follow advice to delete or
 reinstall from scratch.
 
@@ -33,6 +36,12 @@ reinstall from scratch.
 | 12 | Launch LiveContainer2 and return | Launches and returns |
 | 13 | Open Refresh Manager | Scheduled is not shown as completed |
 | 14 | For any failure, use Copy Diagnostics | The text names a cause and recovery, with no secrets |
+| 15 | Optional, only after steps 6-8 pass: sign out, then sign in again | Sign-in completes and the next refresh is verified |
+
+Step 15 is the only check of the new sign-in. Signing out discards the saved
+session: if sign-in then fails, refresh stops working until a sign-in succeeds.
+Do it right after a verified refresh so the apps have their full period left, and
+send the diagnostic text if it fails.
 
 For a refresh that fails with an Anisette message, the text now says so instead
 of reporting a certificate problem. Send the whole diagnostic text. Simulator
