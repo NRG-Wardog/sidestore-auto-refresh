@@ -129,7 +129,8 @@
     "directRecoveryRecordMissing": "F65",
     "directRecoveryTargetMismatch": "F66",
     "directRecoveryModeInvalid": "F67",
-    "directRecoveryPhaseNotEligible": "F68"
+    "directRecoveryPhaseNotEligible": "F68",
+    "anisetteDataUnavailable": "F69"
   },
   "step": {
     "authenticate": "S01",
@@ -216,7 +217,15 @@
     "remoteIdentityInvalidRecord": "T43",
     "remoteIdentityStorageUnverified": "T44",
     "remoteIdentityStateChanged": "T45",
-    "remoteIdentityManualSignInRequired": "T46"
+    "remoteIdentityManualSignInRequired": "T46",
+    "anisetteRemoteConsentRequired": "T47",
+    "anisetteRemoteInvalidProvider": "T48",
+    "anisetteRemoteProfileMismatch": "T49",
+    "anisetteRemoteInvalidState": "T50",
+    "anisetteRemoteStateChanged": "T51",
+    "anisetteRemoteInvalidResponse": "T52",
+    "anisetteRemoteResyncUnavailable": "T53",
+    "anisetteRemoteHTTPStatus": "T54"
   },
   "launch": {
     "hostBundleUnavailable": "L01",

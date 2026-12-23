@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "c17b4ddc07e869d7a8ba0f15123e6b97eb17a425",
+      "after_commit": "8851dc18dbc6a666f6bccc836e78a2ad4a4d0df7",
       "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -387,9 +387,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "53735e5de2cbc3e5095fd3c86a53c39ee6d3ce49",
-      "after_commit": "c17b4ddc07e869d7a8ba0f15123e6b97eb17a425",
-      "after_sha256": "a37e19395965c6a37a0e3bcd46ba71d84c4c4fdf20f47aad30a838734c4dd049",
+      "after_blob": "ba5cac19cc25d78ec5d28652ea2edf580f0ca50d",
+      "after_commit": "8851dc18dbc6a666f6bccc836e78a2ad4a4d0df7",
+      "after_sha256": "7b41fce89735b486795780e2698aa5025588e648166a2720971bf4f0c99c2486",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1017,13 +1017,149 @@
           ],
           "before": "",
           "after": "                if installContext.retry == .notRequired && installContext.dispatched != true {\n                    return \"Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.\"\n                }\n"
+        },
+        {
+          "after": "        // V3_REFRESH_SESSION_DATA_FAILURE_V1: append-only.\n        case anisetteDataUnavailable\n",
+          "after_lines": [
+            1764,
+            1766
+          ],
+          "before": ""
+        },
+        {
+          "after": "                return nil\n            case .anisetteDataUnavailable:\n",
+          "after_lines": [
+            1788,
+            1790
+          ],
+          "before": ""
+        },
+        {
+          "after": "    private static let operations: Set<String> = [\"connect\", \"status\", \"command\", \"recovery\", \"refresh\", \"install\", \"update\", \"signIn\", \"signOut\", \"catalog\", \"source\", \"sign\", \"activate\", \"deactivate\", \"delete\", \"remove\", \"backup\", \"restore\", \"jit\", \"pairingImportData\", \"pairingUsePlaced\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\"]\n",
+          "after_lines": [
+            1986,
+            1987
+          ],
+          "before": "    private static let operations: Set<String> = [\"connect\", \"status\", \"command\", \"recovery\", \"refresh\", \"install\", \"update\", \"signIn\", \"signOut\", \"catalog\", \"source\", \"sign\", \"activate\", \"deactivate\", \"delete\", \"remove\", \"backup\", \"restore\", \"jit\", \"pairingImportData\", \"pairingUsePlaced\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\"]\n"
+        },
+        {
+          "after": "        if let message = V3AccountOperationError.remoteAnisetteMessage(signingContext[\"typed_error\"]) { return message }\n",
+          "after_lines": [
+            2539,
+            2540
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case .anisetteDataUnavailable: return \"SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result.\"\n",
+          "after_lines": [
+            2584,
+            2585
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let recovery = V3AccountOperationError.remoteAnisetteRecovery(signingContext[\"typed_error\"]) { return recovery }\n",
+          "after_lines": [
+            2786,
+            2787
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case .anisetteDataUnavailable:\n                return \"Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept.\"\n",
+          "after_lines": [
+            2830,
+            2832
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_REMOTE_ANISETTE_FAILURE_V1: one token per finite remote-provider case.\n        case remoteConsentRequired = \"anisetteRemoteConsentRequired\"\n        case remoteInvalidProvider = \"anisetteRemoteInvalidProvider\"\n        case remoteProfileMismatch = \"anisetteRemoteProfileMismatch\"\n        case remoteInvalidState = \"anisetteRemoteInvalidState\"\n        case remoteStateChanged = \"anisetteRemoteStateChanged\"\n        case remoteInvalidResponse = \"anisetteRemoteInvalidResponse\"\n        case remoteResyncUnavailable = \"anisetteRemoteResyncUnavailable\"\n        case remoteHTTPStatus = \"anisetteRemoteHTTPStatus\"\n",
+          "after_lines": [
+            4612,
+            4621
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n    // V3_REMOTE_ANISETTE_FAILURE_V1: finite local wording; the server reply is never echoed.\n    static func remoteAnisetteMessage(_ typed: String?) -> String? {\n        guard let typed, let failure = AcquisitionFailure(rawValue: typed) else { return nil }\n        switch failure {\n        case .remoteInvalidState: return \"The saved Remote Mac identity is invalid. It was not replaced.\"\n        case .remoteProfileMismatch: return \"The Remote Mac Anisette server no longer offers a supported Mac profile.\"\n        case .remoteConsentRequired, .remoteInvalidProvider, .remoteStateChanged, .remoteInvalidResponse,\n             .remoteResyncUnavailable, .remoteHTTPStatus:\n            return \"SideStore could not get Anisette data from the Remote Mac server.\"\n        case .serverListHTTP, .metadataHTTP, .archiveHTTP, .checksumMismatch, .missingMetadata,\n             .invalidPayload, .extractionFailed, .missingLibraries, .providerNotReady, .downloadFailed:\n            return nil\n        }\n    }\n    static func remoteAnisetteRecovery(_ typed: String?) -> String? {\n        guard remoteAnisetteMessage(typed) != nil else { return nil }\n        return \"Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept.\"\n",
+          "after_lines": [
+            4696,
+            4714
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteRemoteConsentRequired\": return \"T47\"\n        case \"anisetteRemoteInvalidProvider\": return \"T48\"\n        case \"anisetteRemoteProfileMismatch\": return \"T49\"\n        case \"anisetteRemoteInvalidState\": return \"T50\"\n        case \"anisetteRemoteStateChanged\": return \"T51\"\n        case \"anisetteRemoteInvalidResponse\": return \"T52\"\n        case \"anisetteRemoteResyncUnavailable\": return \"T53\"\n        case \"anisetteRemoteHTTPStatus\": return \"T54\"\n",
+          "after_lines": [
+            5075,
+            5083
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .anisetteDataUnavailable: return \"F69\"\n",
+          "after_lines": [
+            5229,
+            5230
+          ],
+          "before": ""
+        },
+        {
+          "after": "        \"anisetteList\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\",\n",
+          "after_lines": [
+            6903,
+            6904
+          ],
+          "before": "        \"anisetteList\", \"anisetteReset\", \"anisetteSync\",\n"
+        },
+        {
+          "after": "            \"sidesignReset\", \"sidesignExport\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\",\n",
+          "after_lines": [
+            6927,
+            6928
+          ],
+          "before": "            \"sidesignReset\", \"sidesignExport\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\",\n"
+        },
+        {
+          "after": "        \"localDevVPNUnavailable\", \"unknownSigningCause\", \"anisetteDataUnavailable\", \"sourceNetworkFailure\",\n",
+          "after_lines": [
+            7380,
+            7381
+          ],
+          "before": "        \"localDevVPNUnavailable\", \"unknownSigningCause\", \"sourceNetworkFailure\",\n"
+        },
+        {
+          "after": "            \"sidesignSet\", \"sidesignReset\", \"sidesignImport\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\",\n",
+          "after_lines": [
+            7927,
+            7928
+          ],
+          "before": "            \"sidesignSet\", \"sidesignReset\", \"sidesignImport\", \"anisetteReset\", \"anisetteSync\",\n"
+        },
+        {
+          "after": "            if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return \"signIn\" }\n",
+          "after_lines": [
+            10542,
+            10543
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return \"signIn\" }\n",
+          "after_lines": [
+            11629,
+            11630
+          ],
+          "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "94da595477c14da6bd0a95b4140b3574155f7393",
-      "after_commit": "227635116b41fd38d080b151bbf9f19c10dec8f5",
-      "after_sha256": "6e943d1e6d61defddc6acff1100629055c1a494ec34596485d61f06293176d90",
+      "after_blob": "bf4aa7144b8d85eba0e6bdede92a77bf08672942",
+      "after_commit": "a43fe9555463ad7e7474bc6d7d776048bc06e0ff",
+      "after_sha256": "b74a41b0736dac6de3b42c2f5377bd34bd295213764c1fa7809a5eb9c122c619",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -1555,6 +1691,166 @@
           ],
           "before": "",
           "after": "                if installContext.retry == .notRequired && installContext.dispatched != true {\n                    return \"Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.\"\n                }\n"
+        },
+        {
+          "after": "        \"anisetteList\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\",\n",
+          "after_lines": [
+            501,
+            502
+          ],
+          "before": "        \"anisetteList\", \"anisetteReset\", \"anisetteSync\",\n"
+        },
+        {
+          "after": "            \"sidesignReset\", \"sidesignExport\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\",\n",
+          "after_lines": [
+            525,
+            526
+          ],
+          "before": "            \"sidesignReset\", \"sidesignExport\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\",\n"
+        },
+        {
+          "after": "        \"localDevVPNUnavailable\", \"unknownSigningCause\", \"anisetteDataUnavailable\", \"sourceNetworkFailure\",\n",
+          "after_lines": [
+            978,
+            979
+          ],
+          "before": "        \"localDevVPNUnavailable\", \"unknownSigningCause\", \"sourceNetworkFailure\",\n"
+        },
+        {
+          "after": "            \"sidesignSet\", \"sidesignReset\", \"sidesignImport\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\",\n",
+          "after_lines": [
+            1525,
+            1526
+          ],
+          "before": "            \"sidesignSet\", \"sidesignReset\", \"sidesignImport\", \"anisetteReset\", \"anisetteSync\",\n"
+        },
+        {
+          "after": "            if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return \"signIn\" }\n",
+          "after_lines": [
+            4151,
+            4152
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return \"signIn\" }\n",
+          "after_lines": [
+            5238,
+            5239
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteRemoteReset\":\n            // V3_REMOTE_IDENTITY_RESET_V1: owner-confirmed only. Removes the saved\n            // Remote Mac identity and advances its route marker; credentials,\n            // certificates, local Anisette data and pairing are untouched.\n            try V3RemoteIdentityContinuity.resetExplicitly()\n            return [\"servers\": await V3BackendCommands.anisetteList()]\n",
+          "after_lines": [
+            11167,
+            11173
+          ],
+          "before": ""
+        },
+        {
+          "after": "        switch remote {\n        case .consentRequired: acquisitionFailure = .remoteConsentRequired\n        case .invalidProvider: acquisitionFailure = .remoteInvalidProvider\n        case .providerProfileMismatch: acquisitionFailure = .remoteProfileMismatch\n        case .invalidState: acquisitionFailure = .remoteInvalidState\n        case .stateChanged: acquisitionFailure = .remoteStateChanged\n        case .invalidResponse: acquisitionFailure = .remoteInvalidResponse\n        case .resyncUnavailable: acquisitionFailure = .remoteResyncUnavailable\n        case .httpStatus(let status):\n            acquisitionFailure = .remoteHTTPStatus\n            if (100...599).contains(status) { httpStatus = status }\n",
+          "after_lines": [
+            11975,
+            11986
+          ],
+          "before": "        if case .httpStatus(let status) = remote, (100...599).contains(status) {\n            httpStatus = status\n"
+        },
+        {
+          "after": "}\n\n// V3_REFRESH_SESSION_DATA_FAILURE_V1: a refresh acquires its Apple session inside\n// signing steps. An Anisette failure there must keep its finite type instead of\n// becoming an unknown signing cause. Returns nil for every other error; saved\n// remote-identity errors are already classified by CombinedFailure.capture.\nfunc v3RefreshSessionDataFailureContext(_ error: Error) -> [String: String]? {\n    let underlying = v3AccountUnderlyingError(error)\n    guard underlying is ILoaderRemoteError || underlying is SideSign.AnisetteError ||\n          underlying is AnisetteKit.AnisetteError || underlying is LCAnisettePairError\n    else { return nil }\n    return v3AccountOperationFailure(error, step: .anisetteFetch)\n        .failure(operation: \"refresh\", id: UUID().uuidString).signingContext\n",
+          "after_lines": [
+            12079,
+            12092
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_REFRESH_SESSION_DATA_FAILURE_V1: append-only.\n        case anisetteDataUnavailable\n",
+          "after_lines": [
+            16341,
+            16343
+          ],
+          "before": ""
+        },
+        {
+          "after": "                return nil\n            case .anisetteDataUnavailable:\n",
+          "after_lines": [
+            16365,
+            16367
+          ],
+          "before": ""
+        },
+        {
+          "after": "    private static let operations: Set<String> = [\"connect\", \"status\", \"command\", \"recovery\", \"refresh\", \"install\", \"update\", \"signIn\", \"signOut\", \"catalog\", \"source\", \"sign\", \"activate\", \"deactivate\", \"delete\", \"remove\", \"backup\", \"restore\", \"jit\", \"pairingImportData\", \"pairingUsePlaced\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\", \"anisetteRemoteReset\"]\n",
+          "after_lines": [
+            16563,
+            16564
+          ],
+          "before": "    private static let operations: Set<String> = [\"connect\", \"status\", \"command\", \"recovery\", \"refresh\", \"install\", \"update\", \"signIn\", \"signOut\", \"catalog\", \"source\", \"sign\", \"activate\", \"deactivate\", \"delete\", \"remove\", \"backup\", \"restore\", \"jit\", \"pairingImportData\", \"pairingUsePlaced\", \"anisetteList\", \"anisetteReset\", \"anisetteSync\"]\n"
+        },
+        {
+          "after": "        if let message = V3AccountOperationError.remoteAnisetteMessage(signingContext[\"typed_error\"]) { return message }\n",
+          "after_lines": [
+            17116,
+            17117
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case .anisetteDataUnavailable: return \"SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result.\"\n",
+          "after_lines": [
+            17161,
+            17162
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let recovery = V3AccountOperationError.remoteAnisetteRecovery(signingContext[\"typed_error\"]) { return recovery }\n",
+          "after_lines": [
+            17363,
+            17364
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case .anisetteDataUnavailable:\n                return \"Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept.\"\n",
+          "after_lines": [
+            17407,
+            17409
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_REMOTE_ANISETTE_FAILURE_V1: one token per finite remote-provider case.\n        case remoteConsentRequired = \"anisetteRemoteConsentRequired\"\n        case remoteInvalidProvider = \"anisetteRemoteInvalidProvider\"\n        case remoteProfileMismatch = \"anisetteRemoteProfileMismatch\"\n        case remoteInvalidState = \"anisetteRemoteInvalidState\"\n        case remoteStateChanged = \"anisetteRemoteStateChanged\"\n        case remoteInvalidResponse = \"anisetteRemoteInvalidResponse\"\n        case remoteResyncUnavailable = \"anisetteRemoteResyncUnavailable\"\n        case remoteHTTPStatus = \"anisetteRemoteHTTPStatus\"\n",
+          "after_lines": [
+            19190,
+            19199
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n    // V3_REMOTE_ANISETTE_FAILURE_V1: finite local wording; the server reply is never echoed.\n    static func remoteAnisetteMessage(_ typed: String?) -> String? {\n        guard let typed, let failure = AcquisitionFailure(rawValue: typed) else { return nil }\n        switch failure {\n        case .remoteInvalidState: return \"The saved Remote Mac identity is invalid. It was not replaced.\"\n        case .remoteProfileMismatch: return \"The Remote Mac Anisette server no longer offers a supported Mac profile.\"\n        case .remoteConsentRequired, .remoteInvalidProvider, .remoteStateChanged, .remoteInvalidResponse,\n             .remoteResyncUnavailable, .remoteHTTPStatus:\n            return \"SideStore could not get Anisette data from the Remote Mac server.\"\n        case .serverListHTTP, .metadataHTTP, .archiveHTTP, .checksumMismatch, .missingMetadata,\n             .invalidPayload, .extractionFailed, .missingLibraries, .providerNotReady, .downloadFailed:\n            return nil\n        }\n    }\n    static func remoteAnisetteRecovery(_ typed: String?) -> String? {\n        guard remoteAnisetteMessage(typed) != nil else { return nil }\n        return \"Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept.\"\n",
+          "after_lines": [
+            19274,
+            19292
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteRemoteConsentRequired\": return \"T47\"\n        case \"anisetteRemoteInvalidProvider\": return \"T48\"\n        case \"anisetteRemoteProfileMismatch\": return \"T49\"\n        case \"anisetteRemoteInvalidState\": return \"T50\"\n        case \"anisetteRemoteStateChanged\": return \"T51\"\n        case \"anisetteRemoteInvalidResponse\": return \"T52\"\n        case \"anisetteRemoteResyncUnavailable\": return \"T53\"\n        case \"anisetteRemoteHTTPStatus\": return \"T54\"\n",
+          "after_lines": [
+            19653,
+            19661
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .anisetteDataUnavailable: return \"F69\"\n",
+          "after_lines": [
+            19807,
+            19808
+          ],
+          "before": ""
         }
       ]
     }

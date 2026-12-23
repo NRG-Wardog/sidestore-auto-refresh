@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "c17b4ddc07e869d7a8ba0f15123e6b97eb17a425"
+      "8851dc18dbc6a666f6bccc836e78a2ad4a4d0df7"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "227635116b41fd38d080b151bbf9f19c10dec8f5"
+      "a43fe9555463ad7e7474bc6d7d776048bc06e0ff"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "5c2ecf6601fe4ab7798695e26eadec475800da9a",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "7aa893257fa2c09a111af174265bc0707b96548e",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "917d0a0294622f62d1759378b0d2ae1eb2bcaa55",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -174,9 +174,9 @@
         "MultitaskSupport/UIKitHooks.m": "9def2e0164f2b3d9910461206bcfffcc18035688",
         "MultitaskSupport/VirtualWindowsHostView.h": "079cb3f2bf679a3a9e96f395920448ea4902e2b3",
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
-        "Resources/Localizable.xcstrings": "55840e8e43b656abe82486fd3ed6030b1b627c4d",
+        "Resources/Localizable.xcstrings": "c4b106e8654348340cf82d764739f260c987dee3",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "53735e5de2cbc3e5095fd3c86a53c39ee6d3ce49",
+        "SideStoreSupport/SideStore.swift": "ba5cac19cc25d78ec5d28652ea2edf580f0ca50d",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -237,7 +237,7 @@
         "tests/test_container_placement.py": "2fb5b97078d0335013fda0174d114d9c59462ec4",
         "tests/test_install_diagnostic_localization.py": "1b9d34742d1e4b4b9a5b873ca3bd67e2545036d9"
       },
-      "tree": "bbfd879fb5a5d4070b3e74a27e66743639c907c3"
+      "tree": "aa0bc63cdef0288cb489dd19e9530571cea1bb0f"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -274,7 +274,7 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "94da595477c14da6bd0a95b4140b3574155f7393",
+        "AltStore/AppDelegate.swift": "bf4aa7144b8d85eba0e6bdede92a77bf08672942",
         "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "b45f8b2b4bafc4951756b0dacb930b5c8d5f6e93",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
@@ -290,7 +290,7 @@
         "SideStore/Core/DeviceApi/MinimuxerWrapper.swift": "5ba38fb577b6f09cf4f8056269d989d38da77949",
         "SideStore/Core/Operations/OperationContexts.swift": "8e5b43944acc0e4e126b435a077711a12cf38674",
         "SideStore/Core/Operations/PipelineExecutionHandler.swift": "ad31575fc4526526a63df382d1383a1e3631a1ee",
-        "SideStore/Core/Operations/PipelineExecutor.swift": "a0cd114dba35b65ce7078ece7bb3295d6d086d4a",
+        "SideStore/Core/Operations/PipelineExecutor.swift": "6e2f1df7928fdfd28201d77d93c437863a5ba0e3",
         "SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift": "4b98335193b3d4fa50136d90c4962cd0f7685f75",
         "SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOperation.swift": "fd59465dac7be0119bf6f12c8984d110236aad92",
         "SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift": "64366e3a21ec3f90cb0e0a19d82ad68f7aa19510",
@@ -438,7 +438,7 @@
         "tests/app_id_capacity/test_contract.py": "ca0bdb6cd53d2d285b63832ff77bbe6f3c88441c",
         "tests/install_diagnostics/README.md": "c74fb9e24e8b2858f4506b12f922c89d4f2eff84"
       },
-      "tree": "58c38ba863fd7fb2cad89dc6ced6118c89ffe3df"
+      "tree": "a7e4381ec3ff0e779bbc88c3a2d1e74b8d5a75c0"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
