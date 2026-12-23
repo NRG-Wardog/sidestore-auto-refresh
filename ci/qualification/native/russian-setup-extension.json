@@ -1,6 +1,6 @@
 {
   "schema": "reviewed-russian-setup-extension-v1",
-  "frozen_contract_sha256": "d08a8e6757e0e32fba04ea4290b711e2956b80075ab0df15893b3cf717dc3a6f",
+  "frozen_contract_sha256": "364c1901213718a2830fefe4128407c170baca0161f8eea195af70f3e53478ea",
   "original_case_count": 1292,
   "additional_cases": [
     "actual-pairing-live-result-producer-ru-adoptedConnectionNotReady",
@@ -475,7 +475,7 @@
   "localized_values": 920,
   "baseline_missing": 344,
   "candidate_inputs": {
-    "LiveContainer/Resources/Localizable.xcstrings": "39572d60a5c2c076378f60492e1bfed034c3b5448335003312204790118c8f45",
+    "LiveContainer/Resources/Localizable.xcstrings": "78d1a15500829ad3a8a01c8946b8fd38668faed6c3e7fd4e3494c73e37ae6dc1",
     "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "76af17a76bcc59a1dc7f4cc5f6d3d79f29dd876a84ce8758e78055d0d46857fb",
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "f164aca64af72d2ae80041ebcf48ea2ce56a95b6cd797fbe44deba06aaa67b5a",
     "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "288f590ba5408c6cf90f59c8e9d7fc1a0d2b3bb09bbb17e04263659bd49a79ad",

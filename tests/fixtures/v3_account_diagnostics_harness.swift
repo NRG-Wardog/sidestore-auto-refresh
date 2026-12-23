@@ -246,6 +246,24 @@
         } catch { precondition(error is V3AccountDatabaseOutcomeUnknownError) }
         let uncertain = v3AccountOperationFailure(V3AccountDatabaseOutcomeUnknownError(), step: .activateAccount)
         precondition(uncertain.requiresReconciliation && uncertain.kind == .persistenceOutcomeUnknown)
+        // V3_REFRESH_SESSION_DATA_FAILURE_V1: the production refresh classifier
+        // names finite Anisette failure types and ignores everything else.
+        let sessionData: [(Error, String)] = [
+            (ILoaderRemoteError.httpStatus(503), "anisetteRemoteHTTPStatus"),
+            (ILoaderRemoteError.consentRequired, "anisetteRemoteConsentRequired"),
+            (V3AuthenticationPhaseError(step: .anisetteFetch, underlying: ILoaderRemoteError.invalidResponse),
+             "anisetteRemoteInvalidResponse"),
+            (LCAnisettePairError.stateChanged, "anisetteIdentityStateInvalid"),
+            (SideSign.AnisetteError.noServersConfigured, "anisetteFailure")]
+        for (error, token) in sessionData {
+            let context = v3RefreshSessionDataFailureContext(error)!
+            precondition(context["typed_error"] == token)
+            precondition(context.values.allSatisfy { !$0.contains("PRIVATE_") })
+        }
+        precondition(v3RefreshSessionDataFailureContext(ILoaderRemoteError.httpStatus(503))?["http_status"] == "503")
+        precondition(v3RefreshSessionDataFailureContext(lookalike) == nil)
+        precondition(v3RefreshSessionDataFailureContext(NSError(domain: NSURLErrorDomain, code: -1009)) == nil)
+        precondition(v3RefreshSessionDataFailureContext(V3AccountDatabaseOutcomeUnknownError()) == nil)
         print("Typed account diagnostics PASS")
     }
 }

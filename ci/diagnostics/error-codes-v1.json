@@ -130,7 +130,7 @@
     "directRecoveryTargetMismatch": "F66",
     "directRecoveryModeInvalid": "F67",
     "directRecoveryPhaseNotEligible": "F68",
-    "anisetteDataUnavailable": "F69"
+    "anisetteDataUnavailable": "F80"
   },
   "step": {
     "authenticate": "S01",

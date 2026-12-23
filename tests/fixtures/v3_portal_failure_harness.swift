@@ -35,6 +35,12 @@ enum OperationError: Error, Equatable {
 }
 enum OCSPValidationError: Error { case verificationUnavailable }
 enum HarnessAppOperation { case install, refresh }
+// Session-data failures are outside the portal boundary: this harness only
+// runs installs, and the account diagnostics harness executes the production
+// classifier. Reaching this double means the boundary moved.
+func v3RefreshSessionDataFailureContext(_ error: Error) -> [String: String]? {
+    fatalError("portal boundary must not classify session data")
+}
 
 
 actor AuthManagerBindingBoundary {

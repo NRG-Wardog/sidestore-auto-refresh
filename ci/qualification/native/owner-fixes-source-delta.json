@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "8851dc18dbc6a666f6bccc836e78a2ad4a4d0df7",
+      "after_commit": "c1c3e733b842bdfd273859fa8c66a029acd96685",
       "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -387,9 +387,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "ba5cac19cc25d78ec5d28652ea2edf580f0ca50d",
-      "after_commit": "8851dc18dbc6a666f6bccc836e78a2ad4a4d0df7",
-      "after_sha256": "7b41fce89735b486795780e2698aa5025588e648166a2720971bf4f0c99c2486",
+      "after_blob": "dfea907696b02be983e4bc917b7ba319156192e7",
+      "after_commit": "c1c3e733b842bdfd273859fa8c66a029acd96685",
+      "after_sha256": "ff5c9b5ae681ebbb7a01e8e6d5650974288dcd98b0dc608d349a9cdd61b07383",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1153,13 +1153,21 @@
             11630
           ],
           "before": ""
+        },
+        {
+          "after": "        case .anisetteDataUnavailable: return \"F80\"\n",
+          "after_lines": [
+            5229,
+            5230
+          ],
+          "before": "        case .anisetteDataUnavailable: return \"F69\"\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "bf4aa7144b8d85eba0e6bdede92a77bf08672942",
-      "after_commit": "a43fe9555463ad7e7474bc6d7d776048bc06e0ff",
-      "after_sha256": "b74a41b0736dac6de3b42c2f5377bd34bd295213764c1fa7809a5eb9c122c619",
+      "after_blob": "e60f47100d4bde8d9f20ee7ddc74fb348371ba1b",
+      "after_commit": "302c19679278b50dff3913e55ddcd1e829725892",
+      "after_sha256": "c1ff112a033a37c51adf9aebdca7bd422b84a2b38688e30bd076854b2a5a95f4",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -1851,6 +1859,14 @@
             19808
           ],
           "before": ""
+        },
+        {
+          "after": "        case .anisetteDataUnavailable: return \"F80\"\n",
+          "after_lines": [
+            19807,
+            19808
+          ],
+          "before": "        case .anisetteDataUnavailable: return \"F69\"\n"
         }
       ]
     }
