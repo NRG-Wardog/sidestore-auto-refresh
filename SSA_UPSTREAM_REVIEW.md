@@ -24,7 +24,8 @@ the source step, for one failing sign-in and one failing refresh.
 
 **Reproduced on 2026-12-23:** Apple's sign-in address returns HTTP 503 for the
 `macOS;` label and does not for `Mac OS X;` (see SSA-AUTH-6). This affects new
-sign-ins only, and is separate from the `-29004` reports.
+sign-ins only, and is separate from the `-29004` reports. SideSign `b410728`
+now offers both spellings.
 
 On-Device Anisette is widely reported failing to register a new identity
 (`-45063`, HTTP 401; SideStore #1765, #1823, #1790), with no merged upstream
@@ -45,8 +46,8 @@ was ported from `isideload` `fc7a81a6` and does not follow later changes.
 |---|---|---|---|---|
 | 2.4.0 (`9025975`) | 0.5.0 `fc7a81a` | `-45061`, Anisette not provisioned | Automatic re-provisioning (`8ca39b6`) | Our Remote Mac route derives from this |
 | 2.4.1 (`d319ce7`) | 0.5.2 `326e562` | Server client identity outdated | Override to `macOS;27.0` | Superseded |
-| 2.4.2 (`7364ae6`) | 0.5.2 | HTTP 503 for `macOS;` | Roll back to `Mac OS X;10.12.6` | We still send `macOS;` |
-| 2.4.3 (`f4a605d`) | 0.5.2 | `10.12.6` refused (`-22410`, `-23782`, SMS 403) | Current Mac identity, new User-Agent | We still send `macOS;` |
+| 2.4.2 (`7364ae6`) | 0.5.2 | HTTP 503 for `macOS;` | Roll back to `Mac OS X;10.12.6` | Sign-in now sends `Mac OS X;` first; macOS version unchanged |
+| 2.4.3 (`f4a605d`) | 0.5.2 | `10.12.6` refused (`-22410`, `-23782`, SMS 403) | Current Mac identity, new User-Agent | Version already current; User-Agent not changed |
 | 2.4.4 (`2346148`, `121cb4b`, `114c4be`) | 0.6.0 `a0742ec` | Stale SMS phone ID, repeated keychain prompts | SMS recovery (`001673e`); Anisette state key renamed, forcing re-provisioning | SMS part not applicable (we require a listed number) |
 | 2.4.5 (`caa0f66`, `78b103f`) | 0.6.3 `72047a9` | Anisette reset removed the wrong key or failed without a keyring | Reset goes through the storage layer (`9be6fa7`) | We had a comparable reset gap (SSA-AUTH-1, SSA-AUTH-7) |
 | unreleased (`06efcb1`, `0e2586b`) | 0.6.4 `aa13fec` | not an authentication fix | error auto-close, certificate filter | none |
@@ -61,9 +62,9 @@ flag as malware; run nothing from those threads.
 
 | Component (pin) | Upstream base | Upstream head | Verdict |
 |---|---|---|---|
-| SideStore `302c1967` (repair on `22763511`) | `d97ec133` | develop `452e5f97` | No newer authentication or signing commits |
-| SideSign `3036cfb7` | `752d1ef` | `752d1ef` | No newer commits; open repairs live in AltSign |
-| AnisetteKit `25fc5b5d` | `db8b410` | `db8b410` | Client identity is the open item |
+| SideStore `41c2d0df` (repairs on `22763511`) | `d97ec133` | develop `452e5f97` | No newer authentication or signing commits |
+| SideSign `b4107282` (repair on `3036cfb7`) | `752d1ef` | `752d1ef` | No newer commits; open repairs live in AltSign |
+| AnisetteKit `25fc5b5d` | `db8b410` | `db8b410` | Client identity is handled in SideSign's sign-in transport |
 | minimuxer `254097c2` | `12be70dc` | `f7799c48` | One pairing-file commit, not screened as a repair |
 | LiveContainer `26f6e991` (repair on `c17b4ddc`) | `9108ae62` | `8db91242` | Newer signer work deferred; SSA uses ZSign |
 | CodeSignKit `d0c67710` (`Package.resolved`) | same | same | ASN.1 bounds fix open upstream |
@@ -92,10 +93,11 @@ maintained forks.
 | ASN.1 bounds checks | CodeSignKit `3a614286` | Needs a pin and lockfile change |
 | ExtensionKit extensions | SideStore PR 1737, SideSign PR 10 | Feature scope |
 
-**Deferred to the owner:** sending `Mac OS X;` in place of `macOS;`
+**Adapted on the owner's decision:** the `Mac OS X;` spelling
 (AltStore `f4b8c7a1`; AnisetteKit PR 2 `60c0660d`; isideload `326e5622`,
-`a0742ec2`). It changes the identity presented to Apple's service and may require
-new Anisette provisioning (see [decision D17](SSA_DECISIONS.md)).
+`a0742ec2`). SideSign rewrites it only on the sign-in address and keeps `macOS;`
+as the fallback (see [decision D21](SSA_DECISIONS.md)). It is not yet proven by a
+device sign-in.
 
 **Rejected:**
 

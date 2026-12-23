@@ -8,6 +8,7 @@
     "tests/authentication/test_anisette_temporary_trace.py",
     "tests/authentication/test_anisette_verified_recovery.py",
     "tests/authentication/test_certificate_serial_log_privacy.py",
+    "tests/authentication/test_grandslam_client_spelling.py",
     "tests/authentication/test_keychain_coordination_source.py",
     "tests/authentication/test_keychain_generated_auth_recovery.py",
     "tests/authentication/test_keychain_process_lock_macos.py",

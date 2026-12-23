@@ -18,10 +18,11 @@
 | D14 | 2026-12-08 | Comment on PR #83/#72 rather than merge or close them | #83 conflicts in the pin chain and needs revalidation; #72 is obsolete; owner approval is required | No unverified merge; reconciliation recorded on the PRs |
 | D15 | 2026-12-09 | Clear only `GIT_ALLOW_PROTOCOL` for the LF regression's test-owned temporary clone | CI sets `GIT_ALLOW_PROTOCOL=https`, which rejects the local file transport with exit 128; the test creates and controls its own temp repo | The hash-stability assertion is unchanged; no repository-wide protocol restriction was weakened |
 | D16 | 2026-12-09 | Validate clone closure on the packaged IPA as well as on source text | Mach-O load commands prove the actual dyld dependency independent of source parsing | `--ipa` mode resolves 15 binaries and emulates the real clone removals |
-| D17 | 2026-12-23 | Do not change the `macOS;` client identity without an owner decision | It alters what the client presents to Apple's service and may force new provisioning. The rejection was reproduced without an account on 2026-12-23 (SSA-AUTH-6); the decision is still the owner's | SSA-AUTH-6 stays open |
+| D17 | 2026-12-23 | Do not change the `macOS;` client identity without an owner decision | It alters what the client presents to Apple's service and may force new provisioning. The rejection was reproduced without an account on 2026-12-23 (SSA-AUTH-6); the decision was the owner's | Owner decided on 2026-12-23: support both (D21) |
 | D18 | 2026-12-23 | Reset the Remote Mac identity only on explicit, confirmed owner action | A new identity can be refused by Apple; automatic reset could strand a working account | Manual recovery only |
 | D19 | 2026-12-23 | Do not port upstream automatic re-provisioning or retries | Conflicts with identity preservation and the no-automatic-retry rule | Listed as rejected in the upstream review |
 | D20 | 2026-12-23 | Report a refresh Anisette failure as stage `signing` with its own safe cause | `authentication` would stop scheduled retries for a failure that may be temporary | Cause `anisetteDataUnavailable` (`F80`) |
+| D21 | 2026-12-23 | Sign in with `Mac OS X;` and fall back to `macOS;` only when the opening handshake gets Apple's HTML 503 | The owner asked for both, so the app keeps working if Apple reverses which one it blocks. That refusal is answered before the request is processed, so sending it once more repeats no change | No other request is retried; no identifier or saved state is reset |
 
 ## Rejected alternatives
 

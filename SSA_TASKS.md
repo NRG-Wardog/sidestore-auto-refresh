@@ -53,7 +53,7 @@ published as PR #6).
 | SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | BLOCKED | diagnostic from the new build |
 | SSA-AUTH-4 | High | SideStore | Sign-in fails at Anisette fetch (#90, #91) | DISCOVERED | reporter diagnostic from a new build |
 | SSA-AUTH-5 | Medium | LiveContainer, SideStore | On-Device Anisette setting does not apply to normal sign-in or its refresh | ROOT_CAUSE_CONFIRMED | owner decision |
-| SSA-AUTH-6 | High | SideSign, AnisetteKit | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | REPRODUCED | owner decision, device |
+| SSA-AUTH-6 | High | SideSign | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | FIX_IMPLEMENTED | CI, native build, device sign-in |
 | SSA-AUTH-7 | Low | SideStore | "Reset adi.pb" keeps the device identifier | DISCOVERED | owner decision |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
@@ -412,8 +412,11 @@ published as PR #6).
 - **Consequence:** a new sign-in is expected to fail on this candidate and on v6.0.1. Refresh reuses the saved session and does not call this address, so this does not explain the owner's refresh failure.
 - **Not tested:** a real sign-in with either label, from a device.
 - **Reproduction:** upstream SideStore #1745.
-- **Repair:** none yet; owner decision (D17).
-- **Mission status:** ROOT_CAUSE_CONFIRMED for the edge rejection.
+- **Repair:** SideSign `b410728` (`OwnedODAAuthenticationContext.swift`, `V3_GRANDSLAM_CLIENT_SPELLING_V1`) through SideStore `41c2d0df` (D21). Requests to the sign-in address are sent with `Mac OS X;`. Only if the opening handshake (`o=init`) gets the HTML 503 is it sent once more with `macOS;`, and the spelling that got through is kept until the app restarts. Other addresses, identifiers, one-time passwords and saved state are unchanged.
+- **Tests:** `tests/authentication/test_grandslam_client_spelling.py` compiles the pinned transport with a scripted front door (7 cases); run with Swift 6.0.3 on Linux on 2026-12-23. SideSign `.ci/owned-oda/run.sh` passed with the changed file.
+- **Still unproven:** a real sign-in from a device, and whether a saved Remote Mac identity provisioned under `macOS;` keeps working with `Mac OS X;`. Nothing resets it.
+- **Rollback:** restore the pins to SideSign `3036cfb7` and SideStore `302c1967`.
+- **Mission status:** ROOT_CAUSE_CONFIRMED for the edge rejection; repair FIX_IMPLEMENTED.
 
 ### SSA-AUTH-7 / SSA-UPSTREAM-1
 - See [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md). **Mission status:** OPEN.

@@ -22,11 +22,11 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "302c19679278b50dff3913e55ddcd1e829725892"
+      "41c2d0dfc4bc1ea38037998807c5560fe26ec7a1"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
-      "3036cfb7803844842d604d17d9697ddbbbc4d50f"
+      "b410728252f50eac02f601437e5a069ef90a074c"
     ],
     "SideStore/Dependencies/minimuxer": [
       "NRG-Wardog/minimuxer",
@@ -279,7 +279,7 @@
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
         "AltStore/Intents/App Intents/RefreshAllAppsIntent.swift": "ae64f71b1008e3c58b0d5d887bf3c12598f6662f",
-        "Dependencies/SideSign": "3036cfb7803844842d604d17d9697ddbbbc4d50f",
+        "Dependencies/SideSign": "b410728252f50eac02f601437e5a069ef90a074c",
         "Dependencies/minimuxer": "254097c229ccbe7b37c8b64c055ecfb68243ab4f",
         "Makefile": "7dd3d09d57c12e733bfcb0f2de343854e1dd9ee5",
         "SideStore/Core/Anisette/AnisetteProvider.swift": "9899b064e45a6d8f005c000f15453b3b11730452",
@@ -438,7 +438,7 @@
         "tests/app_id_capacity/test_contract.py": "ca0bdb6cd53d2d285b63832ff77bbe6f3c88441c",
         "tests/install_diagnostics/README.md": "c74fb9e24e8b2858f4506b12f922c89d4f2eff84"
       },
-      "tree": "7914e59fe9ab3d76d5c0dfbff5a1396504f6cec0"
+      "tree": "74d192e9b93f8edb44b560a474b96530a98eca6e"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
@@ -476,7 +476,7 @@
         "Package.swift": "145b595340d76e366cccacd93c07fd1bb955384e",
         "Sources/Anisette/ILoaderRemoteAnisette.swift": "c4ffdc804ad6597a801406a7903592a7524dc772",
         "Sources/Anisette/ILoaderRemoteHTTPTransport.swift": "49ac64a6449efd7bf78740b475f71161c685c155",
-        "Sources/Anisette/OwnedODAAuthenticationContext.swift": "997ec2581e533a5cda25ab2ba33b55cd9c68984b",
+        "Sources/Anisette/OwnedODAAuthenticationContext.swift": "817475cf35e56db93ec1b3015771aaf61351aef4",
         "Sources/Anisette/OwnedODALibraryPreparation.swift": "ddc4d4a43ce950d9947a4c99aaabb5b966e8a80d",
         "Sources/Anisette/OwnedODANativeSource.swift": "ffa7029a681719c62ddf38238ac65cb265d3b1c6",
         "Sources/CodeSigning/CodeSignerAPI.swift": "228d6e788746f7ac724910bfb1d36b2501f5bd12",
@@ -487,7 +487,7 @@
         "Sources/Models/ProvisioningProfile.swift": "d1d81ba80ecaea28bd0e97f507e9720d9198272d",
         "Tests/SideSignTests/ILoaderRemoteHTTPTransportTests.swift": "3f06fd743c9adf1e5d90636b531c76f008ae8669"
       },
-      "tree": "2f894eb0c2213bf3fa23a68a782c768e6a6c5da2"
+      "tree": "d363a40f297217c533b6d1316668e22123a9ef4d"
     },
     "SideStore/Dependencies/minimuxer": {
       "baseline": "4ca3af5270de8aa48e8bc100eadf1b3550260ea2",
