@@ -675,6 +675,60 @@
         "pipeline": "the preserving boundary dropped typed readiness/preflight evidence for install operations"
       },
       "interpretation": "Source-confirmed facts and remaining device-validation questions. No claim is made that locating an extension proves cross-container execution or guest readiness."
+    },
+    {
+      "id": "EV-M16-CI",
+      "kind": "ci",
+      "command": "five required GitHub Actions workflows",
+      "source_identity": "SSA a90e4fc23212e0703c97e2ec6eedb02edee2bd28",
+      "result": {
+        "documentation": 51357081261,
+        "custom_integration": 51357081306,
+        "contracts": 51357081312,
+        "required_tests": 1502,
+        "required_tests_skipped": 0,
+        "native_build": 51357081299,
+        "simulator_preview": 51357071967,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M16-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash and compare provenance with ci/build/candidate-graph.json",
+      "source_identity": "run 51357081299",
+      "result": {
+        "ipa_sha256": "bb3c8da35a56dddab8bd98a9a7a2302012ec893e5d116b8dca005b4da55a4e61",
+        "ipa_bytes": 25348107,
+        "builder_commit": "e80c86edcda866c908f7d7381a6de3471aee7158",
+        "owners_match_graph": 11,
+        "native_receipt": "COMPILE_ONLY_PASS_REQUIRES_REVIEW",
+        "draft_release_id": 494814161,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M16-ROOT-CAUSE",
+      "kind": "source_check",
+      "command": "read the sign-in, refresh and keychain paths at the pinned owners",
+      "source_identity": "SideStore 22763511 and dc3f5d7ffc, LiveContainer c17b4ddc",
+      "result": {
+        "remote_identity": "normal sign-in saves a Remote Mac identity that refresh reuses; its reset had no caller",
+        "masking": "a refresh Anisette failure inside the certificate step was reported as SS-SIGN-C11-S14-F21",
+        "owner_failure_cause": "unconfirmed"
+      }
+    },
+    {
+      "id": "EV-M16-UPSTREAM",
+      "kind": "source_check",
+      "command": "two read-only upstream investigations (iLoader/isideload releases and issues; dependency comparison); no commits found upstream after 2026-12-21 at the freeze check",
+      "source_identity": "snapshot 2026-12-23",
+      "result": {
+        "iloader_explains_ssa": "UNCONFIRMED",
+        "integrated_upstream_repairs": 0,
+        "record": "SSA_UPSTREAM_REVIEW.md"
+      }
     }
   ],
   "limitations": [

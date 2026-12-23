@@ -58,7 +58,7 @@ authority for those lanes.
 | LiveContainer PR #5 (uncertain refresh locks) | OPEN. |
 | Release v6.0.1 | Published 2026-11-05. Asset `LiveContainer-SideStore-v6.0.1.ipa` digest `sha256:eaca3f28…f84d3` **matches the README claim exactly** (verified through the GitHub API). Release provenance and `SHA256SUMS` assets exist. |
 | Release v6.0.0 | Published 2026-10-24. Its provenance source graph (`8808211d` LiveContainer, `5afdedc3` SideStore, `483c626d` SideSign, `4ca3af52` minimuxer, `3e670c2e` AnisetteKit, `774f02a6` idevice, `a46594f6` jktcp) is exactly the **baseline** recorded in the current candidate's reviewed deltas. |
-| v6.0.1 source graph | `545438e1` LiveContainer, `d507f9e4` SideStore, `c733332b` SideSign, `efbcab05` minimuxer, `e6e9d4aa` AnisetteKit, `803f9368` idevice, `32c0210f` jktcp (from `migration/maintained-sources.json` at builder commit `02eef205`, confirmed as the v6.0.1 builder by its release provenance). |
+| v6.0.1 source graph | Corrected 2026-12-23: `5d2498d4` LiveContainer, `dc3f5d7f` SideStore, `3036cfb7` SideSign, `49c430dc` minimuxer, `25fc5b5d` AnisetteKit, `72c0044c` idevice, `a46594f6` jktcp (from `ci/issues-native/candidate-graph.json` at builder commit `02eef205`; the release provenance records LiveContainer `5d2498d`). An earlier row listed the pins of `migration/maintained-sources.json`, which did not build the release. Comparisons below that rest on the earlier pins (including the descendant check) have not all been re-run. |
 
 No claim from an earlier PR body or agent report was accepted as evidence for
 the current source graph.

@@ -352,7 +352,7 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Qualification: pending at the time of writing; the five-workflow result and
   the artifact are recorded at delivery.
 
-## Current status
+## Status at M15 (2026-12-18)
 - Candidate: `c2c95ec` on `fix/ssa-84-85-86`; component pins
   LiveContainer `97f41138`, SideStore `708140d9`.
 - Qualification: all five required workflows pass on `c2c95ec`.
@@ -367,3 +367,33 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   evidence path for the next attempt.
 - No merge and no stable release: PR #87 stays draft and every preserved
   release stays a draft pre-release.
+
+## M16 - Refresh Anisette failure and Remote Mac identity (2026-12-23)
+- Owner evidence on the `c1f82ab` candidate: manual refresh of LiveContainer and
+  Spotify failed with `SS-SIGN-C11-S14-F21`, `source_step=certificateValidation`,
+  `safe_cause=unknownSigningCause`; the certificate was present, the network
+  preflight passed and no installation was dispatched.
+- Findings: normal sign-in saves a Remote Mac identity that refresh reuses; it
+  had no reachable reset; a refresh-time Anisette failure lost its type and was
+  reported as a certificate failure (SSA-AUTH-1, SSA-AUTH-2).
+- Repairs: SideStore `302c1967`, LiveContainer `26f6e991`; SSA rebound at
+  `3fc36a1`, `3cf7f12`, `9f5e1c6`, `a90e4fc`. Three CI rounds found a diagnostic
+  code collision, stale fixtures and two unbound source records, all corrected
+  without relaxing a check.
+- Upstream review and correlation: [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md).
+- Qualification of `a90e4fc`: documentation `51357081261`, custom integration
+  `51357081306`, contracts `51357081312` (1,502 required tests, 0 skips), native
+  build `51357081299`, simulator preview `51357071967`, all successful. The
+  simulator is rendering-only (`DEGRADED_UI`).
+- Artifact: IPA `bb3c8da3…4e61` (25,348,107 bytes), preserved as draft
+  pre-release ID `494814161` (`ssa-supervisor-a90e4fc2`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-a90e4fc.ipa`. Releases `489089569` and
+  `482397383` are unchanged.
+- Device state: not verified. The cause of the owner's failure is unconfirmed.
+
+## Current status
+- Candidate: `a90e4fc` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
+- ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
+- CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
+- DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.
+- Next: the owner runs the acceptance plan in SSA_OWNER_ACCEPTANCE.md.

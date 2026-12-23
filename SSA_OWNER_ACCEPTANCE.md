@@ -4,6 +4,42 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
+## Current candidate `a90e4fc` (2026-12-23)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-a90e4fc.ipa`
+- SHA-256: `bb3c8da35a56dddab8bd98a9a7a2302012ec893e5d116b8dca005b4da55a4e61`
+- Diagnostics from it show
+  `builder_commit=e80c86edcda866c908f7d7381a6de3471aee7158`.
+
+**Safety:** install over the current app. Do not delete LiveContainer or Spotify
+(an expired app keeps its data until deleted). Do not sign out, reset the Remote
+Mac identity, reset `adi.pb` or revoke a certificate during this pass. If iLoader
+fails with `-29004`, stop and report it; do not follow advice to delete or
+reinstall from scratch.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Before installing, open Spotify | It launches |
+| 2 | Open LiveContainer, then install the IPA over it with the same signing Apple Account | Both open and show your data |
+| 3 | Open Account and Signing | The local certificate status is shown |
+| 4 | Open the certificates list | It loads, or names a specific failure with a next step |
+| 5 | On-Device Anisette with zero servers | **Not testable:** normal sign-in uses the Remote Mac server (SSA-AUTH-5) |
+| 6 | Refresh Spotify only | Verified result, or a named failure |
+| 7 | Refresh LiveContainer only | Verified result, or a named failure |
+| 8 | Refresh All | Every app has its own outcome |
+| 9 | Compare expiry dates | They advanced for each refreshed app |
+| 10 | Open both apps | Data is intact |
+| 11 | Check LiveContainer2 | Still installed |
+| 12 | Launch LiveContainer2 and return | Launches and returns |
+| 13 | Open Refresh Manager | Scheduled is not shown as completed |
+| 14 | For any failure, use Copy Diagnostics | The text names a cause and recovery, with no secrets |
+
+For a refresh that fails with an Anisette message, the text now says so instead
+of reporting a certificate problem. Send the whole diagnostic text. Simulator
+evidence is rendering only (`DEGRADED_UI`) and replaces none of these steps.
+
+# Earlier candidate (kept for reference)
+
 ## Candidate
 
 - IPA: `LiveContainer-SideStore-issues-experimental.ipa`

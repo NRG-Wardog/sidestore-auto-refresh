@@ -48,6 +48,21 @@ published as PR #6).
 | SSA-MLC-5 | High | LiveContainer | Repeated taps started overlapping clone installs with no busy state or visible error | TEST_VERIFIED | native build |
 | SSA-MLC-6 | Medium | LiveContainer | Install explanation and recovery prose was absent from every localization catalog | TEST_VERIFIED | - |
 | SSA-MLC-7 | High | SideStore | Pre-dispatch install failures lost their typed source step and safe cause | TEST_VERIFIED | native build |
+| SSA-AUTH-1 | High | SideStore, LiveContainer | Saved Remote Mac identity could not be reset, and refresh depends on it | BUILD_VERIFIED | device for closure |
+| SSA-AUTH-2 | High | SideStore, LiveContainer | Refresh Anisette failure reported as a certificate failure (#89) | BUILD_VERIFIED | device for closure |
+| SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | BLOCKED | diagnostic from the new build |
+| SSA-AUTH-4 | High | SideStore | Sign-in fails at Anisette fetch (#90, #91) | DISCOVERED | reporter diagnostic from a new build |
+| SSA-AUTH-5 | Medium | LiveContainer, SideStore | On-Device Anisette setting does not apply to normal sign-in or its refresh | ROOT_CAUSE_CONFIRMED | owner decision |
+| SSA-AUTH-6 | Medium | AnisetteKit, SideSign | Client identity says `macOS;`, which upstream reports rejected | DISCOVERED | owner decision, device |
+| SSA-AUTH-7 | Low | SideStore | "Reset adi.pb" keeps the device identifier | DISCOVERED | owner decision |
+| SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
+| SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
+| SSA-SIGN-2 | Low | SideStore | A failed intermediate certificate fetch stays cached | DISCOVERED | - |
+| SSA-SIGN-3 | Low | SideStore | Diagnostic certificate digest records the Active certificate, not the verified signer | DISCOVERED | - |
+| SSA-SIGN-4 | Medium | LiveContainer | Process death during the VPN round trip blocks resume | DISCOVERED | device |
+| SSA-SIGN-5 | Low | SideStore | Certificate selection requires profiles that contain the verified signer | DISCOVERED | device |
+| SSA-SIGN-6 | Low | Apple | Free team App ID limit (10) | PLATFORM_LIMITATION | - |
+| SSA-CI-7 | Low | SideStore | `init_diagnostics` and `adi_consumption` component harnesses fail and SSA CI does not run them | DISCOVERED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
 ## Detail
@@ -348,6 +363,58 @@ published as PR #6).
 - **Evidence:** `SS-INSTALL-C11` with `source_step=unknown`, `safe_cause=unknown`, `retryable=unknown`, `install_stage=pre_dispatch`.
 - **Root cause:** `V3RefreshEarlyFailureBoundary.preserving` enriched only all-refresh populations, so a readiness or preflight failure in an install pipeline returned the raw error and lost its typed identity.
 - **Fix (SideStore `81c70f31`):** the guard accepts a homogeneous install population as well; the checks and throws are unchanged. The install boundary token and safe cause remain unknown by design until a reviewed admission token exists.
+
+### SSA-AUTH-1
+- **Severity / repositories:** High; NRG-Wardog/SideStore, NRG-Wardog/LiveContainer.
+- **Files and functions:** `SignInOperation.swift` (`manualAttempt`, `continuationAttempt`), `AnisetteProvider.swift` (`V3RemoteIdentityContinuity.resetExplicitly`), `Keychain.swift` (`resetRemoteIdentity`), `AppDelegate.swift` (`anisetteRemoteReset`), `V3UnifiedShell.swift` ("Remote Mac Identity").
+- **Original evidence:** owner device with a signed-in account and a certificate valid until 2027 could not refresh; Anisette screen showed 0 servers with On-Device Anisette on.
+- **Cause:** normal sign-in selects the Remote Mac route and saves its identity; every later refresh restores it and never re-provisions; Sign Out keeps it; `resetExplicitly()` had no caller, so a rejected or stale identity had no in-app recovery. That this identity caused the owner's failure is **not** proven.
+- **Reproduction:** source reading; not reproduced on a device.
+- **Repair:** an owner-confirmed "Reset Remote Mac Identity" action. Nothing resets automatically. Certificates and the pairing file are kept.
+- **Regression coverage:** command admission and localization producer contracts; native compile. **Gap:** no behaviour test drives the reset itself.
+- **Verification:** native build `51357081299`, contracts `51357081312` (`scripts/run_required_tests.py`, 1,502 tests, 0 skips).
+- **Candidate:** `a90e4fc` (SideStore `302c1967`, LiveContainer `26f6e991`).
+- **Remaining risks:** after a reset, refresh stops until Sign Out and a new sign-in, which Apple may refuse. Do not reset while the current sign-in still works.
+- **Mission status:** CI_VERIFIED, DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTH-2
+- **Severity / repositories:** High; NRG-Wardog/SideStore, NRG-Wardog/LiveContainer.
+- **Files and functions:** `PipelineExecutor.swift` (refresh catch), `AppDelegate.swift` (`v3RefreshSessionDataFailureContext`, `v3AccountOperationFailure`, `CombinedFailure.SafeCause.anisetteDataUnavailable`), `SideStoreSupport/SideStore.swift`, `V3UnifiedShell.swift`.
+- **Original evidence:** `SS-SIGN-C11-S14-F21`, `source_step=certificateValidation`, `safe_cause=unknownSigningCause`, on the owner device and in #89.
+- **Cause:** an Anisette failure raised inside the certificate step lost its type and was mapped to the generic certificate cause.
+- **Reproduction:** source reading; the Swift harness feeds the finite error types to the production classifier.
+- **Repair:** cause `anisetteDataUnavailable` (`F80`), types `T47`-`T54`, `http_status` for provider HTTP errors, and recovery text that keeps certificates and pairing. The stage stays `signing` so the scheduler does not treat it as a sign-in stop.
+- **Regression coverage:** `tests/fixtures/v3_account_diagnostics_harness.swift` (run by `tests/authentication/test_v3_account_diagnostics.py`), decoder boundary and localization contracts.
+- **Verification:** `py -3.12 -B -m unittest discover -s tests/authentication -t . -p test_v3_account_diagnostics.py -v` (executes Swift on macOS); contracts `51357081312` ran it with 0 skips; native build `51357081299`.
+- **Candidate:** `a90e4fc`.
+- **Remaining risks:** this names the failure; it does not by itself make refresh succeed.
+- **Device acceptance:** a failing refresh shows the Anisette message with a `T` code, or refresh succeeds and the expiry advances.
+- **Mission status:** CI_VERIFIED, DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTH-3 / SSA-AUTH-4
+- **Evidence:** owner device `SS-SIGN-C11-S14-F21`; #90 (iOS 27.0) and #91 (iOS 27.2.1) `SS-AUTH-C11-S02-T13-A06`.
+- **Known:** both sign-ins failed at Anisette fetch. No dispatched mutation on the owner device.
+- **Not known:** why. A rejected Remote Mac provisioning or the `macOS;` identity are hypotheses.
+- **Needed:** a sanitized diagnostic from the candidate build.
+- **Mission status:** ROOT_CAUSE_UNCONFIRMED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTH-5
+- **Files:** `V3UnifiedShell.swift` (`usesRemoteMacAnisetteForSubmit`), `SignInOperation.swift` (`v3ResolveAnisetteRouteAfterCredentials`).
+- **Finding:** normal sign-in submits `anisetteProvider = remoteMac` whenever the service offers it, and the following refreshes use that identity. The sign-in sheet and README disclose it. The On-Device setting does not change it.
+- **Consequence:** the acceptance item "On-Device Anisette with zero remote servers" cannot pass through normal sign-in on this candidate.
+- **Not changed:** the documented contract keeps native On-Device manual because its cancellation cannot be bounded. Changing the default is an owner decision.
+- **Mission status:** OPEN.
+
+### SSA-AUTH-6 / SSA-AUTH-7 / SSA-UPSTREAM-1
+- See [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md). **Mission status:** OPEN.
+
+### SSA-SIGN-1..6 / SSA-CI-7
+- **SIGN-1:** `LiveProcess/Info.plist` and `LiveContainer/Info.plist` transport rules.
+- **SIGN-2:** `SideStore/Core/Certificates/OCSPValidator.swift`, intermediate cache.
+- **SIGN-3 to SIGN-5:** found by source reading during this pass; none is established as a cause of a reported failure.
+- **SIGN-6:** Apple limit; report it, do not work around it.
+- **CI-7:** component-repository harnesses, broken before this candidate.
+- **Mission status:** OPEN (SIGN-6: EXTERNAL_BLOCKER).
 
 ### SSA-WIN-1
 - Host limitation only: POSIX APIs, symlink privilege, Unix modes, CRLF and
