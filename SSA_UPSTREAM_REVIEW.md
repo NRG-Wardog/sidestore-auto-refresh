@@ -22,6 +22,15 @@ Evidence that would settle it: from the candidate build, a sanitized diagnostic
 showing the Anisette failure type (`T47`–`T54`), `http_status` when present, and
 the source step, for one failing sign-in and one failing refresh.
 
+**Reproduced on 2026-12-23:** Apple's sign-in address returns HTTP 503 for the
+`macOS;` label and does not for `Mac OS X;` (see SSA-AUTH-6). This affects new
+sign-ins only, and is separate from the `-29004` reports.
+
+On-Device Anisette is widely reported failing to register a new identity
+(`-45063`, HTTP 401; SideStore #1765, #1823, #1790), with no merged upstream
+fix. The working upstream workaround is a remote server, including the Remote
+Mac server SSA uses, together with the `Mac OS X;` label.
+
 ## Runtime relationship
 
 iLoader and `isideload` are not packaged. SSA authentication is SideStore,

@@ -53,7 +53,7 @@ published as PR #6).
 | SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | BLOCKED | diagnostic from the new build |
 | SSA-AUTH-4 | High | SideStore | Sign-in fails at Anisette fetch (#90, #91) | DISCOVERED | reporter diagnostic from a new build |
 | SSA-AUTH-5 | Medium | LiveContainer, SideStore | On-Device Anisette setting does not apply to normal sign-in or its refresh | ROOT_CAUSE_CONFIRMED | owner decision |
-| SSA-AUTH-6 | Medium | AnisetteKit, SideSign | Client identity says `macOS;`, which upstream reports rejected | DISCOVERED | owner decision, device |
+| SSA-AUTH-6 | High | SideSign, AnisetteKit | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | REPRODUCED | owner decision, device |
 | SSA-AUTH-7 | Low | SideStore | "Reset adi.pb" keeps the device identifier | DISCOVERED | owner decision |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
@@ -405,7 +405,17 @@ published as PR #6).
 - **Not changed:** the documented contract keeps native On-Device manual because its cancellation cannot be bounded. Changing the default is an owner decision.
 - **Mission status:** OPEN.
 
-### SSA-AUTH-6 / SSA-AUTH-7 / SSA-UPSTREAM-1
+### SSA-AUTH-6
+- **Severity / repositories:** High; NRG-Wardog/SideSign, AnisetteKit.
+- **Files:** `ILoaderRemoteAnisette.swift` (`decodeProfile` passes the server value through), `ILoaderAuthenticationPolicy.swift` (`lookupClientInfo`), AnisetteKit `Constants.swift` (`defaultClientInfo`).
+- **Evidence (2026-12-23, account-free requests from a Windows PC, three tries each, both the On-Device and Remote Mac identities):** `POST https://gsa.apple.com/grandslam/GsService2` returns HTTP 503 with `macOS;` and is not blocked with `Mac OS X;` (401 for the upstream #1745 command). The lookup, machine-provisioning and developer-service addresses answered both labels alike.
+- **Consequence:** a new sign-in is expected to fail on this candidate and on v6.0.1. Refresh reuses the saved session and does not call this address, so this does not explain the owner's refresh failure.
+- **Not tested:** a real sign-in with either label, from a device.
+- **Reproduction:** upstream SideStore #1745.
+- **Repair:** none yet; owner decision (D17).
+- **Mission status:** ROOT_CAUSE_CONFIRMED for the edge rejection.
+
+### SSA-AUTH-7 / SSA-UPSTREAM-1
 - See [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md). **Mission status:** OPEN.
 
 ### SSA-SIGN-1..6 / SSA-CI-7
