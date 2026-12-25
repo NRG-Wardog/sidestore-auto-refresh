@@ -5,7 +5,7 @@
     "LiveContainer/.ci/comprehensive-diagnostics/pairing_recovery_harness.swift": "894e33d965582853fd988ec0c82209b2abe0fc2ef7fd84f73fea5337acd6fa20",
     "LiveContainer/.ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "3bf2b460ed162a04e7c59c3eea38161a096ca5ca891e8e52239d1981c9149411",
     "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "76af17a76bcc59a1dc7f4cc5f6d3d79f29dd876a84ce8758e78055d0d46857fb",
-    "LiveContainer/Resources/Localizable.xcstrings": "cd69a575668642ec237d6f86a01372847a553aeee97241aac7968b38ed994a3b"
+    "LiveContainer/Resources/Localizable.xcstrings": "98819187fb1a41e900dc90915897850515c53cad7f415770c8fd3e372daf82a2"
   },
   "frozen_contract_sha256": "6bfe5b7ecacb447e966bc7056b25e3048e8a0ef2cccfdf7cab42aeb5bc06cb96",
   "schema": "reviewed-russian-pairing-extension-v1"

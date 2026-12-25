@@ -58,6 +58,9 @@ published as PR #6).
 | SSA-AUTH-8 | Critical | SideSign, SideStore, LiveContainer | Server rejection of the saved Remote Mac identity was unnamed and had no recovery path | BUILD_VERIFIED | owner reset and device refresh |
 | SSA-LIB-1 | High | SideStore | Remove from Library required an account, a route and a device connection | BUILD_VERIFIED | device run |
 | SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | BUILD_VERIFIED | device rendering |
+| SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | FIX_IMPLEMENTED | native build, device run |
+| SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | FIX_IMPLEMENTED | native build, device run |
+| SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | FIX_IMPLEMENTED | native build, device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
 | SSA-SIGN-2 | Low | SideStore | A failed intermediate certificate fetch stays cached | DISCOVERED | - |
@@ -461,6 +464,30 @@ published as PR #6).
 - **Finding:** Health did not say which Anisette source sign-in and refresh would use, so "Anisette Servers 0" read as the cause.
 - **Repair:** a "Sign-in Anisette" row (saved Remote Mac identity, on this iPhone, not set up, sign-in required) and a note that the server count is not used by Remote Mac. It reports saved state only and makes no request, so it does not claim the server accepts the identity.
 - **Mission status:** BUILD_VERIFIED at `da1be1a`; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-VPN-1
+- **Severity / repositories:** High; NRG-Wardog/LiveContainer, SideStore.
+- **Evidence (owner device, 2026-12-25, candidate `da1be1a`):** an install with LocalDevVPN off failed with `SS-CMD-C11-S36`, `source_step=refreshReadiness`, `refresh_failure_kind=noVPN`, nothing dispatched. A refresh in the same state opens LocalDevVPN.
+- **Cause:** only refresh had the VPN step. The install screen never called it, and the service removed the finite readiness reason from every operation except refresh.
+- **Repair:** SideStore `bf592068` keeps that reason for install and update. LiveContainer `a691e88d` opens LocalDevVPN once and starts one new attempt on return, only when the evidence says nothing was admitted, dispatched or acknowledged, the backend has settled, and no refresh is running. Returning from LocalDevVPN is not treated as proof: the new attempt checks readiness again. It stores no refresh marker, so a relaunch cannot start a refresh.
+- **Not covered:** Activate, Deactivate, Delete from Device, Backup, Restore and JIT still need the VPN turned on by hand.
+- **Tests:** `tests/installation/test_install_vpn_recovery.py`.
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTH-9
+- **Severity / repositories:** High; NRG-Wardog/SideStore.
+- **Evidence (owner device, 2026-12-25, candidate `da1be1a`):** with LocalDevVPN on, an install failed with `SS-SIGN-C11-S14-F21`, `source_step=certificateValidation`, `safe_cause=unknownSigningCause`, nothing dispatched.
+- **Cause of the missing name:** the SSA-AUTH-2 and SSA-AUTH-8 naming was attached only to refresh, although an install acquires the same Apple session at the same step.
+- **Cause of the failure:** inferred, not proven. The other errors this step can throw carry their own type, operation kind or allowlisted domain, and the diagnostic has none of them. That leaves an Anisette error, most likely the SSA-AUTH-8 rejection. The installed certificate was present and was not reported as expired or revoked.
+- **Repair:** SideStore `bf592068` names an Anisette failure for every pipeline. It changes the report, not the outcome: if the server rejects the identity, the SSA-AUTH-8 reset is still needed.
+- **Tests:** `tests/fixtures/v3_portal_failure_harness.swift` (install case ending `T55`).
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-UI-ADVICE
+- **Severity / repositories:** Medium; NRG-Wardog/LiveContainer.
+- **Cause:** a sentence missing from the string catalog, even in English, is shown as a placeholder. Twelve recovery sentences were missing.
+- **Repair:** LiveContainer `a691e88d` adds them, and the new messages, in all five languages. A test now fails when a recovery sentence is not in the catalog.
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
 
 <!-- ssa-supervisor-delivery:start -->
 Candidate: `d9e165b63d8787c81318a02468b82be430e2fb6f` on branch `fix/ssa-84-85-86`

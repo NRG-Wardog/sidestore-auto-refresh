@@ -447,6 +447,25 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   new messages are in the binaries and their four translations are present.
 - Device state: not verified.
 
+## M19 - Install VPN step and named install failures (2026-12-25)
+- Owner evidence on `da1be1a`: with LocalDevVPN off an install failed with
+  `SS-CMD-C11-S36` (`noVPN`); with it on, `SS-SIGN-C11-S14-F21`
+  (`unknownSigningCause` at `certificateValidation`). Nothing was dispatched in
+  either. The first also showed a placeholder in place of its advice.
+- Findings: SSA-VPN-1, SSA-AUTH-9 and SSA-UI-ADVICE. SSA-AUTH-9 is a gap in the
+  previous repair, which named Anisette failures for refresh only.
+- Repairs: SideStore `bf592068`, LiveContainer `a691e88d`. SideSign is unchanged.
+- Local checks: on Linux with Swift 6.0.3, the new policy harness and the extended
+  portal-failure harness (an install now ends `T55`) run and pass. Both need a
+  local source rewrite for Linux Foundation, which CI does not use. The 51 test
+  modules with known Linux failures ran on the code before this pass's repairs and
+  on the new pins: 524 tests each, with the same failing entries. Fourteen modules
+  that cannot be loaded by dotted name ran through discovery instead: 142 tests
+  each, with the same single failure. 84 portable steps of the native workflow
+  pass; the other 16 need tools or built outputs missing on this host. The VPN
+  refresh fixture stops at the same case on the shipped and new code on Linux.
+- CI, native build and device state: not verified at this commit.
+
 ## Current status
 - Candidate: `da1be1a` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.

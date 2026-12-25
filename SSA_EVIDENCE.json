@@ -852,6 +852,37 @@
         "new_messages_in_binaries": true,
         "device": false
       }
+    },
+    {
+      "id": "EV-M19-OWNER",
+      "kind": "device_report",
+      "command": "owner diagnostics from two installs",
+      "source_identity": "builder_commit f92ce9223d34738cfe87a2f54b54a26ffde495e0 (candidate da1be1a)",
+      "result": {
+        "vpn_off": "SS-CMD-C11-S36 refreshReadiness noVPN",
+        "vpn_on": "SS-SIGN-C11-S14-F21 certificateValidation unknownSigningCause",
+        "mutation_dispatched": false
+      },
+      "interpretation": "The Anisette rejection as the cause of the second failure is inferred by elimination, not observed."
+    },
+    {
+      "id": "EV-M19-LOCAL",
+      "kind": "local_test",
+      "command": "suite modules one process each on Linux with Swift 6.0.3 and a test-only CryptoKit stand-in; the modules with known Linux failures again, before and after, with a local rewrite for Linux Foundation",
+      "source_identity": "SideStore bf592068, LiveContainer a691e88d, SideSign 9bc37322",
+      "result": {
+        "new_test_module": "3/3 with the Linux Foundation rewrite",
+        "portal_failure_harness_install_T55": "pass with the Linux Foundation rewrite",
+        "known_failure_modules": 51,
+        "before": "524 run, 122 failing entries",
+        "after": "524 run, the same 122 failing entries",
+        "before_source": "SSA fc47e105, SideStore 41c2d0df, LiveContainer 26f6e991",
+        "discovery_only_modules": "14 modules, 142 run before and after, the same 1 failure",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs",
+        "setup_localization": "235 keys, 1175 values, pass",
+        "failures_only_after": 0
+      },
+      "interpretation": "The rewrite forces one optional that Linux Foundation returns and imports FoundationNetworking. Linux failures are not passes; macOS CI has not run at this commit."
     }
   ],
   "limitations": [

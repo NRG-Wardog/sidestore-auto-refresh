@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "1153415bf8b07fdadee8bb0e49b7756e7ab7592c",
-      "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
+      "after_blob": "d76e43c67105b86fd9d10c6a2ce31709a97780ed",
+      "after_commit": "a691e88d861c55bdd708242e7595d10106d49a67",
+      "after_sha256": "7ccbd29550a8612524e4cbf4e87790585cbda2bcb9d4763daa1565609f36bd9a",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -383,13 +383,45 @@
             2014
           ],
           "before": ""
+        },
+        {
+          "after": "        return namesMissingVPN(failure.signingContext)\n    }\n\n    /// The finite readiness observations that connecting LocalDevVPN can resolve.\n    static func namesMissingVPN(_ context: [String: String]) -> Bool {\n        let kind = context[\"refresh_failure_kind\"]\n        let reason = context[\"refresh_readiness_reason\"]\n",
+          "after_lines": [
+            317,
+            324
+          ],
+          "before": "        let kind = failure.signingContext[\"refresh_failure_kind\"]\n        let reason = failure.signingContext[\"refresh_readiness_reason\"]\n"
+        },
+        {
+          "after": "        }\n    }\n}\n\n// V3_INSTALL_VPN_RECOVERY_V1: an install that stopped at the device readiness\n// check gets the refresh VPN step: one activation, then one new attempt.\nenum LiveContainerVPNInstallRecoveryPolicy {\n    static let operations: Set<String> = [\"install\", \"installURL\", \"installSharedIPA\", \"update\"]\n\n    static func permitsRecovery(failure: CombinedFailure, requestOperation: String, sessionID: String,\n                                backendSettled: Bool?, outcomeUnknown: Bool,\n                                activationAlreadyAttempted: Bool, cancellationRequested: Bool,\n                                activeRefreshRunID: String?) -> Bool {\n        guard operations.contains(requestOperation), [\"install\", \"update\"].contains(failure.operation),\n              !activationAlreadyAttempted, !cancellationRequested,\n              // Never leave the app while a refresh owns the device.\n              (activeRefreshRunID ?? \"\").isEmpty,\n              backendSettled == true, !outcomeUnknown,\n              failure.correlationID == sessionID,\n              failure.stage == .command, failure.code == .failed,\n              failure.sourceStep == .refreshReadiness, failure.safeCause == nil,\n              failure.retryable != false,\n              // This evidence is only valid when no mutation was admitted.\n              failure.installContext?.retry == .notRequired else { return false }\n        return LiveContainerVPNRefreshRecoveryPolicy.namesMissingVPN(failure.signingContext)\n    }\n\n    static func advice(_ error: Error) -> String {\n        let native = error as NSError\n        guard native.domain == \"LiveContainerRefresh.Network\" else {\n            return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n        }\n        switch native.code {\n        case 1: return \"Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry.\"\n        case 3: return \"LiveContainer could not open LocalDevVPN. Install/open it, enable the connection, then retry.\"\n        case 4: return \"LocalDevVPN did not return before the activation wait ended. Return to LiveContainer and retry after enabling it.\"\n        default: return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n",
+          "after_lines": [
+            378,
+            415
+          ],
+          "before": ""
+        },
+        {
+          "after": "    /// `resumesRefresh` stores the marker that starts a refresh when the host is\n    /// relaunched during the handoff. An install must never leave one behind.\n    static func enableInForeground(runID: String, resumesRefresh: Bool = true) async throws {\n",
+          "after_lines": [
+            657,
+            660
+          ],
+          "before": "    static func enableInForeground(runID: String) async throws {\n"
+        },
+        {
+          "after": "        if resumesRefresh { defaults.set(marker, forKey: pendingKey) }\n",
+          "after_lines": [
+            676,
+            677
+          ],
+          "before": "        defaults.set(marker, forKey: pendingKey)\n"
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "6ac0390b3939b44c73787cbacc722a489cead5f3",
-      "after_commit": "1153415bf8b07fdadee8bb0e49b7756e7ab7592c",
-      "after_sha256": "f51f3be1fe6e41196ac46444e5bf38b50940aaf8ce271a0d7e63fc79be1cd55a",
+      "after_blob": "86cbe80b3fb76f09ae34640be7f6f850f3bba54d",
+      "after_commit": "a691e88d861c55bdd708242e7595d10106d49a67",
+      "after_sha256": "7e4a76a821fd519886c471c20f5ef6c1a55c8b2e52241ab081003e7608d54281",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1297,13 +1329,53 @@
             11753
           ],
           "before": "        case \"signIn\": return \"Open Account & Signing and complete the required account step.\"\n"
+        },
+        {
+          "after": "        if ![\"refresh\", \"install\", \"update\"].contains(normalized) || stage != .command || code != .failed || sourceStep != .refreshReadiness {\n",
+          "after_lines": [
+            1959,
+            1960
+          ],
+          "before": "        if normalized != \"refresh\" || stage != .command || code != .failed || sourceStep != .refreshReadiness {\n"
+        },
+        {
+          "after": "    // V3_INSTALL_VPN_READINESS_V1: the same finite observation as a refresh. The\n    // install stopped before its first step, so the missing VPN is the message.\n    private var installReadinessVPNMessage: String? {\n        guard [\"install\", \"update\"].contains(operation), code == .failed, sourceStep == .refreshReadiness,\n              safeCause == nil else { return nil }\n        switch signingContext[\"refresh_failure_kind\"] {\n        case \"noVPN\": return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case \"invalidVPN\": return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n        default: return nil\n        }\n    }\n",
+          "after_lines": [
+            2387,
+            2398
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let missingVPN = installReadinessVPNMessage { return missingVPN }\n",
+          "after_lines": [
+            2570,
+            2571
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // Nothing reached the device, and Retry connects the VPN first.\n        if installContext?.retry == .notRequired, [\"noVPN\", \"invalidVPN\"].contains(readinessKind ?? \"\") {\n            return .allowed\n        }\n",
+          "after_lines": [
+            11611,
+            11615
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"noVPN\": return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n",
+          "after_lines": [
+            11698,
+            11699
+          ],
+          "before": "        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "2cbedc95d0ff0a31299af0ad4b6efcb4a6be6045",
-      "after_commit": "e9198199e23a8d8fcd9cb812e0dbc4d64aa6fa44",
-      "after_sha256": "206112da493f212579e6ac0e4edcbc9f2980c89ffb8387471e231d424271b4fe",
+      "after_blob": "f6d8d6602cb351b3d4b2251fff679aa65af77ad5",
+      "after_commit": "bf592068c8501d1d8270de7cde1d868c2972a700",
+      "after_sha256": "8e069d2fc749814528b62d55b3794c6111bc5543b50cfb4d9f9dd19fd08faaa0",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2259,6 +2331,54 @@
             14048
           ],
           "before": "            sessions[id]?.task = Task { @MainActor in await self.drive(id: id, driver: driver, admission: admission) }\n"
+        },
+        {
+          "after": "        // Nothing reached the device, and Retry connects the VPN first.\n        if installContext?.retry == .notRequired, [\"noVPN\", \"invalidVPN\"].contains(readinessKind ?? \"\") {\n            return .allowed\n        }\n",
+          "after_lines": [
+            5200,
+            5204
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"noVPN\": return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n",
+          "after_lines": [
+            5287,
+            5288
+          ],
+          "before": "        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n"
+        },
+        {
+          "after": "// V3_REFRESH_SESSION_DATA_FAILURE_V1: a refresh or install acquires its Apple session\n// inside signing steps. An Anisette failure there must keep its finite type instead of\n",
+          "after_lines": [
+            12108,
+            12110
+          ],
+          "before": "// V3_REFRESH_SESSION_DATA_FAILURE_V1: a refresh acquires its Apple session inside\n// signing steps. An Anisette failure there must keep its finite type instead of\n"
+        },
+        {
+          "after": "        if ![\"refresh\", \"install\", \"update\"].contains(normalized) || stage != .command || code != .failed || sourceStep != .refreshReadiness {\n",
+          "after_lines": [
+            16610,
+            16611
+          ],
+          "before": "        if normalized != \"refresh\" || stage != .command || code != .failed || sourceStep != .refreshReadiness {\n"
+        },
+        {
+          "after": "    // V3_INSTALL_VPN_READINESS_V1: the same finite observation as a refresh. The\n    // install stopped before its first step, so the missing VPN is the message.\n    private var installReadinessVPNMessage: String? {\n        guard [\"install\", \"update\"].contains(operation), code == .failed, sourceStep == .refreshReadiness,\n              safeCause == nil else { return nil }\n        switch signingContext[\"refresh_failure_kind\"] {\n        case \"noVPN\": return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case \"invalidVPN\": return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n        default: return nil\n        }\n    }\n",
+          "after_lines": [
+            17038,
+            17049
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let missingVPN = installReadinessVPNMessage { return missingVPN }\n",
+          "after_lines": [
+            17221,
+            17222
+          ],
+          "before": ""
         }
       ]
     }

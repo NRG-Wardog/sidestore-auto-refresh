@@ -52,6 +52,7 @@
     "tests/host/test_v3_rc2_review.py",
     "tests/host/test_v3_shared_app_group.py",
     "tests/host/test_v3_status_authority_interleavings.py",
+    "tests/installation/test_install_vpn_recovery.py",
     "tests/installation/test_v3_async_ipa_staging.py",
     "tests/installation/test_v3_async_owner_interleavings.py",
     "tests/installation/test_v3_backup_callback_parity.py",
