@@ -4,7 +4,41 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `f56d9c0` (2026-12-23)
+## Current candidate `da1be1a` (2026-12-25)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-da1be1a.ipa`
+- SHA-256: `dff81a6f562d2d305efbb8efe565fad5a998bdf30b24e77fdbe7a022f8695f9e`
+- Diagnostics from it show
+  `builder_commit=f92ce9223d34738cfe87a2f54b54a26ffde495e0`.
+- It replaces `f56d9c0`; the added changes are SSA-AUTH-8, SSA-LIB-1 and
+  SSA-HEALTH-1.
+
+**Safety:** install over the current app with the same signing Apple Account. Do
+not delete LiveContainer, revoke a certificate or reset `adi.pb`. If iLoader fails
+with `-29004`, stop and report it. For any other failure, tap Copy Diagnostics and
+send the whole text before trying anything else.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer and open it | It opens and shows your data |
+| 2 | Open Health Check | "Sign-in Anisette" says "Remote Mac, saved identity (checked only when used)" |
+| 3 | LocalDevVPN off: use "Remove from Library" on the expired Spotify entry | The entry goes without an error; other apps stay |
+| 4 | Close and reopen the app | Spotify is still gone from the library |
+| 5 | LocalDevVPN on: refresh LiveContainer | Verified result (go to 8), or a code ending `T55` with "Open Anisette Servers" (go to 6) |
+| 6 | Tap "Open Anisette Servers", then "Reset Remote Mac Identity"; sign out and sign in | Sign-in completes |
+| 7 | Refresh LiveContainer again | Verified result |
+| 8 | Compare the expiry date and open your apps | The date advanced and data is intact |
+
+Step 3 erases Spotify's backups in the library, and Spotify must be installed again
+to be managed. Skip steps 3 and 4 if you need them. Use "Remove from Library", not
+"Delete from Device", which is a different action and is unchanged.
+
+Do step 6 only after a `T55` code. Apple may ask for a verification code and can
+refuse the sign-in; refresh then stays unavailable until a sign-in succeeds. The
+certificates and pairing file are kept. A failure with another code in step 5 means
+the inferred cause is wrong or incomplete: stop and send the text.
+
+## Previous candidate `f56d9c0` (2026-12-23)
 
 - IPA: `%USERPROFILE%\Downloads\SSA-f56d9c0.ipa`
 - SHA-256: `ba8c8edb28ca0e417c3e8ea3a879410b94f6505e26dab65a102ade25fd450117`

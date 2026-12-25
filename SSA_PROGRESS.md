@@ -433,13 +433,22 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   Full discovery on Linux, and again with a test-only stand-in for CryptoKit,
   fails the same test IDs before and after the change. Harnesses that need
   Apple frameworks or Foundation behavior, including the two extended here for
-  account diagnostics and operation retry, do not compile on Linux and are
-  unverified until macOS CI runs them. SideStore's portable tests show no new
-  failure.
+  account diagnostics and operation retry, do not compile on Linux; macOS CI ran
+  them. SideStore's portable tests show no new failure.
+- Qualification of `da1be1a`: documentation `51806119531`, custom integration
+  `51806119599`, contracts `51806119544` (1,508 required tests, 0 skips), native
+  build `51806119543`, simulator preview `51806167394`, all successful. The
+  simulator run is `DEGRADED_UI`: it proves rendering only, and none of its
+  screens shows the new messages.
+- Artifact: IPA `dff81a6f…5f9e` (25,431,585 bytes), preserved as draft
+  pre-release ID `497496980` (`ssa-supervisor-da1be1a9`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-da1be1a.ipa`. The `f56d9c0` file and release are
+  unchanged. Compared with `f56d9c0`, no packaged file was added or removed; the
+  new messages are in the binaries and their four translations are present.
 - Device state: not verified.
 
 ## Current status
-- Candidate: `f56d9c0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
+- Candidate: `da1be1a` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.

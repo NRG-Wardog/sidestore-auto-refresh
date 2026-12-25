@@ -818,6 +818,40 @@
         "failures_only_after": 0
       },
       "interpretation": "Linux failures are missing Apple frameworks and Foundation differences; they are not passes."
+    },
+    {
+      "id": "EV-M18-CI",
+      "kind": "ci",
+      "command": "five required GitHub Actions workflows",
+      "source_identity": "SSA da1be1a963c9e1490925d670f7930efd0a8f0a93",
+      "result": {
+        "documentation": 51806119531,
+        "custom_integration": 51806119599,
+        "contracts": 51806119544,
+        "required_tests": 1508,
+        "required_tests_skipped": 0,
+        "native_build": 51806119543,
+        "simulator_preview": 51806167394,
+        "simulator_embedded_service": "DEGRADED_UI",
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M18-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare contents with the previous candidate",
+      "source_identity": "run 51806119543",
+      "result": {
+        "ipa_sha256": "dff81a6f562d2d305efbb8efe565fad5a998bdf30b24e77fdbe7a022f8695f9e",
+        "ipa_bytes": 25431585,
+        "builder_commit": "f92ce9223d34738cfe87a2f54b54a26ffde495e0",
+        "owners_match_graph": 11,
+        "draft_release_id": 497496980,
+        "members_added_or_removed": 0,
+        "new_messages_in_binaries": true,
+        "device": false
+      }
     }
   ],
   "limitations": [
