@@ -4,7 +4,39 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `da1be1a` (2026-12-25)
+## Current candidate `f58b038` (2026-12-26)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-f58b038.ipa`
+- SHA-256: `4c131333f5e3dee25ebe8fc89efb423278258255fcd586e51d5a2db8d4a89305`
+- Diagnostics from it show
+  `builder_commit=222e923e91f324669cc7b476e8866635004ba94b`.
+- It replaces `da1be1a`; the added changes are SSA-VPN-1, SSA-AUTH-9, SSA-AUTH-10
+  and SSA-UI-ADVICE.
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer. If a tool asks to revoke a certificate, cancel and stop.
+The app is signed out, so it cannot install this update itself.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it | It opens and shows your data |
+| 2 | Sign in once, leave Remote Mac as it is, and keep the app open | Apple asks for a code, at once or after "The app keeps trying by itself" |
+| 3 | Enter the code | Sign-in completes |
+| 4 | LocalDevVPN on: refresh LiveContainer | Verified result, and the expiry date advanced |
+| 5 | LocalDevVPN off: install an app | LocalDevVPN opens, and the install continues after you return |
+| 6 | Open your apps | Data is intact |
+
+Step 1 needs a sign-in in iLoader unless it is still signed in. Apple can refuse it
+with `-20970` or `-29004`. SideInstaller 2.7.1 or later reports a fix for both and can
+install an IPA file you choose, but this project has not tested that route.
+
+If step 2 ends with a message that Apple turned the sign-in away, wait a few minutes
+and sign in once more. After a second failure, or any other message, tap Copy
+Diagnostics and send the whole text. Do not change the password or reset anything.
+
+Steps 2 to 4 of the previous candidate still apply if you did not finish them.
+
+## Previous candidate `da1be1a` (2026-12-25)
 
 - IPA: `%USERPROFILE%\Downloads\SSA-da1be1a.ipa`
 - SHA-256: `dff81a6f562d2d305efbb8efe565fad5a998bdf30b24e77fdbe7a022f8695f9e`

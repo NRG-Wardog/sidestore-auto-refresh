@@ -58,10 +58,10 @@ published as PR #6).
 | SSA-AUTH-8 | Critical | SideSign, SideStore, LiveContainer | Server rejection of the saved Remote Mac identity was unnamed and had no recovery path | BUILD_VERIFIED | owner reset and device refresh |
 | SSA-LIB-1 | High | SideStore | Remove from Library required an account, a route and a device connection | BUILD_VERIFIED | device run |
 | SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | BUILD_VERIFIED | device rendering |
-| SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | FIX_IMPLEMENTED | native build, device run |
-| SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | FIX_IMPLEMENTED | native build, device run |
-| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses every new sign-in with `-20970` since 2026-12-25 (#92) | FIX_IMPLEMENTED | native build, device sign-in |
-| SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | FIX_IMPLEMENTED | native build, device rendering |
+| SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | BUILD_VERIFIED | device run |
+| SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
+| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses every new sign-in with `-20970` since 2026-12-25 (#92) | BUILD_VERIFIED | device sign-in |
+| SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
 | SSA-SIGN-2 | Low | SideStore | A failed intermediate certificate fetch stays cached | DISCOVERED | - |
@@ -475,7 +475,7 @@ published as PR #6).
 - **Repair:** SideStore `fab2ad81` keeps that reason for install and update, and names the VPN in the message only when that exact reason was recorded. LiveContainer `3d9cb30f` opens LocalDevVPN once and starts one new attempt on return, only when the evidence says nothing was admitted, dispatched or acknowledged, the backend has settled, and no refresh is running. Returning from LocalDevVPN is not treated as proof: the new attempt checks readiness again. It stores no refresh marker, so a relaunch cannot start a refresh.
 - **Not covered:** Activate, Deactivate, Delete from Device, Backup, Restore and JIT still need the VPN turned on by hand.
 - **Tests:** `tests/installation/test_install_vpn_recovery.py`.
-- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTH-9
 - **Severity / repositories:** High; NRG-Wardog/SideStore.
@@ -484,7 +484,7 @@ published as PR #6).
 - **Cause of the failure:** inferred, not proven. The other errors this step can throw carry their own type, operation kind or allowlisted domain, and the diagnostic has none of them. That leaves an Anisette error, most likely the SSA-AUTH-8 rejection. The installed certificate was present and was not reported as expired or revoked.
 - **Repair:** SideStore `fab2ad81` names an Anisette failure for every pipeline. It changes the report, not the outcome: if the server rejects the identity, the SSA-AUTH-8 reset is still needed.
 - **Tests:** `tests/fixtures/v3_portal_failure_harness.swift` (install case ending `T55`).
-- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTH-10
 - **Severity / repositories:** Critical; NRG-Wardog/SideSign, SideStore, LiveContainer. Issue #92.
@@ -496,7 +496,7 @@ published as PR #6).
   - Naming the app in `init` and `complete`: taken. SideSign `d78bc15e` sends `SideStore` and `com.SideStore.SideStore` as constants, because the installed identifier contains the owner's team.
   - Making up to 20 new identities on each of two servers until Apple accepts one: first left out, because the mission rules forbid invented device identities, working around Apple's environment check and automatic Anisette resets.
 - **Owner decision (2026-12-25):** after this conflict was explained, the owner chose that the app tries new identities by itself, so that the person signing in does not need to understand them. This is an exception for `-29004` during sign-in only. Every other rule stays.
-- **Automatic retry:** SideSign `8d36b786`, SideStore `00260932`, LiveContainer `55825d01`.
+- **Automatic retry:** SideSign `8d36b786`, SideStore `00260932`, LiveContainer `55825d01`. All tests for it ran on macOS at `f58b038` (run `51856516287`, 1,518 required tests, 0 skips). Native build `51856516284` passed.
   - It continues only after Apple's own `-29004` reply to the opening request, in a sign-in the person started, with Remote Mac, and before any password proof is sent.
   - At most 20 identities or three minutes, one after the other, on the same server. There is no second server, unlike SideInstaller.
   - It stops at the first accepted identity, at any other answer, and on Cancel.
@@ -507,13 +507,13 @@ published as PR #6).
 - **Tests:** `tests/authentication/test_grandslam_client_spelling.py` (the name is sent in the two password steps and nowhere else), `tests/authentication/test_remote_identity_retry.py` (limits, Cancel, saved identity, no retry after a proof), `test_v3_auth_errors.py`, `tests/test_v3_diagnostic_codes.py`, the setup localization contract.
 - **Remaining risks:** not proven on a device. SideInstaller saw 27 of 326 new identities accepted that day. At that rate 20 tries succeed about 4 times in 5, so one sign-in can still fail. Apple can change its answers at any time.
 - **Rollback:** to drop only the retry, restore the pins to SideSign `d78bc15e`, SideStore `ef568628` and LiveContainer `d27410ae`. To drop both parts, restore SideSign `9bc37322`, SideStore `fab2ad81` and LiveContainer `3d9cb30f`.
-- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-UI-ADVICE
 - **Severity / repositories:** Medium; NRG-Wardog/LiveContainer.
 - **Cause:** a sentence missing from the string catalog, even in English, is shown as a placeholder. Twelve recovery sentences were missing.
 - **Repair:** LiveContainer `3d9cb30f` adds them, and the new messages, in all five languages. A test now fails when a recovery sentence is not in the catalog.
-- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED.
 
 <!-- ssa-supervisor-delivery:start -->
 Candidate: `d9e165b63d8787c81318a02468b82be430e2fb6f` on branch `fix/ssa-84-85-86`

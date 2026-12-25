@@ -1091,6 +1091,38 @@
         "failures_only_after": 0
       },
       "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M21-CI-2",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA f58b03866910b4f944451d790b084af2d016b85c",
+      "result": {
+        "documentation": 51856516313,
+        "custom_integration": 51856516294,
+        "contracts": 51856516287,
+        "required_tests": 1518,
+        "required_tests_skipped": 0,
+        "native_build": 51856516284,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M21-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare contents with the previous candidate",
+      "source_identity": "run 51856516284",
+      "result": {
+        "ipa_sha256": "4c131333f5e3dee25ebe8fc89efb423278258255fcd586e51d5a2db8d4a89305",
+        "ipa_bytes": 25390883,
+        "builder_commit": "222e923e91f324669cc7b476e8866635004ba94b",
+        "owners_match_graph": 11,
+        "draft_release_id": 497823532,
+        "members_added_or_removed": 0,
+        "new_messages_in_binaries": true,
+        "device": false
+      }
     }
   ],
   "limitations": [

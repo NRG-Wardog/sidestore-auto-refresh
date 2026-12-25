@@ -518,10 +518,19 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   local copy of the workflow had skipped that step. It now runs all 47 commands of it,
   with the same results as `a744910`, whose native build passed.
 - At `00260932` the full suite ran 1,514 tests, again with no new failing test.
-- CI, native build and device state: not verified at this commit.
+- Qualification of `f58b038`: documentation `51856516313`, custom integration
+  `51856516294`, contracts `51856516287` (1,518 required tests, 0 skips) and native
+  build `51856516284`, all successful.
+- Artifact: IPA `4c131333…9305` (25,390,883 bytes), preserved as draft pre-release ID
+  `497823532` (`ssa-supervisor-f58b0386`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-f58b038.ipa`. The `da1be1a` and `f56d9c0` files are
+  unchanged. The retry is in the binaries and its message has four translations.
+- Installing it needs a sign-in in another tool, which meets the same refusals from
+  Apple. iLoader has no release with a fix yet; SideInstaller 2.7.1 reports one.
+- Device state: not verified.
 
 ## Current status
-- Candidate: `da1be1a` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
+- Candidate: `f58b038` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.
