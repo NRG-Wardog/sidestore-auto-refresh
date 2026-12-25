@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "d76e43c67105b86fd9d10c6a2ce31709a97780ed",
-      "after_commit": "a691e88d861c55bdd708242e7595d10106d49a67",
+      "after_commit": "3d9cb30f9ac0e37f7b1fccb50add1bb9b7087bca",
       "after_sha256": "7ccbd29550a8612524e4cbf4e87790585cbda2bcb9d4763daa1565609f36bd9a",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -419,9 +419,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "86cbe80b3fb76f09ae34640be7f6f850f3bba54d",
-      "after_commit": "a691e88d861c55bdd708242e7595d10106d49a67",
-      "after_sha256": "7e4a76a821fd519886c471c20f5ef6c1a55c8b2e52241ab081003e7608d54281",
+      "after_blob": "2c29f3e3404c69d6dde0ed4478afb54920c88a78",
+      "after_commit": "3d9cb30f9ac0e37f7b1fccb50add1bb9b7087bca",
+      "after_sha256": "2a3872c3d8006f4dc36f6a8125a865f413d558150cd1fe175e0452859a12ad38",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1369,13 +1369,29 @@
             11699
           ],
           "before": "        case \"noVPN\": return \"LocalDevVPN is not connected. Connect the VPN before refreshing.\"\n"
+        },
+        {
+          "after": "    // V3_INSTALL_VPN_READINESS_V1: the install stopped before its first step, so\n    // the missing VPN is the message. It needs the exact local observation; the\n    // failure kind alone does not prove that the VPN is the reason.\n",
+          "after_lines": [
+            2387,
+            2390
+          ],
+          "before": "    // V3_INSTALL_VPN_READINESS_V1: the same finite observation as a refresh. The\n    // install stopped before its first step, so the missing VPN is the message.\n"
+        },
+        {
+          "after": "        switch (signingContext[\"refresh_failure_kind\"], signingContext[\"refresh_readiness_reason\"]) {\n        case (\"noVPN\", \"vpnUnavailable\"): return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case (\"invalidVPN\", \"peerProbeFailed\"): return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n",
+          "after_lines": [
+            2393,
+            2396
+          ],
+          "before": "        switch signingContext[\"refresh_failure_kind\"] {\n        case \"noVPN\": return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case \"invalidVPN\": return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "f6d8d6602cb351b3d4b2251fff679aa65af77ad5",
-      "after_commit": "bf592068c8501d1d8270de7cde1d868c2972a700",
-      "after_sha256": "8e069d2fc749814528b62d55b3794c6111bc5543b50cfb4d9f9dd19fd08faaa0",
+      "after_blob": "c5771a11c58efc7d043d4698851c94913b44a4ee",
+      "after_commit": "fab2ad8122ac80e3aa3828187eee6cc7f68d9720",
+      "after_sha256": "9f34f661b6f0a39e43ebcdabec8490d8d3004b897cbae2fcf85e95dd89846ede",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2379,6 +2395,22 @@
             17222
           ],
           "before": ""
+        },
+        {
+          "after": "    // V3_INSTALL_VPN_READINESS_V1: the install stopped before its first step, so\n    // the missing VPN is the message. It needs the exact local observation; the\n    // failure kind alone does not prove that the VPN is the reason.\n",
+          "after_lines": [
+            17038,
+            17041
+          ],
+          "before": "    // V3_INSTALL_VPN_READINESS_V1: the same finite observation as a refresh. The\n    // install stopped before its first step, so the missing VPN is the message.\n"
+        },
+        {
+          "after": "        switch (signingContext[\"refresh_failure_kind\"], signingContext[\"refresh_readiness_reason\"]) {\n        case (\"noVPN\", \"vpnUnavailable\"): return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case (\"invalidVPN\", \"peerProbeFailed\"): return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n",
+          "after_lines": [
+            17044,
+            17047
+          ],
+          "before": "        switch signingContext[\"refresh_failure_kind\"] {\n        case \"noVPN\": return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case \"invalidVPN\": return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n"
         }
       ]
     }

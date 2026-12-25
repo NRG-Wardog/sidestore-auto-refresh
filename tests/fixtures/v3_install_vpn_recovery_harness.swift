@@ -62,6 +62,10 @@ struct InstallVPNRecoveryHarness {
             "SideStore could not find a usable local VPN connection, so the installation did not start."))
         precondition(details.recommendedAction == "LocalDevVPN is not connected. Turn it on, then try again.")
         precondition(details.retryDisposition == .allowed && details.recoveryDestination == "connection")
+        // The failure kind alone does not prove that the VPN stopped the install.
+        for kind in ["noVPN", "invalidVPN"] {
+            precondition(!failure(kind: kind, reason: nil).message.contains("local VPN connection"))
+        }
         precondition(V3OperationFailureDetails(failure(evidence: dispatched)).retryDisposition == .blocked)
         precondition(V3OperationFailureDetails(failure(retryable: false)).retryDisposition == .blocked)
 

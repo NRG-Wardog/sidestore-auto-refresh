@@ -883,6 +883,40 @@
         "failures_only_after": 0
       },
       "interpretation": "The rewrite forces one optional that Linux Foundation returns and imports FoundationNetworking. Linux failures are not passes; macOS CI has not run at this commit."
+    },
+    {
+      "id": "EV-M19-CI-1",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 73e91ab775a253d626ef582a3a98adc972e3f468",
+      "result": {
+        "documentation": 51823311412,
+        "custom_integration": 51823311232,
+        "contracts": 51823311256,
+        "native_build": 51823311257,
+        "conclusion": "failure",
+        "both_applications_compiled": true,
+        "failed_fixtures": [
+          "LiveContainer .ci/refresh-truth (retry admission rule changed)",
+          "profile-preconditions (VPN message without the exact readiness reason)"
+        ],
+        "device": false
+      },
+      "interpretation": "Product faults in SideStore bf592068 and LiveContainer a691e88d; the fixtures are unchanged."
+    },
+    {
+      "id": "EV-M19-LOCAL-2",
+      "kind": "local_test",
+      "command": "the two failed fixtures, the other refresh-truth suites and the full suite on Linux with the local rewrite for Linux Foundation",
+      "source_identity": "SideStore fab2ad81, LiveContainer 3d9cb30f, SideSign 9bc37322",
+      "result": {
+        "full_suite": "1507 run, 60 failing test names, all of them failing before this pass",
+        "failures_only_after": 0,
+        "refresh_truth_LiveContainer": "7 of 8 pass, including both tests that failed in CI; the other needs UserNotifications",
+        "other_refresh_truth_suites": "12 of 15 pass; 3 need Apple frameworks",
+        "profile_preconditions": "with checks reporting instead of aborting, the CI failure reproduces on bf592068 and is absent on fab2ad81; 7 dictionary comparisons fail on both on Linux and passed on macOS"
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
     }
   ],
   "limitations": [

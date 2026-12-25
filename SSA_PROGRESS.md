@@ -454,8 +454,17 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   either. The first also showed a placeholder in place of its advice.
 - Findings: SSA-VPN-1, SSA-AUTH-9 and SSA-UI-ADVICE. SSA-AUTH-9 is a gap in the
   previous repair, which named Anisette failures for refresh only.
-- Repairs: SideStore `bf592068`, LiveContainer `a691e88d`. SideSign is unchanged.
-- Local checks: on Linux with Swift 6.0.3, the new policy harness and the extended
+- Repairs: SideStore `fab2ad81`, LiveContainer `3d9cb30f`. SideSign is unchanged.
+- CI round 1 (`73e91ab`, SideStore `bf592068`, LiveContainer `a691e88d`):
+  documentation, custom integration and contracts passed and both applications
+  compiled, but native run `51823311257` failed two source-owned fixtures. The
+  repair had added a condition to the reviewed retry rule, and showed the VPN
+  message on the failure kind alone. Both were corrected in the product; the
+  fixtures are unchanged. They had not been run locally before that push.
+- Local checks of the corrected commits: both retry tests that failed in CI pass
+  on Linux, and the VPN message failure reproduces on the first commit and is gone
+  on the second. The full suite ran 1,507 tests with no new failing test.
+- Local checks before CI round 1: on Linux with Swift 6.0.3, the new policy harness and the extended
   portal-failure harness (an install now ends `T55`) run and pass. Both need a
   local source rewrite for Linux Foundation, which CI does not use. The 51 test
   modules with known Linux failures ran on the code before this pass's repairs and
