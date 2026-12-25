@@ -492,6 +492,25 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Pins: SideSign `d78bc15e`, SideStore `ef568628`, LiveContainer `d27410ae`.
 - Local checks: on Linux with Swift 6.0.3 the sign-in request test runs and passes,
   and the full suite ran 1,509 tests with no test failing that did not fail before.
+- CI at `a744910`: all four workflows passed, and native run `51839414389` produced an
+  IPA whose hash, provenance and pins match. It was not handed over, because M21
+  replaces it. Device state: not verified.
+
+## M21 - Automatic retry after Apple refuses an identity (2026-12-25)
+- The owner decided that sign-in tries new Remote Mac identities by itself when
+  Apple answers `-29004`. This is an exception to three mission rules, limited to
+  that answer. The limits are in SSA-AUTH-10.
+- Until now a new identity could not replace a saved one at all, so a refused saved
+  identity needed a manual reset. It is now replaced after a new one signs in.
+- Pins: SideSign `8d36b786`, SideStore `28ea1247`, LiveContainer `55825d01`.
+- Local checks: the retry tests run and pass on Linux with Swift 6.0.3, and the full
+  suite ran 1,514 tests with no test failing that did not fail before. Deliberate
+  faults (too many tries, retry after a proof, replacing a saved identity without
+  the flag) are caught.
+- The first version broke two source checks: a SideStore check no longer saw the
+  sign-in call after the server choice, and a host check found a second leave
+  handler in the sign-in screen. The local runs caught both before a push here.
+  The product code was changed, not the checks.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status

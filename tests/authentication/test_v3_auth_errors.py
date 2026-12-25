@@ -127,7 +127,7 @@ class V3AuthErrorTests(unittest.TestCase):
         message = text[text.index("enum V3AuthFailureDisplay {"):text.index("enum V3TwoFactorPhoneSelectionPolicy")]
         for source in (message, shell()):
             self.assertIn('case "signInRefusedBeforePassword": return "Apple refused this sign-in before checking your password."', source)
-            self.assertIn('case "anisetteIdentityRefused": return "Apple refused this Anisette identity before checking your account or password."', source)
+            self.assertIn('case "anisetteIdentityRefused": return "Apple turned this sign-in away before checking your account or password."', source)
 
     def test_attempt_markers_are_safe(self):
         text = runtime()

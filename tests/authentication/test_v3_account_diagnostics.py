@@ -271,7 +271,7 @@ class AccountDiagnosticTests(unittest.TestCase):
         # Reuse the local-route dependency closure, but the diagnostic classifier
         # already supplies the actual remote error and owned-context IO shape.
         # Do not redeclare those types or substitute classifier behavior.
-        dependencies = local_runtime.dependencies()
+        dependencies = local_runtime.dependencies() + local_runtime.retry_dependencies()
         for duplicate in (
             'typealias OwnedODAAuthenticationContext = FixtureAttemptContext\n',
             'enum ILoaderRemoteError: Error { case consentRequired }\n',
@@ -300,7 +300,8 @@ extension OwnedODAAuthenticationContext {
             'extension OperationError {\n' + declaration(operation_errors, '    public static var cancelled:') + '\n}',
             declaration(keychain_source, 'enum V3PendingCertificateCreationError:'),
         ))
-        harness = harness.replace('// CURRENT_LOCAL_ROUTE_MEMBERS', local_runtime.members())
+        harness = harness.replace('// CURRENT_LOCAL_ROUTE_MEMBERS',
+                                  local_runtime.members() + '\n' + local_runtime.retry_members())
         diagnostic = diagnostic_sources()
         self.assertEqual(diagnostic.count('enum V3DeviceSetupDeferralPolicy {'), 1)
         self.assertEqual(diagnostic.count('struct V3ProvisioningReauthenticationIdentityError:'), 1)

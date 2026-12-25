@@ -46,6 +46,7 @@ enum TwoFactorResponse {
     struct Session {
         var mode: Mode = .interactive
         var diagnosticProviderResults: [[String: Any]] = []
+        var tryingNewIdentity = false
         var terminal = V3TerminalResponse()
         var prompt: [String: Any]?
         var attempts = 0

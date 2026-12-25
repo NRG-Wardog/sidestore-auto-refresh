@@ -33,6 +33,33 @@ def dependencies():
     )) + '\n' + IO
 
 
+def retry_members():
+    """The real wrapper around signIn. A local route passes straight through it."""
+    operation = owner_source('SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift', 'SideStore')
+    return '\n'.join(declaration(operation, anchor) for anchor in (
+        '    private func replacingRefusedIdentities(',
+        '    private func v3InstallNewRemoteIdentity(',
+    ))
+
+
+def retry_dependencies():
+    provider = owner_source('SideStore/Core/Anisette/AnisetteProvider.swift', 'SideStore')
+    transport = owner_source('Sources/Anisette/OwnedODAAuthenticationContext.swift',
+                             'SideStore/Dependencies/SideSign')
+    return '\n'.join(('#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif',
+                      declaration(provider, 'struct V3RemoteIdentityRetryBudget {'),
+                      declaration(transport, 'public final class GrandSlamOpeningRecord:'), RETRY_IO))
+
+
+RETRY_IO = r'''
+extension FixtureRemoteAttempt {
+    func withNewIdentity() throws -> FixtureRemoteAttempt { fatalError("unexpected new remote identity") }
+}
+extension V3HeadlessAuthHandler {
+    func setTryingNewIdentity(_ trying: Bool) async { fatalError("unexpected remote identity retry") }
+}
+'''
+
 FIELDS = r'''
     let loginDiagnosticTrace = LoginDiagnosticTrace()
     let authenticationDiagnosticTrace = AuthenticationDiagnosticTrace()

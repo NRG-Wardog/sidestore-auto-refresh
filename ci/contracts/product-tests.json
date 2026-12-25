@@ -14,6 +14,7 @@
     "tests/authentication/test_keychain_process_lock_macos.py",
     "tests/authentication/test_keychain_recovery_transactions.py",
     "tests/authentication/test_lc_certificate_observation.py",
+    "tests/authentication/test_remote_identity_retry.py",
     "tests/authentication/test_sidesign_privacy.py",
     "tests/authentication/test_v3_2fa.py",
     "tests/authentication/test_v3_account_diagnostics.py",

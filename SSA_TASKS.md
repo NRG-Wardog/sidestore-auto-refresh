@@ -494,11 +494,19 @@ published as PR #6).
 - **Our own check was inconclusive:** account-free requests with an empty address through a shared public identity got `-20970` with and without a name, for our client description and for SideInstaller's. SideInstaller measured newly made identities. None was made for this check.
 - **Reviewed upstream change:** SideInstaller `02dea161` has two parts. Its maintainer reports that a real account signed in with the same change in siboot.
   - Naming the app in `init` and `complete`: taken. SideSign `d78bc15e` sends `SideStore` and `com.SideStore.SideStore` as constants, because the installed identifier contains the owner's team.
-  - Making up to 20 new identities on each of two servers until Apple accepts one: **not taken**. The mission rules forbid invented device identities, working around Apple's environment check and automatic Anisette resets. It needs an owner decision.
-- **Messages:** SideStore `ef568628` and LiveContainer `d27410ae` give `-20970` (`A17`) and `-29004` (`A18`) their own message and advice. Both were shown as an unknown reason.
-- **Tests:** `tests/authentication/test_grandslam_client_spelling.py` (the name is sent in the two password steps and nowhere else), `test_v3_auth_errors.py`, `tests/test_v3_diagnostic_codes.py`, the setup localization contract.
-- **Remaining risks:** the change may not be enough. Apple can next refuse the Anisette identity with `-29004`; SideInstaller saw that for 299 of 326 new identities that day.
-- **Rollback:** restore the pins to SideSign `9bc37322`, SideStore `fab2ad81` and LiveContainer `3d9cb30f`.
+  - Making up to 20 new identities on each of two servers until Apple accepts one: first left out, because the mission rules forbid invented device identities, working around Apple's environment check and automatic Anisette resets.
+- **Owner decision (2026-12-25):** after this conflict was explained, the owner chose that the app tries new identities by itself, so that the person signing in does not need to understand them. This is an exception for `-29004` during sign-in only. Every other rule stays.
+- **Automatic retry:** SideSign `8d36b786`, SideStore `28ea1247`, LiveContainer `55825d01`.
+  - It continues only after Apple's own `-29004` reply to the opening request, in a sign-in the person started, with Remote Mac, and before any password proof is sent.
+  - At most 20 identities or three minutes, one after the other, on the same server. There is no second server, unlike SideInstaller.
+  - It stops at the first accepted identity, at any other answer, and on Cancel.
+  - A saved identity is replaced only after a new one has completed the sign-in. If all are refused, the saved identity, session and certificates are unchanged.
+  - Refresh, install and silent sign-in never make an identity.
+  - The sign-in screen says that the app is still trying, and keeps the screen on while it does.
+- **Messages:** `-20970` (`A17`) and `-29004` (`A18`) have their own message and advice. Both were shown as an unknown reason. The `-29004` advice now asks only to wait and sign in again.
+- **Tests:** `tests/authentication/test_grandslam_client_spelling.py` (the name is sent in the two password steps and nowhere else), `tests/authentication/test_remote_identity_retry.py` (limits, Cancel, saved identity, no retry after a proof), `test_v3_auth_errors.py`, `tests/test_v3_diagnostic_codes.py`, the setup localization contract.
+- **Remaining risks:** not proven on a device. SideInstaller saw 27 of 326 new identities accepted that day. At that rate 20 tries succeed about 4 times in 5, so one sign-in can still fail. Apple can change its answers at any time.
+- **Rollback:** to drop only the retry, restore the pins to SideSign `d78bc15e`, SideStore `ef568628` and LiveContainer `d27410ae`. To drop both parts, restore SideSign `9bc37322`, SideStore `fab2ad81` and LiveContainer `3d9cb30f`.
 - **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-UI-ADVICE

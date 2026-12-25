@@ -232,7 +232,7 @@ def declarations_for_harness(auth: str, sign_in: str, coalescer: str) -> str:
             func remoteIdentityRouteBytes() throws -> Data? { try remoteIdentityRouteMarker()?.encoded }
             func remoteIdentityRecord() throws -> V3RemoteIdentityRecord? { nil }
             func commitRemoteIdentity(_ record: V3RemoteIdentityRecord, replacing: V3RemoteIdentityRecord?,
-                credentials: LCEmbeddedAuthenticationSnapshot, expectedRoute: Data) throws {
+                credentials: LCEmbeddedAuthenticationSnapshot, expectedRoute: Data, rotatingRefused: Bool) throws {
                 fatalError("unexpected remote identity write")
             }
             func resetRemoteIdentity() throws { fatalError("unexpected remote reset") }

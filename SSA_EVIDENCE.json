@@ -997,6 +997,68 @@
         "intermittent": "test_secret_handoff_keeps_credentials_codes_and_backup_passwords_out_of_plists fails some runs on both the old and the new code on Linux"
       },
       "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M20-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and the artifact check",
+      "source_identity": "SSA a7449103225c1953a34f9554ae3af930b12e0722",
+      "result": {
+        "documentation": 51839414308,
+        "custom_integration": 51839414337,
+        "contracts": 51839414346,
+        "native_build": 51839414389,
+        "conclusion": "success",
+        "ipa_sha256": "12c30d1b78e02b793fafd7589e3f981a3a2c9094f906e19971cdeb3d1c4aad2e",
+        "ipa_bytes": 25437792,
+        "pins_match": true,
+        "handed_over": false,
+        "device": false
+      },
+      "interpretation": "The app-name change builds and passes on macOS. It is not evidence that Apple accepts a sign-in."
+    },
+    {
+      "id": "EV-M21-OWNER",
+      "kind": "owner_decision",
+      "command": "owner statement, 2026-12-25",
+      "source_identity": "SSA a7449103",
+      "result": {
+        "decision": "automatic new identities after -29004 during sign-in",
+        "reason": "the person signing in should not need to understand identities",
+        "limits_set_by_implementation": {
+          "identities": 20,
+          "seconds": 180,
+          "servers": 1
+        }
+      },
+      "interpretation": "Permission for this case only. It is not evidence that a sign-in works."
+    },
+    {
+      "id": "EV-M21-LOCAL-1",
+      "kind": "local_test",
+      "command": "the same suites and the portable native-workflow steps on the first version",
+      "source_identity": "SideSign 8d36b786, SideStore dd0fa975, LiveContainer 2a0ec1b0",
+      "result": {
+        "new_failures": [
+          "SideStore tests/upstream_sync test_operation_routes_only_after_credentials",
+          "test_sign_in_disappearance_leaves_certificate_invalidation_to_root_event_owner"
+        ]
+      },
+      "interpretation": "Both came from how the change was written. The product code was corrected and the checks are unchanged."
+    },
+    {
+      "id": "EV-M21-LOCAL-2",
+      "kind": "local_test",
+      "command": "retry, sign-in and refresh-truth suites and full suite on Linux with Swift 6.0.3 and the local rewrite for Linux Foundation",
+      "source_identity": "SideSign 8d36b786, SideStore 28ea1247, LiveContainer 55825d01",
+      "result": {
+        "full_suite": "1514 run, 61 failing test names, all of them failing before this pass",
+        "failures_only_after": 0,
+        "retry_tests": "5 of 5 pass, compiled and executed against scripted Apple replies",
+        "deliberate_faults": "7 of 8 caught; the eighth removed one of two Cancel checks and the other still stopped the attempt",
+        "refresh_truth": "12 of 16 suites pass; 4 need Apple frameworks"
+      },
+      "interpretation": "No request was sent to Apple. Linux failures are not passes; the native build must pass on macOS."
     }
   ],
   "limitations": [

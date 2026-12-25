@@ -5,7 +5,8 @@ No Apple requests occur. Swift execution is required on the macOS test gate.
 from tests.support.product_sources import ProductSource
 from tests.support.keychain_owner_runtime import keychain_runtime_source
 from tests.owner_source import owner_source
-from tests.support.local_signin_owner_runtime import members as scope_members, dependencies as scope_dependencies
+from tests.support.local_signin_owner_runtime import (
+    members as scope_members, dependencies as scope_dependencies, retry_members, retry_dependencies)
 from pathlib import Path
 import os
 import shutil
@@ -63,7 +64,7 @@ class ExplicitSignInTests(unittest.TestCase):
         center_methods += "\n\n" + declaration(runtime, "func promptsParked(")
         handler_source = runtime[center_end:]
         handler_methods = "\n\n".join(declaration(handler_source, sig) for sig in (
-            "private func center()", "private func ask(", "func credentials()",
+            "private func center()", "func setTryingNewIdentity(", "private func ask(", "func credentials()",
             "func verificationCode(", "private func diagnosticVerificationCode(", "private func chooseDeliveryMethod(",
             "private func enterVerificationCode("))
         sequence = owner_source('SideStore/Core/Anisette/V3DiagnosticProviderSequence.swift', 'SideStore')
@@ -98,7 +99,7 @@ class ExplicitSignInTests(unittest.TestCase):
             "private func authenticationLoop(", "private func signIn(appleID:",
             "private func performSignIn(appleID:",
             "private func v3ValidateReauthenticationIdentity("))
-        methods += "\n" + scope_members()
+        methods += "\n" + scope_members() + "\n" + retry_members()
         primitives = (ProductSource('v3_behavioral_primitives.swift')).read_text()
         helpers = "\n\n".join(declaration(primitives, sig) for sig in (
             "enum V3ProvisioningResumeExecutionPolicy {", "enum V3TwoFactorRetryPolicy {",
@@ -111,7 +112,7 @@ class ExplicitSignInTests(unittest.TestCase):
             "\nfinal class Keychain {\n    static var shared: Keychain!", 1)
         fixture = (ROOT / "tests/fixtures/v3_explicit_signin_harness.swift").read_text()
         fixture = fixture.replace("__PRODUCTION_OPERATION_METHODS__", methods)
-        program = swift_source(doubles, keychain_runtime_source(), helpers, phase, scope_dependencies(), fixture)
+        program = swift_source(doubles, keychain_runtime_source(), helpers, phase, scope_dependencies(), retry_dependencies(), fixture)
         # Assemble/validate extraction even without a native compiler.
         self.assertNotIn("__PRODUCTION_", program)
         swift = shutil.which("swiftc")

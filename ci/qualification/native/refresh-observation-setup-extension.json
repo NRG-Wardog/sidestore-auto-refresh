@@ -204,11 +204,11 @@
   "baseline_missing": 454,
   "candidate_inputs": {
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "f164aca64af72d2ae80041ebcf48ea2ce56a95b6cd797fbe44deba06aaa67b5a",
-    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "99165471f9bc5bdfea4f8edcb4026441a8782d34f8674a31cd8d0706a1c89f9c",
+    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "dff573bcc13d2e049d8767dd8bc0913cd1bc92f82102b9bc0f6c72db6cbc2679",
     "LiveContainer/.ci/refresh-observations/localization_keys.json": "b28ff28aacfde5d5b75c01b586527bc8efa5da388d6f1b0923533db49c91c4ec",
-    "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "8b70f9f301400db64bb16887f258f4751487be68a5afbc1578923de1e9ad2cdf",
-    "LiveContainer/Resources/Localizable.xcstrings": "58d25f75940ac9075e1860d092244968b6cd419fc1c4781e7c91377e81216d65",
-    "LiveContainer/SideStoreSupport/SideStore.swift": "4d6412c03f2db6d2b1ebeeb4aa5c75d9275292266db1819d4d35131637ffb25a"
+    "LiveContainer/LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "0c05313b2a665be51e733df21c374e8d64b9ed439cbd5a069c2ad20e3a46f591",
+    "LiveContainer/Resources/Localizable.xcstrings": "9175a9f4a9717042f06bac8dd3ac09d49308e4b83141ff7130270b84ddc5999b",
+    "LiveContainer/SideStoreSupport/SideStore.swift": "d4890dbf16620a811e3ebc97171962cbc126ccdb354936e204bf6c9632ab16b0"
   },
   "expected_case_count": 1979,
   "key_count": 206,

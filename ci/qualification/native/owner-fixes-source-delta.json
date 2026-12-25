@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "d76e43c67105b86fd9d10c6a2ce31709a97780ed",
-      "after_commit": "d27410aef268bc51c6eef50cad2c8e3710096daa",
+      "after_commit": "55825d01c5d2465d5bc7c2ad99daca11efca6862",
       "after_sha256": "7ccbd29550a8612524e4cbf4e87790585cbda2bcb9d4763daa1565609f36bd9a",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -419,9 +419,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "27b15b7319fb25394c230222dac67a7cc976631a",
-      "after_commit": "d27410aef268bc51c6eef50cad2c8e3710096daa",
-      "after_sha256": "4d6412c03f2db6d2b1ebeeb4aa5c75d9275292266db1819d4d35131637ffb25a",
+      "after_blob": "a21828df96c537de68fc2157d98300e01f2c95a5",
+      "after_commit": "55825d01c5d2465d5bc7c2ad99daca11efca6862",
+      "after_sha256": "d4890dbf16620a811e3ebc97171962cbc126ccdb354936e204bf6c9632ab16b0",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1409,13 +1409,21 @@
             13155
           ],
           "before": ""
+        },
+        {
+          "after": "            return \"Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself.\"\n",
+          "after_lines": [
+            13154,
+            13155
+          ],
+          "before": "            return \"Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too.\"\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "a784131fb2e3eb0a229f3d577ee705ce168f6d5f",
-      "after_commit": "ef568628cbf0234b6e93064d180fdee0f6f8dea8",
-      "after_sha256": "6492151e63415d7bf3feb23cd641a8eefe7b1d9df347a0135f9ad27cdb82ae8b",
+      "after_blob": "bd59895b91c632fc0871b766b049d108c4f313c0",
+      "after_commit": "28ea1247868d112a3636d0b617b18109d6605e3c",
+      "after_sha256": "7ca5a8721b1dd2d56932c64cdca0c9d7176c210ce2cce62e26eb63103ca57e40",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2497,6 +2505,70 @@
           "after_lines": [
             13101,
             13103
+          ],
+          "before": ""
+        },
+        {
+          "after": "            return \"Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself.\"\n",
+          "after_lines": [
+            6744,
+            6745
+          ],
+          "before": "            return \"Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too.\"\n"
+        },
+        {
+          "after": "        // V3_REMOTE_IDENTITY_RETRY_V1: shown while working, never a result.\n        var tryingNewIdentity = false\n",
+          "after_lines": [
+            12475,
+            12477
+          ],
+          "before": ""
+        },
+        {
+          "after": "        var reply: [String: Any] = [\"session\": id, \"state\": \"working\", \"attempts\": session.attempts,\n",
+          "after_lines": [
+            12920,
+            12921
+          ],
+          "before": "        return [\"session\": id, \"state\": \"working\", \"attempts\": session.attempts,\n"
+        },
+        {
+          "after": "        if session.tryingNewIdentity { reply[\"tryingNewIdentity\"] = true }\n        return reply\n",
+          "after_lines": [
+            12923,
+            12925
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteIdentityRefused\": return \"Apple turned this sign-in away before checking your account or password.\"\n",
+          "after_lines": [
+            13106,
+            13107
+          ],
+          "before": "        case \"anisetteIdentityRefused\": return \"Apple refused this Anisette identity before checking your account or password.\"\n"
+        },
+        {
+          "after": "\n    func setTryingNewIdentity(_ trying: Bool) {\n        guard let center = try? center(), center.sessions[sessionID]?.tryingNewIdentity == !trying else { return }\n        center.sessions[sessionID]?.tryingNewIdentity = trying\n        center.sessions[sessionID]?.revision += 1\n    }\n",
+          "after_lines": [
+            13170,
+            13176
+          ],
+          "before": ""
+        },
+        {
+          "after": "        setTryingNewIdentity(false)\n",
+          "after_lines": [
+            13260,
+            13261
+          ],
+          "before": ""
+        },
+        {
+          "after": "        setTryingNewIdentity(false)\n",
+          "after_lines": [
+            13407,
+            13408
           ],
           "before": ""
         }
