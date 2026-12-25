@@ -473,6 +473,25 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   each, with the same single failure. 84 portable steps of the native workflow
   pass; the other 16 need tools or built outputs missing on this host. The VPN
   refresh fixture stops at the same case on the shipped and new code on Linux.
+- CI round 2: at `f7daa10` documentation, custom integration and contracts passed
+  and both applications compiled. Native run `51831652080` then failed in our log
+  checker: the build tool had broken one clang note across two lines and the checker
+  parsed it as a command. No IPA was produced. The checker now skips compiler
+  messages, and a broken compiler command still stops the build.
+
+## M20 - Apple's -20970 sign-in refusal (2026-12-25)
+- The owner reset the Remote Mac identity and signed out, as advised for `T55`.
+  Apple then refused the new sign-in with `-20970`, with Remote Mac and with
+  On-Device. While signed out, refresh and install cannot work.
+- Other sideloading tools report the same code from the same day. Issue #92
+  records it and links the SideInstaller report.
+- SideInstaller's change was reviewed before use. The part that names the app was
+  taken. The part that makes new device identities until one is accepted was not.
+- An account-free check from this host did not show a difference from the name, so
+  the repair rests on SideInstaller's measurements and one reported sign-in.
+- Pins: SideSign `d78bc15e`, SideStore `ef568628`, LiveContainer `d27410ae`.
+- Local checks: on Linux with Swift 6.0.3 the sign-in request test runs and passes,
+  and the full suite ran 1,509 tests with no test failing that did not fail before.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status

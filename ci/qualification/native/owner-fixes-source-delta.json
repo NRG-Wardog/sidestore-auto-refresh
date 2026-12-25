@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "d76e43c67105b86fd9d10c6a2ce31709a97780ed",
-      "after_commit": "3d9cb30f9ac0e37f7b1fccb50add1bb9b7087bca",
+      "after_commit": "d27410aef268bc51c6eef50cad2c8e3710096daa",
       "after_sha256": "7ccbd29550a8612524e4cbf4e87790585cbda2bcb9d4763daa1565609f36bd9a",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -419,9 +419,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "2c29f3e3404c69d6dde0ed4478afb54920c88a78",
-      "after_commit": "3d9cb30f9ac0e37f7b1fccb50add1bb9b7087bca",
-      "after_sha256": "2a3872c3d8006f4dc36f6a8125a865f413d558150cd1fe175e0452859a12ad38",
+      "after_blob": "27b15b7319fb25394c230222dac67a7cc976631a",
+      "after_commit": "d27410aef268bc51c6eef50cad2c8e3710096daa",
+      "after_sha256": "4d6412c03f2db6d2b1ebeeb4aa5c75d9275292266db1819d4d35131637ffb25a",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1385,13 +1385,37 @@
             2396
           ],
           "before": "        switch signingContext[\"refresh_failure_kind\"] {\n        case \"noVPN\": return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case \"invalidVPN\": return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n"
+        },
+        {
+          "after": "        case \"signInRefusedBeforePassword\": kindToken = \"A17\"\n        case \"anisetteIdentityRefused\": kindToken = \"A18\"\n",
+          "after_lines": [
+            13050,
+            13052
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"rateLimited\", \"signInRefusedBeforePassword\", \"anisetteIdentityRefused\":\n            return .beginNewSignIn(title: \"Start New Sign-In\")\n",
+          "after_lines": [
+            13124,
+            13126
+          ],
+          "before": "        case \"rateLimited\": return .beginNewSignIn(title: \"Start New Sign-In\")\n"
+        },
+        {
+          "after": "        case .beginNewSignIn(_) where kind == \"signInRefusedBeforePassword\":\n            return \"Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account.\"\n        case .beginNewSignIn(_) where kind == \"anisetteIdentityRefused\":\n            return \"Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too.\"\n",
+          "after_lines": [
+            13151,
+            13155
+          ],
+          "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "c5771a11c58efc7d043d4698851c94913b44a4ee",
-      "after_commit": "fab2ad8122ac80e3aa3828187eee6cc7f68d9720",
-      "after_sha256": "9f34f661b6f0a39e43ebcdabec8490d8d3004b897cbae2fcf85e95dd89846ede",
+      "after_blob": "a784131fb2e3eb0a229f3d577ee705ce168f6d5f",
+      "after_commit": "ef568628cbf0234b6e93064d180fdee0f6f8dea8",
+      "after_sha256": "6492151e63415d7bf3feb23cd641a8eefe7b1d9df347a0135f9ad27cdb82ae8b",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2411,6 +2435,70 @@
             17047
           ],
           "before": "        switch signingContext[\"refresh_failure_kind\"] {\n        case \"noVPN\": return \"SideStore could not find a usable local VPN connection, so the installation did not start.\"\n        case \"invalidVPN\": return \"SideStore could not validate the local VPN connection, so the installation did not start.\"\n"
+        },
+        {
+          "after": "        case \"signInRefusedBeforePassword\": kindToken = \"A17\"\n        case \"anisetteIdentityRefused\": kindToken = \"A18\"\n",
+          "after_lines": [
+            6640,
+            6642
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"rateLimited\", \"signInRefusedBeforePassword\", \"anisetteIdentityRefused\":\n            return .beginNewSignIn(title: \"Start New Sign-In\")\n",
+          "after_lines": [
+            6714,
+            6716
+          ],
+          "before": "        case \"rateLimited\": return .beginNewSignIn(title: \"Start New Sign-In\")\n"
+        },
+        {
+          "after": "        case .beginNewSignIn(_) where kind == \"signInRefusedBeforePassword\":\n            return \"Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account.\"\n        case .beginNewSignIn(_) where kind == \"anisetteIdentityRefused\":\n            return \"Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too.\"\n",
+          "after_lines": [
+            6741,
+            6745
+          ],
+          "before": ""
+        },
+        {
+          "after": "    case signInRefusedBeforePassword, anisetteIdentityRefused\n",
+          "after_lines": [
+            11905,
+            11906
+          ],
+          "before": ""
+        },
+        {
+          "after": "         .rateLimited, .serviceUnavailable, .accountRepairRequired, .accountIdentityMismatch,\n         .signInRefusedBeforePassword, .anisetteIdentityRefused:\n",
+          "after_lines": [
+            11922,
+            11924
+          ],
+          "before": "         .rateLimited, .serviceUnavailable, .accountRepairRequired, .accountIdentityMismatch:\n"
+        },
+        {
+          "after": "// - ServerError.underlyingError -20970 / -29004: refused before the password\n",
+          "after_lines": [
+            11943,
+            11944
+          ],
+          "before": ""
+        },
+        {
+          "after": "            // Both arrive before a password is sent. -20970 covers a mistyped\n            // address and a refused request alike; -29004 is about the\n            // Anisette identity. Neither says the password is wrong.\n            if code == -20970 { return .signInRefusedBeforePassword }\n            if code == -29004 { return .anisetteIdentityRefused }\n",
+          "after_lines": [
+            12185,
+            12190
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"signInRefusedBeforePassword\": return \"Apple refused this sign-in before checking your password.\"\n        case \"anisetteIdentityRefused\": return \"Apple refused this Anisette identity before checking your account or password.\"\n",
+          "after_lines": [
+            13101,
+            13103
+          ],
+          "before": ""
         }
       ]
     }

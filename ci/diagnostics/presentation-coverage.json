@@ -1688,7 +1688,7 @@
     "owner": "LiveContainer",
     "owner_graph": "ci/build/candidate-graph.json",
     "repository": "NRG-Wardog/LiveContainer",
-    "pin": "3d9cb30f9ac0e37f7b1fccb50add1bb9b7087bca",
+    "pin": "d27410aef268bc51c6eef50cad2c8e3710096daa",
     "evidence_inventory": "scripts/native_error_evidence.py",
     "source_checks": "tests/test_native_error_presenters.py",
     "maintained_files": [

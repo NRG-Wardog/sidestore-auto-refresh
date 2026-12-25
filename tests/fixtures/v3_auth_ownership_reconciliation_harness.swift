@@ -744,6 +744,17 @@ struct AuthOwnershipReconciliationHarness {
         }
         precondition(V3AuthTerminalFailureActionPolicy.guidance(
             kind: "serviceUnavailable", retryable: true)?.contains("Wait for it to recover") == true)
+        for kind in ["signInRefusedBeforePassword", "anisetteIdentityRefused"] {
+            precondition(V3AuthTerminalFailureActionPolicy.resolve(kind: kind, retryable: nil) ==
+                         .beginNewSignIn(title: "Start New Sign-In") &&
+                         V3AuthTerminalFailureActionPolicy.resolve(kind: kind, retryable: false) == .blocked,
+                         "an early refusal offers one owner-started sign-in and never an automatic retry")
+        }
+        precondition(V3AuthTerminalFailureActionPolicy.guidance(
+            kind: "signInRefusedBeforePassword", retryable: nil)?.contains("do not keep trying") == true &&
+            V3AuthTerminalFailureActionPolicy.guidance(
+                kind: "anisetteIdentityRefused", retryable: nil)?.contains("same identity gives the same answer") == true,
+            "each early refusal has its own advice instead of the unknown-cause text")
         precondition(V3AuthTerminalFailureActionPolicy.guidance(
             kind: "anisetteFailure", retryable: true)?.contains("Anisette Servers in Settings") == true)
         precondition(V3AuthTerminalFailureActionPolicy.guidance(

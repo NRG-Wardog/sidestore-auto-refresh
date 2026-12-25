@@ -60,6 +60,7 @@ published as PR #6).
 | SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | BUILD_VERIFIED | device rendering |
 | SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | FIX_IMPLEMENTED | native build, device run |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | FIX_IMPLEMENTED | native build, device run |
+| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses every new sign-in with `-20970` since 2026-12-25 (#92) | FIX_IMPLEMENTED | native build, device sign-in |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | FIX_IMPLEMENTED | native build, device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
@@ -420,7 +421,8 @@ published as PR #6).
 - **Reproduction:** upstream SideStore #1745.
 - **Repair:** SideSign `b410728` (`OwnedODAAuthenticationContext.swift`, `V3_GRANDSLAM_CLIENT_SPELLING_V1`) through SideStore `41c2d0df` (D21). Requests to the sign-in address are sent with `Mac OS X;`. Only if the opening handshake (`o=init`) gets the HTML 503 is it sent once more with `macOS;`, and the spelling that got through is kept until the app restarts. Other addresses, identifiers, one-time passwords and saved state are unchanged.
 - **Tests:** `tests/authentication/test_grandslam_client_spelling.py` compiles the pinned transport with a scripted front door (7 cases); run with Swift 6.0.3 on Linux on 2026-12-23. SideSign `.ci/owned-oda/run.sh` passed with the changed file. At `f56d9c0` macOS CI ran 1,504 required tests with 0 skips (run `51398143337`) and the native build passed (run `51398143370`).
-- **Still unproven:** a real sign-in from a device, and whether a saved Remote Mac identity provisioned under `macOS;` keeps working with `Mac OS X;`. Nothing resets it.
+- **Device evidence (2026-12-25, candidate `da1be1a`):** the opening request got HTTP 200, so this block no longer applies. The sign-in then failed for another reason, SSA-AUTH-10.
+- **Still unproven:** a complete sign-in from a device, and whether a saved Remote Mac identity provisioned under `macOS;` keeps working with `Mac OS X;`. Nothing resets it.
 - **Rollback:** restore the pins to SideSign `3036cfb7` and SideStore `302c1967`.
 - **Mission status:** ROOT_CAUSE_CONFIRMED for the edge rejection; repair BUILD_VERIFIED. Not DEVICE_VERIFIED.
 
@@ -447,7 +449,8 @@ published as PR #6).
 - **"Anisette Servers 0":** that screen counts a separate v3 server list which Remote Mac sign-in and refresh never read.
 - **Repair:** SideSign `9bc37322` raises `reprovisionRequired` only for `GetHeadersError` with `-45061`; SideStore reports `anisetteRemoteReprovisionRequired` (`T55`, `server_code=-45061`) with the reset as the recovery; LiveContainer offers "Open Anisette Servers". Nothing is reset or provisioned automatically.
 - **Tests:** `tests/refresh/test_anisette_reprovision_and_removal.py`, the account-diagnostics and operation-retry harnesses; all ran on macOS at `da1be1a` (run `51806119544`, 1,508 required tests, 0 skips). Native build `51806119543` passed.
-- **Remaining risks:** recovery needs Reset Remote Mac Identity, Sign Out and Sign In. Apple may refuse the new identity or the sign-in; neither is verified.
+- **Device evidence (2026-12-25, candidate `da1be1a`):** the owner reset the identity and signed out, and a new identity was provisioned. The sign-in that recovery needs was then refused, SSA-AUTH-10, so the recovery is not complete.
+- **Remaining risks:** Apple may refuse the new identity or the sign-in.
 - **Mission status:** BUILD_VERIFIED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-LIB-1
@@ -481,6 +484,21 @@ published as PR #6).
 - **Cause of the failure:** inferred, not proven. The other errors this step can throw carry their own type, operation kind or allowlisted domain, and the diagnostic has none of them. That leaves an Anisette error, most likely the SSA-AUTH-8 rejection. The installed certificate was present and was not reported as expired or revoked.
 - **Repair:** SideStore `fab2ad81` names an Anisette failure for every pipeline. It changes the report, not the outcome: if the server rejects the identity, the SSA-AUTH-8 reset is still needed.
 - **Tests:** `tests/fixtures/v3_portal_failure_harness.swift` (install case ending `T55`).
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTH-10
+- **Severity / repositories:** Critical; NRG-Wardog/SideSign, SideStore, LiveContainer. Issue #92.
+- **Evidence (owner device, 2026-12-25, candidate `da1be1a`):** sign-in failed with `SS-AUTH-C11-S03-T01-A00`, `server_code=-20970`, on the first request and with HTTP 200. The owner reports the same code with Remote Mac and with On-Device Anisette.
+- **Elsewhere:** FrizzleM/SideInstaller #260, altstoreio/AltStore #1922 and barismd/BariStore #118 report the same code from the same day, for correct accounts.
+- **Cause:** reported by SideInstaller, not confirmed here. Apple answers `-20970` when the opening request names no app, without looking at the account. Our request named none on either route.
+- **Our own check was inconclusive:** account-free requests with an empty address through a shared public identity got `-20970` with and without a name, for our client description and for SideInstaller's. SideInstaller measured newly made identities. None was made for this check.
+- **Reviewed upstream change:** SideInstaller `02dea161` has two parts. Its maintainer reports that a real account signed in with the same change in siboot.
+  - Naming the app in `init` and `complete`: taken. SideSign `d78bc15e` sends `SideStore` and `com.SideStore.SideStore` as constants, because the installed identifier contains the owner's team.
+  - Making up to 20 new identities on each of two servers until Apple accepts one: **not taken**. The mission rules forbid invented device identities, working around Apple's environment check and automatic Anisette resets. It needs an owner decision.
+- **Messages:** SideStore `ef568628` and LiveContainer `d27410ae` give `-20970` (`A17`) and `-29004` (`A18`) their own message and advice. Both were shown as an unknown reason.
+- **Tests:** `tests/authentication/test_grandslam_client_spelling.py` (the name is sent in the two password steps and nowhere else), `test_v3_auth_errors.py`, `tests/test_v3_diagnostic_codes.py`, the setup localization contract.
+- **Remaining risks:** the change may not be enough. Apple can next refuse the Anisette identity with `-29004`; SideInstaller saw that for 299 of 326 new identities that day.
+- **Rollback:** restore the pins to SideSign `9bc37322`, SideStore `fab2ad81` and LiveContainer `3d9cb30f`.
 - **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-UI-ADVICE

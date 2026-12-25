@@ -917,6 +917,86 @@
         "profile_preconditions": "with checks reporting instead of aborting, the CI failure reproduces on bf592068 and is absent on fab2ad81; 7 dictionary comparisons fail on both on Linux and passed on macOS"
       },
       "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M19-CI-2",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA f7daa10736314722307b6cb7176c262495d0ef91",
+      "result": {
+        "documentation": 51831652157,
+        "custom_integration": 51831652114,
+        "contracts": 51831652121,
+        "native_build": 51831652080,
+        "conclusion": "native build failed after both applications compiled",
+        "failed_step": "Reject instrumentation in actual native Release compiler commands",
+        "ipa_produced": false,
+        "device": false
+      },
+      "interpretation": "The build tool broke one clang note across two lines inside a quoted word, and release_coverage.py parsed that note as a command. Not a product fault. The checker now skips compiler messages; a broken command still fails."
+    },
+    {
+      "id": "EV-M20-OWNER",
+      "kind": "device_report",
+      "command": "owner sign-in diagnostic and statement, 2026-12-25",
+      "source_identity": "SSA da1be1a",
+      "result": {
+        "diagnostic_code": "SS-AUTH-C11-S03-T01-A00",
+        "server_code": -20970,
+        "http_status": 200,
+        "step": "init",
+        "remote_mac": "-20970 (diagnostic)",
+        "on_device": "-20970 (owner statement)"
+      },
+      "interpretation": "Apple refused the first sign-in request with both Anisette sources, before any password was sent."
+    },
+    {
+      "id": "EV-M20-UPSTREAM",
+      "kind": "public_report",
+      "command": "reading of public issues and commits, 2026-12-25",
+      "source_identity": "FrizzleM/SideInstaller 02dea1619ef7af29f21cc408481f1380960c6fc5",
+      "result": {
+        "reports": [
+          "FrizzleM/SideInstaller#260",
+          "altstoreio/AltStore#1922",
+          "barismd/BariStore#118"
+        ],
+        "claimed_cause": "the init request names no app",
+        "claimed_real_sign_in": "one, in siboot, reported by its maintainer",
+        "identities_accepted_after_naming": "27 of 326"
+      },
+      "interpretation": "Third-party claims, not verified here."
+    },
+    {
+      "id": "EV-M20-PROBE",
+      "kind": "account_free_probe",
+      "command": "init requests with an empty address and the app's default Anisette server, with and without an app name",
+      "source_identity": "request shapes of SideSign 9bc37322 and SideInstaller 02dea161",
+      "result": {
+        "requests": 13,
+        "answers": "-20970 for all",
+        "client_descriptions": 3,
+        "name_in": [
+          "none",
+          "headers",
+          "cpd"
+        ]
+      },
+      "interpretation": "Inconclusive: the public server's shared identity was used, and no new identity was made. No account was involved."
+    },
+    {
+      "id": "EV-M20-LOCAL",
+      "kind": "local_test",
+      "command": "sign-in modules, refresh-truth suites and full suite on Linux with Swift 6.0.3 and the local rewrite for Linux Foundation",
+      "source_identity": "SideSign d78bc15e, SideStore ef568628, LiveContainer d27410ae",
+      "result": {
+        "full_suite": "1509 run, 61 failing test names, all of them failing before this pass",
+        "failures_only_after": 0,
+        "client_name_and_spelling": "pass, compiled and executed",
+        "refresh_truth": "12 of 16 suites pass; 4 need Apple frameworks",
+        "intermittent": "test_secret_handoff_keeps_credentials_codes_and_backup_passwords_out_of_plists fails some runs on both the old and the new code on Linux"
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
     }
   ],
   "limitations": [

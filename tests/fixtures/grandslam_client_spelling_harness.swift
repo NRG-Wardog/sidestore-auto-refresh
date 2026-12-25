@@ -14,23 +14,28 @@ final class FrontDoor: @unchecked Sendable {
     private var status = 503
     private var type = "text/html"
     private var seen: [String] = []
+    private var names: [[String?]] = []
     func script(refusing: [String], status: Int = 503, type: String = "text/html") {
-        lock.withLock { refused = refusing; self.status = status; self.type = type; seen = [] }
+        lock.withLock { refused = refusing; self.status = status; self.type = type; seen = []; names = [] }
     }
-    func answer(_ header: String) -> (Int, String) {
-        lock.withLock {
+    func answer(_ request: URLRequest) -> (Int, String) {
+        let header = request.value(forHTTPHeaderField: "X-Mme-Client-Info") ?? ""
+        return lock.withLock {
             seen.append(header)
+            names.append([request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id"),
+                          request.value(forHTTPHeaderField: "X-Apple-Client-App-Name")])
             return refused.contains(where: { header.contains($0) }) ? (status, type) : (200, "text/x-xml-plist")
         }
     }
     func headers() -> [String] { lock.withLock { seen } }
+    func appNames() -> [[String?]] { lock.withLock { names } }
 }
 
 final class ScriptedProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
-        let (status, type) = FrontDoor.shared.answer(request.value(forHTTPHeaderField: "X-Mme-Client-Info") ?? "")
+        let (status, type) = FrontDoor.shared.answer(request)
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: "HTTP/1.1",
                                        headerFields: ["Content-Type": type])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
@@ -133,6 +138,32 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
         try reset(); FrontDoor.shared.script(refusing: ["<Windows;"])
         status = try await send("init", info: other)
         expect(status == 503 && FrontDoor.shared.headers() == [other], "unknown spelling")
+
+        // 8. The password exchange names this app; no other step or address does.
+        let named: [String?] = ["com.SideStore.SideStore", "SideStore"], unnamed: [String?] = [nil, nil]
+        for (step, wanted) in [("init", named), ("complete", named), ("apptokens", unnamed),
+                               ("listDevices", unnamed)] {
+            try reset(); FrontDoor.shared.script(refusing: [])
+            status = try await send(step)
+            expect(status == 200 && FrontDoor.shared.appNames() == [wanted], "app name in " + step)
+        }
+        // A repeated handshake keeps the name.
+        try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"])
+        status = try await send("init")
+        expect(status == 200 && FrontDoor.shared.appNames() == [named, named], "app name in the second handshake")
+        // The name does not depend on the client description.
+        try reset(); FrontDoor.shared.script(refusing: [])
+        status = try await send("init", info: other)
+        expect(status == 200 && FrontDoor.shared.appNames() == [named], "app name with another client")
+        for address in ["https://developerservices2.apple.com/services/v1/certificates",
+                        "https://gsa.apple.com/grandslam/GsService2/validate",
+                        "https://gsa.apple.com/grandslam/GsService2/lookup",
+                        "https://gsa.apple.com.attacker.invalid/grandslam/GsService2",
+                        "http://gsa.apple.com/grandslam/GsService2"] {
+            try reset(); FrontDoor.shared.script(refusing: [])
+            status = try await send("init", address: address)
+            expect(status == 200 && FrontDoor.shared.appNames() == [unnamed], "no app name for " + address)
+        }
 
         print("GRANDSLAM_CLIENT_SPELLING PASS")
     }
