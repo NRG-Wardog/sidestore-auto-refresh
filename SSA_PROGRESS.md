@@ -422,7 +422,13 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   (SSA-AUTH-8); removal ran the signing pipeline and needed an account, a route
   and a device connection (SSA-LIB-1). The two share the failed state the phone
   was in, not a code defect.
-- Repairs: SideSign `9bc37322`, SideStore `4de1f97c`, LiveContainer `1153415b`.
+- Repairs: SideSign `9bc37322`, SideStore `e9198199`, LiveContainer `1153415b`.
+- CI rounds: `0af0ac1` failed one new assertion, whose test context held a key
+  the validator rejects, and the remote-identity wiring guard, because removal
+  had been folded into the account admission. The test was corrected and the
+  admitted path restored statement for statement; the guard is unchanged. The
+  `06e284c` native build was cancelled because it still had the second fault.
+  Both applications compiled on macOS at `0af0ac1`.
 - Local checks (2026-12-25): the four new tests pass with Swift 6.0.3 on Linux.
   Full discovery on Linux, and again with a test-only stand-in for CryptoKit,
   fails the same test IDs before and after the change. Harnesses that need

@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "4de1f97ca986fbb2bc0292d17023fc7b30460bdc"
+      "e9198199e23a8d8fcd9cb812e0dbc4d64aa6fa44"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -274,7 +274,7 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "295515767f162db94997a81a622a31ed07956ed5",
+        "AltStore/AppDelegate.swift": "2cbedc95d0ff0a31299af0ad4b6efcb4a6be6045",
         "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "b45f8b2b4bafc4951756b0dacb930b5c8d5f6e93",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
@@ -439,7 +439,7 @@
         "tests/install_diagnostics/README.md": "c74fb9e24e8b2858f4506b12f922c89d4f2eff84",
         "SideStore/Core/Operations/PipelineRunnerLibraryRemoval.swift": "f0d8743d1d502f50e2c963cc4ae796d57119d50b"
       },
-      "tree": "2f7815a52f8434467359e0581f863e47262be6c5"
+      "tree": "df19f6a564ca83a3bc681d1cc322c968b2c3fd61"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

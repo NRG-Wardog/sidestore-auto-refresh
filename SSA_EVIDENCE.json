@@ -808,13 +808,13 @@
       "id": "EV-M18-LOCAL",
       "kind": "local_test",
       "command": "full discovery before and after on Linux with Swift 6.0.3, repeated with a test-only CryptoKit stand-in",
-      "source_identity": "SideSign 9bc37322, SideStore 4de1f97c, LiveContainer 1153415b",
+      "source_identity": "SideSign 9bc37322, SideStore e9198199, LiveContainer 1153415b; the run without the stand-in used SideStore 4de1f97c",
       "result": {
         "new_tests": "4/4",
         "linux_before": "1495 run, 105 failures, 18 errors, 22 skipped",
         "linux_after": "1499 run, 105 failures, 18 errors, 22 skipped",
-        "linux_stand_in_before": "1500 run, 185 failures, 16 errors, 22 skipped",
-        "linux_stand_in_after": "1504 run, 185 failures, 16 errors, 22 skipped",
+        "linux_stand_in_before": "1500 run, 123 failing test IDs",
+        "linux_stand_in_after": "1504 run, the same 123 failing test IDs",
         "failures_only_after": 0
       },
       "interpretation": "Linux failures are missing Apple frameworks and Foundation differences; they are not passes."

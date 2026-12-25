@@ -150,7 +150,15 @@ class AnisetteReprovisionAndRemovalTests(unittest.TestCase):
         self.assertIn('let localOnly = kind == "remove"\n', start)
         self.assertEqual(start.count('localOnly'), 3)
         self.assertIn('guard localOnly || V3AuthIdentityBindingPolicy.hasTokenBackedRoute(', start)
-        self.assertIn('try localOnly ? nil : V3RemoteRequestLeases.capture(id: id)', start)
+        local, admitted = start.split('            if localOnly {\n', 1)[1].split('            } else {\n', 1)
+        self.assertEqual(local.strip(), 'work = (try await makeDriver(id: id, kind: kind, target: target), nil)')
+        order = [admitted.index(step) for step in (
+            'let admission = try V3RemoteRequestLeases.capture(id: id)',
+            'guard admission.stamp == identityAtRequest',
+            'let driver = try await admission.withScope { try await makeDriver(',
+            'try admission.check()',
+            'work = (driver, admission)')]
+        self.assertEqual(order, sorted(order))
         driver = center[center.index('        case "remove":'):center.index('    private func single(id: String')]
         self.assertIn('self.removeFromLibrary(', driver)
         self.assertNotIn('.removeApp(', driver)

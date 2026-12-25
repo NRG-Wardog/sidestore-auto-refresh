@@ -1301,9 +1301,9 @@
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "295515767f162db94997a81a622a31ed07956ed5",
-      "after_commit": "4de1f97ca986fbb2bc0292d17023fc7b30460bdc",
-      "after_sha256": "e77730a3a2db579e029b2947774f438f4557d357eeea6e74f2e0e081bc87def7",
+      "after_blob": "2cbedc95d0ff0a31299af0ad4b6efcb4a6be6045",
+      "after_commit": "e9198199e23a8d8fcd9cb812e0dbc4d64aa6fa44",
+      "after_sha256": "206112da493f212579e6ac0e4edcbc9f2980c89ffb8387471e231d424271b4fe",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2227,6 +2227,38 @@
             19740
           ],
           "before": ""
+        },
+        {
+          "after": "            let work: (driver: V3OpDriver, admission: V3RemoteRequestAdmission?)\n            if localOnly {\n                work = (try await makeDriver(id: id, kind: kind, target: target), nil)\n            } else {\n                let admission = try V3RemoteRequestLeases.capture(id: id)\n",
+          "after_lines": [
+            14024,
+            14029
+          ],
+          "before": "            let admission: V3RemoteRequestAdmission? = try localOnly ? nil : V3RemoteRequestLeases.capture(id: id)\n            if let admission {\n"
+        },
+        {
+          "after": "                let driver = try await admission.withScope { try await makeDriver(id: id, kind: kind, target: target) }\n",
+          "after_lines": [
+            14032,
+            14033
+          ],
+          "before": "            }\n            let driver: V3OpDriver\n            if let admission {\n                driver = try await admission.withScope { try await makeDriver(id: id, kind: kind, target: target) }\n"
+        },
+        {
+          "after": "                work = (driver, admission)\n",
+          "after_lines": [
+            14034,
+            14035
+          ],
+          "before": "            } else {\n                driver = try await makeDriver(id: id, kind: kind, target: target)\n"
+        },
+        {
+          "after": "            sessions[id]?.task = Task { @MainActor in await self.drive(id: id, driver: work.driver, admission: work.admission) }\n",
+          "after_lines": [
+            14047,
+            14048
+          ],
+          "before": "            sessions[id]?.task = Task { @MainActor in await self.drive(id: id, driver: driver, admission: admission) }\n"
         }
       ]
     }

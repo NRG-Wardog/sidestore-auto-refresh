@@ -451,7 +451,7 @@ published as PR #6).
 - **Severity / repositories:** High; NRG-Wardog/SideStore.
 - **Evidence (owner device, 2026-12-25):** after the failed refresh, "Delete from Library" on the expired Spotify entry returned an operation error; the app kept running. The error text was not recorded.
 - **Cause (source reading):** removal ran the signing pipeline, which needs a token-backed session, an admitted remote route, device readiness through the VPN and team preflight. None is needed to forget a library entry. Which of them failed on the device is **unknown**.
-- **Repair:** SideStore `4de1f97c` removes the entry locally (`PipelineRunnerLibraryRemoval.swift`): backups, database row, durable save, widget list, under the profile transaction lane. Removing an entry that is already gone succeeds. A failed save rolls back and reports the store's own domain and code.
+- **Repair:** SideStore `e9198199` removes the entry locally (`PipelineRunnerLibraryRemoval.swift`): backups, database row, durable save, widget list, under the profile transaction lane. Every other operation keeps its admission steps unchanged. Removing an entry that is already gone succeeds. A failed save rolls back and reports the store's own domain and code.
 - **Tests:** `tests/fixtures/v3_library_removal_harness.swift` (doubles, not a real Core Data store).
 - **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
 
