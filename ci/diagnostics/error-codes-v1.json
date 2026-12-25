@@ -225,7 +225,8 @@
     "anisetteRemoteStateChanged": "T51",
     "anisetteRemoteInvalidResponse": "T52",
     "anisetteRemoteResyncUnavailable": "T53",
-    "anisetteRemoteHTTPStatus": "T54"
+    "anisetteRemoteHTTPStatus": "T54",
+    "anisetteRemoteReprovisionRequired": "T55"
   },
   "launch": {
     "hostBundleUnavailable": "L01",

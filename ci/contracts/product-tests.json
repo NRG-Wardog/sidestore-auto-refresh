@@ -93,6 +93,7 @@
     "tests/presentation/test_v3_signin_screen_cleanup.py",
     "tests/presentation/test_v3_ui_cleanup_contracts.py",
     "tests/presentation/test_v3_unified_shell.py",
+    "tests/refresh/test_anisette_reprovision_and_removal.py",
     "tests/refresh/test_automation.py",
     "tests/refresh/test_combined_failure_execution.py",
     "tests/refresh/test_combined_failure_recovery.py",

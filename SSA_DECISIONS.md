@@ -23,6 +23,8 @@
 | D19 | 2026-12-23 | Do not port upstream automatic re-provisioning or retries | Conflicts with identity preservation and the no-automatic-retry rule | Listed as rejected in the upstream review |
 | D20 | 2026-12-23 | Report a refresh Anisette failure as stage `signing` with its own safe cause | `authentication` would stop scheduled retries for a failure that may be temporary | Cause `anisetteDataUnavailable` (`F80`) |
 | D21 | 2026-12-23 | Sign in with `Mac OS X;` and fall back to `macOS;` only when the opening handshake gets Apple's HTML 503 | The owner asked for both, so the app keeps working if Apple reverses which one it blocks. That refusal is answered before the request is processed, so sending it once more repeats no change | No other request is retried; no identifier or saved state is reset |
+| D22 | 2026-12-25 | Name a server's `-45061` rejection of the saved Remote Mac identity and point to the existing reset; never re-provision automatically | A new identity can be refused, and replacing it is the owner's action (D18, D19). Other replies keep their generic type | Refresh stays stopped until the owner resets the identity, signs out and signs in |
+| D23 | 2026-12-25 | Remove from Library uses no account, Anisette, certificate or device connection | It changes only this app's database row, backups and widget list, so none of them is a real dependency. Delete from Device is a separate action and is unchanged | Still serialized by the profile transaction lane; the host app cannot be removed |
 
 ## Rejected alternatives
 

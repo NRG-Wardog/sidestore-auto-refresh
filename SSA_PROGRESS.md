@@ -413,6 +413,25 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   but unconfirmed explanation.
 - Device state: not verified. No real sign-in has used the new build.
 
+## M18 - Rejected Anisette identity and library removal (2026-12-25)
+- Owner evidence on `f56d9c0`: refresh failed with `SS-SIGN-C11-S14-F80-T52`
+  (`anisetteRemoteInvalidResponse`), nothing dispatched; "Delete from Library"
+  on the expired Spotify entry then returned an operation error. The app did not
+  crash. The error text of the removal was not recorded.
+- Findings: the Remote Mac server now rejects older identities with `-45061`
+  (SSA-AUTH-8); removal ran the signing pipeline and needed an account, a route
+  and a device connection (SSA-LIB-1). The two share the failed state the phone
+  was in, not a code defect.
+- Repairs: SideSign `9bc37322`, SideStore `4de1f97c`, LiveContainer `1153415b`.
+- Local checks (2026-12-25): the four new tests pass with Swift 6.0.3 on Linux.
+  Full discovery on Linux, and again with a test-only stand-in for CryptoKit,
+  fails the same test IDs before and after the change. Harnesses that need
+  Apple frameworks or Foundation behavior, including the two extended here for
+  account diagnostics and operation retry, do not compile on Linux and are
+  unverified until macOS CI runs them. SideStore's portable tests show no new
+  failure.
+- Device state: not verified.
+
 ## Current status
 - Candidate: `f56d9c0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.

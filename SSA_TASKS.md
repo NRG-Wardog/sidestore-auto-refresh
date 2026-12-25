@@ -50,11 +50,14 @@ published as PR #6).
 | SSA-MLC-7 | High | SideStore | Pre-dispatch install failures lost their typed source step and safe cause | TEST_VERIFIED | native build |
 | SSA-AUTH-1 | High | SideStore, LiveContainer | Saved Remote Mac identity could not be reset, and refresh depends on it | BUILD_VERIFIED | device for closure |
 | SSA-AUTH-2 | High | SideStore, LiveContainer | Refresh Anisette failure reported as a certificate failure (#89) | BUILD_VERIFIED | device for closure |
-| SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | BLOCKED | diagnostic from the new build |
+| SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | BLOCKED | SSA-AUTH-8 is the inferred cause; needs a device run |
 | SSA-AUTH-4 | High | SideStore | Sign-in fails at Anisette fetch (#90, #91) | DISCOVERED | reporter diagnostic from a new build |
 | SSA-AUTH-5 | Medium | LiveContainer, SideStore | On-Device Anisette setting does not apply to normal sign-in or its refresh | ROOT_CAUSE_CONFIRMED | owner decision |
 | SSA-AUTH-6 | High | SideSign | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | BUILD_VERIFIED | device sign-in |
 | SSA-AUTH-7 | Low | SideStore | "Reset adi.pb" keeps the device identifier | DISCOVERED | owner decision |
+| SSA-AUTH-8 | Critical | SideSign, SideStore, LiveContainer | Server rejection of the saved Remote Mac identity was unnamed and had no recovery path | FIX_IMPLEMENTED | owner reset and device refresh |
+| SSA-LIB-1 | High | SideStore | Remove from Library required an account, a route and a device connection | FIX_IMPLEMENTED | device run |
+| SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | FIX_IMPLEMENTED | device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
 | SSA-SIGN-2 | Low | SideStore | A failed intermediate certificate fetch stays cached | DISCOVERED | - |
@@ -432,6 +435,31 @@ published as PR #6).
 ### SSA-WIN-1
 - Host limitation only: POSIX APIs, symlink privilege, Unix modes, CRLF and
   path separators. Not a product defect and not a supported CI platform.
+
+### SSA-AUTH-8
+- **Severity / repositories:** Critical; NRG-Wardog/SideSign, SideStore, LiveContainer.
+- **Evidence (owner device, 2026-12-25, candidate `f56d9c0`):** manual refresh failed with `SS-SIGN-C11-S14-F80-T52`, `typed_error=anisetteRemoteInvalidResponse`, `source_step=certificateValidation`, no mutation dispatched.
+- **Cause:** refresh restores the saved Remote Mac identity and never provisions. The server now rejects identities made before its profile change with `-45061`, and the client read any non-header reply as an invalid response. The rejection was reproduced with a synthetic identity from a Windows PC; the reply to the owner's device was not captured, so that link is inferred.
+- **Not a regression of ours:** the Remote Mac route mapped this reply the same way before `f56d9c0`; the change is on the server. The date it changed is unknown.
+- **"Anisette Servers 0":** that screen counts a separate v3 server list which Remote Mac sign-in and refresh never read.
+- **Repair:** SideSign `9bc37322` raises `reprovisionRequired` only for `GetHeadersError` with `-45061`; SideStore reports `anisetteRemoteReprovisionRequired` (`T55`, `server_code=-45061`) with the reset as the recovery; LiveContainer offers "Open Anisette Servers". Nothing is reset or provisioned automatically.
+- **Tests:** `tests/refresh/test_anisette_reprovision_and_removal.py`, the account-diagnostics and operation-retry harnesses.
+- **Remaining risks:** recovery needs Reset Remote Mac Identity, Sign Out and Sign In. Apple may refuse the new identity or the sign-in; neither is verified.
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-LIB-1
+- **Severity / repositories:** High; NRG-Wardog/SideStore.
+- **Evidence (owner device, 2026-12-25):** after the failed refresh, "Delete from Library" on the expired Spotify entry returned an operation error; the app kept running. The error text was not recorded.
+- **Cause (source reading):** removal ran the signing pipeline, which needs a token-backed session, an admitted remote route, device readiness through the VPN and team preflight. None is needed to forget a library entry. Which of them failed on the device is **unknown**.
+- **Repair:** SideStore `4de1f97c` removes the entry locally (`PipelineRunnerLibraryRemoval.swift`): backups, database row, durable save, widget list, under the profile transaction lane. Removing an entry that is already gone succeeds. A failed save rolls back and reports the store's own domain and code.
+- **Tests:** `tests/fixtures/v3_library_removal_harness.swift` (doubles, not a real Core Data store).
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-HEALTH-1
+- **Severity / repositories:** Medium; NRG-Wardog/SideStore, LiveContainer.
+- **Finding:** Health did not say which Anisette source sign-in and refresh would use, so "Anisette Servers 0" read as the cause.
+- **Repair:** a "Sign-in Anisette" row (saved Remote Mac identity, on this iPhone, not set up, sign-in required) and a note that the server count is not used by Remote Mac. It reports saved state only and makes no request, so it does not claim the server accepts the identity.
+- **Mission status:** FIX_IMPLEMENTED; DEVICE_VERIFICATION_REQUIRED.
 
 <!-- ssa-supervisor-delivery:start -->
 Candidate: `d9e165b63d8787c81318a02468b82be430e2fb6f` on branch `fix/ssa-84-85-86`

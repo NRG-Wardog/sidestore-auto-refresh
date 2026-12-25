@@ -122,8 +122,10 @@ evidence.
 | 2026-12-21 | SSA #90 | Sign-in, `S02-T13` | G | Anisette fetch failed; type not recorded by that build |
 | 2026-12-22 on | iLoader `-29004` reports | Sign-in rejected by Apple | F against the SSA signatures | Different step; same-cause not excluded |
 | 2026-12-23 | SSA #91 | Sign-in, `S02-T13`, iOS 27.2.1 | G | As #90 |
+| 2026-12-25 | Owner device | Refresh, `SS-SIGN-C11-S14-F80-T52` (`anisetteRemoteInvalidResponse`) | C for the server's rejection of older identities; the reply to this device was not captured | See "Remote Mac identity rejection" below |
 
-No incident is category B, C or D on current evidence. The saved Remote Mac
+No incident is category B or D on current evidence. The one category C entry is
+the server behaviour added on 2026-12-25. The saved Remote Mac
 identity route and its unreachable reset exist in the v6.0.1 source
 (SideStore `dc3f5d7`) as well as the previous candidate, so they are not a
 regression introduced after v6.0.1.
@@ -167,3 +169,21 @@ the pull-request merge commit whose tree equals the candidate's.
 | idevice | `72c0044c62b4b28e813fb6670dfd4651622bf20a` |
 | idevice/cpp/plist_ffi | `66e6e6362b58bc361725c3e1b0a34af498aa2b3a` |
 | jktcp | `a46594f6af56b66b6d9342ed9f5ee6d1b7fb9cc9` |
+
+## Remote Mac identity rejection (2026-12-25)
+
+On 2026-12-25 the Remote Mac server answered `v3/get_headers` for a synthetic
+identity with HTTP 200, `result: GetHeadersError` and a message containing
+`-45061` and "reprovision required". The app mapped every reply other than
+headers to `invalidResponse`, so the rejection had no name and no recovery.
+
+| Project (commit read 2026-12-25) | What it does with `-45061` | Adopted |
+|---|---|---|
+| isideload `aa13fece` (`isideload/src/anisette/remote_v3/mod.rs`) | Treats the reply as not provisioned and provisions again | The recognition rule only; automatic provisioning is not ported (D22) |
+| Cartouche `3d2c70a3` (release note 0.11.2) | Reports Apple refusing mismatched sign-in data since October and starts afresh by itself | Not ported |
+| iLoader v2.4.3 (2026-11-29), v2.4.5 (2026-12-13) | Adds, then repairs, a "Reset Anisette State" action | SSA already has an owner-confirmed reset (D18) |
+
+LoopSign `ea6ace96` and altkeeper `ee61a7a7` also mention the code; their
+handling was not reviewed in detail. Whether Apple accepts a newly provisioned
+identity for this account has not been tested: nothing was provisioned from the
+audit host.

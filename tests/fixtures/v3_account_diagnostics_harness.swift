@@ -261,6 +261,17 @@
             precondition(context.values.allSatisfy { !$0.contains("PRIVATE_") })
         }
         precondition(v3RefreshSessionDataFailureContext(ILoaderRemoteError.httpStatus(503))?["http_status"] == "503")
+        // V3_REMOTE_REPROVISION_SIGNAL_V1: a rejected identity keeps its own type,
+        // the server's fixed code and a recovery that does not offer a retry.
+        let rejectedIdentity = v3RefreshSessionDataFailureContext(ILoaderRemoteError.reprovisionRequired)!
+        precondition(rejectedIdentity["typed_error"] == "anisetteRemoteReprovisionRequired")
+        precondition(rejectedIdentity["server_code"] == "-45061")
+        precondition(CombinedFailure.validatedSigningContext(rejectedIdentity) == rejectedIdentity)
+        let rejectedRecovery = V3AccountOperationError.remoteAnisetteRecovery(rejectedIdentity["typed_error"])!
+        precondition(rejectedRecovery.contains("Reset Remote Mac Identity"))
+        precondition(!rejectedRecovery.contains("try again later"))
+        precondition(V3AccountOperationError.remoteAnisetteRecovery("anisetteRemoteInvalidResponse")!
+            .contains("try again later"))
         precondition(v3RefreshSessionDataFailureContext(lookalike) == nil)
         precondition(v3RefreshSessionDataFailureContext(NSError(domain: NSURLErrorDomain, code: -1009)) == nil)
         precondition(v3RefreshSessionDataFailureContext(V3AccountDatabaseOutcomeUnknownError()) == nil)

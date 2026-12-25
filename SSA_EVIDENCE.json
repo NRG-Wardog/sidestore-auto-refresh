@@ -789,6 +789,35 @@
         "same_pin_rebuild_code_difference_bytes": 256,
         "device": false
       }
+    },
+    {
+      "id": "EV-M18-PROBE",
+      "kind": "external_probe",
+      "command": "POST v3/get_headers to the Remote Mac Anisette server with a synthetic identity from the audit host",
+      "source_identity": "2026-12-25",
+      "result": {
+        "http_status": 200,
+        "result": "GetHeadersError",
+        "code": -45061,
+        "owner_reply_captured": false,
+        "provisioning_performed": false
+      },
+      "interpretation": "Shows the server's current behavior; it does not prove the reply the owner's device received."
+    },
+    {
+      "id": "EV-M18-LOCAL",
+      "kind": "local_test",
+      "command": "full discovery before and after on Linux with Swift 6.0.3, repeated with a test-only CryptoKit stand-in",
+      "source_identity": "SideSign 9bc37322, SideStore 4de1f97c, LiveContainer 1153415b",
+      "result": {
+        "new_tests": "4/4",
+        "linux_before": "1495 run, 105 failures, 18 errors, 22 skipped",
+        "linux_after": "1499 run, 105 failures, 18 errors, 22 skipped",
+        "linux_stand_in_before": "1500 run, 185 failures, 16 errors, 22 skipped",
+        "linux_stand_in_after": "1504 run, 185 failures, 16 errors, 22 skipped",
+        "failures_only_after": 0
+      },
+      "interpretation": "Linux failures are missing Apple frameworks and Foundation differences; they are not passes."
     }
   ],
   "limitations": [

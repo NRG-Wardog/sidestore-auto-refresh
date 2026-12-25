@@ -238,6 +238,30 @@ struct OperationRetryFailureHarness {
                      busyStart.retryDisposition == .prerequisite,
                      "a backend-rejected start must direct users to contention recovery without offering Retry")
         precondition(startContext.technicalDetails.contains("previous_attempt_failure:"))
+        // V3_REMOTE_REPROVISION_ROUTE_V1: a rejected identity is not repaired by
+        // signing in or retrying, so each surface names the reset and opens it.
+        func anisetteFailure(_ typed: String) -> CombinedFailure {
+            CombinedFailure(operation: "refresh", stage: .provisioning, id: UUID().uuidString,
+                safeCause: .anisetteDataUnavailable, sourceStep: .certificateValidation,
+                signingContext: ["typed_error": typed, "source_step": "certificateValidation"])
+        }
+        let rejected = anisetteFailure("anisetteRemoteReprovisionRequired")
+        let rejectedDetails = V3OperationFailureDetails(rejected)
+        precondition(rejected.diagnosticCode.hasSuffix("-T55"))
+        precondition(rejectedDetails.recommendedAction.contains("Reset Remote Mac Identity"))
+        precondition(!rejectedDetails.recommendedAction.contains("complete the required account step"))
+        precondition(rejectedDetails.recoveryDestination == "anisette" &&
+                     rejectedDetails.recoveryActionTitle == "Open Anisette Servers")
+        precondition(rejectedDetails.retryDisposition != .allowed)
+        let rejectedIssue = V3UserFacingIssue.make(rejected)
+        precondition(rejectedIssue.primaryAction == .openAnisetteServers &&
+                     rejectedIssue.recoveryDestination == "anisette" &&
+                     rejectedIssue.whatToDo.contains("Reset Remote Mac Identity"))
+        // Another provider failure keeps the account screen but says what failed.
+        let unreadable = V3OperationFailureDetails(anisetteFailure("anisetteRemoteInvalidResponse"))
+        precondition(unreadable.recoveryDestination == "signIn")
+        precondition(unreadable.recommendedAction.contains("Check the connection") &&
+                     !unreadable.recommendedAction.contains("complete the required account step"))
         print("V3_RETRY_SIGNING_STAGE_AND_START_FAILURE_PASS")
     }
 }

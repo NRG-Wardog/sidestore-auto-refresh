@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "f8ca439478a6475fa3e7d80ff42045ffcda33bc4",
-      "after_commit": "26f6e991b6692f131ccb2b1432256f09d507da3d",
+      "after_commit": "1153415bf8b07fdadee8bb0e49b7756e7ab7592c",
       "after_sha256": "6df6c5f71285c20e32834f514c9fa294c7ff41afd8ba0eef819456da247e8ee1",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -387,9 +387,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "dfea907696b02be983e4bc917b7ba319156192e7",
-      "after_commit": "26f6e991b6692f131ccb2b1432256f09d507da3d",
-      "after_sha256": "ff5c9b5ae681ebbb7a01e8e6d5650974288dcd98b0dc608d349a9cdd61b07383",
+      "after_blob": "6ac0390b3939b44c73787cbacc722a489cead5f3",
+      "after_commit": "1153415bf8b07fdadee8bb0e49b7756e7ab7592c",
+      "after_sha256": "f51f3be1fe6e41196ac46444e5bf38b50940aaf8ce271a0d7e63fc79be1cd55a",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1161,13 +1161,149 @@
             5230
           ],
           "before": "        case .anisetteDataUnavailable: return \"F69\"\n"
+        },
+        {
+          "after": "        case remoteReprovisionRequired = \"anisetteRemoteReprovisionRequired\"\n",
+          "after_lines": [
+            4621,
+            4622
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .remoteReprovisionRequired: return \"The Anisette server no longer accepts the identity saved on this iPhone.\"\n",
+          "after_lines": [
+            4704,
+            4705
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_REMOTE_REPROVISION_RECOVERY_V1: a rejected identity is never retried\n        // successfully, so waiting or checking the connection is not offered.\n        if typed == AcquisitionFailure.remoteReprovisionRequired.rawValue {\n            return \"Open Anisette Servers, tap Reset Remote Mac Identity, then sign out and sign in again. Your certificates and pairing file are kept.\"\n        }\n",
+          "after_lines": [
+            4715,
+            4720
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteRemoteReprovisionRequired\": return \"T55\"\n",
+          "after_lines": [
+            5090,
+            5091
+          ],
+          "before": ""
+        },
+        {
+          "after": "    case openAnisetteServers\n",
+          "after_lines": [
+            10387,
+            10388
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .openAnisetteServers: return \"Open Anisette Servers\"\n",
+          "after_lines": [
+            10402,
+            10403
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .openAnisetteServers: return \"anisette\"\n",
+          "after_lines": [
+            10417,
+            10418
+          ],
+          "before": ""
+        },
+        {
+          "after": "                     whatHappened: String, whatToDo: String, technicalDetails: String,\n                     typedError: String? = nil) -> V3UserFacingIssue {\n",
+          "after_lines": [
+            10521,
+            10523
+          ],
+          "before": "                     whatHappened: String, whatToDo: String, technicalDetails: String) -> V3UserFacingIssue {\n"
+        },
+        {
+          "after": "            // V3_REMOTE_REPROVISION_ROUTE_V1: signing in again with a rejected\n            // identity fails the same way, so open the screen that resets it.\n            if typedError == \"anisetteRemoteReprovisionRequired\" { return \"anisette\" }\n",
+          "after_lines": [
+            10534,
+            10537
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case \"anisette\": return .openAnisetteServers\n",
+          "after_lines": [
+            10618,
+            10619
+          ],
+          "before": ""
+        },
+        {
+          "after": "             whatToDo: failure.recovery, technicalDetails: failure.technicalDetails,\n             typedError: failure.signingContext[\"typed_error\"])\n",
+          "after_lines": [
+            10660,
+            10662
+          ],
+          "before": "             whatToDo: failure.recovery, technicalDetails: failure.technicalDetails)\n"
+        },
+        {
+          "after": "    // V3_REMOTE_ANISETTE_ACTION_V1: an Anisette server failure is not a missing\n    // account step. Its own recovery is the recommended action.\n    let providerRecovery: String?\n    let identityRejected: Bool\n",
+          "after_lines": [
+            11555,
+            11559
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let typedError = failure.signingContext[\"typed_error\"]\n        providerRecovery = typedError?.hasPrefix(\"anisetteRemote\") == true ? failure.recovery : nil\n        identityRejected = typedError == \"anisetteRemoteReprovisionRequired\"\n",
+          "after_lines": [
+            11561,
+            11564
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if identityRejected { return .prerequisite }\n",
+          "after_lines": [
+            11610,
+            11611
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if identityRejected { return \"anisette\" }\n",
+          "after_lines": [
+            11635,
+            11636
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisette\": return \"Open Anisette Servers\"\n",
+          "after_lines": [
+            11670,
+            11671
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"signIn\": return providerRecovery ?? \"Open Account & Signing and complete the required account step.\"\n        case \"anisette\": return providerRecovery ?? whatToDo\n",
+          "after_lines": [
+            11751,
+            11753
+          ],
+          "before": "        case \"signIn\": return \"Open Account & Signing and complete the required account step.\"\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "e60f47100d4bde8d9f20ee7ddc74fb348371ba1b",
-      "after_commit": "41c2d0dfc4bc1ea38037998807c5560fe26ec7a1",
-      "after_sha256": "c1ff112a033a37c51adf9aebdca7bd422b84a2b38688e30bd076854b2a5a95f4",
+      "after_blob": "295515767f162db94997a81a622a31ed07956ed5",
+      "after_commit": "4de1f97ca986fbb2bc0292d17023fc7b30460bdc",
+      "after_sha256": "e77730a3a2db579e029b2947774f438f4557d357eeea6e74f2e0e081bc87def7",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -1867,6 +2003,230 @@
             19808
           ],
           "before": "        case .anisetteDataUnavailable: return \"F69\"\n"
+        },
+        {
+          "after": "    case openAnisetteServers\n",
+          "after_lines": [
+            3988,
+            3989
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .openAnisetteServers: return \"Open Anisette Servers\"\n",
+          "after_lines": [
+            4003,
+            4004
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .openAnisetteServers: return \"anisette\"\n",
+          "after_lines": [
+            4018,
+            4019
+          ],
+          "before": ""
+        },
+        {
+          "after": "                     whatHappened: String, whatToDo: String, technicalDetails: String,\n                     typedError: String? = nil) -> V3UserFacingIssue {\n",
+          "after_lines": [
+            4122,
+            4124
+          ],
+          "before": "                     whatHappened: String, whatToDo: String, technicalDetails: String) -> V3UserFacingIssue {\n"
+        },
+        {
+          "after": "            // V3_REMOTE_REPROVISION_ROUTE_V1: signing in again with a rejected\n            // identity fails the same way, so open the screen that resets it.\n            if typedError == \"anisetteRemoteReprovisionRequired\" { return \"anisette\" }\n",
+          "after_lines": [
+            4135,
+            4138
+          ],
+          "before": ""
+        },
+        {
+          "after": "            case \"anisette\": return .openAnisetteServers\n",
+          "after_lines": [
+            4219,
+            4220
+          ],
+          "before": ""
+        },
+        {
+          "after": "             whatToDo: failure.recovery, technicalDetails: failure.technicalDetails,\n             typedError: failure.signingContext[\"typed_error\"])\n",
+          "after_lines": [
+            4261,
+            4263
+          ],
+          "before": "             whatToDo: failure.recovery, technicalDetails: failure.technicalDetails)\n"
+        },
+        {
+          "after": "    // V3_REMOTE_ANISETTE_ACTION_V1: an Anisette server failure is not a missing\n    // account step. Its own recovery is the recommended action.\n    let providerRecovery: String?\n    let identityRejected: Bool\n",
+          "after_lines": [
+            5156,
+            5160
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let typedError = failure.signingContext[\"typed_error\"]\n        providerRecovery = typedError?.hasPrefix(\"anisetteRemote\") == true ? failure.recovery : nil\n        identityRejected = typedError == \"anisetteRemoteReprovisionRequired\"\n",
+          "after_lines": [
+            5162,
+            5165
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if identityRejected { return .prerequisite }\n",
+          "after_lines": [
+            5211,
+            5212
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if identityRejected { return \"anisette\" }\n",
+          "after_lines": [
+            5236,
+            5237
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisette\": return \"Open Anisette Servers\"\n",
+          "after_lines": [
+            5271,
+            5272
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"signIn\": return providerRecovery ?? \"Open Account & Signing and complete the required account step.\"\n        case \"anisette\": return providerRecovery ?? whatToDo\n",
+          "after_lines": [
+            5352,
+            5354
+          ],
+          "before": "        case \"signIn\": return \"Open Account & Signing and complete the required account step.\"\n"
+        },
+        {
+          "after": "        case .reprovisionRequired:\n            acquisitionFailure = .remoteReprovisionRequired\n            serverCode = -45061\n",
+          "after_lines": [
+            12003,
+            12006
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_LOCAL_LIBRARY_REMOVAL_ADMISSION_V1: \"remove\" only edits the local\n        // library, so no account session or sign-in route is required for it.\n        // Every other kind keeps the full account admission below.\n        let localOnly = kind == \"remove\"\n        guard localOnly || V3AuthIdentityBindingPolicy.hasTokenBackedRoute(\n",
+          "after_lines": [
+            14011,
+            14016
+          ],
+          "before": "        guard V3AuthIdentityBindingPolicy.hasTokenBackedRoute(\n"
+        },
+        {
+          "after": "            let admission: V3RemoteRequestAdmission? = try localOnly ? nil : V3RemoteRequestLeases.capture(id: id)\n            if let admission {\n                guard admission.stamp == identityAtRequest, AuthManager.shared.authenticationSnapshot == credentials else {\n                    throw V3RemoteIdentityError.stateChanged\n                }\n",
+          "after_lines": [
+            14024,
+            14029
+          ],
+          "before": "            let admission = try V3RemoteRequestLeases.capture(id: id)\n            guard admission.stamp == identityAtRequest, AuthManager.shared.authenticationSnapshot == credentials else {\n                throw V3RemoteIdentityError.stateChanged\n"
+        },
+        {
+          "after": "            let driver: V3OpDriver\n            if let admission {\n                driver = try await admission.withScope { try await makeDriver(id: id, kind: kind, target: target) }\n                try admission.check()\n            } else {\n                driver = try await makeDriver(id: id, kind: kind, target: target)\n            }\n",
+          "after_lines": [
+            14030,
+            14037
+          ],
+          "before": "            let driver = try await admission.withScope { try await makeDriver(id: id, kind: kind, target: target) }\n            try admission.check()\n"
+        },
+        {
+          "after": "    private func drive(id: String, driver: V3OpDriver, admission: V3RemoteRequestAdmission?) async {\n        defer { admission?.close() }\n",
+          "after_lines": [
+            14074,
+            14076
+          ],
+          "before": "    private func drive(id: String, driver: V3OpDriver, admission: V3RemoteRequestAdmission) async {\n        defer { admission.close() }\n"
+        },
+        {
+          "after": "            if let admission {\n                try await admission.withScope { try await driver.run() }\n            } else {\n                try await driver.run()\n            }\n",
+          "after_lines": [
+            14078,
+            14083
+          ],
+          "before": "            try await admission.withScope { try await driver.run() }\n"
+        },
+        {
+          "after": "            // An entry that no longer exists is not an error: removing it again succeeds.\n            guard let url = URL(string: target),\n                  let objectID = DatabaseManager.shared.persistentContainer.persistentStoreCoordinator\n                    .managedObjectID(forURIRepresentation: url),\n                  objectID.entity.name == \"InstalledApp\" else { throw V3SideStoreServiceError.notFound }\n            if let app = try? DatabaseManager.shared.viewContext.existingObject(with: objectID) as? InstalledApp,\n               app.bundleIdentifier == StoreApp.altstoreAppID { throw V3SideStoreServiceError.unsupported }\n",
+          "after_lines": [
+            14549,
+            14556
+          ],
+          "before": "            let app: InstalledApp = try v3Resolve(target)\n            guard app.bundleIdentifier != StoreApp.altstoreAppID else { throw V3SideStoreServiceError.unsupported }\n"
+        },
+        {
+          "after": "                try await self.removeFromLibrary(id: id, objectID: objectID, handler: handler,\n                                                 context: baseContext)\n",
+          "after_lines": [
+            14557,
+            14559
+          ],
+          "before": "                try await self.single(id: id, operation: .removeApp(app), handler: handler, context: baseContext)\n"
+        },
+        {
+          "after": "    }\n\n    private func removeFromLibrary(id: String, objectID: NSManagedObjectID,\n                                   handler: V3HeadlessPipelineHandler,\n                                   context: StandaloneOperationContext) async throws {\n        let group = RefreshGroup(context: context)\n        guard var session = sessions[id], session.terminal.isEmpty,\n              !session.terminal.isCancellationRequested else { throw CancellationError() }\n        session.group = group\n        sessions[id] = session\n        V3SideStoreService.shared.cancellations[id] = { group.cancel(); group.progress.cancel() }\n        try await AppManager.shared.pipelineRunner.removeFromLibrary(objectID, handler: handler, group: group)\n",
+          "after_lines": [
+            14594,
+            14606
+          ],
+          "before": ""
+        },
+        {
+          "after": "        anisette[\"signInRoute\"] = signInAnisetteRoute()\n",
+          "after_lines": [
+            15580,
+            15581
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n\n    // V3_HEALTH_ANISETTE_ROUTE_V1: which Anisette source refresh would use,\n    // read from local records with the refresh admission rule. The server is not\n    // contacted and nothing changes, so a saved identity is not proof it works.\n    static func signInAnisetteRoute() -> String {\n        do {\n            if try V3RemoteIdentityContinuity.admittedRecord() != nil { return \"remoteSaved\" }\n            return try Keychain.shared.remoteIdentityRouteMarker()?.mode == .local ? \"onDevice\" : \"notSetUp\"\n        } catch V3RemoteIdentityError.manualSignInRequired {\n            return \"signInRequired\"\n        } catch {\n            return \"unavailable\"\n        }\n",
+          "after_lines": [
+            15590,
+            15604
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case remoteReprovisionRequired = \"anisetteRemoteReprovisionRequired\"\n",
+          "after_lines": [
+            19270,
+            19271
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case .remoteReprovisionRequired: return \"The Anisette server no longer accepts the identity saved on this iPhone.\"\n",
+          "after_lines": [
+            19353,
+            19354
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_REMOTE_REPROVISION_RECOVERY_V1: a rejected identity is never retried\n        // successfully, so waiting or checking the connection is not offered.\n        if typed == AcquisitionFailure.remoteReprovisionRequired.rawValue {\n            return \"Open Anisette Servers, tap Reset Remote Mac Identity, then sign out and sign in again. Your certificates and pairing file are kept.\"\n        }\n",
+          "after_lines": [
+            19364,
+            19369
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteRemoteReprovisionRequired\": return \"T55\"\n",
+          "after_lines": [
+            19739,
+            19740
+          ],
+          "before": ""
         }
       ]
     }
