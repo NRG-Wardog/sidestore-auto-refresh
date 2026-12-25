@@ -240,12 +240,12 @@ struct OperationRetryFailureHarness {
         precondition(startContext.technicalDetails.contains("previous_attempt_failure:"))
         // V3_REMOTE_REPROVISION_ROUTE_V1: a rejected identity is not repaired by
         // signing in or retrying, so each surface names the reset and opens it.
-        func anisetteFailure(_ typed: String) -> CombinedFailure {
+        func anisetteFailure(_ typed: String, serverCode: String = "unknown") -> CombinedFailure {
             CombinedFailure(operation: "refresh", stage: .provisioning, id: UUID().uuidString,
                 safeCause: .anisetteDataUnavailable, sourceStep: .certificateValidation,
-                signingContext: ["typed_error": typed, "source_step": "certificateValidation"])
+                signingContext: ["typed_error": typed, "server_code": serverCode, "http_status": "unavailable"])
         }
-        let rejected = anisetteFailure("anisetteRemoteReprovisionRequired")
+        let rejected = anisetteFailure("anisetteRemoteReprovisionRequired", serverCode: "-45061")
         let rejectedDetails = V3OperationFailureDetails(rejected)
         precondition(rejected.diagnosticCode.hasSuffix("-T55"))
         precondition(rejectedDetails.recommendedAction.contains("Reset Remote Mac Identity"))
