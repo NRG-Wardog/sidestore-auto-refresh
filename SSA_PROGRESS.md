@@ -502,7 +502,7 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   that answer. The limits are in SSA-AUTH-10.
 - Until now a new identity could not replace a saved one at all, so a refused saved
   identity needed a manual reset. It is now replaced after a new one signs in.
-- Pins: SideSign `8d36b786`, SideStore `28ea1247`, LiveContainer `55825d01`.
+- Pins: SideSign `8d36b786`, SideStore `00260932`, LiveContainer `55825d01`.
 - Local checks: the retry tests run and pass on Linux with Swift 6.0.3, and the full
   suite ran 1,514 tests with no test failing that did not fail before. Deliberate
   faults (too many tries, retry after a proof, replacing a saved identity without
@@ -511,6 +511,13 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   sign-in call after the server choice, and a host check found a second leave
   handler in the sign-in screen. The local runs caught both before a push here.
   The product code was changed, not the checks.
+- CI at `8fc1ecd`: documentation, custom integration and contracts passed and both
+  applications compiled. Native run `51848610627` failed in one source check, which
+  no longer saw the cancel guard and the sign-in call together. No IPA was produced.
+  SideStore `00260932` keeps them together, so every try checks for Cancel first. The
+  local copy of the workflow had skipped that step. It now runs all 47 commands of it,
+  with the same results as `a744910`, whose native build passed.
+- At `00260932` the full suite ran 1,514 tests, again with no new failing test.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status

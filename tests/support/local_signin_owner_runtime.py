@@ -37,7 +37,7 @@ def retry_members():
     """The real wrapper around signIn. A local route passes straight through it."""
     operation = owner_source('SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift', 'SideStore')
     return '\n'.join(declaration(operation, anchor) for anchor in (
-        '    private func replacingRefusedIdentities(',
+        '    private func replacingRefusedIdentities<Value>(',
         '    private func v3InstallNewRemoteIdentity(',
     ))
 

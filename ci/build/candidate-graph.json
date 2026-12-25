@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "28ea1247868d112a3636d0b617b18109d6605e3c"
+      "00260932686f68c8bc50a4868bdb08e009fc43e8"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -306,7 +306,7 @@
         "SideStore/Core/Operations/PipelineRunner.swift": "d9f39c8c8f98e1e97fba6689869723ef586c8e49",
         "SideStore/Core/Operations/RefreshGroup.swift": "be6e90ab9dfa7fd4446875567c4f9aae7a1e5e48",
         "SideStore/Core/Operations/StandaloneOperations/BackgroundRefreshAppsOperation.swift": "6d716adc06eb9e9a134a62699ce749c6747c59a3",
-        "SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift": "162c93e07e7a3c86ce7941a05f225d08dac4e395",
+        "SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift": "61f9c369e8817f797956b3fc16a3fd3b9f97d41b",
         "SideStore/DatabaseRecovery.swift": "cf67a50f667d47a4d94712b95b5661f44d95cbbb",
         "SideStore/DatabaseRecoverySQLite.c": "d0c84d7595dfe2524d25d1c2a16160cb7df53a0c",
         "SideStore/MaintenanceManager.swift": "cb99830aa299f3c01060b997ce8cfe3c1d85b20c",
@@ -440,7 +440,7 @@
         "SideStore/Core/Operations/PipelineRunnerLibraryRemoval.swift": "f0d8743d1d502f50e2c963cc4ae796d57119d50b",
         "AltStore/Core/Components/Keychain.swift": "1724615554d7783807168ed65dfe77045b73b500"
       },
-      "tree": "7fbec180e34804e445da0ee803a4ffddc979bc9b"
+      "tree": "fe69ade8705e8770abaf71364fc2063d20d573e7"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

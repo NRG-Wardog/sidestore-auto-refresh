@@ -1059,6 +1059,38 @@
         "refresh_truth": "12 of 16 suites pass; 4 need Apple frameworks"
       },
       "interpretation": "No request was sent to Apple. Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M21-CI-1",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 8fc1ecdbf62a1572e62a465e143f6b1bea388dc8",
+      "result": {
+        "documentation": 51848610650,
+        "custom_integration": 51848610635,
+        "contracts": 51848610623,
+        "native_build": 51848610627,
+        "conclusion": "one native-build step failed; every other step that ran passed",
+        "failed_step": "Check comprehensive auth request provenance and real IPC copy with fake boundaries once",
+        "failed_check": "SideStore .ci/iloader-onboarding-scope test_phase_scope_and_existing_cancellation_are_preserved",
+        "both_applications_compiled": true,
+        "ipa_produced": false,
+        "device": false
+      },
+      "interpretation": "Caused by how the retry wrapped the sign-in call. The product code was corrected and the check is unchanged."
+    },
+    {
+      "id": "EV-M21-LOCAL-3",
+      "kind": "local_test",
+      "command": "every command of the failed step on two trees, the retry and sign-in tests, the portable workflow steps and the full suite on Linux with Swift 6.0.3",
+      "source_identity": "SideSign 8d36b786, SideStore 00260932, LiveContainer 55825d01",
+      "result": {
+        "failed_step_commands": "47 run; 38 pass and 9 fail, the same 9 as at a7449103, whose native build passed",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs",
+        "full_suite": "1514 run, 60 failing test names, all of them failing before this pass",
+        "failures_only_after": 0
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
     }
   ],
   "limitations": [

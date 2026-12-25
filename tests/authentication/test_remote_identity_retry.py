@@ -50,7 +50,7 @@ def production_declarations():
 def production_operation():
     operation = owner_source(OPERATION, 'SideStore')
     return '\n\n'.join(declaration(operation, anchor) for anchor in (
-        '    private func v3RemoteContextSnapshot()', '    private func replacingRefusedIdentities(',
+        '    private func v3RemoteContextSnapshot()', '    private func replacingRefusedIdentities<Value>(',
         '    private func v3InstallNewRemoteIdentity('))
 
 
@@ -83,12 +83,11 @@ class RemoteIdentityRetryTests(unittest.TestCase):
 
     def test_only_the_two_interactive_paths_use_the_retry(self):
         operation = owner_source(OPERATION, 'SideStore')
-        wrapped = re.compile(r'try await self\.replacingRefusedIdentities \{\s*'
-                             r'try await self\.signIn\(appleID: appleID, password: password\)\s*\}')
         self.assertEqual(operation.count('self.replacingRefusedIdentities'), 2)
         for anchor in ('    private func authenticationLoop(', '    private func diagnosticAuthentication('):
             body = declaration(operation, anchor)
-            self.assertEqual(len(wrapped.findall(body)), 1)
+            wrapped = declaration(body, 'try await self.replacingRefusedIdentities {')
+            self.assertEqual(wrapped.count('try await self.signIn(appleID: appleID, password: password)'), 1)
             self.assertEqual(body.count('self.signIn('), 1)
         self.assertNotIn('replacingRefusedIdentities', declaration(operation, '    private func silentSignIn('))
         # Making a new identity has one caller, and refresh code has none.

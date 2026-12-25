@@ -496,7 +496,7 @@ published as PR #6).
   - Naming the app in `init` and `complete`: taken. SideSign `d78bc15e` sends `SideStore` and `com.SideStore.SideStore` as constants, because the installed identifier contains the owner's team.
   - Making up to 20 new identities on each of two servers until Apple accepts one: first left out, because the mission rules forbid invented device identities, working around Apple's environment check and automatic Anisette resets.
 - **Owner decision (2026-12-25):** after this conflict was explained, the owner chose that the app tries new identities by itself, so that the person signing in does not need to understand them. This is an exception for `-29004` during sign-in only. Every other rule stays.
-- **Automatic retry:** SideSign `8d36b786`, SideStore `28ea1247`, LiveContainer `55825d01`.
+- **Automatic retry:** SideSign `8d36b786`, SideStore `00260932`, LiveContainer `55825d01`.
   - It continues only after Apple's own `-29004` reply to the opening request, in a sign-in the person started, with Remote Mac, and before any password proof is sent.
   - At most 20 identities or three minutes, one after the other, on the same server. There is no second server, unlike SideInstaller.
   - It stops at the first accepted identity, at any other answer, and on Cancel.
