@@ -1309,6 +1309,40 @@
         "device": false
       },
       "interpretation": "The simulator did not answer the app's start request in time, so the log line the check needs was not written yet. Rendering evidence only. The repeat on the same commit is recorded separately."
+    },
+    {
+      "id": "EV-M22-SIMULATOR-2",
+      "kind": "simulator",
+      "command": "simulator-preview.yml repeated on the same commit; every start request timed in eleven result bundles; plug-ins of the two IPA files compared byte by byte",
+      "source_identity": "SSA 4ead90c7587c6fa6aa5a3ae9b440886e4cb05822",
+      "result": {
+        "run": 51904705835,
+        "conclusion": "success",
+        "screen_tests": "8 of 8 pass",
+        "picture_comparisons": "7 of 7 pass",
+        "slow_start": {
+          "scenario": "setup-he-rtl",
+          "answer_after_seconds": 32.6
+        },
+        "starts_at_4ead90c": {
+          "runs": 2,
+          "starts": 19,
+          "median_seconds": 1.1,
+          "over_10_seconds": 3
+        },
+        "starts_in_earlier_runs": {
+          "runs": 9,
+          "starts": 90,
+          "median_seconds": 1.1,
+          "over_10_seconds": 0
+        },
+        "started_program_identical_in_the_da1be1a_and_4ead90c_ipa": true,
+        "start_code_project_and_screen_tests_changed": false,
+        "earlier_commit_repeated_on_the_same_day": false,
+        "embedded_service": "DEGRADED_UI",
+        "device": false
+      },
+      "interpretation": "The test machines are the likely cause of the slow answers; this is not proven. Rendering evidence only, no successful start of the embedded service."
     }
   ],
   "limitations": [

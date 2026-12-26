@@ -593,8 +593,18 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   The app still showed "Checking", which was right, and had not yet written the VPN line
   the check looks for; it writes that line when the start has ended. In nine earlier
   runs the slowest answer took 9.7 seconds. The code that sends the request is the same
-  as at `da1be1a`, whose run passed. The check was not changed. The repeat on the same
-  commit is run `51904705835`.
+  as at `da1be1a`, whose run passed. The check was not changed.
+- The repeat on the same commit, run `51904705835`, passed. The same Hebrew test again
+  waited 32.6 seconds for an answer, but this time it ran long enough. Over both runs 3
+  of 19 starts took more than ten seconds; in the nine earlier runs none of 90 did. The
+  middle value is 1.1 seconds in both groups. The program that is slow to start is
+  byte-identical in the `da1be1a` and `4ead90c` files, and the code that starts it, the
+  project and the screen tests did not change, so the test machines are the likely
+  cause. Not proven: `da1be1a` was not run again on the same day.
+- `f074d44` adds the copy program's server check, the guides and these records on the
+  same pins. It passed the four workflows (documentation `51904972711`, custom
+  integration `51904972558`, contracts `51904972519` with 1,533 required tests and 0
+  skips, native build `51904972652`).
 - Found on the way, not changed: the VPN row of the setup screen needs only local facts,
   but it waits until the embedded service has started or failed, at most 45 seconds.
 - Device state: not verified.
@@ -603,6 +613,7 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
-- Simulator preview, not one of the required checks: one check failed, see M22.
+- Simulator preview, not one of the required checks: failed once and passed once on the
+  same commit, see M22.
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.
 - Next: the owner runs the acceptance plan in SSA_OWNER_ACCEPTANCE.md.
