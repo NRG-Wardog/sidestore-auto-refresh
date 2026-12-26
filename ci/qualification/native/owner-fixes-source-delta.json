@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "d76e43c67105b86fd9d10c6a2ce31709a97780ed",
-      "after_commit": "b80a629b490ba78a542aa1e37284d29b8770c38c",
-      "after_sha256": "7ccbd29550a8612524e4cbf4e87790585cbda2bcb9d4763daa1565609f36bd9a",
+      "after_blob": "c248232103391c45084f8768a24bf7130958315e",
+      "after_commit": "58c7288c219a11802a9d2e34b5499c9793a56119",
+      "after_sha256": "0f4295d556b613a413614a3871964bf8773f7a16094ec14eb35f13374157c781",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -415,12 +415,20 @@
             677
           ],
           "before": "        defaults.set(marker, forKey: pendingKey)\n"
+        },
+        {
+          "after": "",
+          "after_lines": [
+            403,
+            403
+          ],
+          "before": "    }\n\n    static func advice(_ error: Error) -> String {\n        let native = error as NSError\n        guard native.domain == \"LiveContainerRefresh.Network\" else {\n            return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n        }\n        switch native.code {\n        case 1: return \"Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry.\"\n        case 3: return \"LiveContainer could not open LocalDevVPN. Install/open it, enable the connection, then retry.\"\n        case 4: return \"LocalDevVPN did not return before the activation wait ended. Return to LiveContainer and retry after enabling it.\"\n        default: return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n        }\n"
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
       "after_blob": "b006b11f86a28605af4e37c58c6303bcba0db2b3",
-      "after_commit": "b80a629b490ba78a542aa1e37284d29b8770c38c",
+      "after_commit": "58c7288c219a11802a9d2e34b5499c9793a56119",
       "after_sha256": "726bd0bcb7e912a306ab89a330dfa797503ae96cc4649b217870a33a0d524846",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",

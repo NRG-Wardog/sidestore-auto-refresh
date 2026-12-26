@@ -35,9 +35,21 @@ You need a supported iPhone or iPad, a computer, an Apple Account for signing, d
 
 **Pairing files contain private device credentials. Never attach them to an issue, public log, or screenshot.**
 
-### Configure LocalDevVPN
+<a id="vpn"></a>
+### Set up the VPN
 
-Install the official **[LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044)** by **Coxson Engineering LLC**. This route does not require an additional IKEv2/IPsec VPN.
+SideStore reaches the device through a small VPN app on the device itself. Without that app, or without Wi-Fi, apps cannot be installed or refreshed. Only one VPN can be on at a time, so turn off every other VPN.
+
+**LocalDevVPN left the App Store in December 2026.**
+
+- **You have it:** keep it. Do not delete it, and turn off **Offload Unused Apps** in the App Store settings of iOS.
+- **You downloaded it before:** in the App Store, tap your photo, then **Apps & Purchase History → Your Apps → Not on this iPhone**, and download it again.
+- **You cannot get it:** use [WireGuard](#wireguard) instead. Signing LocalDevVPN yourself needs a paid Apple Developer account.
+
+<a id="localdevvpn"></a>
+#### LocalDevVPN
+
+The official app is by **Coxson Engineering LLC**. This route does not require an additional IKEv2/IPsec VPN.
 
 1. In iOS **Settings → Wi-Fi → ⓘ**, check the current **IP Address** and **Subnet Mask**.
 2. Choose **two different unused IPv4 addresses in the same subnet as the current Wi-Fi connection**. Do not use the phone, router, computer, or another device's address. Check the router's lease/client list; a failed ping alone does not prove an address is unused.
@@ -58,6 +70,30 @@ does not guarantee that a numeric TCP probe will activate that profile.
 Until the exact versions and configuration pass the
 [device checks](docs/README.md#85-device-qualification), leave LocalDevVPN
 connected for scheduled refresh. A readiness scan is not verified refresh.
+
+<a id="wireguard"></a>
+#### WireGuard, if you cannot get LocalDevVPN
+
+SideStore supports this way, but **it is not yet tested on a device with this combined app**. It does not work together with **Cellular Refresh**.
+
+1. Install [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store. It is free, but not offered in every country.
+2. On the device, download [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf), the tunnel file made by SideStore. In WireGuard, tap **+ → Create from file or archive**, choose the file, and allow the VPN configuration.
+3. On iOS 26.4 or newer, also change the addresses. Choose two unused addresses as in steps 1 and 2 of [LocalDevVPN](#localdevvpn). In WireGuard, open the tunnel and tap **Edit**. Enter the first address as **Interface → Addresses** and the second one as **Peer → Allowed IPs**, each with **`/32`**. Change nothing else, and save.
+4. In this app, open **Settings → Installation and Signing Options** and turn on **WireGuard EMP**.
+5. Turn on the tunnel in WireGuard. Then close this app completely and open it again.
+
+If the connection stops working after a long pause, close this app completely and open it again. This is a [known problem in SideStore](https://github.com/SideStore/SideStore/issues/1839).
+
+#### If the app cannot connect
+
+| The app says | What to do |
+| --- | --- |
+| **No Wi-Fi** | Connect the device to Wi-Fi. Mobile data is not enough. |
+| **VPN app needed** | Set up LocalDevVPN or WireGuard as described above. |
+| **LocalDevVPN is off** | Open LocalDevVPN and tap **Connect**. |
+| **The VPN is on, but it does not work** | Turn off every other VPN. Both addresses must belong to the Wi-Fi you use now, end in `/32`, differ from each other, and be unused. In LocalDevVPN, turn on **Allow Intermediate Addresses**, tap **Save & Apply**, then disconnect and connect again. With WireGuard, check that **WireGuard EMP** is on, then close this app completely and open it again. |
+| **SideStore is not ready** | Close this app completely and open it again. |
+| **Pairing file missing**, **Pairing file not accepted** | Place the pairing file of this device again, as in step 5 of [Install](#installation). |
 
 ### Sign in and refresh
 
@@ -86,7 +122,7 @@ After initial setup, the computer should not need to remain connected for the su
 Check these before changing data:
 
 - Exact IPA/build, developer trust, Developer Mode, and required extensions.
-- Official LocalDevVPN connected, two unused same-subnet `/32` addresses, **Allow Intermediate Addresses**, and **Save & Apply**.
+- Wi-Fi and the VPN are on. The official LocalDevVPN needs two unused same-subnet `/32` addresses, **Allow Intermediate Addresses**, and **Save & Apply**. See [Set up the VPN](#vpn).
 - Pairing belongs to the device and **Account and Signing** authentication is complete.
 - The reported failing stage: network/VPN, CoreDevice/RSD, pairing, authentication, signing, or installation.
 - If automation did not run, try a manual refresh and check iOS Background App Refresh.

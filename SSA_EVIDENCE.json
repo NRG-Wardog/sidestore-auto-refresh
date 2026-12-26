@@ -1371,6 +1371,67 @@
         "claim_supported": false
       },
       "interpretation": "The described Mac does not explain the refusals. No change was made for it."
+    },
+    {
+      "id": "EV-M23-OWNER",
+      "kind": "device_report",
+      "command": "owner message with a screenshot and the diagnostics of an install without Wi-Fi, 2026-12-26",
+      "source_identity": "builder_commit 3d4693db492fd974c7f213593331bf07c3320846 (candidate 4ead90c)",
+      "result": {
+        "signed_in": "yes (owner statement)",
+        "install_without_wifi": "failed before anything was sent: SS-CMD-C11-S36, refresh_failure_kind=noConnection",
+        "wifi_named_on_the_screen": false,
+        "install_with_vpn_off": "LocalDevVPN opened, the install worked after the return (owner statement)",
+        "refresh": "not reported"
+      },
+      "interpretation": "The sign-in and the VPN step of an install work on the device. A refresh with new expiry dates is still not reported."
+    },
+    {
+      "id": "EV-M23-LOCALDEVVPN",
+      "kind": "public_report",
+      "command": "reading of public pages, 2026-12-26; no request with an account",
+      "source_identity": "jkcoxson/LocalDevVPN, SideStore/SideStore #1826 and #1839, docs.sidestore.io, support.apple.com/102417",
+      "result": {
+        "in_the_app_store_for_new_users": false,
+        "left_the_store": "about 2026-12-09",
+        "download_again_from_purchases": true,
+        "supported_alternative": "WireGuard with SideStore's own switch",
+        "alternative_tried_on_a_device_with_this_app": false
+      },
+      "interpretation": "A store link to LocalDevVPN would be dead. The app links to WireGuard and to the guide."
+    },
+    {
+      "id": "EV-M23-CI-RECORDS",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 5222b41857912436fd4f42f413e900299dd9b765 (records only, pins of f074d44)",
+      "result": {
+        "documentation": "51941734102 success",
+        "custom_integration": "51941734090 success",
+        "contracts": "51941734095 failure: one check measured the speed of the runner, see SSA-CI-8",
+        "native_build": "51941734092 failure: GitHub lost the Mac runner",
+        "ipa_produced": false
+      },
+      "interpretation": "Neither failure is a product result. The check was repaired."
+    },
+    {
+      "id": "EV-M23-LOCAL",
+      "kind": "local_test",
+      "command": "full suite, refresh truth suites, setup recovery step, portable workflow steps, the component's own tests against the delivered version, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 58c7288c, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1537 run; 52 known failing test names, and the staged-file check that failed by chance and passes since its repair",
+        "failures_only_after": 0,
+        "connection_guide_tests": "8 of 8 pass, the model compiled and executed over the service's own failure format",
+        "component_tests": "same result as at b80a629b in 41 of 41 files",
+        "text_contract": "235 texts in five languages",
+        "refresh_truth_suites": "16 run; the same 4 fail as at 4ead90c, whose native build passed",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no error in the changed screens; the stand-ins themselves cause the same 512 errors before and after",
+        "deliberate_faults": "57 of 57 noticed; one needed a new test case",
+        "staged_file_check": "22 of 60 runs failed by chance before the repair, 0 of 60 after"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
     }
   ],
   "limitations": [

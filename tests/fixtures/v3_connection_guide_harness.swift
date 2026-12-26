@@ -1,0 +1,238 @@
+import Foundation
+
+// Compiled with the pinned model. Every failure is encoded and decoded as the service sends it.
+@main struct ConnectionGuideHarness {
+    static let id = "11111111-1111-1111-1111-111111111111"
+    static let untouched = "v1|o=pipeline|b=unknown|a=no|d=no|k=no|v=unknown|r=notRequired|x=reloadStatus"
+    static let dispatched = "v1|o=pipeline|b=installationDispatch|a=yes|d=yes|k=no|v=unknown|r=blocked|x=reconcileDevice"
+
+    static func received(_ source: CombinedFailure) -> CombinedFailure {
+        let data = try! PropertyListSerialization.data(fromPropertyList: source.wire, format: .binary, options: 0)
+        let wire = try! PropertyListSerialization.propertyList(from: data, format: nil) as! [String: Any]
+        return CombinedFailure.decode(wire, expectedID: id)!
+    }
+    static func readiness(_ kind: String, _ reason: String? = nil, operation: String = "install",
+                          step: CombinedFailure.SourceStep = .refreshReadiness, retryable: Bool? = nil,
+                          evidence: String? = untouched) -> CombinedFailure {
+        var context = ["refresh_failure_kind": kind]
+        context["refresh_readiness_reason"] = reason
+        let failure = received(CombinedFailure(operation: operation, stage: .command, code: .failed, id: id,
+            retryable: retryable, sourceStep: step, signingContext: context,
+            installContext: evidence.map { V3InstallEvidence(encoded: $0)! }))
+        precondition(failure.signingContext["refresh_failure_kind"] == kind, "lost on the way: \(kind)")
+        return failure
+    }
+    static func stopped(_ step: CombinedFailure.SourceStep?, boundary: String = "unknown") -> CombinedFailure {
+        let sent = ["transport", "installationDispatch"].contains(boundary) ? "yes" : "no"
+        let end = sent == "yes" ? "r=blocked|x=reconcileDevice" : "r=notRequired|x=reloadStatus"
+        return received(CombinedFailure(operation: "install", stage: .command, code: .failed, id: id, sourceStep: step,
+            installContext: V3InstallEvidence(encoded: "v1|o=pipeline|b=\(boundary)|a=\(sent)|d=\(sent)|k=no|v=unknown|\(end)")))
+    }
+    static func problem(_ failure: CombinedFailure, app: Bool = true) -> V3ConnectionProblem? {
+        V3ConnectionProblem(failure, vpnAppInstalled: app)
+    }
+    static func marks(_ steps: V3OperationSteps, _ state: String) -> [V3SignInReport.Mark] {
+        steps.steps.map { steps.mark($0, state: state) }
+    }
+
+    static func problems() {
+        // What the service found, and what the person reads.
+        let found: [(kind: String, reason: String?, with: V3ConnectionProblem, without: V3ConnectionProblem)] = [
+            ("noConnection", nil, .wifi, .wifi),
+            ("noVPN", "vpnUnavailable", .vpnOff, .vpnAppMissing), ("noVPN", nil, .vpnOff, .vpnAppMissing),
+            ("invalidVPN", "peerProbeFailed", .vpnSettings, .vpnSettings), ("invalidVPN", nil, .vpnSettings, .vpnSettings),
+            ("noDevice", "peerAddressUnavailable", .vpnSettings, .vpnSettings), ("noDevice", nil, .notReady, .notReady),
+            ("pairingNotComplete", nil, .pairingMissing, .pairingMissing),
+            ("invalidPairingFile", nil, .pairingRejected, .pairingRejected),
+            ("minimuxerNotStarted", nil, .notReady, .notReady), ("notReachable", nil, .notReady, .notReady),
+            ("timedOut", nil, .notReady, .notReady)]
+        for (kind, reason, with, without) in found {
+            for operation in ["install", "update", "refresh"] {
+                let failure = readiness(kind, reason, operation: operation,
+                                        evidence: operation == "refresh" ? nil : untouched)
+                precondition(problem(failure) == with && problem(failure, app: false) == without, kind + " " + operation)
+                // The screen offers another try for exactly these; an explained problem is never a blocked one.
+                precondition([.allowed, .unknown, .prerequisite].contains(V3OperationFailureDetails(failure).retryDisposition))
+            }
+        }
+        // Refresh All checks Wi-Fi and the VPN on its own before it starts.
+        for (cause, with, without) in [(CombinedFailure.SafeCause.wifiUnavailable, V3ConnectionProblem.wifi, V3ConnectionProblem.wifi),
+                                       (.localDevVPNUnavailable, .vpnOff, .vpnAppMissing)] {
+            let failure = received(CombinedFailure(operation: "refresh", stage: .network, code: .failed, id: id,
+                                                   retryable: true, safeCause: cause))
+            precondition(problem(failure) == with && problem(failure, app: false) == without, cause.rawValue)
+        }
+        // Nothing of this after a possible change on the device, or when a retry is ruled out.
+        precondition(problem(readiness("noVPN", "vpnUnavailable", evidence: dispatched)) == nil)
+        precondition(problem(readiness("noVPN", "vpnUnavailable", retryable: false)) == nil)
+        // A refresh whose answer got lost may have changed something, whatever else it says.
+        for code in [CombinedFailure.Code.timedOut, .interrupted] {
+            precondition(problem(received(CombinedFailure(operation: "refresh", stage: .command, code: code, id: id,
+                sourceStep: .refreshReadiness, signingContext: ["refresh_failure_kind": "timedOut"]))) == nil, code.rawValue)
+        }
+        // The same word from a later step means something else: by then the app may have been touched.
+        for step in [CombinedFailure.SourceStep.provisioningProfileInstallation, .refreshApplication, .certificateValidation] {
+            for kind in ["timedOut", "notReachable", "noVPN"] {
+                precondition(problem(readiness(kind, operation: "refresh", step: step, evidence: nil)) == nil, "\(kind) \(step)")
+                precondition(problem(readiness(kind, step: step)) == nil, "install \(kind) \(step)")
+            }
+        }
+        // Nothing of this for any other failure; that one keeps its own message.
+        precondition(problem(stopped(.provisioningProfileFetch)) == nil && problem(stopped(nil)) == nil)
+        precondition(problem(received(CombinedFailure(operation: "install", stage: .command, code: .failed, id: id,
+            sourceStep: .refreshReadiness, installContext: V3InstallEvidence(encoded: untouched)!))) == nil)
+        for cause in [CombinedFailure.SafeCause.certificateUnavailable, .operationInProgress, .networkUnavailable] {
+            precondition(problem(received(CombinedFailure(operation: "install", stage: .command, code: .failed, id: id,
+                                                          safeCause: cause))) == nil, cause.rawValue)
+        }
+    }
+
+    static func afterOpeningTheVPNApp() {
+        func left(_ before: V3ConnectionProblem, _ code: Int, domain: String = "LiveContainerRefresh.Network") -> V3ConnectionProblem {
+            before.afterActivation(NSError(domain: domain, code: code))
+        }
+        for before in [V3ConnectionProblem.vpnOff, .vpnAppMissing, .vpnSettings] {
+            precondition(left(before, 1) == .wifi && left(before, 2) == .vpnOff)
+            precondition(left(before, 3) == before, "it did not open")
+            precondition(left(before, 2, domain: "other") == before)
+            precondition(before.afterActivation(CancellationError()) == before)
+        }
+        // It opened, so it is installed; a wrong setting stays the likely reason.
+        precondition(left(.vpnAppMissing, 4) == .vpnOff && left(.vpnOff, 4) == .vpnOff && left(.vpnSettings, 4) == .vpnSettings)
+    }
+
+    static func guidance() {
+        for problem in V3ConnectionProblem.allCases {
+            precondition(!problem.title.isEmpty && problem.message.hasSuffix(".") && !problem.steps.isEmpty)
+            for installed in [true, false] {
+                let links = problem.links(vpnAppInstalled: installed)
+                precondition(Set(links.map(\.rawValue)).count == links.count)
+                // An app that is not there cannot be opened, and nobody is sent to a store page for one they have.
+                precondition(installed || problem == .vpnOff || !links.contains(.localDevVPN))
+                precondition(!installed || problem == .vpnAppMissing || !links.contains(.wireGuard))
+                precondition(problem.diagnostics(vpnAppInstalled: installed)
+                    == "connection_problem=\(problem.rawValue) localdevvpn_installed=\(installed ? "yes" : "no")")
+            }
+        }
+        precondition(V3ConnectionProblem.vpnAppMissing.links(vpnAppInstalled: false) == [.wireGuard, .guide])
+        precondition(V3ConnectionProblem.vpnOff.links(vpnAppInstalled: true) == [.localDevVPN, .guide])
+        precondition(V3ConnectionProblem.vpnSettings.links(vpnAppInstalled: true) == [.guide, .localDevVPN])
+        precondition(V3ConnectionProblem.vpnSettings.links(vpnAppInstalled: false) == [.guide])
+        precondition(V3ConnectionProblem.allCases.filter { $0.recoveryDestination == "pairing" } == [.pairingMissing, .pairingRejected])
+        for link in V3ConnectionLink.allCases {
+            for language in V3AppLanguage.allCases {
+                precondition(URL(string: link.address(language: language)) != nil)
+                if link == .guide { print("GUIDE \(language.rawValue) \(link.address(language: language))") }
+            }
+            if link != .guide { print("LINK \(link.rawValue) \(link.address(language: .english))") }
+        }
+    }
+
+    static func steps() {
+        for operation in ["delete", "remove", "restore", "backup", "legacyReplacement", "enableJIT", ""] {
+            precondition(V3OperationSteps(operation: operation) == nil, operation)
+        }
+        // An install, phase by phase. A phase that fits several steps moves nothing, and nothing goes back.
+        for operation in ["install", "installURL", "installSharedIPA", "update"] {
+            var install = V3OperationSteps(operation: operation)!
+            precondition(marks(install, "working") == [.current, .waiting, .waiting, .waiting, .waiting])
+            let reached: [(V3OperationPhase, V3OperationSteps.Step)] = [
+                (.working, .connection), (.preparing, .app), (.downloadingIPA, .app), (.verifying, .app),
+                (.preparingInstallation, .app), (.preparingSigning, .signingFiles), (.fetchingProvisioningProfile, .signingFiles),
+                (.preparing, .signingFiles), (.signing, .signature), (.preparingInstallation, .signature),
+                (.transferringToDevice, .install), (.installing, .install), (.cleaningUp, .install), (.working, .install)]
+            for (phase, step) in reached {
+                install.advance(to: phase)
+                precondition(install.current == step, "\(operation) \(phase)")
+            }
+            precondition(marks(install, "working") == [.done, .done, .done, .done, .current])
+            precondition(marks(install, "stopped") == [.done, .done, .done, .done, .stopped])
+            precondition(marks(install, "completed") == Array(repeating: .done, count: 5))
+        }
+        // Where a failure stopped, also when no status check saw the step begin.
+        func stop(_ failure: CombinedFailure, after phase: V3OperationPhase = .working) -> V3OperationSteps.Step {
+            var install = V3OperationSteps(operation: "install")!
+            install.advance(to: phase)
+            install.stop(at: failure)
+            return install.current
+        }
+        precondition(stop(readiness("noVPN", "vpnUnavailable")) == .connection)
+        precondition(stop(stopped(nil), after: .downloadingIPA) == .app)
+        precondition(stop(stopped(.provisioningProfileFetch), after: .downloadingIPA) == .signingFiles)
+        precondition(stop(stopped(.registerDevice), after: .preparing) == .signingFiles)
+        precondition(stop(stopped(.provisioningProfileFetch), after: .signing) == .signature, "never back")
+        for place in ["packaging", "provisioning", "signing", "unknown"] {
+            precondition(stop(stopped(nil, boundary: place), after: .preparing) == .app, "nothing was sent: \(place)")
+        }
+        precondition(stop(stopped(nil, boundary: "transport"), after: .signing) == .install)
+        precondition(stop(stopped(nil, boundary: "installationDispatch"), after: .preparing) == .install)
+
+        var app = V3OperationSteps(operation: "refreshApp")!
+        precondition(app.steps == [.connection, .signingFiles, .renewal])
+        app.advance(to: .fetchingProvisioningProfile); precondition(app.current == .signingFiles)
+        app.advance(to: .signing); precondition(app.current == .signingFiles, "a renewal signs nothing")
+        app.advance(to: .refreshing); precondition(app.current == .renewal)
+        var profile = V3OperationSteps(operation: "refreshApp")!
+        profile.stop(at: received(CombinedFailure(operation: "refresh", stage: .command, code: .failed, id: id,
+                                                  sourceStep: .provisioningProfileInstallation)))
+        precondition(profile.current == .renewal)
+
+        // Refresh All is followed through its own record.
+        for passed in ["passed", "deferred_to_owned_probe"] {
+            var all = V3OperationSteps(operation: "refreshAll")!
+            for record in [["state": "running"], ["state": "running", "network_preflight": "pending"],
+                           ["state": "running", "network_preflight": "failed"]] {
+                all.advance(record: record)
+                precondition(all.current == .connection)
+            }
+            all.advance(record: ["state": "running", "network_preflight": passed])
+            precondition(marks(all, "working") == [.done, .current, .waiting])
+            var readinessFailed = all
+            readinessFailed.stop(at: readiness("invalidVPN", "peerProbeFailed", operation: "refresh", evidence: nil))
+            precondition(marks(readinessFailed, "stopped") == [.stopped, .waiting, .waiting], "checked again before the first app")
+            all.advance(record: ["state": "verifying", "network_preflight": passed])
+            precondition(marks(all, "working") == [.done, .done, .current])
+        }
+    }
+
+    static func screenStaysOn() {
+        // Two notices at once, in either order: only the last one lets the phone lock again.
+        for before in [false, true] {
+            var awake = V3KeepAwake(), disabled = before
+            for _ in 0..<2 {
+                disabled = awake.appeared(idleTimerDisabled: disabled); precondition(disabled)
+                disabled = awake.appeared(idleTimerDisabled: disabled); precondition(disabled)
+                disabled = awake.disappeared(); precondition(disabled, "the other one still needs it")
+                disabled = awake.disappeared(); precondition(disabled == before, "the setting goes back")
+            }
+        }
+    }
+
+    static func main() throws {
+        problems(); afterOpeningTheVPNApp(); guidance(); steps(); screenStaysOn()
+        // Everything the model can show, for the check of the five languages.
+        var shown = V3ConnectionNextStep.allCases.map(\.rawValue) + V3ConnectionLink.allCases.map(\.title)
+        for problem in V3ConnectionProblem.allCases { shown += [problem.title, problem.message] + problem.steps }
+        for operation in ["install", "refreshApp", "refreshAll"] {
+            shown += V3OperationSteps(operation: operation)!.steps.map(\.title)
+        }
+        // The whole text of a problem as the operation screen builds it, in every language.
+        for argument in CommandLine.arguments.dropFirst() {
+            let bundle = Bundle(path: argument)!
+            for language in V3AppLanguage.allCases {
+                for problem in V3ConnectionProblem.allCases {
+                    let message = problem.message + "\nNothing was changed on this device.\n"
+                        + readiness("noConnection").diagnosticLabel
+                    let lines = V3Localization.prose(message, language: language, bundle: bundle).components(separatedBy: "\n")
+                    precondition(lines.count == 3 && lines[2].contains("SS-CMD-C11-S36"), lines.joined(separator: " / "))
+                    let unavailable = V3Localization.prose("not a text of this app", language: language, bundle: bundle)
+                    precondition(!lines.contains(unavailable), "\(language.rawValue) \(problem.rawValue)")
+                }
+            }
+        }
+        for text in Set(shown).sorted() {
+            print("TEXT " + String(data: try JSONEncoder().encode([text]), encoding: .utf8)!)
+        }
+        print("V3_CONNECTION_GUIDE PASS")
+    }
+}

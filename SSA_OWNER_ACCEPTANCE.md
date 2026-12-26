@@ -35,9 +35,8 @@ writes it to the phone. It has only been tested against a simulated iPhone. With
 skip steps 2 and 3: the app tries up to 200 new identities by itself. That can take five
 minutes and can still fail, because Apple refused 31 of 32 of them on 2026-12-26.
 
-**Result so far (2026-12-26):** the owner reports that the sign-in worked, so steps 1, 4
-and 5 count as reported. Steps 2 and 3 are not needed any more. Open: steps 6 to 8. The text
-from Copy Diagnostics after step 6 also shows which build ran.
+**Result so far (2026-12-26):** steps 1, 4, 5 and 7 passed by the owner's report, and the
+diagnostics name this build. Steps 2 and 3 are not needed any more. Open: steps 6 and 8.
 
 Do not use "Reset Remote Mac Identity" now: the app keeps the identity Apple accepted, and
 a new one can be refused.

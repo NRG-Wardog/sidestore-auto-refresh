@@ -68,13 +68,6 @@ struct InstallVPNRecoveryHarness {
         }
         precondition(V3OperationFailureDetails(failure(evidence: dispatched)).retryDisposition == .blocked)
         precondition(V3OperationFailureDetails(failure(retryable: false)).retryDisposition == .blocked)
-
-        func advice(_ code: Int, domain: String = "LiveContainerRefresh.Network") -> String {
-            LiveContainerVPNInstallRecoveryPolicy.advice(NSError(domain: domain, code: code))
-        }
-        precondition(advice(1).contains("Wi-Fi") && advice(3).contains("could not open LocalDevVPN"))
-        precondition(advice(4).contains("did not return") && advice(2) == details.recommendedAction)
-        precondition(advice(3, domain: "other") == details.recommendedAction)
         print("V3_INSTALL_VPN_RECOVERY_PASS")
     }
 }

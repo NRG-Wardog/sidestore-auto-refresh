@@ -616,11 +616,56 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   describes, and got `-29004` with it. Cartouche found the same share of refusals with
   another newer Mac (13 of 24, its decision 245). No change was made for it.
 
+## M23 - Plain words when Wi-Fi, the VPN or the pairing stops something (2026-12-26)
+- Device result of `4ead90c`: the owner's diagnostics now name this build, so the sign-in
+  reported in M22 was made with it. An install with LocalDevVPN off opened LocalDevVPN by
+  itself and went on after the return. The error showed for a moment first.
+- Without Wi-Fi the same screen said only that "SideStore did not start the installation".
+  The reason, `refresh_failure_kind=noConnection`, was in the technical details. The owner
+  asked for messages a person can act on, for links, and for steps through the whole process.
+- An install, an update or a refresh now shows its steps while it runs and marks where it
+  stopped. Seven connection problems are named in plain words, with what to do in order: no
+  Wi-Fi, VPN app missing, VPN off, VPN on but not working, pairing file missing, pairing
+  file not accepted, SideStore not ready. While LocalDevVPN opens, the steps stay on the
+  screen instead of the error. Every text has five languages.
+- LocalDevVPN left the App Store around 9 December 2026. Its page is dead, so the app links
+  to WireGuard, which SideStore supports as the alternative, and to a new VPN guide in the
+  five READMEs. The WireGuard way was checked in the source only. It has never been tried
+  on a device with this app, and the guide says so.
+- The guide's link opens the section only when the default branch has it. That update waits
+  for the owner. Until then the link opens the top of the README.
+- Found by the component's own tests: the first version offered "Try Again" also where the
+  app's own rule blocks a retry, for example after a refresh whose answer got lost. The help
+  now asks that rule first, and a blocked retry stays blocked.
+- Found on the way: two "keep the app open" notices at the same time could let the phone lock
+  too early, or keep its screen on for good. One counter now serves all of them.
+- Two of our own checks depended on the test machine and are repaired (SSA-CI-8). One of them
+  is the reason why contracts run `51941734095` of `5222b41` failed. Native build
+  `51941734092` of the same commit ended because GitHub lost its Mac runner. That commit only
+  changed records; its pins are those of `f074d44`, which passed all four workflows.
+- Pins: LiveContainer `58c7288c`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: 1,537 tests ran. 52 test names fail, all of
+  them known, because they need macOS. One more, the staged-file check, failed by chance and
+  passes since its repair. Nothing else is new.
+- The 16 refresh truth suites, the setup recovery step and the portable steps of the native
+  workflow (84 pass, 16 lack tools or built outputs here) end as they do at `4ead90c`.
+- The changed screens cannot be compiled here. They were checked for types against stand-ins
+  for Apple's SwiftUI. That is not a build: the native build must still pass on macOS.
+- Deliberate faults: 57 of 57 caught, among them no Wi-Fi called a VPN problem, a link to
+  an app that is not installed, a blocked retry that opens and a step shown as done too
+  early. The first round missed one, a time-out of a later step read as "not ready". The
+  code was right, the test did not feed it in; it does now.
+- An independent review of the change was still running at this commit.
+- CI, native build and device state: not verified at this commit.
+
 ## Current status
-- Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
+- Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its replacement
+  (M23) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
+- CI_VERIFIED: yes for `4ead90c`. NATIVE_BUILD_VERIFIED: yes for `4ead90c` (unsigned release
+  build).
 - Simulator preview, not one of the required checks: failed once and passed once on the
   same commit, see M22.
-- DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.
-- Next: the owner runs steps 6 to 8 of the acceptance plan in SSA_OWNER_ACCEPTANCE.md.
+- DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no; only the sign-in with Remote Mac and
+  the VPN step of an install are. RELEASE_READY: no.
+- Next: the owner runs steps 6 and 8 of the acceptance plan in SSA_OWNER_ACCEPTANCE.md.

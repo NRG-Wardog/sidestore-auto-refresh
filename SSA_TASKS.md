@@ -58,9 +58,11 @@ published as PR #6).
 | SSA-AUTH-8 | Critical | SideSign, SideStore, LiveContainer | Server rejection of the saved Remote Mac identity was unnamed and had no recovery path | BUILD_VERIFIED | owner reset and device refresh |
 | SSA-LIB-1 | High | SideStore | Remove from Library required an account, a route and a device connection | BUILD_VERIFIED | device run |
 | SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | BUILD_VERIFIED | device rendering |
-| SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | BUILD_VERIFIED | device run |
+| SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | DEVICE_VERIFIED | - |
+| SSA-VPN-2 | High | Apple, LocalDevVPN | LocalDevVPN is no longer offered to new users in the App Store | PLATFORM_LIMITATION | WireGuard try on a device |
+| SSA-FB-1 | High | LiveContainer | A failed install or refresh did not say in plain words what is missing or what to do | TEST_VERIFIED | native build, device run |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
-| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | BUILD_VERIFIED | diagnostic text naming the build; the owner reports a working sign-in |
+| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only, one sign-in; On-Device Anisette not tried |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
@@ -70,6 +72,7 @@ published as PR #6).
 | SSA-SIGN-5 | Low | SideStore | Certificate selection requires profiles that contain the verified signer | DISCOVERED | device |
 | SSA-SIGN-6 | Low | Apple | Free team App ID limit (10) | PLATFORM_LIMITATION | - |
 | SSA-CI-7 | Low | SideStore | `init_diagnostics` and `adi_consumption` component harnesses fail and SSA CI does not run them | DISCOVERED | - |
+| SSA-CI-8 | Low | SSA tests | Two checks depended on the speed of the test machine or on how it rounds file dates | TEST_VERIFIED | macOS run |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
 ## Detail
@@ -450,7 +453,7 @@ published as PR #6).
 - **Repair:** SideSign `9bc37322` raises `reprovisionRequired` only for `GetHeadersError` with `-45061`; SideStore reports `anisetteRemoteReprovisionRequired` (`T55`, `server_code=-45061`) with the reset as the recovery; LiveContainer offers "Open Anisette Servers". Nothing is reset or provisioned automatically.
 - **Tests:** `tests/refresh/test_anisette_reprovision_and_removal.py`, the account-diagnostics and operation-retry harnesses; all ran on macOS at `da1be1a` (run `51806119544`, 1,508 required tests, 0 skips). Native build `51806119543` passed.
 - **Device evidence (2026-12-25, candidate `da1be1a`):** the owner reset the identity and signed out, and a new identity was provisioned. The sign-in that recovery needs was then refused, SSA-AUTH-10, so the recovery is not complete.
-- **Device evidence (2026-12-26):** the owner reports that this sign-in now works, see SSA-AUTH-10. The refresh that completes the recovery is still open.
+- **Device evidence (2026-12-26):** the owner reports that this sign-in now works, see SSA-AUTH-10. An install works again as well, see SSA-VPN-1. The refresh that completes the recovery is still open.
 - **Remaining risks:** Apple may refuse the new identity or the sign-in.
 - **Mission status:** BUILD_VERIFIED; DEVICE_VERIFICATION_REQUIRED.
 
@@ -476,7 +479,15 @@ published as PR #6).
 - **Repair:** SideStore `fab2ad81` keeps that reason for install and update, and names the VPN in the message only when that exact reason was recorded. LiveContainer `3d9cb30f` opens LocalDevVPN once and starts one new attempt on return, only when the evidence says nothing was admitted, dispatched or acknowledged, the backend has settled, and no refresh is running. Returning from LocalDevVPN is not treated as proof: the new attempt checks readiness again. It stores no refresh marker, so a relaunch cannot start a refresh.
 - **Not covered:** Activate, Deactivate, Delete from Device, Backup, Restore and JIT still need the VPN turned on by hand.
 - **Tests:** `tests/installation/test_install_vpn_recovery.py`.
-- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED.
+- **Device result (2026-12-26, candidate `4ead90c`):** the owner reports that an install with Wi-Fi on and LocalDevVPN off opened LocalDevVPN and worked after the return. The build is named by the diagnostics of an attempt without Wi-Fi from the same message; the successful install left no diagnostic text. The error was on the screen for a moment first; SSA-FB-1 removes that.
+- **Mission status:** DEVICE_VERIFIED at `4ead90c` by the owner's statement.
+
+### SSA-VPN-2
+- **Severity / owner:** High; Apple and the developer of LocalDevVPN.
+- **Finding:** LocalDevVPN left the App Store around 9 December 2026. Sources: jkcoxson/LocalDevVPN and SideStore/SideStore #1826. People who downloaded it before can still get it from their purchases. New users can only sign it themselves, which needs a paid developer account.
+- **What the app and the guides do:** they say so, and link to WireGuard as the alternative SideStore supports. Its switch "WireGuard EMP" and the address rules were read in the pinned sources. It is **not tested on a device** with this app, and SideStore #1839 describes a loss of the connection after a long pause.
+- **Remaining risk:** a new user may have no working way until someone confirms the WireGuard one.
+- **Mission status:** PLATFORM_LIMITATION; DEVICE_VERIFICATION_REQUIRED for WireGuard.
 
 ### SSA-AUTH-9
 - **Severity / repositories:** High; NRG-Wardog/SideStore.
@@ -485,7 +496,8 @@ published as PR #6).
 - **Cause of the failure:** inferred, not proven. The other errors this step can throw carry their own type, operation kind or allowlisted domain, and the diagnostic has none of them. That leaves an Anisette error, most likely the SSA-AUTH-8 rejection. The installed certificate was present and was not reported as expired or revoked.
 - **Repair:** SideStore `fab2ad81` names an Anisette failure for every pipeline. It changes the report, not the outcome: if the server rejects the identity, the SSA-AUTH-8 reset is still needed.
 - **Tests:** `tests/fixtures/v3_portal_failure_harness.swift` (install case ending `T55`).
-- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED.
+- **Device result (2026-12-26, candidate `4ead90c`):** an install works since the sign-in of SSA-AUTH-10, so the failure itself is gone. The better name for it has not been seen on a device.
+- **Mission status:** BUILD_VERIFIED at `f58b038`; DEVICE_VERIFICATION_REQUIRED for the message.
 
 ### SSA-AUTH-10
 - **Severity / repositories:** Critical; NRG-Wardog/SideSign, SideStore, LiveContainer. Issue #92.
@@ -521,11 +533,36 @@ published as PR #6).
   - Found in review: after a cancel, the app could create a WebSocket or a request in a session that had already ended, which raises an exception on iOS. Both check first now.
 - **Messages:** `-20970` (`A17`) and `-29004` (`A18`) have their own message and advice. Both were shown as an unknown reason. The `-29004` advice no longer promises that waiting a few minutes helps, and names the iLoader route.
 - **Tests:** `tests/authentication/test_grandslam_client_spelling.py` (the name is sent in the two password steps and nowhere else), `tests/authentication/test_remote_identity_retry.py` (limits, Cancel, saved and kept identity, the file from the computer, the report, no retry after a proof), `tests/test_copy_iloader_sign_in.py` (the program against a simulated iPhone), `test_v3_auth_errors.py`, `tests/test_v3_diagnostic_codes.py`, the setup localization contract.
-- **Device result (2026-12-26, second version):** the owner reports that the sign-in worked. The instructions were to install `4ead90c`, leave Remote Mac selected and sign in without the copied identity. No diagnostic text came with the report, so the build, the route and the number of tries are not confirmed yet. On-Device Anisette has not been tried since `da1be1a`.
+- **Device result (2026-12-26, second version):** the owner reports that the sign-in worked. The instructions were to install `4ead90c`, leave Remote Mac selected and sign in without the copied identity. Diagnostics of an install the owner tried half an hour later name this build. The number of tries is not known, because a successful sign-in leaves no report. On-Device Anisette has not been tried since `da1be1a`.
 - **Remaining risks:** one reported sign-in does not show how often it works. Cartouche saw 6 of 192 new identities accepted on 2026-12-26. At that rate 20 tries fail in about half of all sign-ins, 60 in one of seven and 200 in one of five hundred. If Apple refuses every new identity, only one it accepted before helps. One public report says that Apple stopped making new identities for one phone for about 40 minutes after many in a row.
 - **Not tested:** the USB copy with a real iPhone, and iLoader's real entry. Neither the entry nor the phone was touched, because that needs the owner's explicit yes.
 - **Rollback:** to return to the first version, restore the pins to SideSign `8d36b786`, SideStore `00260932` and LiveContainer `55825d01`. To drop only the retry, restore SideSign `d78bc15e`, SideStore `ef568628` and LiveContainer `d27410ae`. To drop both parts, restore SideSign `9bc37322`, SideStore `fab2ad81` and LiveContainer `3d9cb30f`.
-- **Mission status:** BUILD_VERIFIED at `4ead90c`; device sign-in reported by the owner; DEVICE_VERIFICATION_REQUIRED until a diagnostic text names the build.
+- **Mission status:** DEVICE_VERIFIED at `4ead90c` for one sign-in with Remote Mac, by the owner's statement; DEVICE_VERIFICATION_REQUIRED for On-Device Anisette.
+
+### SSA-FB-1
+- **Severity / repositories:** High; NRG-Wardog/LiveContainer.
+- **Evidence (owner device, 2026-12-26, candidate `4ead90c`):** an install without Wi-Fi ended with `SS-CMD-C11-S36`, `source_step=refreshReadiness`, `refresh_failure_kind=noConnection`, nothing dispatched. The screen said that SideStore did not start the installation and offered "Open Connection Settings" and "Retry (retryability unknown)". Nothing on it named the missing Wi-Fi.
+- **Owner request:** say when the VPN app is missing and link to it; when a VPN is on but does not work, say that its settings are the likely reason and link to the instructions on GitHub; more feedback through the whole process.
+- **Repair:** LiveContainer `58c7288c`.
+  - `V3ConnectionProblem` reads the finished failure and names one of seven problems: no Wi-Fi, VPN app missing, VPN off, VPN on but not working, pairing file missing, pairing file not accepted, SideStore not ready. Each has a title, a sentence, numbered steps and its links. Any other failure keeps its own message.
+  - The app can now ask iOS whether LocalDevVPN is installed (`localdevvpn` in `LSApplicationQueriesSchemes`). It cannot see its settings, so the text says "most likely".
+  - `V3OperationSteps` shows how far an install, an update, a refresh of one app or Refresh All got, from the phases the service reports. A step never counts as done because it started, and Refresh All shows all steps done only when every new expiry date is verified.
+  - While LocalDevVPN opens, the steps stay on the screen instead of the error.
+  - "Try Again" appears when the steps to fix the problem are on the screen. A retry that the app's own rule blocks stays blocked. The first version did not keep that rule; the component's own tests found it before the push.
+  - The Setup Assistant and the Connection page offer the same help and links.
+- **Unchanged:** when a refresh or an install is allowed, the order of its checks, the automatic LocalDevVPN step, and the technical details. Two values are added to them: `connection_problem` and `localdevvpn_installed`.
+- **Not covered:** Activate, Deactivate, Delete from Device, Backup, Restore and JIT still give no finite reason, so they keep the general message.
+- **Open:** the guide's link reaches the VPN section only after the default branch has it, which needs the owner's yes.
+- **Tests:** `tests/installation/test_connection_guide.py`, `tests/installation/test_install_vpn_recovery.py`, `tests/authentication/test_remote_identity_retry.py`, the setup localization contract and the refresh truth suite of the component.
+- **Rollback:** restore the LiveContainer pin to `b80a629b`.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-CI-8
+- **Severity / repository:** Low; sidestore-auto-refresh, tests only.
+- **Finding 1:** the check that Cancel ends the search for an identity measured the whole time since the start, so it also measured how fast the machine was. It failed on macOS in contracts run `51941734095`. It now measures from the moment of the cancel and takes the quickest of at most three tries; the limit of 1.2 seconds is unchanged.
+- **Finding 2:** the check of staged files stored a file date and asked for it in the same instant. The file system rounds the date, sometimes upwards, and a file from the future is removed. On Linux 22 of 60 runs failed by chance; with a time in whole seconds none of 60 did. The app never asks in the instant it stores.
+- **Product impact:** none in both cases.
+- **Mission status:** TEST_VERIFIED on Linux; the macOS run is pending.
 
 ### SSA-UI-ADVICE
 - **Severity / repositories:** Medium; NRG-Wardog/LiveContainer.

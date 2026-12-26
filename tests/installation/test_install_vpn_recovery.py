@@ -74,7 +74,6 @@ class InstallVPNRecoveryTests(unittest.TestCase):
         shown = declaration(declaration(shell, 'struct V3OperationFailureDetails {'),
                             'var recommendedAction: String {')
         shown += declaration(shell, 'enum V3OperationReconciliationPolicy {')
-        shown += declaration(owner_source(HOST), 'static func advice(')
         sentences = set(re.findall(r'return (?:\w+ \?\? )?"([^"\\]* [^"\\]*)"', shown))
         sentences |= set(re.findall(r'whatToDo = "([^"\\]+)"',
                                     declaration(shell, 'private func connectVPNAndRetry(')))

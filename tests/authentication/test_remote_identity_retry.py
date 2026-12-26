@@ -28,6 +28,7 @@ KEYCHAIN = 'AltStore/Core/Components/Keychain.swift'
 SERVICE = 'AltStore/AppDelegate.swift'
 HOST = 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
 REPORT = 'LiveContainerSwiftUI/Models/V3SignInReport.swift'
+VIEWS = 'LiveContainerSwiftUI/Views/V3ConnectionGuideView.swift'
 HARNESS = ROOT / 'tests/fixtures/v3_remote_identity_retry_harness.swift'
 OPENING_HARNESS = ROOT / 'tests/fixtures/grandslam_opening_record_harness.swift'
 
@@ -161,12 +162,13 @@ class RemoteIdentityRetryTests(unittest.TestCase):
         self.assertIn('response["signInReport"] = report', service)
         self.assertIn('signInReport = V3SignInReport(reply["signInReport"]) ?? signInReport', host)
         self.assertEqual(host.count('        signInReport = nil\n'), 2)
-        steps, notice = (declaration(host, f'struct {name}: View {{') for name in ('V3SignInSteps', 'V3SignInKeepOpenNotice'))
+        views = owner_source(VIEWS, 'LiveContainer')
+        steps, notice = declaration(host, 'struct V3SignInSteps: View {'), declaration(views, 'struct V3KeepOpenNotice: View {')
         self.assertIn('V3SignInSteps(report: report, state: auth.state)', declaration(host, 'struct V3SignInView: View {'))
         # A phone that locks while the app waits would end the sign-in.
-        self.assertIn('if working { V3SignInKeepOpenNotice() }', steps)
-        self.assertIn('UIApplication.shared.isIdleTimerDisabled = true', notice)
-        self.assertIn('.onDisappear { UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled }', notice)
+        self.assertIn('if working { V3KeepOpenNotice(text: "Keep the app open until the sign-in finishes.") }', steps)
+        self.assertIn('app.isIdleTimerDisabled = Self.awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)', notice)
+        self.assertIn('UIApplication.shared.isIdleTimerDisabled = Self.awake.disappeared()', notice)
         # What is copied starts with the report and still carries every technical detail.
         self.assertIn('UIPasteboard.general.string = auth.diagnostics(for: failure)', host)
         copied = declaration(host, '    func diagnostics(for failure: [String: Any]) -> String {')

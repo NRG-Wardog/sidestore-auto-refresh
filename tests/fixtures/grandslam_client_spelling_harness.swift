@@ -117,10 +117,10 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
         // 3. Both refused: the other spelling once, then the default again after each pause. In the
         // end the refusal is returned and the default stays.
         try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;", "<macOS;"])
-        var began = ProcessInfo.processInfo.systemUptime
+        let began = ProcessInfo.processInfo.systemUptime
         status = try await send("init")
         expect(status == 503 && FrontDoor.shared.headers() == [oldSpelling, newSpelling] + Array(repeating: oldSpelling, count: 4), "both refused")
-        var took = ProcessInfo.processInfo.systemUptime - began
+        let took = ProcessInfo.processInfo.systemUptime - began
         expect(took > 7.4 && took < 15, "seven and a half seconds, not \(took)")
         status = try await send("complete")
         expect(status == 503 && FrontDoor.shared.headers().count == 7
@@ -149,17 +149,28 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
             status = try await send("init")
             expect(status == code && FrontDoor.shared.headers() == [oldSpelling], "other reply \(code)")
         }
-        // Cancel ends a pause within half a second, and nothing more is sent.
-        try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: 500)
-        let context = RemoteContext()
-        began = ProcessInfo.processInfo.systemUptime
-        Task { try await Task.sleep(nanoseconds: 1_800_000_000); context.end() }
-        do {
-            _ = try await ILoaderRemoteAuthentication.$current.withValue(context) { try await send("init", remote: true) }
-            preconditionFailure("a cancelled sign-in went on")
-        } catch { precondition(error is Ended, "\(error)") }
-        took = ProcessInfo.processInfo.systemUptime - began
-        expect(FrontDoor.shared.headers().count == 3 && took < 3, "cancelled in a pause after \(took)")
+        // Cancel ends a pause within half a second, and nothing more is sent. It follows the third request,
+        // not the clock, and a busy computer can only add time: the quickest of three attempts counts.
+        var quickest = TimeInterval.infinity
+        for _ in 1...3 where quickest >= 1.2 {
+            try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: 500)
+            let context = RemoteContext()
+            let cancel = Task { () async throws -> (sent: Int, at: TimeInterval) in
+                while FrontDoor.shared.headers().count < 3 { try await Task.sleep(nanoseconds: 20_000_000) }
+                try await Task.sleep(nanoseconds: 300_000_000) // The next request is due after two seconds.
+                let now = (sent: FrontDoor.shared.headers().count, at: ProcessInfo.processInfo.systemUptime)
+                context.end()
+                return now
+            }
+            do {
+                _ = try await ILoaderRemoteAuthentication.$current.withValue(context) { try await send("init", remote: true) }
+                preconditionFailure("a cancelled sign-in went on")
+            } catch { precondition(error is Ended, "\(error)") }
+            let ended = ProcessInfo.processInfo.systemUptime, cancelled = try await cancel.value
+            expect(FrontDoor.shared.headers().count == cancelled.sent, "sent after the cancel")
+            quickest = min(quickest, ended - cancelled.at)
+        }
+        expect(quickest < 1.2, "a cancelled pause went on for \(quickest) seconds")
 
         // 6. No other address is rewritten.
         for address in ["https://developerservices2.apple.com/services/v1/certificates",

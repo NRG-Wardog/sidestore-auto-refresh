@@ -35,9 +35,21 @@ GitHub 原始碼壓縮檔不是可安裝的 IPA。請核對檔名和校驗值，
 
 **配對檔案包含私密的裝置存取憑證。請勿將其放入問題回報、公開記錄或截圖。**
 
-### 設定 LocalDevVPN
+<a id="vpn"></a>
+### 設定 VPN
 
-安裝 **Coxson Engineering LLC** 開發的官方 **[LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044)**。此方式不需要額外的 IKEv2/IPsec VPN。
+SideStore 透過裝置上的一個小型 VPN App 連接本機。沒有這個 App，或沒有 Wi-Fi，就無法安裝或重新簽署 App。同一時間只能開啟一個 VPN，請關閉所有其他 VPN。
+
+**LocalDevVPN 已於 2026 年 12 月從 App Store 下架。**
+
+- **已經安裝：** 請保留它。不要刪除，並在 iOS 的 App Store 設定中關閉自動卸載未使用 App 的功能（**Offload Unused Apps**）。
+- **以前下載過：** 在 App Store 中點一下你的照片，然後打開 **App 與購買記錄 → 你的 App → 不在此 iPhone 上**，重新下載。
+- **無法取得：** 請改用 [WireGuard](#wireguard)。自行簽署 LocalDevVPN 需要付費的 Apple Developer 帳號。
+
+<a id="localdevvpn"></a>
+#### LocalDevVPN
+
+官方 App 由 **Coxson Engineering LLC** 開發。此方式不需要額外的 IKEv2/IPsec VPN。
 
 1. 在 iOS **設定 → Wi-Fi → ⓘ** 中查看目前的 **IP 位址**和**子網路遮罩**。
 2. 選擇**目前 Wi-Fi 同一子網路內兩個不同且未使用的 IPv4 位址**。不要使用手機、路由器、電腦或其他裝置的位址。請查看路由器的 DHCP 租約或用戶端清單；ping 沒有回應不能單獨證明位址未被使用。
@@ -48,6 +60,30 @@ GitHub 原始碼壓縮檔不是可安裝的 IPA。請核對檔名和校驗值，
 範例僅適用於遮罩為 `255.255.255.0` 的 `192.168.1.x` 網路：如果位址未被使用，可以使用 `192.168.1.240/32` 和 `192.168.1.241/32`。請先核對自己的網路，不要直接照抄。
 
 **切換到不同的 Wi-Fi 子網路後，請先更新兩個位址，再重新簽署。**
+
+<a id="wireguard"></a>
+#### 無法取得 LocalDevVPN 時使用 WireGuard
+
+SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測試**。它不能與**透過行動網路重新整理（Cellular Refresh）**同時使用。
+
+1. 從 App Store 安裝 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。它是免費的，但並非所有國家或地區都提供。
+2. 在裝置上下載 [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf)，這是 SideStore 提供的通道檔案。在 WireGuard 中點一下 **+ → 從檔案或是壓縮檔中建立**，選擇該檔案，並允許加入 VPN 設定。
+3. 在 iOS 26.4 或更新版本上，還需要修改位址。依照 [LocalDevVPN](#localdevvpn) 的第 1 步和第 2 步選擇兩個未使用的位址。在 WireGuard 中打開該通道並點一下**編輯（Edit）**。在**介面 → Addresses** 中填入第一個位址，在 **Peer → Allowed IPs** 中填入第二個位址，兩者都使用 **`/32`**。不要更改其他內容，然後儲存。
+4. 在本 App 中打開**設定 → 安裝與簽署選項（Settings → Installation and Signing Options）**，開啟 **WireGuard EMP**。
+5. 在 WireGuard 中開啟該通道。然後完全關閉本 App，再重新打開。
+
+如果長時間未使用後連線失效，請完全關閉本 App，再重新打開。這是 [SideStore 的已知問題](https://github.com/SideStore/SideStore/issues/1839)。
+
+#### App 無法連線時
+
+| App 顯示 | 處理方法 |
+| --- | --- |
+| **沒有 Wi-Fi** | 將裝置連接到 Wi-Fi。只有行動網路並不足夠。 |
+| **需要 VPN App** | 依照上文設定 LocalDevVPN 或 WireGuard。 |
+| **LocalDevVPN 未開啟** | 打開 LocalDevVPN，點選**連線（Connect）**。 |
+| **VPN 已開啟，但無法正常運作** | 關閉所有其他 VPN。兩個位址必須屬於目前使用的 Wi-Fi、以 `/32` 結尾、互不相同且未被使用。在 LocalDevVPN 中開啟 **Allow Intermediate Addresses**，點選 **Save & Apply**，然後中斷連線並重新連線。使用 WireGuard 時，請確認已開啟 **WireGuard EMP**，然後完全關閉本 App，再重新打開。 |
+| **SideStore 尚未就緒** | 完全關閉本 App，再重新打開。 |
+| **缺少配對檔案**、**配對檔案未被接受** | 依照[安裝](#installation)第 5 步，重新放置此裝置的配對檔案。 |
 
 ### 登入並重新簽署
 
@@ -76,7 +112,7 @@ GitHub 原始碼壓縮檔不是可安裝的 IPA。請核對檔名和校驗值，
 修改資料前，請先檢查：
 
 - 正確的 IPA 和建置版本、開發者信任、開發者模式及必要的延伸功能。
-- 官方 LocalDevVPN 已連接，使用同一子網路內兩個未使用的 `/32` 位址，並已開啟 **Allow Intermediate Addresses**、執行 **Save & Apply**。
+- Wi-Fi 和 VPN 已開啟。官方 LocalDevVPN 需要使用同一子網路內兩個未使用的 `/32` 位址，並開啟 **Allow Intermediate Addresses**、執行 **Save & Apply**。請參閱[設定 VPN](#vpn)。
 - 配對資料屬於目前裝置，且 **Account and Signing** 已完成登入驗證。
 - 錯誤所指的階段：網路/VPN、CoreDevice/RSD、配對、驗證、簽署或安裝。
 - 自動重新簽署未執行時，先測試手動重新簽署，並檢查 iOS 背景 App 重新整理設定。
