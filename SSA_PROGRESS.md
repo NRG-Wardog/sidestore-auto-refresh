@@ -745,11 +745,48 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   the files of every branch and does not know a newer file of this one. Any change to `main`
   meets it until this branch is merged.
 - Not proven: nobody has tried WireGuard with this app on a real iPhone.
+- CI, native build and device state: not verified at this commit. CI ran afterwards, see M26.
+
+## M26 - The app says how WireGuard turns on by itself (2026-12-26)
+- With the owner's yes, the VPN guide is on the front page of the repository: PR #93 is merged
+  as `3a5397d`. The help link in the app now opens its VPN section. `main` accepts only signed
+  commits, so the same commit was made again through GitHub, which signs it; no rule was
+  passed over. Taking `main` into this branch changed no file of it.
+- The contracts check on `main` fails, as M25 said it would: one of its 1,452 tests, about a
+  newer file of this branch. It is not about the page.
+- The owner asked that the app suggests On-Demand Activation in the first setup to people who
+  use WireGuard (SSA-FB-4). Until now only the guide on GitHub said so.
+- LiveContainer `9a2da5a2`:
+  - A short tip names the option and where to find it, in the words that the WireGuard app
+    shows in each language. It is in the setup guide and on the Connection page when
+    LocalDevVPN is not on the device or the WireGuard EMP switch is on, next to that switch
+    while it is on, and with "VPN app needed" when an install or a refresh stops. People who
+    only use LocalDevVPN do not see it.
+  - The WireGuard EMP switch now says that the app must be closed and opened after a change,
+    as SideStore's own settings do. The setup guide names the switch as well.
+  - Found on the way: without LocalDevVPN on the device, the setup guide still said "Enable
+    LocalDevVPN", an app that new users cannot get. It now says "VPN app needed", or what to
+    check when another VPN is on. With LocalDevVPN on the device, nothing changed there.
+- The app can only suggest it. It cannot set that option, and cannot see whether it is on.
+- CI at `9a51d9d` (M25): the documentation, custom integration and contracts workflows and the
+  simulator preview passed; contracts with 1,548 required tests, none skipped. The
+  native build had passed its test steps and was still compiling at this commit.
+- Pins: LiveContainer `9a2da5a2`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: the version before the last addition,
+  the tip for people who have both VPN apps, ran all 1,545 tests with no new failing one.
+  The 51 that need macOS and the 22 skips are the same as before. The run of this exact
+  commit was still going on.
+- The component's own tests end as they did at `b80a629b` in all 41 files, and the texts are
+  complete in five languages. The 16 refresh truth suites, judged by the native build's own
+  rule, and the portable steps of the native workflow (84 pass, 16 lack tools or built outputs
+  here) end as they do at `9a51d9d`. The 111 VPN recovery cases of the native build pass.
+- Deliberate faults: 32 of 32 noticed in the new behaviour.
+- Not proven: nobody has tried WireGuard with this app on a real iPhone.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status
 - Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its replacement
-  (M25) is not built yet.
+  (M26) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes for `4ead90c`. NATIVE_BUILD_VERIFIED: yes for `4ead90c` (unsigned release
   build).

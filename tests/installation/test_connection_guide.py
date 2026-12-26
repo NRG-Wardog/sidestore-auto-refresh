@@ -21,6 +21,10 @@ HARNESS = ROOT / 'tests/fixtures/v3_connection_guide_harness.swift'
 LANGUAGES = {'en', 'he', 'ru', 'zh-Hans', 'zh-Hant'}
 README = {'en': 'README.md', 'he': 'README.he.md', 'ru': 'README.ru.md',
           'zh-Hans': 'README.zh-CN.md', 'zh-Hant': 'README.zh-TW.md'}
+# As the WireGuard app names it. It has no Hebrew or Traditional Chinese name for this option.
+ON_DEMAND = {'en': 'On-Demand Activation', 'he': 'On-Demand Activation', 'ru': 'Автоподключение',
+             'zh-Hans': '按需启动', 'zh-Hant': 'On-Demand Activation'}
+SETUP_VPN = 'Section(LocalizedStringKey(V3VPNApp.isInstalled ? "LocalDevVPN" : "VPN Tunnel")) {'
 
 
 def catalog():
@@ -53,6 +57,8 @@ class ConnectionGuideTests(unittest.TestCase):
             sources.update({Path(path).stem: owner_source(path).replace('import SideStoreSupport\n', '') for path in (
                 'LiveContainerSwiftUI/Models/V3SignInReport.swift',
                 'LiveContainerSwiftUI/Utilities/V3Localization.swift', MODEL)})
+            sources['Setup'] = '\n'.join(declaration(owner_source(SHELL), start) for start in (
+                'struct V3SetupStepState: Equatable {', 'enum V3SetupConnectionCopy: String, CaseIterable {'))
             sources['Harness'] = HARNESS.read_text(encoding='utf-8')
             for name, source in sources.items():
                 (root / f'{name}.swift').write_bytes(source.encode('utf-8'))
@@ -254,18 +260,57 @@ class ConnectionGuideTests(unittest.TestCase):
         self.assertIn('wentOnWithVPN = false', declaration(refresh, 'private func acknowledge() {'))
 
     def test_the_guide_lets_the_wireguard_tunnel_turn_on_by_itself(self):
-        """The names are those of the WireGuard app, which has no Hebrew or Traditional Chinese for them."""
-        names = {'en': 'On-Demand Activation', 'he': 'On-Demand Activation', 'ru': 'Автоподключение',
-                 'zh-Hans': '按需启动', 'zh-Hant': 'On-Demand Activation'}
         for language, name in README.items():
             page = (ROOT / name).read_text(encoding='utf-8')
             guide = page[page.index('<a id="wireguard"></a>'):]
             steps = re.findall(r'^\d\. .+$', guide[:guide.index('\n#### ', 40)], re.M)
             self.assertEqual([step[0] for step in steps], list('123456'), name)
-            self.assertIn(f'**{names[language]}**', steps[2], name)
+            self.assertIn(f'**{ON_DEMAND[language]}**', steps[2], name)
             self.assertIn('**Wi-Fi**', steps[2], name)
             self.assertIn('26.4', steps[3], name)
             self.assertIn('**WireGuard EMP**', steps[4], name)
+
+    def test_the_app_tells_people_with_wireguard_how_it_turns_on_by_itself(self):
+        model, views, shell, strings = owner_source(MODEL), owner_source(VIEWS), owner_source(SHELL), catalog()
+        tip = dict(re.findall(r'static let (\w+) = "([^"]+)"', declaration(model, 'enum V3WireGuardTip {')))
+        for language, option in ON_DEMAND.items():
+            text = strings[tip['text']]['localizations'][language]['stringUnit']['value']
+            for needed in ('WireGuard', option, 'Wi-Fi'):
+                self.assertIn(needed, text, language)
+        view = declaration(views, 'struct V3WireGuardTipView: View {')
+        for shown in ('V3LocalizedLabel(V3WireGuardTip.title, ', 'V3LocalizedText(V3WireGuardTip.text)'):
+            self.assertIn(shown, view)
+        # Where a VPN app is missing: in the first setup and when that stops an install or refresh.
+        self.assertIn('if problem == .vpnAppMissing { V3WireGuardTipView() }',
+                      declaration(views, 'struct V3ConnectionHelp: View {'))
+        setup = declaration(shell, 'struct V3SetupAssistantView: View {')
+        section = declaration(setup, SETUP_VPN)
+        own, other = section.index('if V3VPNApp.isInstalled {'), section.index('} else if V3VPNApp.isConnected {')
+        # With LocalDevVPN here as well, only for those who use WireGuard: the switch for it is on.
+        used = 'if settings.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }'
+        self.assertEqual(section[own:other].count(used), 1)
+        self.assertNotIn('V3WireGuard', section[own:other].replace(used, ''), 'nobody else is bothered with it')
+        self.assertEqual(setup.count('if await setup.reloadAndRecalculate(status: status) { await settings.load() }'), 1)
+        # SideStore answers with this switch, under this name.
+        service = owner_source('AltStore/AppDelegate.swift', 'SideStore')
+        names = service[service.index('static let boolSettings: Set<String> = ['):]
+        self.assertIn('"enableEMPforWireguard"', names[:names.index(']')])
+        self.assertIn('for key in boolSettings { bools[key] = UserDefaults.standard.bool(forKey: key) }',
+                      declaration(service, 'static func settingsGet() -> [String: Any] {'))
+        for shown in ('V3LocalizedText(V3WireGuardTip.helper)', 'V3WireGuardTipView()'):
+            self.assertIn(shown, section[other:section.index('} else { V3ConnectionHelp(')])
+        # The guide does not tell them to enable an app they cannot get.
+        now = '(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)'
+        for shown in ('state: setup.tunnel.forAnyVPN' + now, 'V3LocalizedLabel(item.shownTitle' + now):
+            self.assertEqual(setup.count(shown), 1, shown)
+        # And in the settings: next to the switch for WireGuard while it is on, and at the connection.
+        options = declaration(shell, 'struct V3CustomizationsView: View {')
+        order = ['title: "WireGuard EMP", key: "enableEMPforWireguard")', 'V3LocalizedText(V3WireGuardTip.restart)',
+                 'if store.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }']
+        self.assertEqual(sorted(map(options.index, order)), list(map(options.index, order)))
+        self.assertIn('if !V3VPNApp.isInstalled || store.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }',
+                      declaration(shell, 'struct V3ConnectionView: View {'))
+        self.assertEqual(shell.count('V3WireGuardTipView()') + views.count('V3WireGuardTipView()'), 5)
 
     def test_the_app_can_tell_whether_localdevvpn_is_installed(self):
         info = plistlib.loads(owner_source('LiveContainer/Info.plist').encode('utf-8'))
@@ -274,7 +319,7 @@ class ConnectionGuideTests(unittest.TestCase):
         self.assertIn('URL(string: "localdevvpn://").map { UIApplication.shared.canOpenURL($0) } ?? false', views)
         shell = owner_source(SHELL)
         setup = declaration(shell, 'struct V3SetupAssistantView: View {')
-        section = declaration(setup, 'Section("LocalDevVPN") {')
+        section = declaration(setup, SETUP_VPN)
         self.assertIn('V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself)', section)
         # Somebody with another VPN app is not told to install one.
         branches = ['if V3VPNApp.isInstalled {', '} else if V3VPNApp.isConnected {', '} else { V3ConnectionHelp(problem: .vpnAppMissing']

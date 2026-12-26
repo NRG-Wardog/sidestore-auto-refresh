@@ -1526,6 +1526,55 @@
         "deliberate_faults": "37 of 37 in the new behaviour, 18 of 18 in the type check"
       },
       "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M26-MAIN",
+      "kind": "source_check",
+      "command": "compare the merged pages with the reviewed branch, read the commit's signature state from GitHub, open the published page, and read the failing check",
+      "source_identity": "main 3a5397d524f94c387356f5323c32785f7e046f27, PR #93",
+      "result": {
+        "owner_yes": true,
+        "pages_equal_to_the_reviewed_branch": true,
+        "commit_signature": "valid",
+        "rules_passed_over": false,
+        "vpn_section_on_the_published_page": true,
+        "documentation": "51980574667 success",
+        "contracts": "51980574644 failure: one test, about ci/qualification/native/russian-pairing-extension.json of this branch",
+        "files_changed_in_this_branch_by_taking_main": 0
+      },
+      "interpretation": "The help link in the app reaches the VPN section. The red check is not about the page and stays until this branch is merged."
+    },
+    {
+      "id": "EV-M26-CI-9A51D9D",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview",
+      "source_identity": "SSA 9a51d9daeb8144d9a1a8dde51738a3af606d7e2b, LiveContainer de72dca3",
+      "result": {
+        "documentation": "51978121758 success",
+        "custom_integration": "51978121759 success",
+        "contracts": "51978121740 success, 1548 required tests, none skipped",
+        "simulator_preview": "51978137374 success",
+        "native_build": "51978121838 still running at this commit; the test steps passed, the app was being compiled"
+      },
+      "interpretation": "A build that has not ended is not a verified build."
+    },
+    {
+      "id": "EV-M26-LOCAL",
+      "kind": "local_test",
+      "command": "the changed product tests, refresh truth suites with the native build's own rule, portable workflow steps, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 9a2da5a2, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1545 tests on the version before the last addition, no new failure; 51 known ones need macOS, 22 skips as before. Still running on this commit",
+        "new_tests": "connection guide 12 of 12, VPN step of an install 3 of 3",
+        "component_tests": "same result as at b80a629b in 41 of 41 files",
+        "text_contract": "236 texts in five languages",
+        "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at 9a51d9d",
+        "vpn_recovery_cases": "111 of 111 pass with a run loop on the main thread, as on Apple systems",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no error in the changed screens; the stand-ins themselves cause the same 254 errors before and after",
+        "deliberate_faults": "32 of 32 in the new behaviour"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
     }
   ],
   "limitations": [

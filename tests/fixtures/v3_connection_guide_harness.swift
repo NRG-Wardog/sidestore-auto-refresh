@@ -211,6 +211,36 @@ import Foundation
         }
     }
 
+    /// The setup guide where LocalDevVPN is missing: nobody is told to enable an app they cannot get.
+    static func setupWithAnyVPN() {
+        for connected in [true, false] {
+            for item in V3SetupOutstandingItem.allCases {
+                precondition(item.shownTitle(vpnAppInstalled: true, vpnConnected: connected) == item.title)
+                let shown = item.shownTitle(vpnAppInstalled: false, vpnConnected: connected)
+                precondition(!shown.contains("LocalDevVPN") && (item == .tunnel || shown == item.title), shown)
+            }
+            for copy in V3SetupConnectionCopy.allCases {
+                let row = V3SetupStepState(state: "failed", detail: copy.rawValue)
+                precondition(row.forAnyVPN(vpnAppInstalled: true, vpnConnected: connected) == row)
+                let shown = row.forAnyVPN(vpnAppInstalled: false, vpnConnected: connected)
+                // Only the words change, and only where they name the missing app.
+                precondition(shown.state == row.state && !shown.detail.contains("LocalDevVPN"), shown.detail)
+                precondition(shown == row || copy.rawValue.contains("LocalDevVPN"), shown.detail)
+            }
+        }
+        func detail(_ copy: V3SetupConnectionCopy, connected: Bool) -> String {
+            V3SetupStepState(detail: copy.rawValue).forAnyVPN(vpnAppInstalled: false, vpnConnected: connected).detail
+        }
+        let needed = V3SetupOutstandingItem.tunnel
+        precondition(needed.shownTitle(vpnAppInstalled: false, vpnConnected: false) == "VPN app needed")
+        precondition(needed.shownTitle(vpnAppInstalled: false, vpnConnected: true) == "Check Wi-Fi and the VPN")
+        precondition(detail(.notDetected, connected: false) == "VPN app needed")
+        precondition(detail(.vpnNotReady, connected: false) == "VPN app needed")
+        precondition(detail(.vpnNotReady, connected: true) == "The VPN is on, but it does not work")
+        // A VPN that is on proves nothing yet, whichever app it belongs to.
+        precondition(detail(.detected, connected: true).hasPrefix("Not checked."))
+    }
+
     static func steps() {
         for operation in ["delete", "remove", "restore", "backup", "legacyReplacement", "enableJIT", ""] {
             precondition(V3OperationSteps(operation: operation) == nil, operation)
@@ -324,12 +354,19 @@ import Foundation
     }
 
     static func main() throws {
-        problems(); afterOpeningTheVPNApp(); guidance(); goingOnByItself(); steps(); screenStaysOn()
+        problems(); afterOpeningTheVPNApp(); guidance(); goingOnByItself(); setupWithAnyVPN(); steps(); screenStaysOn()
         // Everything the model can show, for the check of the five languages.
         var shown = V3ConnectionNextStep.allCases.map(\.rawValue) + V3ConnectionLink.allCases.map(\.title)
         for problem in V3ConnectionProblem.allCases {
             shown += [problem.title, problem.message]
             for installed in [true, false] { shown += problem.steps(vpnAppInstalled: installed) }
+        }
+        shown += [V3WireGuardTip.title, V3WireGuardTip.text, V3WireGuardTip.helper, V3WireGuardTip.restart]
+        for connected in [true, false] {
+            shown.append(V3SetupOutstandingItem.tunnel.shownTitle(vpnAppInstalled: false, vpnConnected: connected))
+            shown += V3SetupConnectionCopy.allCases.map {
+                V3SetupStepState(detail: $0.rawValue).forAnyVPN(vpnAppInstalled: false, vpnConnected: connected).detail
+            }
         }
         for operation in ["install", "installURL", "refreshApp", "refreshAll"] {
             shown += V3OperationSteps(operation: operation)!.steps.map(\.title)
