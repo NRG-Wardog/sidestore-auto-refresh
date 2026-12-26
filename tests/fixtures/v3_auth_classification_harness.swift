@@ -56,6 +56,31 @@ struct AuthClassificationHarness {
             "Sign-in failed before completion. Copy Details to help identify the cause.\nError ID: SS-AUTH-C11-A00")
         precondition(!badResponseHostMessage.contains("PRIVATE_BAD_RESPONSE"))
 
+        // Apple's sign-in server says it is busy with an HTTP status and no
+        // answer to read. That status alone may name an outage or a limit.
+        func unreadable(_ status: Int) -> ServerError {
+            .invalidResponseFormat(rawPayload: "PRIVATE_BUSY_BODY", responseContext: AuthenticationResponseContext(
+                data: Data("PRIVATE_BUSY_BODY".utf8), httpStatus: status, mimeType: "text/html"))
+        }
+        let messages: [V3AuthFailureKind: String] = [
+            .serviceUnavailable: "Apple's authentication service did not return a valid response. Try again later.\nError ID: SS-AUTH-C11-A05",
+            .rateLimited: "Too many authentication attempts. Apple is temporarily rate-limiting requests. Wait before trying again.\nError ID: SS-AUTH-C11-A04",
+            .unknown: "Sign-in failed before completion. Copy Details to help identify the cause.\nError ID: SS-AUTH-C11-A00"]
+        for (status, expected) in [(500, V3AuthFailureKind.serviceUnavailable), (502, .serviceUnavailable),
+                                   (503, .serviceUnavailable), (599, .serviceUnavailable), (429, .rateLimited),
+                                   (0, .unknown), (200, .unknown), (403, .unknown), (404, .unknown),
+                                   (499, .unknown), (600, .unknown)] as [(Int, V3AuthFailureKind)] {
+            let busy = unreadable(status)
+            precondition(v3ClassifyAuthError(busy) == expected, "HTTP \(status) is \(expected)")
+            let failure = CombinedFailure.capture(busy,
+                operation: "signIn", stage: .authentication, id: UUID().uuidString)
+            var busyWire = failure.wire
+            busyWire["kind"] = expected.rawValue
+            let busyMessage = v3HostAuthFailureMessage(from: busyWire)
+            precondition(busyMessage == messages[expected], busyMessage)
+            precondition(!(busyMessage + failure.technicalDetails + String(describing: busyWire)).contains("PRIVATE_BUSY_BODY"))
+        }
+
         // Cancellation is lifecycle evidence and URLSession uses this domain
         // code for it. It must not become a network retry or a displayed auth error.
         let urlCancellation = URLError(.cancelled)

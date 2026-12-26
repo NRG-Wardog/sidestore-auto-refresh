@@ -6,6 +6,15 @@ import FoundationNetworking
 #endif
 
 public struct AnisetteData: Sendable, Equatable { let value: Int }
+// Stands for the Remote Mac context, whose session Cancel ends.
+struct Ended: Error {}
+final class RemoteContext: @unchecked Sendable {
+    private let lock = NSLock()
+    private var ended = false
+    func end() { lock.withLock { ended = true } }
+    func checkActive() throws { if lock.withLock({ ended }) { throw Ended() } }
+}
+enum ILoaderRemoteAuthentication { @TaskLocal static var current: RemoteContext? }
 
 final class FrontDoor: @unchecked Sendable {
     static let shared = FrontDoor()
@@ -15,8 +24,9 @@ final class FrontDoor: @unchecked Sendable {
     private var type = "text/html"
     private var seen: [String] = []
     private var names: [[String?]] = []
-    func script(refusing: [String], status: Int = 503, type: String = "text/html") {
-        lock.withLock { refused = refusing; self.status = status; self.type = type; seen = []; names = [] }
+    private var times = Int.max
+    func script(refusing: [String], status: Int = 503, type: String = "text/html", times: Int = .max) {
+        lock.withLock { refused = refusing; self.status = status; self.type = type; self.times = times; seen = []; names = [] }
     }
     func answer(_ request: URLRequest) -> (Int, String) {
         let header = request.value(forHTTPHeaderField: "X-Mme-Client-Info") ?? ""
@@ -24,7 +34,9 @@ final class FrontDoor: @unchecked Sendable {
             seen.append(header)
             names.append([request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id"),
                           request.value(forHTTPHeaderField: "X-Apple-Client-App-Name")])
-            return refused.contains(where: { header.contains($0) }) ? (status, type) : (200, "text/x-xml-plist")
+            guard times > 0, refused.contains(where: { header.contains($0) }) else { return (200, "text/x-xml-plist") }
+            times -= 1
+            return (status, type)
         }
     }
     func headers() -> [String] { lock.withLock { seen } }
@@ -65,10 +77,10 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
         configuration.protocolClasses = [ScriptedProtocol.self]
         let session = URLSession(configuration: configuration)
 
-        func send(_ step: String, address: String = signInAddress, info: String = newSpelling) async throws -> Int {
+        func send(_ step: String, address: String = signInAddress, info: String = newSpelling, remote: Bool = false) async throws -> Int {
             let request = try makeRequest(address, step: step, info: info)
             let (_, response) = try await OwnedODAAuthentication.data(
-                for: request, legacySession: session, remoteSelected: false)
+                for: request, legacySession: session, remoteSelected: remote)
             return (response as! HTTPURLResponse).statusCode
         }
         // The remembered spelling is process state; return it to the default between cases.
@@ -102,27 +114,52 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
         status = try await send("init")
         expect(status == 200 && FrontDoor.shared.headers() == [newSpelling, oldSpelling], "switch back")
 
-        // 3. Both refused: two sends at most, the refusal is returned, the default stays.
+        // 3. Both refused: the other spelling once, then the default again after each pause. In the
+        // end the refusal is returned and the default stays.
         try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;", "<macOS;"])
+        var began = ProcessInfo.processInfo.systemUptime
         status = try await send("init")
-        expect(status == 503 && FrontDoor.shared.headers() == [oldSpelling, newSpelling], "both refused")
+        expect(status == 503 && FrontDoor.shared.headers() == [oldSpelling, newSpelling] + Array(repeating: oldSpelling, count: 4), "both refused")
+        var took = ProcessInfo.processInfo.systemUptime - began
+        expect(took > 7.4 && took < 15, "seven and a half seconds, not \(took)")
         status = try await send("complete")
-        expect(status == 503 && FrontDoor.shared.headers().count == 3
+        expect(status == 503 && FrontDoor.shared.headers().count == 7
                && FrontDoor.shared.headers().last == oldSpelling, "default kept")
 
-        // 4. Only the opening handshake is ever sent twice.
-        for step in ["complete", "apptokens"] {
-            try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"])
-            status = try await send(step)
-            expect(status == 503 && FrontDoor.shared.headers() == [oldSpelling], step + " not retried")
-        }
+        // 4. Only the opening handshake ever changes the spelling.
+        try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"])
+        status = try await send("complete")
+        expect(status == 503 && FrontDoor.shared.headers() == [oldSpelling], "complete not retried")
+        try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], times: 1)
+        status = try await send("apptokens")
+        expect(status == 200 && FrontDoor.shared.headers() == [oldSpelling, oldSpelling], "tokens in the same spelling")
 
-        // 5. Other replies are not treated as the front-door refusal.
-        for (code, type) in [(500, "text/html"), (503, "text/x-xml-plist"), (401, "text/html")] {
-            try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: code, type: type)
+        // 5. A busy server is asked the same again, in the same spelling. The password proof is sent once.
+        for (code, type) in [(429, "text/html"), (500, "text/html"), (502, "text/html"), (503, "text/x-xml-plist")] {
+            try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: code, type: type, times: 1)
+            status = try await send("init")
+            expect(status == 200 && FrontDoor.shared.headers() == [oldSpelling, oldSpelling], "asked again after \(code)")
+            FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: code, type: type, times: 1)
+            status = try await send("complete")
+            expect(status == code && FrontDoor.shared.headers() == [oldSpelling], "one proof, also after \(code)")
+        }
+        // Any other reply is an answer.
+        for code in [400, 401, 403, 404] {
+            try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: code)
             status = try await send("init")
             expect(status == code && FrontDoor.shared.headers() == [oldSpelling], "other reply \(code)")
         }
+        // Cancel ends a pause within half a second, and nothing more is sent.
+        try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: 500)
+        let context = RemoteContext()
+        began = ProcessInfo.processInfo.systemUptime
+        Task { try await Task.sleep(nanoseconds: 1_800_000_000); context.end() }
+        do {
+            _ = try await ILoaderRemoteAuthentication.$current.withValue(context) { try await send("init", remote: true) }
+            preconditionFailure("a cancelled sign-in went on")
+        } catch { precondition(error is Ended, "\(error)") }
+        took = ProcessInfo.processInfo.systemUptime - began
+        expect(FrontDoor.shared.headers().count == 3 && took < 3, "cancelled in a pause after \(took)")
 
         // 6. No other address is rewritten.
         for address in ["https://developerservices2.apple.com/services/v1/certificates",
@@ -135,9 +172,9 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
 
         // 7. A client description without either spelling is passed through.
         let other = "<PC> <Windows;6.2;9200> <com.apple.AOSKit/1>"
-        try reset(); FrontDoor.shared.script(refusing: ["<Windows;"])
+        try reset(); FrontDoor.shared.script(refusing: ["<Windows;"], times: 1)
         status = try await send("init", info: other)
-        expect(status == 503 && FrontDoor.shared.headers() == [other], "unknown spelling")
+        expect(status == 200 && FrontDoor.shared.headers() == [other, other], "unknown spelling")
 
         // 8. The password exchange names this app; no other step or address does.
         let named: [String?] = ["com.SideStore.SideStore", "SideStore"], unnamed: [String?] = [nil, nil]
@@ -151,6 +188,9 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
         try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"])
         status = try await send("init")
         expect(status == 200 && FrontDoor.shared.appNames() == [named, named], "app name in the second handshake")
+        try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: 500, times: 1)
+        status = try await send("init")
+        expect(status == 200 && FrontDoor.shared.appNames() == [named, named], "app name after a pause")
         // The name does not depend on the client description.
         try reset(); FrontDoor.shared.script(refusing: [])
         status = try await send("init", info: other)

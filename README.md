@@ -93,6 +93,18 @@ Check these before changing data:
 
 Report the build, device/iOS version, failing action, and a minimal redacted error in [Issues](https://github.com/NRG-Wardog/sidestore-auto-refresh/issues). Never include pairing records, credentials, private keys, or unredacted device logs.
 
+### Apple refuses the sign-in before checking your password
+
+Since late December 2026, Apple refuses most new sign-in data, whichever app made it. The app reports this as `-29004` and tries new data by itself, up to 200 times within five minutes. Keep it open during that time. A new password, another account or a reset does not help.
+
+If iLoader still signs in on your Windows PC, the app can use iLoader's sign-in data:
+
+1. Do not use **Reset Anisette State** in iLoader. It deletes the data that Apple accepts.
+2. Connect the iPhone by USB, unlock it, and run [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py) with [Python](https://www.python.org/downloads/) 3.9 or newer: `py copy_iloader_sign_in.py`
+3. Open the app and sign in as usual. The sign-in form says that the data from your computer is ready.
+
+The program copies this data to your iPhone and nothing else: no Apple Account, password, or certificate. It sends nothing over the internet. Keep the data private.
+
 <a id="build-it-yourself"></a>
 ## Development
 

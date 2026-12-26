@@ -529,8 +529,47 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   Apple. iLoader has no release with a fix yet; SideInstaller 2.7.1 reports one.
 - Device state: not verified.
 
+## M22 - Reusing an identity Apple accepted (2026-12-26)
+- Device result of `f58b038`: naming the app removed `-20970`. Apple then refused all
+  20 new identities with `-29004`, so the sign-in failed.
+- iLoader works on the owner's computer because it keeps one identity that Apple
+  accepted earlier, on the same server the app uses. The app had none: the saved one
+  was reset on 2026-12-25 after the server stopped taking it (`-45061`).
+- Published measurements put acceptance of new identities at one in twelve on 25
+  December and one in thirty-two on 26 December. Twenty tries were too few. The app
+  now makes up to 200 within five minutes, keeps the first accepted one at once, and
+  can start from the one iLoader uses.
+- Apple's sign-in server says now and then that it is busy. The app asks again up to
+  four times, except with a password proof. One such reply used to end the sign-in.
+- `scripts/copy_iloader_sign_in.py` copies that one entry from the owner's computer
+  to the phone over USB. It was tested against a simulated iPhone only and has not
+  been run on the owner's data.
+- Sign-in now reports five steps on screen and in plain words on top of the copied
+  diagnostics.
+- Pins: SideSign `9a7aee9f`, SideStore `1d1d3750`, LiveContainer `b80a629b`.
+- Local checks on Linux with Swift 6.0.3: 1,527 tests ran. 60 test names fail;
+  all of them failed before this change, because they need macOS. Compared error by
+  error with `f58b038`, nothing is new. 84 portable workflow steps pass, and the same
+  16 as before lack tools or built outputs here. The 47 commands of the native
+  diagnostics step end as they do at `f58b038`, whose native build passed.
+- Deliberate faults: 94 of 94 caught, among them 600 tries, a second password
+  proof, a lost or never dropped identity, an identity shown as another Mac, a file
+  removed before it is stored and a copy to a device this computer was not paired with.
+- An independent review of the component changes found three defects: a kept identity
+  that fails without an explanation blocked every later sign-in, a saved identity could
+  be shown to Apple as another Mac, and a cancel just after Apple's acceptance could end
+  the app. All three are repaired, and each has its own test.
+- A component suite that needs AnisetteKit's sources was run with them for the first
+  time here. It showed that the contract file shared by SideStore and LiveContainer
+  had been changed in one of them only. Both now hold the same file.
+- Two test breaks of this change were found and repaired before the push. One was
+  hidden: its class failed while being set up, under the same name as an older local
+  failure. The comparison now keeps the class name and compares the error texts too.
+- CI, native build and device state: not verified at this commit.
+
 ## Current status
-- Candidate: `f58b038` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
+- Candidate: `f58b038` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its sign-in
+  failed on the device; the replacement (M22) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.

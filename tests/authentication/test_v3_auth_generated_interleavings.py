@@ -236,6 +236,11 @@ def declarations_for_harness(auth: str, sign_in: str, coalescer: str) -> str:
                 fatalError("unexpected remote identity write")
             }
             func resetRemoteIdentity() throws { fatalError("unexpected remote reset") }
+            func keptRemoteIdentity() throws -> V3KeptRemoteIdentity? { nil }
+            func keepRemoteIdentity(_ kept: V3KeptRemoteIdentity) throws { fatalError("unexpected remote identity write") }
+            func forgetKeptRemoteIdentity(_ identityID: String) throws { fatalError("unexpected remote identity write") }
+            func savedIdentityMac() throws -> V3SavedIdentityMac? { nil }
+            func describeSavedIdentity(_ mac: V3SavedIdentityMac) throws { fatalError("unexpected remote identity write") }
 
             var appleIDEmailAddress: String? { get { snapshot().appleIDEmailAddress } set { lock.lock(); email = newValue; lock.unlock() } }
             var appleIDPassword: String? { get { snapshot().appleIDPassword } set { lock.lock(); passwordValue = newValue; lock.unlock() } }

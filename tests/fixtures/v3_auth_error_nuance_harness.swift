@@ -45,7 +45,9 @@ struct AuthErrorNuanceHarness {
         let ambiguousResponses: [ServerError] = [
             .badServerResponse(reason: "PRIVATE_REASON", jsonPayload: "PRIVATE_SERVER_BODY"),
             .invalidResponseFormat(rawPayload: "PRIVATE_RAW_PAYLOAD"),
-            .missingKey(key: "Status", jsonPayload: "PRIVATE_SERVER_BODY")
+            .missingKey(key: "Status", jsonPayload: "PRIVATE_SERVER_BODY"),
+            .invalidResponseFormat(rawPayload: "PRIVATE_RAW_PAYLOAD", responseContext: AuthenticationResponseContext(
+                data: Data("PRIVATE_SERVER_BODY".utf8), httpStatus: 200, mimeType: "text/html"))
         ]
 
         for error in ambiguousResponses {

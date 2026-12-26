@@ -1,11 +1,11 @@
 {
   "candidate_inputs": {
     "LiveContainer/.ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "bcaaa5cf0238c685a454e5603d52fc75250fb5f73d3747a4a773ab64c5c68e2e",
-    "LiveContainer/.ci/comprehensive-diagnostics/generate_wire_fixture.py": "047b709528dec206d2ff3e1c958ae2f33101ea89508c950e077bb2b02c38f531",
+    "LiveContainer/.ci/comprehensive-diagnostics/generate_wire_fixture.py": "56eb0fb5f19b6456284d1157c345d30c7b547c84837268d6bcca69596b9082e1",
     "LiveContainer/.ci/comprehensive-diagnostics/pairing_recovery_harness.swift": "894e33d965582853fd988ec0c82209b2abe0fc2ef7fd84f73fea5337acd6fa20",
     "LiveContainer/.ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "3bf2b460ed162a04e7c59c3eea38161a096ca5ca891e8e52239d1981c9149411",
     "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "76af17a76bcc59a1dc7f4cc5f6d3d79f29dd876a84ce8758e78055d0d46857fb",
-    "LiveContainer/Resources/Localizable.xcstrings": "9175a9f4a9717042f06bac8dd3ac09d49308e4b83141ff7130270b84ddc5999b"
+    "LiveContainer/Resources/Localizable.xcstrings": "8cf1bd44f083b0fa06e9217b3434a4276183692d8c258cf967388167e912384c"
   },
   "frozen_contract_sha256": "6bfe5b7ecacb447e966bc7056b25e3048e8a0ef2cccfdf7cab42aeb5bc06cb96",
   "schema": "reviewed-russian-pairing-extension-v1"

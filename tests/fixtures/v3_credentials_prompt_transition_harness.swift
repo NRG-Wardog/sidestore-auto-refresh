@@ -12,6 +12,14 @@ final class OnDeviceAnisetteManager {
 // admission, continuation ownership, cleanup, and host revision rules below are
 // extracted verbatim from production; this does not exercise SRP or Apple IO.
 func debugLog(_ message: String) {}
+// The file itself has its own production tests; here only when it is offered and taken.
+enum V3ComputerIdentityFile {
+    enum State: String { case ready, unusable }
+    @MainActor static var found: State?
+    @MainActor static var taken = 0
+    @MainActor static func state() -> State? { found }
+    @MainActor static func take() { taken += 1 }
+}
 struct TrustedPhoneNumber { let id: String; let number: String }
 enum TwoFactorDeliveryMode: String { case trustedDevice, sms, voice }
 enum TwoFactorVerificationFailure {
@@ -46,7 +54,7 @@ enum TwoFactorResponse {
     struct Session {
         var mode: Mode = .interactive
         var diagnosticProviderResults: [[String: Any]] = []
-        var tryingNewIdentity = false
+        var signInReport = SignInReport()
         var terminal = V3TerminalResponse()
         var prompt: [String: Any]?
         var attempts = 0
@@ -225,6 +233,49 @@ enum TwoFactorResponse {
             }
         }
     }
+    // The form names the file from the computer. Only submitting a Remote Mac sign-in takes it.
+    @MainActor static func checkComputerFile() async throws {
+        let center = V3HeadlessRuntime.shared.auth
+        let account = ["appleID": "fixture@example.invalid", "password": "fixture"]
+        let ordered = { (order: String) in ["diagnosticProviderSequence": V3DiagnosticProviderPlan.capability, "diagnosticProviderOrder": order] }
+        let submits: [(values: [String: String]?, takes: Bool)] = [
+            (["anisetteProvider": "remoteMac"], true), (ordered("remoteServer,remoteMac"), true),
+            ([:], false), (ordered("remoteServer"), false), (nil, false)]
+        for found in [nil, .ready, .unusable] as [V3ComputerIdentityFile.State?] {
+            for (values, takes) in submits {
+                V3ComputerIdentityFile.found = found; V3ComputerIdentityFile.taken = 0
+                let id = UUID().uuidString
+                center.sessions[id] = V3AuthCenter.Session()
+                let handler = V3HeadlessAuthHandler(sessionID: id)
+                let task = Task { @MainActor in try await handler.credentials() }
+                let prompt = await nextPrompt(id)
+                precondition(prompt["computerSignInData"] as? String == found?.rawValue, "the form names the file")
+                precondition(V3ComputerIdentityFile.taken == 0, "showing the form takes nothing")
+                if let values {
+                    answer(id, prompt, account.merging(values) { $1 })
+                    _ = try await task.value
+                } else {
+                    task.cancel()
+                    _ = try? await task.value
+                }
+                precondition(V3ComputerIdentityFile.taken == (takes ? 1 : 0), "taken only for a submitted Remote Mac sign-in")
+                center.sessions.removeValue(forKey: id)
+            }
+        }
+        // Finishing setup with the saved account keeps its own route.
+        let id = UUID().uuidString
+        center.sessions[id] = V3AuthCenter.Session()
+        center.sessions[id]?.reauthenticationAppleID = "fixture@example.invalid"
+        V3ComputerIdentityFile.found = .ready; V3ComputerIdentityFile.taken = 0
+        let handler = V3HeadlessAuthHandler(sessionID: id)
+        let task = Task { @MainActor in try await handler.credentials() }
+        let prompt = await nextPrompt(id)
+        precondition(prompt["computerSignInData"] == nil)
+        answer(id, prompt, account)
+        _ = try await task.value
+        precondition(V3ComputerIdentityFile.taken == 0)
+        center.sessions.removeValue(forKey: id)
+    }
     @MainActor static func main() async throws {
         let center = V3HeadlessRuntime.shared.auth
         for cancellation in ["none", "afterAnswer", "atTwoFactor"] {
@@ -285,6 +336,7 @@ enum TwoFactorResponse {
             }
         }
         try await checkParity()
+        try await checkComputerFile()
         print("V3_CREDENTIALS_PROMPT_TRANSITION_PASS")
     }
 }

@@ -6,6 +6,9 @@ import FoundationNetworking
 #endif
 
 public struct AnisetteData: Sendable, Equatable { let value: Int }
+// Stands for the Remote Mac context. No request here belongs to one.
+final class RemoteContext: Sendable { func checkActive() throws {} }
+enum ILoaderRemoteAuthentication { @TaskLocal static var current: RemoteContext? }
 
 struct Reply: Sendable {
     var status = 200
@@ -31,9 +34,15 @@ final class ScriptedProtocol: URLProtocol {
     }
     override func stopLoading() {}
 }
+final class Noted: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [Bool] = []
+    func add(_ value: Bool) { lock.withLock { values.append(value) } }
+    var all: [Bool] { lock.withLock { values } }
+}
 func plist(_ value: Any) -> Data { try! PropertyListSerialization.data(fromPropertyList: value, format: .xml, options: 0) }
-func answer(_ code: Any, status: Int = 200) -> Reply {
-    Reply(status: status, body: plist(["Response": ["Status": ["ec": code]]]))
+func answer(_ code: Any, status: Int = 200, hsc: Int = 200) -> Reply {
+    Reply(status: status, body: plist(["Response": ["Status": ["ec": code, "hsc": hsc]]]))
 }
 
 @main struct GrandSlamOpeningRecordTests {
@@ -64,9 +73,16 @@ func answer(_ code: Any, status: Int = 200) -> Reply {
             expect(try await refused { try await send("init", [answer(code)]) }, false, "other answer \(code)")
         }
         // Only Apple's normal reply in its normal shape.
-        for status in [403, 500, 503] {
-            expect(try await refused { try await send("init", [answer(-29004, status: status)]) }, false, "status \(status)")
+        expect(try await refused { try await send("init", [answer(-29004, status: 403)]) }, false, "status 403")
+        // A busy server has not looked at the request. The reply after it decides, and each one is told.
+        for status in [429, 500, 503] {
+            expect(try await refused { try await send("init", [answer(-29004, status: status), answer(0)]) }, false, "status \(status)")
         }
+        let busy = Noted(), waited = GrandSlamOpeningRecord(onBusy: { busy.add(GrandSlamOpeningRecord.current?.proofSent ?? true) })
+        try await GrandSlamOpeningRecord.$current.withValue(waited) {
+            try await send("init", [answer(0, status: 503), answer(0, status: 502), answer(-29004)])
+        }
+        precondition(busy.all == [false, false] && waited.identityRefusedBeforeProof, "asked until there is an answer")
         let shapes: [Any] = [["Status": ["ec": -29004]], ["Response": ["ec": -29004]], ["Response": ["Status": ["ec": "-29004"]]],
                              ["Response": ["Status": ["hsc": -29004]]], ["-29004"]]
         for shape in shapes {
@@ -94,6 +110,35 @@ func answer(_ code: Any, status: Int = 200) -> Reply {
             expect(try await refused { try await send("init", [answer(-29004)]) }, true, "inner attempt")
         }
         expect(outer.identityRefusedBeforeProof, false, "attempts do not share a record")
+        // An accepted identity is told once Apple's reply is there and before the password proof goes out.
+        func accepted(_ replies: [(String, Reply)]) async throws -> (times: Int, proofBefore: Bool, proofAfter: Bool, proofPassed: Bool) {
+            let noted = Noted()
+            let record = GrandSlamOpeningRecord(onAccepted: { noted.add(GrandSlamOpeningRecord.current?.proofSent ?? true) })
+            try await GrandSlamOpeningRecord.$current.withValue(record) {
+                for (step, reply) in replies { try await send(step, [reply]) }
+            }
+            return (noted.all.count, noted.all.contains(true), record.proofSent, record.proofAccepted)
+        }
+        var told = try await accepted([("init", answer(0)), ("complete", answer(-22406))])
+        precondition(told.times == 1 && !told.proofBefore && told.proofAfter && !told.proofPassed, "accepted, then a wrong password")
+        told = try await accepted([("init", answer(-29004)), ("init", answer(0))])
+        precondition(told.times == 1 && !told.proofAfter, "accepted at the second reply")
+        for code in [-29004, -20970, -22410, -80045, 1] {
+            told = try await accepted([("init", answer(code))])
+            precondition(told.times == 0 && !told.proofAfter, "\(code) is not accepted")
+        }
+        told = try await accepted([("init", answer(0, status: 403)), ("complete", answer(0)), ("apptokens", answer(0))])
+        precondition(told.times == 0 && told.proofAfter && told.proofPassed, "only a normal opening reply counts")
+        // A request for a resync is no answer yet, whatever number comes with it.
+        told = try await accepted([("init", answer(0, hsc: 434)), ("complete", answer(0, hsc: 434))])
+        precondition(told.times == 0 && told.proofAfter && !told.proofPassed, "a resync accepts nothing")
+        told = try await accepted([("init", answer(0, hsc: 434)), ("init", answer(0)), ("complete", answer(0))])
+        precondition(told.times == 1 && told.proofPassed, "accepted after the resync")
+        // Only the reply to the proof itself tells whether that was accepted.
+        for replies in [[("complete", answer(0, status: 500))], [("complete", answer(-22410))], [("apptokens", answer(0))], [("init", answer(0))]] {
+            told = try await accepted(replies)
+            precondition(!told.proofPassed, "no accepted proof")
+        }
         try await send("init", [answer(-29004)])
         precondition(GrandSlamOpeningRecord.current == nil, "no record is made without an attempt")
         print("GRANDSLAM_OPENING_RECORD PASS")

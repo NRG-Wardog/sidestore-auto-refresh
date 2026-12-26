@@ -2,7 +2,7 @@
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
       "after_blob": "d76e43c67105b86fd9d10c6a2ce31709a97780ed",
-      "after_commit": "55825d01c5d2465d5bc7c2ad99daca11efca6862",
+      "after_commit": "b80a629b490ba78a542aa1e37284d29b8770c38c",
       "after_sha256": "7ccbd29550a8612524e4cbf4e87790585cbda2bcb9d4763daa1565609f36bd9a",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -419,9 +419,9 @@
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "a21828df96c537de68fc2157d98300e01f2c95a5",
-      "after_commit": "55825d01c5d2465d5bc7c2ad99daca11efca6862",
-      "after_sha256": "d4890dbf16620a811e3ebc97171962cbc126ccdb354936e204bf6c9632ab16b0",
+      "after_blob": "b006b11f86a28605af4e37c58c6303bcba0db2b3",
+      "after_commit": "b80a629b490ba78a542aa1e37284d29b8770c38c",
+      "after_sha256": "726bd0bcb7e912a306ab89a330dfa797503ae96cc4649b217870a33a0d524846",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1417,13 +1417,21 @@
             13155
           ],
           "before": "            return \"Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too.\"\n"
+        },
+        {
+          "after": "            return \"Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page.\"\n",
+          "after_lines": [
+            13154,
+            13155
+          ],
+          "before": "            return \"Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself.\"\n"
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "bd59895b91c632fc0871b766b049d108c4f313c0",
-      "after_commit": "00260932686f68c8bc50a4868bdb08e009fc43e8",
-      "after_sha256": "7ca5a8721b1dd2d56932c64cdca0c9d7176c210ce2cce62e26eb63103ca57e40",
+      "after_blob": "1e4654b77d0ef5b1f64e75f21ab9f594632b6841",
+      "after_commit": "1d1d3750fab8ed367733ad781ac0730dc4566e94",
+      "after_sha256": "bdd0995f53b199c5e747451b4d723df9017b9e673ffbbe9f3df72865144dd2bb",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2569,6 +2577,150 @@
           "after_lines": [
             13407,
             13408
+          ],
+          "before": ""
+        },
+        {
+          "after": "            return \"Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page.\"\n",
+          "after_lines": [
+            6744,
+            6745
+          ],
+          "before": "            return \"Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself.\"\n"
+        },
+        {
+          "after": "// - ServerError.invalidResponseFormat with a typed HTTP status of 5xx or 429:\n//   Apple's sign-in server could not answer, or limits requests\n// - otherwise ServerError.badServerResponse / invalidResponseFormat / missingKey\n//   do not establish an outage: they can describe an empty/unparseable response\n//   or a missing field, but carry no safe typed HTTP status. Keep them unknown.\n",
+          "after_lines": [
+            11939,
+            11944
+          ],
+          "before": "// - ServerError.badServerResponse / invalidResponseFormat / missingKey do not\n//   establish an outage: they can describe an empty/unparseable response or a\n//   missing field, but carry no safe typed HTTP status. Keep them unknown.\n"
+        },
+        {
+          "after": "        case .invalidResponseFormat(_, let context?) where context.httpStatus == 429:\n            return .rateLimited\n        case .invalidResponseFormat(_, let context?) where (500...599).contains(context.httpStatus ?? 0):\n            return .serviceUnavailable\n",
+          "after_lines": [
+            12177,
+            12181
+          ],
+          "before": ""
+        },
+        {
+          "after": "        var signInReport = SignInReport()\n",
+          "after_lines": [
+            12481,
+            12482
+          ],
+          "before": "        // V3_REMOTE_IDENTITY_RETRY_V1: shown while working, never a result.\n        var tryingNewIdentity = false\n"
+        },
+        {
+          "after": "    }\n\n    // V3_SIGN_IN_REPORT_V1: where a sign-in stands, in steps a person can follow. The host shows\n    // it and puts it on top of the copied diagnostics. It only observes: it holds no account\n    // data, identity or server answer, and nothing is decided from it.\n    struct SignInReport {\n        enum Step: Int { case prepare = 1, opening, password, code, finishing }\n        private var step: Step?\n        private var startedAt: TimeInterval?, endedAt: TimeInterval?\n        private var tries = 0, limit = 0, first = \"\", current = \"\"\n        var refused = 0, serverFailures = 0\n\n        mutating func reached(_ next: Step, at now: TimeInterval) {\n            startedAt = startedAt ?? now\n            // Preparing another try is still part of Apple letting the app in.\n            if next == .prepare { step = tries > 1 ? .opening : .prepare }\n            else if next.rawValue > (step?.rawValue ?? 0) { step = next }\n        }\n        mutating func trying(_ number: Int, of limit: Int, origin: String) {\n            if tries == 0 { first = origin }\n            tries = number; self.limit = limit; current = origin\n        }\n        mutating func ended(at now: TimeInterval) { endedAt = endedAt ?? now }\n        func wire(at now: TimeInterval) -> [String: Any]? {\n            guard let step, let startedAt else { return nil }\n            var wire: [String: Any] = [\"version\": 1, \"step\": step.rawValue,\n                                       \"seconds\": max(0, Int((endedAt ?? now) - startedAt))]\n            if tries > 0 {\n                wire.merge([\"tries\": tries, \"limit\": limit, \"first\": first, \"current\": current,\n                            \"refused\": refused, \"serverFailures\": serverFailures]) { $1 }\n            }\n            return wire\n        }\n",
+          "after_lines": [
+            12483,
+            12516
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if let report = sessions[id]?.signInReport.wire(at: ProcessInfo.processInfo.systemUptime) {\n            response[\"signInReport\"] = report\n        }\n",
+          "after_lines": [
+            12934,
+            12937
+          ],
+          "before": ""
+        },
+        {
+          "after": "        return [\"session\": id, \"state\": \"working\", \"attempts\": session.attempts,\n",
+          "after_lines": [
+            12961,
+            12962
+          ],
+          "before": "        var reply: [String: Any] = [\"session\": id, \"state\": \"working\", \"attempts\": session.attempts,\n"
+        },
+        {
+          "after": "",
+          "after_lines": [
+            12964,
+            12964
+          ],
+          "before": "        if session.tryingNewIdentity { reply[\"tryingNewIdentity\"] = true }\n        return reply\n"
+        },
+        {
+          "after": "        session.signInReport.ended(at: ProcessInfo.processInfo.systemUptime)\n",
+          "after_lines": [
+            13113,
+            13114
+          ],
+          "before": ""
+        },
+        {
+          "after": "    // V3_SIGN_IN_REPORT_V1: progress only. It is no new state, so the revision stays.\n    private func report(_ change: (inout V3AuthCenter.SignInReport, TimeInterval) -> Void) {\n        guard let center = try? center(), var report = center.sessions[sessionID]?.signInReport else { return }\n        change(&report, ProcessInfo.processInfo.systemUptime)\n        center.sessions[sessionID]?.signInReport = report\n",
+          "after_lines": [
+            13211,
+            13216
+          ],
+          "before": "    func setTryingNewIdentity(_ trying: Bool) {\n        guard let center = try? center(), center.sessions[sessionID]?.tryingNewIdentity == !trying else { return }\n        center.sessions[sessionID]?.tryingNewIdentity = trying\n        center.sessions[sessionID]?.revision += 1\n"
+        },
+        {
+          "after": "    func signInStarted() { report { report, _ in report = V3AuthCenter.SignInReport() } }\n    func signInReached(_ step: V3AuthCenter.SignInReport.Step) { report { $0.reached(step, at: $1) } }\n    func signInTries(identity: Int, limit: Int, origin: String) {\n        report { report, _ in report.trying(identity, of: limit, origin: origin) }\n    }\n    func signInIdentityRefused() { report { report, _ in report.refused += 1 } }\n    func signInServerFailed() { report { report, _ in report.serverFailures += 1 } }\n",
+          "after_lines": [
+            13217,
+            13224
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if let state = V3ComputerIdentityFile.state() { promptValue[\"computerSignInData\"] = state.rawValue }\n",
+          "after_lines": [
+            13257,
+            13258
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if offersRemote, remoteMacAnisetteSelection == true || diagnosticProviderPlan?.providers.contains(.remoteMac) == true {\n            V3ComputerIdentityFile.take()\n        }\n",
+          "after_lines": [
+            13304,
+            13307
+          ],
+          "before": ""
+        },
+        {
+          "after": "        signInReached(.code)\n",
+          "after_lines": [
+            13312,
+            13313
+          ],
+          "before": "        setTryingNewIdentity(false)\n"
+        },
+        {
+          "after": "",
+          "after_lines": [
+            13459,
+            13459
+          ],
+          "before": "        setTryingNewIdentity(false)\n"
+        },
+        {
+          "after": "            signInReached(.finishing)\n",
+          "after_lines": [
+            13461,
+            13462
+          ],
+          "before": ""
+        },
+        {
+          "after": "            report { $0.ended(at: $1) }\n",
+          "after_lines": [
+            13468,
+            13469
+          ],
+          "before": ""
+        },
+        {
+          "after": "            // These answers are about the account, so Apple did let the app in.\n            if [.invalidCredentials, .appSpecificPasswordRequired, .accountRepairRequired].contains(kind) { signInReached(.password) }\n",
+          "after_lines": [
+            13473,
+            13475
           ],
           "before": ""
         }

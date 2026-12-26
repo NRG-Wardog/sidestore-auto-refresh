@@ -274,7 +274,7 @@ class AccountDiagnosticTests(unittest.TestCase):
         dependencies = local_runtime.dependencies() + local_runtime.retry_dependencies()
         for duplicate in (
             'typealias OwnedODAAuthenticationContext = FixtureAttemptContext\n',
-            'enum ILoaderRemoteError: Error { case consentRequired }\n',
+            'enum ILoaderRemoteError: Error { case consentRequired, reprovisionRequired, invalidResponse, httpStatus(Int) }\n',
         ):
             self.assertEqual(dependencies.count(duplicate), 1)
             dependencies = dependencies.replace(duplicate, '')

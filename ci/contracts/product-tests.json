@@ -118,6 +118,7 @@
     "tests/test_combined_packaging.py",
     "tests/test_combined_refresh_contract.py",
     "tests/test_compiled_localization.py",
+    "tests/test_copy_iloader_sign_in.py",
     "tests/test_custom_integration_boundaries.py",
     "tests/test_documentation.py",
     "tests/test_dylibify_source_build.py",

@@ -1,4 +1,4 @@
-"""Sign-in names this app, offers both macOS client spellings, and retries only the handshake."""
+"""Sign-in names this app, offers both macOS client spellings, and asks a busy server again."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,7 +30,7 @@ class GrandSlamClientSpellingTests(unittest.TestCase):
         for runtime_value in ('Bundle.', 'UserDefaults', 'com.apple.'):
             self.assertNotIn(runtime_value, name)
 
-    def test_transport_names_the_app_and_retries_only_a_refused_handshake(self):
+    def test_transport_names_the_app_and_never_repeats_the_password_proof(self):
         compiler = shutil.which('swiftc')
         if not compiler:
             self.skipTest('Swift compiler unavailable; the transport harness runs in macOS CI')

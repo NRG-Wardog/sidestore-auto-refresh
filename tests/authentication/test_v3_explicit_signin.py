@@ -62,9 +62,11 @@ class ExplicitSignInTests(unittest.TestCase):
         center_methods = "\n\n".join(declaration(center_source, sig) for sig in (
             "func poll(id:", "private func pollAuthenticationState(id:", "func respond(id:"))
         center_methods += "\n\n" + declaration(runtime, "func promptsParked(")
+        center_methods += "\n\n" + declaration(center_source, "struct SignInReport {")
         handler_source = runtime[center_end:]
         handler_methods = "\n\n".join(declaration(handler_source, sig) for sig in (
-            "private func center()", "func setTryingNewIdentity(", "private func ask(", "func credentials()",
+            "private func center()", "private func report(_ change:", "func signInReached(", "private func ask(",
+            "func credentials()",
             "func verificationCode(", "private func diagnosticVerificationCode(", "private func chooseDeliveryMethod(",
             "private func enterVerificationCode("))
         sequence = owner_source('SideStore/Core/Anisette/V3DiagnosticProviderSequence.swift', 'SideStore')

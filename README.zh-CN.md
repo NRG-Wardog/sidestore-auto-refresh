@@ -83,6 +83,18 @@ GitHub 源码压缩包不是可安装的 IPA。请核对文件名和校验值，
 
 在 [Issues](https://github.com/NRG-Wardog/sidestore-auto-refresh/issues) 中提供构建版本、设备型号与 iOS 版本、失败操作及已脱敏的简短错误。不要包含配对记录、凭据、私钥或未脱敏的设备日志。
 
+### Apple 在检查密码之前就拒绝登录
+
+自 2026 年 12 月下旬起，无论由哪个应用生成，Apple 都会拒绝大多数新的登录数据。应用会显示 `-29004`，并在五分钟内自动尝试新的数据，最多 200 次。在此期间请保持应用打开。更换密码、换用其他账户或重置都没有帮助。
+
+如果 Windows 电脑上的 iLoader 仍能登录，本应用可以使用它的登录数据：
+
+1. 不要在 iLoader 中使用**重置 Anisette 状态**，否则会删除 Apple 接受的数据。
+2. 用 USB 连接 iPhone 并解锁，然后使用 [Python](https://www.python.org/downloads/) 3.9 或更高版本运行 [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py)：`py copy_iloader_sign_in.py`
+3. 打开应用并照常登录。登录表单会显示来自电脑的数据已就绪。
+
+该程序只把这些数据复制到你的 iPhone，不包含 Apple Account、密码或证书，也不会通过互联网发送任何内容。请勿与他人分享这些数据。
+
 <a id="build-it-yourself"></a>
 ## 开发
 

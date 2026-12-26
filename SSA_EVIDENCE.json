@@ -1123,6 +1123,75 @@
         "new_messages_in_binaries": true,
         "device": false
       }
+    },
+    {
+      "id": "EV-M22-OWNER",
+      "kind": "device_report",
+      "command": "owner sign-in diagnostic, 2026-12-26",
+      "source_identity": "builder_commit 222e923e91f324669cc7b476e8866635004ba94b (candidate f58b038)",
+      "result": {
+        "diagnostic_code": "SS-AUTH-C11-S03-T01-A18",
+        "server_code": -29004,
+        "identities_tried": 20,
+        "identities_refused": 20,
+        "app_name_accepted": true,
+        "signed_in": false
+      },
+      "interpretation": "Naming the app removed -20970. The first version of the retry ran as designed and was not enough."
+    },
+    {
+      "id": "EV-M22-ILOADER",
+      "kind": "source_check",
+      "command": "iLoader 2.4.5 source, its installed program and the state lines of its own log on the owner's computer",
+      "source_identity": "nab138/iloader 0e2586b, nab138/isideload aa13fec",
+      "result": {
+        "server": "mac-ani.jkcoxson.com, the one the app uses",
+        "identity": "loaded from an earlier sign-in, not made new",
+        "code_requested": false,
+        "identity_or_account_read": false
+      },
+      "interpretation": "iLoader signs in because it reuses an identity Apple accepted before."
+    },
+    {
+      "id": "EV-M22-UPSTREAM",
+      "kind": "public_report",
+      "command": "reading of public issues, pull requests and releases, 2026-12-26",
+      "source_identity": "cartouche-app/Cartouche#603 and #606, FrizzleM/SideInstaller#260 and v2.7.1, nab138/iloader#1591, #1611 and #1629, altstoreio/AltStore#1920, SideStore/SideStore#1842",
+      "result": {
+        "cartouche_new_identities_refused": "385 of 419 on 2026-12-25, 186 of 192 on 2026-12-26",
+        "cartouche_sign_ins_ended_by_http_503": "66 on 31 devices, 2026-12-19 to 2026-12-21",
+        "cartouche_limit": "60 in 0.25.0, 200 in the open #606",
+        "cartouche_test_sign_ins": "6 of 6",
+        "sideinstaller_limit": "20 on each of two servers",
+        "sideinstaller_runs_with_every_identity_refused": "2 of 7",
+        "official_statement_from_apple": null
+      },
+      "interpretation": "Third-party measurements, not repeated here."
+    },
+    {
+      "id": "EV-M22-LOCAL",
+      "kind": "local_test",
+      "command": "component suites, sign-in tests, the simulated iPhone, the portable workflow steps, the 47 commands of the native diagnostics step and the full suite on Linux with Swift 6.0.3; the simulated iPhone also on Windows",
+      "source_identity": "SideSign 9a7aee9f, SideStore 1d1d3750, LiveContainer b80a629b",
+      "result": {
+        "full_suite": "1527 run, 60 failing test names, all of them failing before this change",
+        "failures_only_after": 0,
+        "retry_tests": "6 of 6 pass, compiled and executed against scripted Apple and server replies",
+        "transport_tests": "3 of 3 pass, compiled and executed",
+        "copy_program": "10 of 10 pass against a simulated iPhone, on Linux and on Windows",
+        "component_suites": "iLoader parity 36, authentication request 318, identity 55, onboarding 8, profile provenance 12 and localization 2265 cases pass",
+        "deliberate_faults": "94 of 94 noticed",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs",
+        "native_diagnostics_step_commands": "47 run; 38 pass and 9 fail, the same 9 as at f58b038, whose native build passed",
+        "limits": {
+          "identities": 200,
+          "seconds": 300,
+          "made_ahead": 4,
+          "servers": 1,
+          "repeats_of_a_busy_request": 4
+        }
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS. No real iPhone, iLoader entry or Apple request was used."
     }
   ],
   "limitations": [

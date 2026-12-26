@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "55825d01c5d2465d5bc7c2ad99daca11efca6862"
+      "b80a629b490ba78a542aa1e37284d29b8770c38c"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,11 +22,11 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "00260932686f68c8bc50a4868bdb08e009fc43e8"
+      "1d1d3750fab8ed367733ad781ac0730dc4566e94"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
-      "8d36b786df61951944508e0bdab30ea93c474716"
+      "9a7aee9f5efbd9a775e51fbb399004cf4988173d"
     ],
     "SideStore/Dependencies/minimuxer": [
       "NRG-Wardog/minimuxer",
@@ -95,14 +95,14 @@
         ".ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "9bb194cb86c7368966db0844aaebf01ec4dd57f4",
         ".ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "89c52b8f693df8ba98323533264ad113774239ec",
         ".ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "5f3f4026872c47a024964c629ab8bb4e8ca681ea",
-        ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "4dd7b531e0edac1d6a4a23f4ebea98a24485301e",
+        ".ci/comprehensive-diagnostics/generate_wire_fixture.py": "54b7c703b06ef0190c60d1e40e3d7cb3c693d7a5",
         ".ci/comprehensive-diagnostics/refresh_failure_harness.swift": "602c362d23a76150c62b39b7d6cc2c882f787696",
         ".ci/comprehensive-diagnostics/setup_localization_harness.swift": "205a7c0395c2a1db2c9e3ed0e8d024581f172f41",
         ".ci/comprehensive-diagnostics/test_generator.py": "b3891441229573e07e94305b691a499f6a872982",
         ".ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "b1e1ff62080b80eb0ac343581b0b682d11956000",
         ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "56988d326fd7e4cd356019791f135498b634684f",
         ".ci/comprehensive-diagnostics/test_refresh_failure_contract.py": "870a7dc7dfbbfe022017e43baaf91ca9bcdc921e",
-        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "e4efa0809e6e6f26c17809095bd393aecb6e6c48",
+        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "a2037f644f7b584bfdd84749e58bbeb376cb4f1d",
         ".ci/early-refresh-boundaries/PROFILE-PRECONDITIONS.md": "3dd0e316ef6de9b81a8bb2c2e307970118246dd6",
         ".ci/early-refresh-boundaries/README.md": "27654d3b5e4db0b7f8df896c6438b8c3cd6471fe",
         ".ci/early-refresh-boundaries/early_cases.swift": "9f19ce41ab56d53618a69b22e2314ee534ce732b",
@@ -163,7 +163,7 @@
         "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "2010b84aa798fc5f5ef713f4dec61e6a25d13f86",
         "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "5c2ecf6601fe4ab7798695e26eadec475800da9a",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "a2873e9f811209860e3c1d17173f8843028cadd3",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "d49e9cb6c28b94bcd0f66b632217996f7e041f94",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -174,9 +174,9 @@
         "MultitaskSupport/UIKitHooks.m": "9def2e0164f2b3d9910461206bcfffcc18035688",
         "MultitaskSupport/VirtualWindowsHostView.h": "079cb3f2bf679a3a9e96f395920448ea4902e2b3",
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
-        "Resources/Localizable.xcstrings": "d7d19ecf90d6437dfb38bfc5d04356b198f3d75c",
+        "Resources/Localizable.xcstrings": "df59b4ba178b8366090668d6d99ca61c9d44ff29",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
-        "SideStoreSupport/SideStore.swift": "a21828df96c537de68fc2157d98300e01f2c95a5",
+        "SideStoreSupport/SideStore.swift": "b006b11f86a28605af4e37c58c6303bcba0db2b3",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
         "SideStoreSupport/XPCClient.m": "5bf22356b3413d4377b26ed96ae8b63522855bd9",
         "SideStoreSupport/XPCServer.h": "c847c20462a070fee495f7a19a48a586fba7b3c9",
@@ -235,9 +235,11 @@
         "tests/test_install_evidence.py": "e933bd26178eb1e1a677d9a4ad42e01eac7acea9",
         "LiveContainerSwiftUI/Utilities/Shared.swift": "1ce2931951bca4c822f6fca20ea01294f1e8c0f7",
         "tests/test_container_placement.py": "2fb5b97078d0335013fda0174d114d9c59462ec4",
-        "tests/test_install_diagnostic_localization.py": "1b9d34742d1e4b4b9a5b873ca3bd67e2545036d9"
+        "tests/test_install_diagnostic_localization.py": "1b9d34742d1e4b4b9a5b873ca3bd67e2545036d9",
+        "LiveContainerSwiftUI/Models/V3SignInReport.swift": "8bdbe942596261e0c8a524793799f5b60e67656b",
+        "tests/init_diagnostics/test_contract.py": "8dca8278f50d0f3f6b56458a1b2ed2830ef8ef3b"
       },
-      "tree": "d2a5d2d3786c54b8dd5aed1e2677c5301ff8458e"
+      "tree": "40901dddf1a1301f7f851d3d21c583ed6d186924"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -260,8 +262,8 @@
         ".ci/owned-oda/generate_identity.py": "04c62f67bb581ba790bf447007df2f3454842fb0",
         ".ci/owned-oda/run.sh": "ab64ec8454cb4897fa1ebdaf656404ddc44638bd",
         ".ci/owned-oda/test_sources.py": "c4b0ad970e632e66ee10ecbc936a7cfd21719aef",
-        ".ci/remote-identity-reuse/RuntimeCases.swift": "864e2fd6834ddd09ea2b3ba38893d911cd155bd5",
-        ".ci/remote-identity-reuse/RuntimeDoubles.swift": "cc1d6dd7d992c8d3e976558ebb0a58a9af012ea5",
+        ".ci/remote-identity-reuse/RuntimeCases.swift": "af172587f1ee813ae8df14ff41e8f7ba58e6d7c3",
+        ".ci/remote-identity-reuse/RuntimeDoubles.swift": "f509d717c15508e0ce4cebfb2f1f5d2352bb29c1",
         ".ci/remote-identity-reuse/generate_fixture.py": "19a5970c17fe1b06623493b5588fa7e49ad78b21",
         ".ci/remote-identity-reuse/test_generator.py": "22cc90517963fe6c947866db6b8b3a11384eb100",
         ".github/workflows/authentication-contract.yml": "4763396ad708931e76c792654026e95a5ca5a2b6",
@@ -274,15 +276,15 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "bd59895b91c632fc0871b766b049d108c4f313c0",
+        "AltStore/AppDelegate.swift": "1e4654b77d0ef5b1f64e75f21ab9f594632b6841",
         "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "b45f8b2b4bafc4951756b0dacb930b5c8d5f6e93",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
         "AltStore/Intents/App Intents/RefreshAllAppsIntent.swift": "ae64f71b1008e3c58b0d5d887bf3c12598f6662f",
-        "Dependencies/SideSign": "8d36b786df61951944508e0bdab30ea93c474716",
+        "Dependencies/SideSign": "9a7aee9f5efbd9a775e51fbb399004cf4988173d",
         "Dependencies/minimuxer": "254097c229ccbe7b37c8b64c055ecfb68243ab4f",
         "Makefile": "7dd3d09d57c12e733bfcb0f2de343854e1dd9ee5",
-        "SideStore/Core/Anisette/AnisetteProvider.swift": "eb739de59bf827c1dcd4a72d50aaa386d3daec88",
+        "SideStore/Core/Anisette/AnisetteProvider.swift": "acec0d1501bed88e3b095251ed767115ba7eac40",
         "SideStore/Core/Anisette/V3DiagnosticProviderSequence.swift": "c8988a247619012eba6286f2c06d5ac16ebf8104",
         "SideStore/Core/Auth/AuthManager.swift": "61c36d4ee026391c014fc720d84e0dadf4882d48",
         "SideStore/Core/Auth/DeveloperPortalProxy.swift": "8438c517680dc51cff208bc01e6a7c4aaca269b6",
@@ -306,7 +308,7 @@
         "SideStore/Core/Operations/PipelineRunner.swift": "d9f39c8c8f98e1e97fba6689869723ef586c8e49",
         "SideStore/Core/Operations/RefreshGroup.swift": "be6e90ab9dfa7fd4446875567c4f9aae7a1e5e48",
         "SideStore/Core/Operations/StandaloneOperations/BackgroundRefreshAppsOperation.swift": "6d716adc06eb9e9a134a62699ce749c6747c59a3",
-        "SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift": "61f9c369e8817f797956b3fc16a3fd3b9f97d41b",
+        "SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift": "04ea1bcc9b952cd2d85267395acc6cb3f7a8e68e",
         "SideStore/DatabaseRecovery.swift": "cf67a50f667d47a4d94712b95b5661f44d95cbbb",
         "SideStore/DatabaseRecoverySQLite.c": "d0c84d7595dfe2524d25d1c2a16160cb7df53a0c",
         "SideStore/MaintenanceManager.swift": "cb99830aa299f3c01060b997ce8cfe3c1d85b20c",
@@ -438,9 +440,13 @@
         "tests/app_id_capacity/test_contract.py": "ca0bdb6cd53d2d285b63832ff77bbe6f3c88441c",
         "tests/install_diagnostics/README.md": "c74fb9e24e8b2858f4506b12f922c89d4f2eff84",
         "SideStore/Core/Operations/PipelineRunnerLibraryRemoval.swift": "f0d8743d1d502f50e2c963cc4ae796d57119d50b",
-        "AltStore/Core/Components/Keychain.swift": "1724615554d7783807168ed65dfe77045b73b500"
+        "AltStore/Core/Components/Keychain.swift": "9c8d64ab241fb71fcbcef39cc1c90ef05686c5d0",
+        ".ci/remote-identity-reuse/CoreCases.swift": "ca4c1294d039a3f408d51a69428220d06561b01f",
+        ".ci/remote-identity-reuse/README.md": "48c0822b0000c1cff375e7da4fe18844924b2c7f",
+        "SideStore/Core/Anisette/V3ComputerIdentityFile.swift": "9b547de8f07c7f24a263915501411cc8bb6d92a0",
+        "tests/init_diagnostics/test_contract.py": "8dca8278f50d0f3f6b56458a1b2ed2830ef8ef3b"
       },
-      "tree": "fe69ade8705e8770abaf71364fc2063d20d573e7"
+      "tree": "06c2f239d936893df80a81c15b7614b808177331"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",
@@ -454,12 +460,12 @@
         ".ci/branch-cleanup/test_cleanup.py": "bae89afbd4d820fd1fae69819800f88e6cd4a706",
         ".ci/iloader-auth-parity/ProviderDoubles.swift": "e666d255e47a8c8daba07ceeff6c8aa430cf88a0",
         ".ci/iloader-auth-parity/README.md": "77daef817254205bb00ea5c9f8ac0c7b1e099dd7",
-        ".ci/iloader-auth-parity/RuntimeTests.swift": "ad6b22c6749e9119b4ab5bd8a1f97e45939d8ea5",
+        ".ci/iloader-auth-parity/RuntimeTests.swift": "4f3fed3045b6ea0be44787de7db8cf2fe3f582d8",
         ".ci/iloader-auth-parity/generate.py": "2fe16ff6dad5c96b487d78a813325de75b7b8327",
         ".ci/iloader-auth-parity/test_source.py": "e917192c338a0fd35cda6b6d932c5b11b2c5f9a7",
         ".ci/initial-provider-rejection/RuntimeCases.swift": "415d676af10466abb519551c25c285d5369b7689",
         ".ci/initial-provider-rejection/authentication-projection.json": "a4e5be639c037daccbebf893456c4ffd06f1c1d2",
-        ".ci/owned-oda/Fixture.swift": "c577211a81bb7b791110ada6429bf384e85d459e",
+        ".ci/owned-oda/Fixture.swift": "a27a36a16b0e3b9e940e77e13eb5e36f8f8490f1",
         ".ci/owned-oda/README.md": "afcca146a962302f19f8125abc52751ae757ded4",
         ".ci/owned-oda/authentication-projection.json": "bbb04da73deeb9df5f8f1e49fb4b7c4888e643ed",
         ".ci/owned-oda/qualification-inputs.json": "2057527310a5f374d07a3a58e8131d02408e6f88",
@@ -476,9 +482,9 @@
         "CLI/CommandHandler.swift": "d80a9b661d5c198fa8d47c2775668aef4c730622",
         "Package.resolved": "23fb9d2dd3a7747c95af641e0fa8417deea0fc05",
         "Package.swift": "145b595340d76e366cccacd93c07fd1bb955384e",
-        "Sources/Anisette/ILoaderRemoteAnisette.swift": "6a2addbce30cbf5868ea88584a2ea7fff69a62c6",
+        "Sources/Anisette/ILoaderRemoteAnisette.swift": "b3bc10808451775787f55a7002ed57b2cecd88f8",
         "Sources/Anisette/ILoaderRemoteHTTPTransport.swift": "49ac64a6449efd7bf78740b475f71161c685c155",
-        "Sources/Anisette/OwnedODAAuthenticationContext.swift": "c11fd6f72ae1cc26ad67a5e5954246b3f55b56a0",
+        "Sources/Anisette/OwnedODAAuthenticationContext.swift": "1d789862b41262ee3773626bd8dfde4a59607b9b",
         "Sources/Anisette/OwnedODALibraryPreparation.swift": "ddc4d4a43ce950d9947a4c99aaabb5b966e8a80d",
         "Sources/Anisette/OwnedODANativeSource.swift": "ffa7029a681719c62ddf38238ac65cb265d3b1c6",
         "Sources/CodeSigning/CodeSignerAPI.swift": "228d6e788746f7ac724910bfb1d36b2501f5bd12",
@@ -488,9 +494,9 @@
         "Sources/DeveloperPortal/DeveloperPortalAPI.swift": "1705a0b06c32e6b8c3dce87b8eb48dbf2b475c60",
         "Sources/Models/ProvisioningProfile.swift": "d1d81ba80ecaea28bd0e97f507e9720d9198272d",
         "Tests/SideSignTests/ILoaderRemoteHTTPTransportTests.swift": "3f06fd743c9adf1e5d90636b531c76f008ae8669",
-        ".ci/iloader-auth-parity/IdentityBoundaryDoubles.swift": "4923d6f6869d579bd62fe939bde5abc2c4e880b0"
+        ".ci/iloader-auth-parity/IdentityBoundaryDoubles.swift": "2b3e438b2f61896baa4348280714bf5a59e317e8"
       },
-      "tree": "b7ecd5a98cd4eb84869d313fa14a0dfd84102753"
+      "tree": "452977522f6cf195302f10f4c243fb941f680038"
     },
     "SideStore/Dependencies/minimuxer": {
       "baseline": "4ca3af5270de8aa48e8bc100eadf1b3550260ea2",

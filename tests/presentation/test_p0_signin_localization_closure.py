@@ -110,7 +110,7 @@ class P0ActualLocalizationClosureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary)
             paths = ('LiveContainerSwiftUI/Views/V3UnifiedShell.swift', 'SideStoreSupport/SideStore.swift',
-                     *renderer.localization.LOCALIZATION_SOURCES, renderer.localization.LOCALIZATION_CATALOG)
+                     renderer.SIGNIN_REPORT, *renderer.localization.LOCALIZATION_SOURCES, renderer.localization.LOCALIZATION_CATALOG)
             for name in paths:
                 target = copied / name; target.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(live / name, target)
             for name in (*renderer.localization.LOCALIZATION_SOURCES, renderer.localization.LOCALIZATION_CATALOG):

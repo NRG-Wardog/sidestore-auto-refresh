@@ -4,6 +4,7 @@ from tests.owner_source import owner_source
 PATHS = (
     "LiveContainerSwiftUI/Views/V3UnifiedShell.swift",
     "SideStoreSupport/SideStore.swift",
+    "LiveContainerSwiftUI/Models/V3SignInReport.swift",
     "LiveContainerSwiftUI/Utilities/Shared.swift",
     "LiveContainerSwiftUI/Utilities/V3Localization.swift",
     "LiveContainerSwiftUI/Utilities/V3LanguageSettings.swift",

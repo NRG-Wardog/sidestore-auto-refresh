@@ -38,6 +38,9 @@ DECLARATIONS = (
     "enum V3AuthRepairURLPolicy", "enum V3TwoFactorStep",
     "enum V3AuthPromptFailurePolicy", "enum V3AuthFailureDiagnosticsPolicy",
 )
+# The copied text starts with the store's own sign-in report; these are the types it reads.
+SIGNIN_REPORT = "LiveContainerSwiftUI/Models/V3SignInReport.swift"
+REPORT_DECLARATIONS = ("enum V3AuthTerminalFailureAction", "enum V3AuthTerminalFailureActionPolicy")
 VIEW_MEMBERS = (
     "var body: some View", "private var shouldShowAccountSection: Bool",
     "private var visiblePromptFailure: [String: Any]?",
@@ -207,8 +210,18 @@ def extract_sources(source: Path, templates: Path | None = None) -> tuple[dict[s
     auth_members = ["static func failureMessage", "static func failureDetails"]
     if "failureMessageWithoutDiagnosticCode" in auth:
         auth_members.append("private static func failureMessageWithoutDiagnosticCode")
+    report_types = ""
+    if "    func diagnostics(for " in auth:
+        auth_members.append("func diagnostics")
+        report = source.parents[2] / SIGNIN_REPORT
+        if report.is_symlink() or not report.is_file():
+            raise ValueError("Sign-in report dependency missing or linked: " + str(report))
+        hashes["maintained-source/" + SIGNIN_REPORT] = digest(report)
+        report_types = "\n".join(
+            [retain(item.split()[-1], declaration(source_text, item)) for item in REPORT_DECLARATIONS]
+            + [retain("V3SignInReport", declaration(report.read_text(), "struct V3SignInReport"))])
     extracted["V3AuthStoreDiagnostics.swift"] = imports + "extension V3AuthStore {\n" + "\n".join(
-        retain("V3AuthStore." + item, member(auth, item)) for item in auth_members) + "}\n"
+        retain("V3AuthStore." + item, member(auth, item)) for item in auth_members) + "}\n" + report_types
     for typename, filename, signatures in (
         ("V3WireContract", "v3_wire_contract.swift", ("static func strictBool", "static func strictInt")),
         ("V3ServiceBridge", "v3_service_bridge.swift", ("public static func strictBool", "public static func strictInt")),
