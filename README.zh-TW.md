@@ -7,7 +7,7 @@
 
 獨立的 LiveContainer + SideStore 建置版本，在統一介面中管理客體 App、簽署、安裝和裝置端重新簽署。
 
-日常操作使用 **Home / Apps / Sources / Refresh / Settings**。首次安裝和配對需要電腦。支援的重新簽署方式使用 **Wi-Fi + 官方 LocalDevVPN**，不承諾只透過行動網路即可重新簽署。
+日常操作使用 **Home / Apps / Sources / Refresh / Settings**。首次安裝和配對需要電腦。重新簽署需要 **Wi-Fi 和一個小型 VPN App**（請參閱[設定 VPN](#vpn)），不承諾只透過行動網路即可重新簽署。
 
 這不是 [LiveContainer](https://github.com/LiveContainer/LiveContainer) 或 [SideStore](https://github.com/SideStore/SideStore) 的官方版本。
 
@@ -40,11 +40,11 @@ GitHub 原始碼壓縮檔不是可安裝的 IPA。請核對檔名和校驗值，
 
 SideStore 透過裝置上的一個小型 VPN App 連接本機。沒有這個 App，或沒有 Wi-Fi，就無法安裝或重新簽署 App。同一時間只能開啟一個 VPN，請關閉所有其他 VPN。
 
-**LocalDevVPN 已於 2026 年 12 月從 App Store 下架。**
+**Apple 已於 2026 年 12 月將 LocalDevVPN 從 App Store 下架**（[專案頁面](https://github.com/jkcoxson/LocalDevVPN#download)）。
 
 - **已經安裝：** 請保留它。不要刪除，並在 iOS 的 App Store 設定中關閉自動卸載未使用 App 的功能（**Offload Unused Apps**）。
 - **以前下載過：** 在 App Store 中點一下你的照片，然後打開 **App 與購買記錄 → 你的 App → 不在此 iPhone 上**，重新下載。
-- **無法取得：** 請改用 [WireGuard](#wireguard)。自行簽署 LocalDevVPN 需要付費的 Apple Developer 帳號。
+- **新使用者，或無法取得：** 請使用 [WireGuard](#wireguard)。自行簽署 LocalDevVPN 需要付費的 Apple Developer 帳號。
 
 <a id="localdevvpn"></a>
 #### LocalDevVPN
@@ -64,17 +64,22 @@ SideStore 透過裝置上的一個小型 VPN App 連接本機。沒有這個 App
 <a id="wireguard"></a>
 #### 無法取得 LocalDevVPN 時使用 WireGuard
 
-SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測試**。它不能與**透過行動網路重新整理（Cellular Refresh）**同時使用。
+SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測試**。它不能與**透過行動網路重新整理**（Cellular Refresh）同時使用。
 
 1. 從 App Store 安裝 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。它是免費的，但並非所有國家或地區都提供。
 2. 在裝置上下載 [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf)，這是 SideStore 提供的通道檔案。在 WireGuard 中點一下 **+ → 從檔案或是壓縮檔中建立**，選擇該檔案，並允許加入 VPN 設定。
-3. 在 iOS 26.4 或更新版本上，還需要修改位址。依照 [LocalDevVPN](#localdevvpn) 的第 1 步和第 2 步選擇兩個未使用的位址。在 WireGuard 中打開該通道並點一下**編輯（Edit）**。在**介面 → Addresses** 中填入第一個位址，在 **Peer → Allowed IPs** 中填入第二個位址，兩者都使用 **`/32`**。不要更改其他內容，然後儲存。
-4. 在本 App 中打開**設定 → 安裝與簽署選項（Settings → Installation and Signing Options）**，開啟 **WireGuard EMP**。
-5. 在 WireGuard 中開啟該通道。然後完全關閉本 App，再重新打開。
+3. 在 WireGuard 中打開該通道並點一下**編輯（Edit）**。在 **On-Demand Activation** 下開啟 **Wi-Fi**，然後儲存。之後，只要裝置連上 Wi-Fi，通道就會自動開啟，安裝或重新簽署前不必再打開 WireGuard。
+4. 在 iOS 26.4 或更新版本上，還需要修改位址。依照 [LocalDevVPN](#localdevvpn) 的第 1 步和第 2 步選擇兩個未使用的位址。在 WireGuard 中打開該通道並點一下**編輯（Edit）**。在**介面 → Addresses** 中填入第一個位址，在 **Peer → Allowed IPs** 中填入第二個位址，兩者都使用 **`/32`**。不要更改其他內容，然後儲存。
+5. 在本 App 中打開**設定 → 安裝與簽署選項（Settings → Installation and Signing Options）**，開啟 **WireGuard EMP**。
+6. 在 WireGuard 中開啟一次該通道。然後完全關閉本 App，再重新打開。
+
+該通道只傳輸 SideStore 在本機內部的連線，不傳輸你的網際網路流量。同一時間只能開啟一個 VPN：使用其他 VPN 之前，請先在 WireGuard 中關閉該通道，用完後再重新開啟。
 
 如果長時間未使用後連線失效，請完全關閉本 App，再重新打開。這是 [SideStore 的已知問題](https://github.com/SideStore/SideStore/issues/1839)。
 
 #### App 無法連線時
+
+6.0.1 之後的版本會顯示這些訊息。使用 6.0.1 時，請從上到下逐列檢查。
 
 | App 顯示 | 處理方法 |
 | --- | --- |
@@ -89,13 +94,13 @@ SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測
 
 驗證使用外部 Mac anisette 服務 `mac-ani.jkcoxson.com`，並在 Keychain 中保留其身分資訊。這涉及對第三方的網路與隱私信任，並非完全本機驗證。登入前請評估這項相依性，不要公開服務提供者的身分資料。
 
-1. 連接 Wi-Fi 和 LocalDevVPN 後，在 App 中開啟 **Settings → Account and Signing → Sign In / Authenticate**。
+1. 連接 Wi-Fi 和 VPN 後，在 App 中開啟 **Settings → Account and Signing → Sign In / Authenticate**。
 2. 開啟 **Refresh**，先執行一次手動重新簽署。
 3. 在重新簽署歷史和驗證結果中確認最終成功。工作開始或控制權交接並不代表重新簽署成功。
 4. 手動重新簽署成功後，再在 **Refresh** 中啟用自動重新簽署，選擇可用的每六小時、每天或每週排程。
 5. 在 iOS 中開啟背景 App 重新整理；如需重新簽署和到期提醒，請允許通知。
 
-完成首次設定後，支援的重新簽署方式通常不需要保持電腦連接。**背景執行會盡力完成，但不保證準時：**實際執行時間由 iOS 決定。請在簽章到期前檢查最近一次已驗證的重新簽署結果，設定時間不是精確鬧鐘。
+完成首次設定後，支援的重新簽署方式通常不需要保持電腦連接。**背景執行會盡力完成，但不保證準時**：實際執行時間由 iOS 決定。請在簽章到期前檢查最近一次已驗證的重新簽署結果，設定時間不是精確鬧鐘。
 
 <a id="updating-without-losing-your-setup"></a>
 ## 安全更新

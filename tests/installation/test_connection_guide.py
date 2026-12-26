@@ -166,7 +166,8 @@ class ConnectionGuideTests(unittest.TestCase):
         self.assertIn('present((connectionProblem ?? .vpnOff).afterActivation(error), for: failure)',
                       declaration(sheet, 'private func connectVPNAndRetry('))
         # "Tap Try Again" is only said where that button is.
-        self.assertIn('V3ConnectionHelp(problem: connectionProblem, next: retryAllowed ? .tryAgain : .startAgain)', sheet)
+        self.assertRegex(sheet, r'V3ConnectionHelp\(problem: connectionProblem, next: waitingForVPN \? \.goesOnByItself\s+'
+                                r': retryAllowed \? \.tryAgain : \.startAgain\)')
         # A new attempt starts clean.
         for start in ('private func startAttempt(', 'private func retry() {'):
             block = declaration(sheet, start)
@@ -214,7 +215,8 @@ class ConnectionGuideTests(unittest.TestCase):
         self.assertIn('mayRetry(terminalFailure)', declaration(refresh, 'private func retryFailedAttempt() {'))
         self.assertIn('terminalFailure.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true',
                       declaration(refresh, 'private func mayRetry('))
-        self.assertIn('next: mayRetry(terminalFailure) ? .tryAgain : .startAgain)', refresh)
+        self.assertRegex(refresh, r'V3ConnectionHelp\(problem: connectionProblem, next: waitingForVPN \? \.goesOnByItself\s+'
+                                  r': mayRetry\(terminalFailure\) \? \.tryAgain : \.startAgain\)')
         # The way to the pairing page frees the button, so Refresh All can start as soon as the file is there.
         pairing = declaration(refresh, 'private func openFailureRecovery(')
         pairing = pairing[pairing.index('case "pairing":'):pairing.index('default: break')]
@@ -222,6 +224,48 @@ class ConnectionGuideTests(unittest.TestCase):
         # VoiceOver reads this hint for the button only, not for every step below it.
         self.assertEqual(refresh.count('.accessibilityHint('), 1)
         self.assertLess(refresh.index('.accessibilityHint('), refresh.index('V3OperationStepList('))
+
+    def test_an_install_or_refresh_goes_on_by_itself_once_a_vpn_is_on(self):
+        watcher = declaration(owner_source(VIEWS), 'func goesOnWithVPN(')
+        # It says that it waits only while it does, and starts nothing behind another app.
+        order = ['task(id: problem) {', 'guard let vpn = V3VPNReturn(problem: problem, vpnConnected: V3VPNApp.isConnected, now: Date())',
+                 'waiting.wrappedValue = true', 'defer { waiting.wrappedValue = false }', 'while !Task.isCancelled {',
+                 'vpn.next(vpnConnected: V3VPNApp.isConnected,', 'appActive: UIApplication.shared.applicationState == .active, now: Date())',
+                 'case .stop: return', 'case .goOn: if goOn() { return }', 'Task.sleep(nanoseconds: 500_000_000)']
+        self.assertEqual(sorted(map(watcher.index, order)), list(map(watcher.index, order)))
+        shell = owner_source(SHELL)
+        sheet = declaration(shell, 'struct V3OperationSheet: View {')
+        refresh = declaration(shell, 'struct V3RefreshAllButton: View {')
+        # Try Again without the tap: the same rules, and once for each tap. Only a tap may open
+        # LocalDevVPN once more, so an install does not take the whole way of its button.
+        install = '// Only a tap may open LocalDevVPN once more, so this is not the button\'s way.\n' \
+                  '            guard !connectingVPN else { return false }\n            retry()'
+        for screen, again, button, state in ((sheet, install, 'retryFromButton()', 'state'),
+                                             (refresh, 'retryFailedAttempt()', 'retryFailedAttempt()', 'phase')):
+            self.assertEqual(screen.count('.goesOnWithVPN('), 1)
+            self.assertRegex(screen, r'\.goesOnWithVPN\(after: problemToGoOnFrom, waiting: \$waitingForVPN\) \{\s+'
+                             + re.escape(again) + r'\s+if ' + state + r' == "failed" \{ return false \}\s+wentOnWithVPN = true\s+return true\s+\}')
+            self.assertRegex(screen, r'Button\(LocalizedStringKey\([^{}]+\)\) \{\s*' + re.escape(button) + r'\s*\}')
+        self.assertIn('state == "failed" && retryAllowed && !connectingVPN && !wentOnWithVPN && !isDismissing ? connectionProblem : nil',
+                      declaration(sheet, 'private var problemToGoOnFrom: V3ConnectionProblem? {'))
+        self.assertIn('guard phase == "failed", !wentOnWithVPN, let terminalFailure, mayRetry(terminalFailure) else { return nil }',
+                      declaration(refresh, 'private var problemToGoOnFrom: V3ConnectionProblem? {'))
+        self.assertIn('wentOnWithVPN = false', declaration(sheet, 'private func retryFromButton() {'))
+        self.assertIn('wentOnWithVPN = false', declaration(refresh, 'private func acknowledge() {'))
+
+    def test_the_guide_lets_the_wireguard_tunnel_turn_on_by_itself(self):
+        """The names are those of the WireGuard app, which has no Hebrew or Traditional Chinese for them."""
+        names = {'en': 'On-Demand Activation', 'he': 'On-Demand Activation', 'ru': 'Автоподключение',
+                 'zh-Hans': '按需启动', 'zh-Hant': 'On-Demand Activation'}
+        for language, name in README.items():
+            page = (ROOT / name).read_text(encoding='utf-8')
+            guide = page[page.index('<a id="wireguard"></a>'):]
+            steps = re.findall(r'^\d\. .+$', guide[:guide.index('\n#### ', 40)], re.M)
+            self.assertEqual([step[0] for step in steps], list('123456'), name)
+            self.assertIn(f'**{names[language]}**', steps[2], name)
+            self.assertIn('**Wi-Fi**', steps[2], name)
+            self.assertIn('26.4', steps[3], name)
+            self.assertIn('**WireGuard EMP**', steps[4], name)
 
     def test_the_app_can_tell_whether_localdevvpn_is_installed(self):
         info = plistlib.loads(owner_source('LiveContainer/Info.plist').encode('utf-8'))

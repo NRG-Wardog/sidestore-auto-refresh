@@ -62,6 +62,7 @@ published as PR #6).
 | SSA-VPN-2 | High | Apple, LocalDevVPN | LocalDevVPN is no longer offered to new users in the App Store | PLATFORM_LIMITATION | WireGuard try on a device |
 | SSA-FB-1 | High | LiveContainer | A failed install or refresh did not say in plain words what is missing or what to do | TEST_VERIFIED | native build, device run |
 | SSA-FB-2 | High | LiveContainer | An install or a refresh could read "Completed" without a confirmed result, and a good first install read "Renewal not confirmed" | TEST_VERIFIED | native build, device run |
+| SSA-FB-3 | Medium | LiveContainer, guide | New users cannot get LocalDevVPN any more, and WireGuard had to be switched on by hand before each install or refresh | TEST_VERIFIED | native build, device run |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only, one sign-in; On-Device Anisette not tried |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
@@ -562,7 +563,7 @@ published as PR #6).
 - **Unchanged:** when a refresh or an install is allowed, the order of its checks, the automatic LocalDevVPN step, and the technical details. Three values are added to them: `connection_problem`, `localdevvpn_installed` and `vpn_connected`. One rule is stricter: a screen that was reconnected to an earlier operation offers no new try, because it no longer knows the app.
 - **Not covered:** Activate, Deactivate, Delete from Device, Backup, Restore and JIT still give no finite reason, so they keep the general message.
 - **Known leftover:** a reconnected screen that asks for a missing source adds the source and then stays as it is. It has not been seen; closing the screen and starting again works.
-- **Open:** the guide's link reaches the VPN section only after the default branch has it, which needs the owner's yes.
+- **Open:** the guide's link reaches the VPN section only after the default branch has it (PR #93), which needs the owner's yes.
 - **Tests:** `tests/installation/test_connection_guide.py`, `tests/installation/test_install_vpn_recovery.py`, `tests/authentication/test_remote_identity_retry.py`, the setup localization contract and the refresh truth suite of the component.
 - **Rollback:** restore the LiveContainer pin to `b80a629b`. `58c7288c` alone does not build.
 - **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
@@ -578,6 +579,22 @@ published as PR #6).
 - **Device rule kept:** a retry that was blocked before stays blocked. A refresh of one app may run again after a failure, except when the installation was requested and never answered.
 - **Tests:** `tests/installation/test_operation_result.py` runs the real screen code with the service's own replies; 29 new cases in the refresh truth suite of the component.
 - **Rollback:** as SSA-FB-1.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-3
+- **Severity / repositories:** Medium; NRG-Wardog/LiveContainer and the guide in this repository.
+- **Evidence:** the developer of LocalDevVPN writes that Apple removed it from the App Store; the old App Store page answers "not found". People who had it can download it again. New users need WireGuard.
+- **Owner request:** suggest WireGuard to new users, and have it switched on during an install or a refresh as LocalDevVPN is.
+- **Limit of the platform:** the newest WireGuard app (1.0.16) registers no link and no Shortcuts action. No other app can switch its tunnel on. An app signed with a free Apple Account cannot bring its own VPN either.
+- **Repair:** LiveContainer `de72dca3` and the five guide pages.
+  - The guide sets up On-Demand Activation for Wi-Fi in WireGuard. iOS then turns the tunnel on by itself, so nothing has to be opened before an install or a refresh. This should help scheduled refreshes as well, which cannot open another app.
+  - When no VPN was on, the app now watches for one and goes on by itself (`V3VPNReturn`): once for each tap, only while it is in front, for ten minutes at most. It follows the rules of Try Again, so a blocked retry stays blocked and every check runs again. An install still opens LocalDevVPN a second time only after a tap. A VPN that was on all the time does not start anything.
+  - The help for a VPN that does not work names the WireGuard EMP switch and closing the app, for people without LocalDevVPN only.
+- **Not proven:** WireGuard with this app on a real iPhone. The guide says so.
+- **Known fault of SideStore (issue 1839):** after a long pause iOS can stop the helper that WireGuard needs. Closing and opening the app starts it again. The proposed upstream repair (em_proxy PR 5) is not merged and not taken over.
+- **Open:** the page on the default branch, PR #93, needs the owner's yes.
+- **Tests:** `tests/installation/test_connection_guide.py`, `tests/installation/test_install_vpn_recovery.py`, the setup localization contract of the component.
+- **Rollback:** restore the LiveContainer pin to `6acbe6ab`.
 - **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-CI-8

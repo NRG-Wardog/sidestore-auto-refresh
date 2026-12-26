@@ -7,7 +7,7 @@
 
 An independent LiveContainer + SideStore build with a unified interface for guest apps, signing, installation, and on-device refresh.
 
-Normal use stays in **Home / Apps / Sources / Refresh / Settings**. A computer is needed for initial installation and pairing. The supported refresh path uses **Wi-Fi + official LocalDevVPN**; cellular-only refresh is not a supported promise.
+Normal use stays in **Home / Apps / Sources / Refresh / Settings**. A computer is needed for initial installation and pairing. Refreshing needs **Wi-Fi and a small VPN app**, see [Set up the VPN](#vpn); cellular-only refresh is not a supported promise.
 
 This is not an official [LiveContainer](https://github.com/LiveContainer/LiveContainer) or [SideStore](https://github.com/SideStore/SideStore) release.
 
@@ -40,11 +40,11 @@ You need a supported iPhone or iPad, a computer, an Apple Account for signing, d
 
 SideStore reaches the device through a small VPN app on the device itself. Without that app, or without Wi-Fi, apps cannot be installed or refreshed. Only one VPN can be on at a time, so turn off every other VPN.
 
-**LocalDevVPN left the App Store in December 2026.**
+**Apple removed LocalDevVPN from the App Store in December 2026** ([developer's note](https://github.com/jkcoxson/LocalDevVPN#download)).
 
 - **You have it:** keep it. Do not delete it, and turn off **Offload Unused Apps** in the App Store settings of iOS.
 - **You downloaded it before:** in the App Store, tap your photo, then **Apps & Purchase History → Your Apps → Not on this iPhone**, and download it again.
-- **You cannot get it:** use [WireGuard](#wireguard) instead. Signing LocalDevVPN yourself needs a paid Apple Developer account.
+- **You are new, or cannot get it:** use [WireGuard](#wireguard) instead. Signing LocalDevVPN yourself needs a paid Apple Developer account.
 
 <a id="localdevvpn"></a>
 #### LocalDevVPN
@@ -78,13 +78,18 @@ SideStore supports this way, but **it is not yet tested on a device with this co
 
 1. Install [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store. It is free, but not offered in every country.
 2. On the device, download [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf), the tunnel file made by SideStore. In WireGuard, tap **+ → Create from file or archive**, choose the file, and allow the VPN configuration.
-3. On iOS 26.4 or newer, also change the addresses. Choose two unused addresses as in steps 1 and 2 of [LocalDevVPN](#localdevvpn). In WireGuard, open the tunnel and tap **Edit**. Enter the first address as **Interface → Addresses** and the second one as **Peer → Allowed IPs**, each with **`/32`**. Change nothing else, and save.
-4. In this app, open **Settings → Installation and Signing Options** and turn on **WireGuard EMP**.
-5. Turn on the tunnel in WireGuard. Then close this app completely and open it again.
+3. In WireGuard, open the tunnel and tap **Edit**. Under **On-Demand Activation**, turn on **Wi-Fi**, and save. The tunnel then turns on by itself whenever the device uses Wi-Fi, so you do not have to open WireGuard before an install or refresh.
+4. On iOS 26.4 or newer, also change the addresses. Choose two unused addresses as in steps 1 and 2 of [LocalDevVPN](#localdevvpn). In WireGuard, open the tunnel, tap **Edit**, and enter the first address as **Interface → Addresses** and the second one as **Peer → Allowed IPs**, each with **`/32`**. Change nothing else, and save.
+5. In this app, open **Settings → Installation and Signing Options** and turn on **WireGuard EMP**.
+6. Turn on the tunnel in WireGuard once. Then close this app completely and open it again.
+
+The tunnel only carries SideStore's own connection on this device, not your internet traffic. Only one VPN can be on at a time: turn the tunnel off in WireGuard before you use another VPN, and on again afterwards.
 
 If the connection stops working after a long pause, close this app completely and open it again. This is a [known problem in SideStore](https://github.com/SideStore/SideStore/issues/1839).
 
 #### If the app cannot connect
+
+Versions after 6.0.1 show these messages. In 6.0.1, go through the rows from top to bottom.
 
 | The app says | What to do |
 | --- | --- |
@@ -99,7 +104,7 @@ If the connection stops working after a long pause, close this app completely an
 
 Authentication uses the external Mac anisette provider `mac-ani.jkcoxson.com` and retains its identity in Keychain. This is a third-party network/privacy trust boundary, not entirely local authentication. Review it before signing in; do not publish provider identity material.
 
-1. With Wi-Fi and LocalDevVPN connected, open **Settings → Account and Signing → Sign In / Authenticate** in the installed app.
+1. With Wi-Fi and the VPN connected, open **Settings → Account and Signing → Sign In / Authenticate** in the installed app.
 2. Open **Refresh** and run a manual refresh.
 3. Check the final result in refresh history/verification. Starting a task or handing it off is not a successful refresh.
 4. Only after a manual refresh succeeds, enable automatic refresh in **Refresh** and choose an available six-hour, daily, or weekly schedule.

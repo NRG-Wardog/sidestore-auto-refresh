@@ -7,7 +7,7 @@
 
 גרסה עצמאית של LiveContainer + SideStore עם ממשק מאוחד לאפליקציות אורחות, חתימה, התקנה ורענון במכשיר.
 
-השימוש הרגיל מתבצע דרך **Home / Apps / Sources / Refresh / Settings**. להתקנה ולצימוד הראשוניים נדרש מחשב. מסלול הרענון הנתמך דורש **Wi-Fi ואת LocalDevVPN הרשמי**. אין הבטחה לרענון דרך חיבור סלולרי בלבד.
+השימוש הרגיל מתבצע דרך **Home / Apps / Sources / Refresh / Settings**. להתקנה ולצימוד הראשוניים נדרש מחשב. לרענון נדרשים **Wi-Fi ואפליקציית VPN קטנה**, ראו [הגדרת ה-VPN](#vpn). אין הבטחה לרענון דרך חיבור סלולרי בלבד.
 
 זו אינה גרסה רשמית של [LiveContainer](https://github.com/LiveContainer/LiveContainer) או [SideStore](https://github.com/SideStore/SideStore).
 
@@ -40,11 +40,11 @@ SHA-256: `eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3`
 
 SideStore מתחבר למכשיר דרך אפליקציית VPN קטנה שפועלת במכשיר עצמו. בלי האפליקציה הזו, או בלי Wi-Fi, אי אפשר להתקין או לרענן אפליקציות. רק VPN אחד יכול לפעול בכל פעם, לכן כבו כל VPN אחר.
 
-**LocalDevVPN הוסר מה-App Store בדצמבר 2026.**
+**Apple הסירה את LocalDevVPN מה-App Store בדצמבר 2026** ([דף הפרויקט](https://github.com/jkcoxson/LocalDevVPN#download)).
 
 - **הוא מותקן אצלכם:** השאירו אותו. אל תמחקו אותו, וכבו בהגדרות ה-App Store של iOS את ההסרה האוטומטית של אפליקציות שלא בשימוש (**Offload Unused Apps**).
 - **הורדתם אותו בעבר:** ב-App Store הקישו על התמונה שלכם, ואז על **יישומים והיסטוריית רכישות → היישומים שלכם → לא ב-iPhone זה**, והורידו אותו שוב.
-- **אי אפשר להשיג אותו:** השתמשו ב-[WireGuard](#wireguard). כדי לחתום על LocalDevVPN בעצמכם נדרש חשבון Apple Developer בתשלום.
+- **אתם חדשים כאן, או שאי אפשר להשיג אותו:** השתמשו ב-[WireGuard](#wireguard). כדי לחתום על LocalDevVPN בעצמכם נדרש חשבון Apple Developer בתשלום.
 
 <a id="localdevvpn"></a>
 #### LocalDevVPN
@@ -68,13 +68,18 @@ SideStore תומך בדרך הזו, אבל **היא עדיין לא נבדקה �
 
 1. התקינו את [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) מה-App Store. האפליקציה חינמית, אבל לא זמינה בכל מדינה.
 2. במכשיר, הורידו את [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf), קובץ המנהרה של SideStore. ב-WireGuard הקישו **+ → Create from file or archive**, בחרו את הקובץ ואשרו את הוספת תצורת ה-VPN.
-3. ב-iOS 26.4 ומעלה שנו גם את הכתובות. בחרו שתי כתובות פנויות כמו בשלבים 1 ו-2 של [LocalDevVPN](#localdevvpn). ב-WireGuard פתחו את המנהרה והקישו **Edit**. הזינו את הכתובת הראשונה תחת **Interface → Addresses** ואת השנייה תחת **Peer → Allowed IPs**, כל אחת עם **`/32`**. אל תשנו שום דבר אחר, ושמרו.
-4. באפליקציה הזו פתחו **הגדרות → אפשרויות התקנה וחתימה (Settings → Installation and Signing Options)** והפעילו את **WireGuard EMP**.
-5. הפעילו את המנהרה ב-WireGuard. לאחר מכן סגרו את האפליקציה הזו לגמרי ופתחו אותה שוב.
+3. ב-WireGuard פתחו את המנהרה והקישו **Edit**. תחת **On-Demand Activation** הפעילו את **Wi-Fi** ושמרו. מעכשיו המנהרה נדלקת לבד בכל פעם שהמכשיר מחובר ל-Wi-Fi, ואין צורך לפתוח את WireGuard לפני התקנה או רענון.
+4. ב-iOS 26.4 ומעלה שנו גם את הכתובות. בחרו שתי כתובות פנויות כמו בשלבים 1 ו-2 של [LocalDevVPN](#localdevvpn). ב-WireGuard פתחו את המנהרה והקישו **Edit**. הזינו את הכתובת הראשונה תחת **Interface → Addresses** ואת השנייה תחת **Peer → Allowed IPs**, כל אחת עם **`/32`**. אל תשנו שום דבר אחר, ושמרו.
+5. באפליקציה הזו פתחו **הגדרות → אפשרויות התקנה וחתימה (Settings → Installation and Signing Options)** והפעילו את **WireGuard EMP**.
+6. הפעילו את המנהרה ב-WireGuard פעם אחת. לאחר מכן סגרו את האפליקציה הזו לגמרי ופתחו אותה שוב.
+
+המנהרה מעבירה רק את החיבור של SideStore בתוך המכשיר, לא את תעבורת האינטרנט שלכם. רק VPN אחד יכול לפעול בכל פעם: כבו את המנהרה ב-WireGuard לפני שימוש ב-VPN אחר, והפעילו אותה שוב אחר כך.
 
 אם החיבור מפסיק לעבוד אחרי הפסקה ארוכה, סגרו את האפליקציה הזו לגמרי ופתחו אותה שוב. זו [תקלה מוכרת ב-SideStore](https://github.com/SideStore/SideStore/issues/1839).
 
 #### אם האפליקציה לא מצליחה להתחבר
+
+גרסאות שאחרי 6.0.1 מציגות את ההודעות האלה. בגרסה 6.0.1 עברו על השורות מלמעלה למטה.
 
 | האפליקציה מציגה | מה לעשות |
 | --- | --- |
@@ -89,7 +94,7 @@ SideStore תומך בדרך הזו, אבל **היא עדיין לא נבדקה �
 
 האימות משתמש בספק Mac anisette החיצוני `mac-ani.jkcoxson.com` ושומר את הזהות שלו ב-Keychain. זהו גבול אמון מול צד שלישי מבחינת רשת ופרטיות, ולא תהליך אימות מקומי לחלוטין. בדקו את התלות הזו לפני ההתחברות ואל תפרסמו נתוני זהות של הספק.
 
-1. כש-Wi-Fi ו-LocalDevVPN מחוברים, פתחו באפליקציה **Settings → Account and Signing → Sign In / Authenticate**.
+1. כש-Wi-Fi וה-VPN מחוברים, פתחו באפליקציה **Settings → Account and Signing → Sign In / Authenticate**.
 2. פתחו **Refresh** והפעילו רענון ידני.
 3. בדקו את התוצאה הסופית בהיסטוריית הרענון ובאימות. עצם התחלת המשימה או העברתה להמשך טיפול אינן הצלחה.
 4. רק לאחר רענון ידני מוצלח הפעילו רענון אוטומטי ב-**Refresh** ובחרו תזמון זמין: כל שש שעות, יומי או שבועי.

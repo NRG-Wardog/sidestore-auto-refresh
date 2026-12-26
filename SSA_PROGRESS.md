@@ -702,11 +702,54 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Deliberate faults: 120 of 120 noticed in the rules and the screens, 12 of 12 in the type
   check and 12 of 12 in the lists. One more was the same rule written differently and was
   taken out.
+- CI, native build and device state: not verified at this commit. CI ran afterwards, see M25.
+
+## M25 - WireGuard for new users, without switching it on by hand (2026-12-26)
+- Apple removed LocalDevVPN from the App Store, as its developer writes. The owner wants
+  WireGuard suggested to new users, and asked whether an install or a refresh can switch it
+  on like LocalDevVPN (SSA-FB-3).
+- This app cannot do that. The newest WireGuard (1.0.16, from 2023) has no link and no
+  Shortcuts action, so no other app can reach its switch. This was read in its public source.
+- WireGuard can do it itself. With On-Demand Activation for Wi-Fi, iOS turns the tunnel on
+  whenever the device uses Wi-Fi. The guide has this step now, in five languages, with the
+  names that the WireGuard app shows. Only SideStore's own address goes through the tunnel,
+  so the internet traffic of the device does not.
+- LiveContainer `de72dca3`:
+  - An install or Refresh All that stopped because no VPN was on goes on by itself once one
+    is on, whichever app the VPN belongs to. It is Try Again without the tap: once for each
+    tap, only while this app is in front, for ten minutes at most, and every check runs again.
+    An install still opens LocalDevVPN a second time only after a tap.
+  - When a VPN is on but does not work, people without LocalDevVPN also read that WireGuard
+    EMP must be on, and that closing and opening the app starts its helper again. After a long
+    pause iOS can stop that helper; SideStore knows this as issue 1839.
+- The front page of the repository still sent new users to LocalDevVPN, with a link that no
+  longer opens. PR #93 replaces that with this guide. It waits for the owner's yes; until
+  then, the guide link in the app opens the top of the page.
+- With the owner's yes, issue #92 now says that build `4ead90c` signed in on a real iPhone.
+- CI at `445c03a` (M24): the documentation, custom integration and contracts workflows and
+  the simulator preview passed; contracts with 1,546 required tests, none skipped. The native
+  build passed every step and then could not save its result, because GitHub's machine did not
+  find GitHub's storage. It was started again without a change.
+- Pins: LiveContainer `de72dca3`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: the full run was repeated after the push. The
+  run before it, on an unpublished version of this change, ran 1,544 tests and found one new
+  failure: the app could open LocalDevVPN a second time without a tap. That is repaired in
+  this commit. The component's own tests end as they did at `b80a629b` in all 41 files. The
+  texts are complete in five languages.
+- The 16 refresh truth suites, judged by the native build's own rule, and the portable steps
+  of the native workflow (84 pass, 16 lack tools or built outputs here) end as they do at
+  `445c03a`. The 111 VPN recovery cases of the native build pass.
+- Deliberate faults: 37 of 37 noticed in the new behaviour, 18 of 18 in the type check of
+  the new code.
+- One check of PR #93 fails, and not because of the page: the contracts check on `main` reads
+  the files of every branch and does not know a newer file of this one. Any change to `main`
+  meets it until this branch is merged.
+- Not proven: nobody has tried WireGuard with this app on a real iPhone.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status
 - Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its replacement
-  (M24) is not built yet.
+  (M25) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes for `4ead90c`. NATIVE_BUILD_VERIFIED: yes for `4ead90c` (unsigned release
   build).

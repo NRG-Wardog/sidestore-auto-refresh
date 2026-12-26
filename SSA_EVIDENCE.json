@@ -1480,6 +1480,52 @@
         "deliberate_faults": "120 of 120 in the rules and the screens, 12 of 12 in the type check, 12 of 12 in the lists"
       },
       "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M25-WIREGUARD",
+      "kind": "source_check",
+      "command": "read the public source of the WireGuard app for iOS, its App Store page, the tunnel file of SideStore, and the page of LocalDevVPN",
+      "source_identity": "github.com/WireGuard/wireguard-apple, app version 1.0.16; SideStore.conf of SideStore 0.3.1; github.com/jkcoxson/LocalDevVPN",
+      "result": {
+        "link_to_switch_it_on": false,
+        "shortcuts_action": false,
+        "on_demand_activation": "Wi-Fi and mobile data, set in the tunnel",
+        "traffic_in_the_tunnel": "only SideStore's own address",
+        "localdevvpn": "removed from the App Store, by its developer's words"
+      },
+      "interpretation": "Reading source is not a device test. WireGuard with this app is not proven on a real iPhone."
+    },
+    {
+      "id": "EV-M25-CI-445C03A",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview",
+      "source_identity": "SSA 445c03a69f34ba95c4a8756f22ee50ed95ed61ec, LiveContainer 6acbe6ab",
+      "result": {
+        "documentation": "51965612297 success",
+        "custom_integration": "51965612337 success",
+        "contracts": "51965612294 success, 1546 required tests, none skipped",
+        "simulator_preview": "51965610875 success",
+        "native_build": "51965612395 attempt 1: every step passed, then both uploads failed because the machine did not find GitHub's storage; started again without a change"
+      },
+      "interpretation": "A build whose result was not saved is not a verified build. The second attempt was still running at this commit."
+    },
+    {
+      "id": "EV-M25-LOCAL",
+      "kind": "local_test",
+      "command": "the changed product tests, refresh truth suites with the native build's own rule, VPN recovery cases, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer de72dca3, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1544 tests on an unpublished version of the change; one new failure, repaired here. Repeated after the push",
+        "new_tests": "connection guide 11 of 11, VPN step of an install 3 of 3",
+        "component_tests": "same result as at b80a629b in 41 of 41 files",
+        "text_contract": "236 texts in five languages",
+        "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at 445c03a",
+        "vpn_recovery_cases": "111 of 111 pass with a run loop on the main thread, as on Apple systems",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no error in the changed screens; the stand-ins themselves cause the same 352 errors before and after",
+        "deliberate_faults": "37 of 37 in the new behaviour, 18 of 18 in the type check"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
     }
   ],
   "limitations": [

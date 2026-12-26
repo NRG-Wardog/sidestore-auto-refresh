@@ -129,17 +129,20 @@ import Foundation
 
     static func guidance() {
         for problem in V3ConnectionProblem.allCases {
-            precondition(!problem.title.isEmpty && problem.message.hasSuffix(".") && !problem.steps.isEmpty)
+            precondition(!problem.title.isEmpty && problem.message.hasSuffix("."))
             // Every list ends with the way back, and never points at a button that is not there: the pairing
             // file has its own page, and an app that was closed has nothing to come back to.
             let pairing = [.pairingMissing, .pairingRejected].contains(problem)
             precondition(problem.canTryAgain == !pairing && (problem.recoveryDestination == "pairing") == pairing)
-            for next in V3ConnectionNextStep.allCases {
-                let last: [V3ConnectionNextStep] = problem == .notReady ? [] : pairing ? [.startAgain] : [next]
-                precondition(problem.steps(then: next) == problem.steps + last.map(\.rawValue), "\(problem) \(next)")
-            }
-            precondition(problem != .notReady || problem.steps[0].contains("start the install or refresh again"))
             for installed in [true, false] {
+                let steps = problem.steps(vpnAppInstalled: installed)
+                precondition(!steps.isEmpty && Set(steps).count == steps.count)
+                let closes = steps.contains { $0.hasPrefix("Close this app completely") }
+                precondition(closes == (problem == .notReady || problem == .vpnSettings && !installed), "\(problem) \(installed)")
+                for next in V3ConnectionNextStep.allCases {
+                    let last: [V3ConnectionNextStep] = closes ? [] : pairing ? [.startAgain] : [next]
+                    precondition(problem.steps(vpnAppInstalled: installed, then: next) == steps + last.map(\.rawValue), "\(problem) \(next)")
+                }
                 let links = problem.links(vpnAppInstalled: installed)
                 precondition(Set(links.map(\.rawValue)).count == links.count)
                 // An app that is not there cannot be opened, and nobody is sent to a store page for one they have.
@@ -157,7 +160,13 @@ import Foundation
         precondition(V3ConnectionProblem.vpnSettings.links(vpnAppInstalled: true) == [.guide, .localDevVPN])
         precondition(V3ConnectionProblem.vpnSettings.links(vpnAppInstalled: false) == [.guide])
         // People who already use WireGuard for this only have to turn it on.
-        precondition(V3ConnectionProblem.vpnAppMissing.steps[0].contains("WireGuard"))
+        precondition(V3ConnectionProblem.vpnAppMissing.steps(vpnAppInstalled: false)[0].contains("WireGuard"))
+        // WireGuard needs its helper in this app; nobody with LocalDevVPN is bothered with it.
+        for installed in [true, false] {
+            let steps = V3ConnectionProblem.vpnSettings.steps(vpnAppInstalled: installed)
+            precondition(steps.contains { $0.contains("WireGuard EMP") } == !installed)
+            precondition(steps[0] == "Turn off every other VPN." && steps[1].contains("the two addresses"))
+        }
         // A VPN has an IPv4 address of its own. The tunnels of iOS have none, and other interfaces are no VPN.
         precondition(V3VPNTunnel.isVPN(interface: "utun4", isUp: true, family: AF_INET))
         precondition(!V3VPNTunnel.isVPN(interface: "utun0", isUp: true, family: AF_INET6))
@@ -171,6 +180,34 @@ import Foundation
                 if link == .guide { print("GUIDE \(language.rawValue) \(link.address(language: language))") }
             }
             if link != .guide { print("LINK \(link.rawValue) \(link.address(language: .english))") }
+        }
+    }
+
+    static func goingOnByItself() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
+        for problem in V3ConnectionProblem.allCases {
+            let waits = V3VPNReturn(problem: problem, vpnConnected: false, now: start) != nil
+            precondition(waits == [.vpnAppMissing, .vpnOff].contains(problem) && waits == problem.needsVPN, "\(problem)")
+            // Only where another try is possible on the same screen, and never past the VPN.
+            precondition(!waits || problem.canTryAgain && !problem.isBeyondTheVPN)
+            // A VPN that was on all the time did not help, so it is no reason to try again.
+            precondition(V3VPNReturn(problem: problem, vpnConnected: true, now: start) == nil)
+        }
+        precondition(V3VPNReturn(problem: nil, vpnConnected: false, now: start) == nil, "nothing failed")
+        let vpn = V3VPNReturn(problem: .vpnAppMissing, vpnConnected: false, now: start)!
+        for seconds in [0, 1, 599.9] as [TimeInterval] {
+            precondition(vpn.next(vpnConnected: false, appActive: true, now: at(seconds)) == .wait)
+            precondition(vpn.next(vpnConnected: false, appActive: false, now: at(seconds)) == .wait)
+            // The person is still in the VPN app: iOS would cut off what starts now.
+            precondition(vpn.next(vpnConnected: true, appActive: false, now: at(seconds)) == .wait)
+            precondition(vpn.next(vpnConnected: true, appActive: true, now: at(seconds)) == .goOn)
+        }
+        // Ten minutes later, or with a clock that was set back, nothing starts without a tap.
+        for seconds in [600, 86_400, -1] as [TimeInterval] {
+            for connected in [true, false] {
+                precondition(vpn.next(vpnConnected: connected, appActive: true, now: at(seconds)) == .stop)
+            }
         }
     }
 
@@ -287,10 +324,13 @@ import Foundation
     }
 
     static func main() throws {
-        problems(); afterOpeningTheVPNApp(); guidance(); steps(); screenStaysOn()
+        problems(); afterOpeningTheVPNApp(); guidance(); goingOnByItself(); steps(); screenStaysOn()
         // Everything the model can show, for the check of the five languages.
         var shown = V3ConnectionNextStep.allCases.map(\.rawValue) + V3ConnectionLink.allCases.map(\.title)
-        for problem in V3ConnectionProblem.allCases { shown += [problem.title, problem.message] + problem.steps }
+        for problem in V3ConnectionProblem.allCases {
+            shown += [problem.title, problem.message]
+            for installed in [true, false] { shown += problem.steps(vpnAppInstalled: installed) }
+        }
         for operation in ["install", "installURL", "refreshApp", "refreshAll"] {
             shown += V3OperationSteps(operation: operation)!.steps.map(\.title)
         }
