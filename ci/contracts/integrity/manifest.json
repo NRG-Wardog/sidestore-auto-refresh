@@ -236,7 +236,7 @@
     "tests/test_product_source_inputs.py": "3aed5f99c1fb6d261e8847f9d43e6edbdbac792e4b981399bbc740a85ab8b4cd",
     "tests/test_refresh_result_bridge.py": "e7e1d7c895a537275af1e401a7b4b157b57c336ce14a6066c5a314199ec95b56",
     "tests/test_repository.py": "009b424f04cea3772ce51315245b543d8c5224a5a16a0b7e40fe5ee5eb1422da",
-    "tests/test_v3_auth_recovery_audit.py": "82d218216bd3ef6351ae544c45a5b97dfff4796051d6170a6bc9213455bbc8af",
+    "tests/test_v3_auth_recovery_audit.py": "200d4edb1914fad2a8ae0d761016a8a49dfc8f958ac4531c93bc8b00e42d3993",
     "tests/test_v3_diagnostic_codes.py": "b46633bb1f5d388eff85e7895dfba6137b6d37329cea983f5df9a52632d6e460",
     "tests/test_v3_service.py": "1ac19a0ddf829f3f694215dc7f3694f72a859459cee0d6062a75c37c009401ac",
     "tests/test_verify_candidate_ipa.py": "f397debc025910e0d7cff79d865f5403362779c0eba838f99ebabfac5404318b"

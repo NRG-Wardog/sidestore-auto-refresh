@@ -1192,6 +1192,27 @@
         }
       },
       "interpretation": "Linux failures are not passes; the native build must pass on macOS. No real iPhone, iLoader entry or Apple request was used."
+    },
+    {
+      "id": "EV-M22-CI-1",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 40f02ebde3cf54c311797aa5b48ed5c7f39b00cd",
+      "result": {
+        "documentation": 51896149235,
+        "custom_integration": 51896149113,
+        "contracts": 51896149160,
+        "native_build": 51896149118,
+        "conclusion": "one test failed, in the contract suite and in the native build; every other step that ran passed",
+        "required_tests": 1531,
+        "required_tests_failed": 1,
+        "required_tests_skipped": 0,
+        "failed_test": "tests.test_v3_auth_recovery_audit test_production_store_reloads_and_real_button_starts_same_account_mode",
+        "both_applications_compiled": false,
+        "ipa_produced": false,
+        "device": false
+      },
+      "interpretation": "The test builds the account store from product files and its list lacked the new report file. The list was completed and checks of the report were added; no product code changed."
     }
   ],
   "limitations": [

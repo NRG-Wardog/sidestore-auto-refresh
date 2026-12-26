@@ -565,6 +565,13 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Two test breaks of this change were found and repaired before the push. One was
   hidden: its class failed while being set up, under the same name as an older local
   failure. The comparison now keeps the class name and compares the error texts too.
+- First CI round (SSA `40f02eb`): on macOS 1,530 of 1,531 required tests passed. The
+  one that failed also stopped the native build before the apps were compiled. It builds
+  the account store from product files, and its list lacked the new report file. The
+  product was not at fault. The list is complete now, and the test also checks what the
+  store does with a report. Seven deliberate faults in that code are all noticed.
+- The gap did not show locally: on Linux this test stopped at an import only macOS has,
+  which hid everything after it. The local stand-in now gets past that line.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status
