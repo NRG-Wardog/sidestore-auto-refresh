@@ -544,6 +544,13 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - `scripts/copy_iloader_sign_in.py` copies that one entry from the owner's computer
   to the phone over USB. It was tested against a simulated iPhone only and has not
   been run on the owner's data.
+- iLoader 2.4.6 appeared on 2026-12-26 at 04:35 UTC. Its sign-in code is unchanged, but
+  it now starts with the server `ani.iloader.app`, "as a temporary workaround for
+  `-29004`". Cartouche had tested that server and the app's on 23 and 25 December and
+  found no difference, so the app keeps its server. If the new server does not take the
+  saved identity, iLoader replaces it. The copy program now stops unless iLoader uses the
+  app's server, and all five guides say which server to choose. Its decision was checked
+  with both real iLoader programs and synthetic data; 16 of 16 deliberate faults caught.
 - Sign-in now reports five steps on screen and in plain words on top of the copied
   diagnostics.
 - Pins: SideSign `9a7aee9f`, SideStore `1d1d3750`, LiveContainer `b80a629b`.
@@ -571,13 +578,31 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   product was not at fault. The list is complete now, and the test also checks what the
   store does with a report. Seven deliberate faults in that code are all noticed.
 - The gap did not show locally: on Linux this test stopped at an import only macOS has,
-  which hid everything after it. The local stand-in now gets past that line.
-- CI, native build and device state: not verified at this commit.
+  which hid everything after it. The local stand-in now gets past that line. With it, 52
+  test names fail on Linux instead of 60, all of them known.
+- Qualification of `4ead90c`: documentation `51898567641`, custom integration
+  `51898567685`, contracts `51898567661` (1,531 required tests, 0 skips) and native
+  build `51898567642`, all successful.
+- Artifact: IPA `ac11ae79…11a2` (25,453,003 bytes), preserved as draft pre-release ID
+  `498087650` (`ssa-supervisor-4ead90c7`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-4ead90c.ipa`. The `f58b038`, `da1be1a` and `f56d9c0` files are
+  unchanged. The new parts are in the binaries and their texts have four translations.
+- Simulator preview `51900584568` failed at one check. All eight screen tests and
+  all picture comparisons passed. In the Hebrew setup test the simulator's extension
+  service did not answer the app's start request for 33 seconds, until the test ended.
+  The app still showed "Checking", which was right, and had not yet written the VPN line
+  the check looks for; it writes that line when the start has ended. In nine earlier
+  runs the slowest answer took 9.7 seconds. The code that sends the request is the same
+  as at `da1be1a`, whose run passed. The check was not changed. The repeat on the same
+  commit is run `51904705835`.
+- Found on the way, not changed: the VPN row of the setup screen needs only local facts,
+  but it waits until the embedded service has started or failed, at most 45 seconds.
+- Device state: not verified.
 
 ## Current status
-- Candidate: `f58b038` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its sign-in
-  failed on the device; the replacement (M22) is not built yet.
+- Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes. NATIVE_BUILD_VERIFIED: yes (unsigned release build).
+- Simulator preview, not one of the required checks: one check failed, see M22.
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.
 - Next: the owner runs the acceptance plan in SSA_OWNER_ACCEPTANCE.md.

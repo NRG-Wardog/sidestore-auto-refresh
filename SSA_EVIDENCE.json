@@ -1213,6 +1213,102 @@
         "device": false
       },
       "interpretation": "The test builds the account store from product files and its list lacked the new report file. The list was completed and checks of the report were added; no product code changed."
+    },
+    {
+      "id": "EV-M22-ILOADER-246",
+      "kind": "source_check",
+      "command": "comparison of iLoader v2.4.5 with v2.4.6 and of isideload aa13fec with 3ee31ce, and the decision of scripts/copy_iloader_sign_in.py for the installed 2.4.5 and the unpacked 2.4.6 program with synthetic settings and data",
+      "source_identity": "nab138/iloader v2.4.6 (094395c), iloader-windows-x64.msi sha256 92bdf0a8f0a4195148914f09a7373608e3cc53ac5602bdffee00fba8fd20bec6",
+      "result": {
+        "sign_in_code_changed": false,
+        "default_server_before": "mac-ani.jkcoxson.com",
+        "default_server_now": "ani.iloader.app",
+        "earlier_choice_kept": false,
+        "saved_identity_replaced_if_the_server_answers_45061": true,
+        "new_server_answer_to_a_foreign_identity": "not tested",
+        "published_difference_between_the_servers": "none on 2026-12-23 (90 identities) and 2026-12-25 (419 identities)",
+        "copy_program": "takes data from 2.4.5 by default and from 2.4.6 only with mac-ani.jkcoxson.com chosen",
+        "tests": "12 of 12 pass on Windows",
+        "deliberate_faults": "16 of 16 noticed",
+        "program_run": false,
+        "identity_or_account_read": false
+      },
+      "interpretation": "Updating iLoader can lose an accepted identity. The app keeps its server, because no measurement favours the other one."
+    },
+    {
+      "id": "EV-M22-LOCAL-2",
+      "kind": "local_test",
+      "command": "full suite, portable workflow steps, the 47 commands of the native diagnostics step and deliberate faults in the repaired test, on Linux with Swift 6.0.3 and a stand-in that gets past Combine and the Objective-C error class",
+      "source_identity": "SSA 4ead90c with SideSign 9a7aee9f, SideStore 1d1d3750, LiveContainer b80a629b",
+      "result": {
+        "full_suite": "1527 run, 52 failing test names, all of them known; 60 with the earlier stand-in",
+        "failures_only_after": 0,
+        "timeouts": "one test needs 10 s of computing and has 30 s; it ran out of time beside seven others and passed 14 of 14 repeats, eight of them at once",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "native_diagnostics_step_commands": "47 run; the same 9 fail as at f58b038, whose native build passed",
+        "deliberate_faults": "7 of 7 noticed"
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M22-CI",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 4ead90c7587c6fa6aa5a3ae9b440886e4cb05822",
+      "result": {
+        "documentation": 51898567641,
+        "custom_integration": 51898567685,
+        "contracts": 51898567661,
+        "required_tests": 1531,
+        "required_tests_skipped": 0,
+        "native_build": 51898567642,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M22-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare contents with the previous candidate",
+      "source_identity": "run 51898567642",
+      "result": {
+        "ipa_sha256": "ac11ae79776850177c673182d621826a8e95071225aa8a502cc8f90fd5b411a2",
+        "ipa_bytes": 25453003,
+        "builder_commit": "3d4693db492fd974c7f213593331bf07c3320846",
+        "owners_match_graph": 11,
+        "draft_release_id": 498087650,
+        "members_added_or_removed": 0,
+        "new_parts_in_binaries": true,
+        "new_texts_translated_into": 4,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M22-SIMULATOR-1",
+      "kind": "simulator",
+      "command": "simulator-preview.yml, and the start events of this run and nine earlier ones read from their result bundles",
+      "source_identity": "SSA 4ead90c7587c6fa6aa5a3ae9b440886e4cb05822",
+      "result": {
+        "run": 51900584568,
+        "conclusion": "failure",
+        "failed_check": "setup-he-rtl-vpn",
+        "screen_tests": "8 of 8 pass",
+        "picture_comparisons": "7 of 7 pass",
+        "start_requests_without_an_answer": {
+          "setup-he-rtl": "33.3 s, until the test ended",
+          "home-ax-xxl": "14.9 s, until the test ended"
+        },
+        "earlier_runs": {
+          "runs": 9,
+          "scenarios": 72,
+          "without_an_answer": 0,
+          "slowest_answer_seconds": 9.7
+        },
+        "start_code_changed_since_the_last_passing_run": false,
+        "embedded_service": "DEGRADED_UI",
+        "device": false
+      },
+      "interpretation": "The simulator did not answer the app's start request in time, so the log line the check needs was not written yet. Rendering evidence only. The repeat on the same commit is recorded separately."
     }
   ],
   "limitations": [

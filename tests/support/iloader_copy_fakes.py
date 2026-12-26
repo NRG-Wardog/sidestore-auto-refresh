@@ -14,8 +14,15 @@ IDENTIFIER, BLOB = bytes([5]) * 16, b'blob from the computer'
 MAC = '<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>'
 AGENT = 'akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0'
 STATE = {'keychain_identifier': IDENTIFIER, 'adi_pb': BLOB}
-# Rust keeps texts next to each other without separators.
-PROGRAM = f'https://ani.iloader.app{MAC}{AGENT}\0\0\x8b{MAC}{AGENT}'.encode('latin-1')
+
+
+def iloader_program(major, minor, patch):
+    # Rust keeps texts next to each other without separators. Windows reads the version at the end.
+    texts = f'https://ani.iloader.app{MAC}{AGENT}\0\0\x8b{MAC}{AGENT}'.encode('latin-1')
+    return texts + struct.pack('<4I', 0xFEEF04BD, 0x10000, major << 16 | minor, patch << 16)
+
+
+PROGRAM = iloader_program(2, 4, 5)
 
 
 def fake_iloader(folder, settings=b'{}', state=STATE, program=PROGRAM):

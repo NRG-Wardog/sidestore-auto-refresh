@@ -26,7 +26,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SERVER = "mac-ani.jkcoxson.com"  # The only one the app uses, and iLoader's default.
+SERVER = "mac-ani.jkcoxson.com"  # The only one the app uses.
 FOLDER = "/Documents/SideStore/Documents"
 NAME = "RemoteMacIdentity.json"
 USB_SERVICE = ("127.0.0.1", 27015)
@@ -35,6 +35,7 @@ USB_SERVICE = ("127.0.0.1", 27015)
 MAC = re.compile(rb"<[A-Za-z0-9,]{3,30}> <Mac OS X;[0-9.]{1,12};[0-9A-Za-z]{1,12}> "
                  rb"<com\.apple\.AuthKit/1 \(com\.apple\.akd/1\.0\)>")
 AGENT = re.compile(rb"akd/1\.0 CFNetwork/\d{1,5}(?:\.\d{1,4}){1,2} Darwin/\d{2}\.\d{1,2}\.\d{1,2}")
+VERSION = re.compile(rb"\xbd\x04\xef\xfe.{4}(.{8})", re.DOTALL)  # What Windows shows as the file version.
 
 
 class Stop(Exception):
@@ -65,12 +66,22 @@ def windows_credential(name):
 def iloader_sign_in(settings, programs, read):
     """iLoader's sign-in data as the file the app reads."""
     try:
-        chosen = json.loads((settings / "preferences.json").read_bytes()).get("anisetteServer3-1", SERVER)
+        chosen = json.loads((settings / "preferences.json").read_bytes())
     except FileNotFoundError:
         raise Stop("iLoader was not found on this PC. Install it and sign in once, then run this again.") from None
+    program = next((path.read_bytes() for path in programs if path.is_file()), b"")
+    version, macs, agents = VERSION.search(program), set(MAC.findall(program)), set(AGENT.findall(program))
+    if not version or len(macs) != 1 or len(agents) != 1:
+        raise Stop("This version of iLoader is not supported yet. Please report its version number.")
+    # Version 2.4.6 changed iLoader's own server and forgot what was chosen before.
+    if struct.unpack("<2I", version[1]) >= (0x20004, 0x60000):
+        chosen = chosen.get("anisetteServer3-2", "ani.iloader.app")
+    else:
+        chosen = chosen.get("anisetteServer3-1", SERVER)
     if chosen.removeprefix("https://").rstrip("/") != SERVER:
-        raise Stop(f"iLoader uses another server. Choose {SERVER} in iLoader's settings, sign in there once, "
-                   "then run this again.")
+        raise Stop("iLoader uses another server, and the app cannot use sign-in data from there. Choose Jkcoxson in "
+                   "iLoader's settings, then sign in there once and run this again. Choose it first: with "
+                   "another server, iLoader can replace the data that Apple accepts.")
     stored = read("ani_state.iloader")
     if stored is None:
         raise Stop("iLoader has no sign-in data yet. Sign in with iLoader once, then run this again.")
@@ -78,10 +89,6 @@ def iloader_sign_in(settings, programs, read):
     identifier, blob = state.get("keychain_identifier"), state.get("adi_pb")
     if not isinstance(identifier, bytes) or len(identifier) != 16 or not isinstance(blob, bytes) or not blob:
         raise Stop("iLoader's sign-in data is not complete. Sign in with iLoader once, then run this again.")
-    program = next((path.read_bytes() for path in programs if path.is_file()), b"")
-    macs, agents = set(MAC.findall(program)), set(AGENT.findall(program))
-    if len(macs) != 1 or len(agents) != 1:
-        raise Stop("This version of iLoader is not supported yet. Please report its version number.")
     return json.dumps({
         "format": "ssa-remote-mac-identity", "version": 1, "server": "https://" + SERVER,
         "identifier": base64.b64encode(identifier).decode(), "adi_pb": base64.b64encode(blob).decode(),

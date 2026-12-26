@@ -4,7 +4,41 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `f58b038` (2026-12-26)
+## Current candidate `4ead90c` (2026-12-26)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-4ead90c.ipa`
+- SHA-256: `ac11ae79776850177c673182d621826a8e95071225aa8a502cc8f90fd5b411a2`
+- Diagnostics from it show
+  `builder_commit=3d4693db492fd974c7f213593331bf07c3320846`.
+- It replaces `f58b038`, whose sign-in failed on the device: Apple refused all 20 new
+  identities (`-29004`). The added change is the second version of SSA-AUTH-10.
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer. If a tool asks to revoke a certificate, cancel and stop.
+Do not use "Reset Anisette State" in iLoader: it deletes the data that step 2 needs.
+Decline its update to 2.4.6. If it is installed already, choose the server Jkcoxson in
+its settings before you sign in there: with the new server it can replace that data.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it once | It opens and shows your data |
+| 2 | iPhone on USB and unlocked: run `scripts/copy_iloader_sign_in.py` on the PC | It ends with "4. Copied." |
+| 3 | Open Sign In in the app | The form says the data from your computer is ready |
+| 4 | Sign in once, leave Remote Mac as it is, and keep the app open | Steps 1 and 2 of the list turn green; Apple may ask for a code |
+| 5 | Enter the code if asked | Sign-in completes |
+| 6 | LocalDevVPN on: refresh LiveContainer | Verified result, and the expiry date advanced |
+| 7 | LocalDevVPN off: install an app | LocalDevVPN opens, and the install continues after you return |
+| 8 | Open your apps | Data is intact |
+
+Step 2 needs the owner's explicit yes, because it reads one saved entry of iLoader and
+writes it to the phone. It has only been tested against a simulated iPhone. Without it,
+skip steps 2 and 3: the app tries up to 200 new identities by itself. That can take five
+minutes and can still fail, because Apple refused 31 of 32 of them on 2026-12-26.
+
+If the sign-in stops, tap Copy Diagnostics and send the whole text. It starts with a
+short report of where the sign-in stopped. Do not change the password or reset anything.
+
+## Previous candidate `f58b038` (2026-12-26)
 
 - IPA: `%USERPROFILE%\Downloads\SSA-f58b038.ipa`
 - SHA-256: `4c131333f5e3dee25ebe8fc89efb423278258255fcd586e51d5a2db8d4a89305`

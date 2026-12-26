@@ -89,7 +89,7 @@ SHA-256: `eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3`
 
 אם iLoader עדיין מצליח להיכנס במחשב Windows, האפליקציה יכולה להשתמש בנתוני הכניסה שלו:
 
-1. אין להשתמש ב-**Reset Anisette State** ב-iLoader. הפעולה מוחקת את הנתונים ש-Apple מקבלת.
+1. אין להשתמש ב-**Reset Anisette State** ב-iLoader. הפעולה מוחקת את הנתונים ש-Apple מקבלת. גרסה 2.4.6 של iLoader מתחילה עם שרת אחר, ושם היא עלולה להחליף את הנתונים. לפני כניסה בגרסה הזו בחרו **Jkcoxson** בהגדרות שלה.
 2. חברו את ה-iPhone ב-USB, בטלו את הנעילה והריצו את [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py) עם [Python](https://www.python.org/downloads/) 3.9 ומעלה: `py copy_iloader_sign_in.py`
 3. פתחו את האפליקציה והיכנסו כרגיל. בטופס הכניסה יופיע שהנתונים מהמחשב מוכנים.
 

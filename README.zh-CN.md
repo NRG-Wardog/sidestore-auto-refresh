@@ -89,7 +89,7 @@ GitHub 源码压缩包不是可安装的 IPA。请核对文件名和校验值，
 
 如果 Windows 电脑上的 iLoader 仍能登录，本应用可以使用它的登录数据：
 
-1. 不要在 iLoader 中使用**重置 Anisette 状态**，否则会删除 Apple 接受的数据。
+1. 不要在 iLoader 中使用**重置 Anisette 状态**，否则会删除 Apple 接受的数据。iLoader 2.4.6 默认改用另一台服务器，可能会替换这些数据。使用该版本登录之前，请先在其设置中选择 **Jkcoxson**。
 2. 用 USB 连接 iPhone 并解锁，然后使用 [Python](https://www.python.org/downloads/) 3.9 或更高版本运行 [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py)：`py copy_iloader_sign_in.py`
 3. 打开应用并照常登录。登录表单会显示来自电脑的数据已就绪。
 

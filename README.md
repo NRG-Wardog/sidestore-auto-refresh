@@ -99,7 +99,7 @@ Since late December 2026, Apple refuses most new sign-in data, whichever app mad
 
 If iLoader still signs in on your Windows PC, the app can use iLoader's sign-in data:
 
-1. Do not use **Reset Anisette State** in iLoader. It deletes the data that Apple accepts.
+1. Do not use **Reset Anisette State** in iLoader. It deletes the data that Apple accepts. iLoader 2.4.6 starts with another server, where it can replace this data. Choose **Jkcoxson** in its settings before you sign in with that version.
 2. Connect the iPhone by USB, unlock it, and run [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py) with [Python](https://www.python.org/downloads/) 3.9 or newer: `py copy_iloader_sign_in.py`
 3. Open the app and sign in as usual. The sign-in form says that the data from your computer is ready.
 

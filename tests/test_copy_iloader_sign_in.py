@@ -12,7 +12,8 @@ from unittest import mock
 from scripts import copy_iloader_sign_in as program
 from tests.owner_source import owner_source
 from tests.test_documentation import GUIDES
-from tests.support.iloader_copy_fakes import AGENT, BLOB, IDENTIFIER, MAC, PROGRAM, FakePhone, certificate, fake_iloader
+from tests.support.iloader_copy_fakes import (AGENT, BLOB, IDENTIFIER, MAC, PROGRAM, FakePhone, certificate,
+                                              fake_iloader, iloader_program)
 
 APP = 'com.kdt.livecontainer.TEAM'
 PLACE = '/Documents/SideStore/Documents/RemoteMacIdentity.json'
@@ -81,6 +82,7 @@ class CopySignInTests(unittest.TestCase):
         for guide in GUIDES:
             troubleshooting = guide.read_text(encoding='utf-8').split('<a id="troubleshooting"></a>')[1]
             self.assertIn('(scripts/copy_iloader_sign_in.py)', troubleshooting, guide.name)
+            self.assertIn('**Jkcoxson**', troubleshooting, guide.name)
             self.assertRegex(troubleshooting, rf'`-29004`.*\b{limit}\b', guide.name)
 
     def test_problems_with_iloader_are_named(self):
@@ -91,6 +93,7 @@ class CopySignInTests(unittest.TestCase):
                 ('not complete', {'state': {'keychain_identifier': IDENTIFIER}}),
                 ('not complete', {'state': {'keychain_identifier': IDENTIFIER[1:], 'adi_pb': BLOB}}),
                 ('not supported yet', {'program': b'another program'}),
+                ('not supported yet', {'program': PROGRAM[:-16]}),
                 ('not supported yet', {'program': PROGRAM + PROGRAM.replace(b'27.2.1', b'27.3')})):
             with self.subTest(reason=reason):
                 (self.home / 'me.nabdev.iloader/preferences.json').unlink(missing_ok=True)
@@ -98,6 +101,25 @@ class CopySignInTests(unittest.TestCase):
                 self.assertEqual(self.phone.asked, [])
         for chosen in (b'{"anisetteServer3-1": "mac-ani.jkcoxson.com"}', b'{"anisetteServer3-1": "https://mac-ani.jkcoxson.com/"}'):
             self.assertEqual(self.run_program(settings=chosen)[0], 0)
+
+    def test_newer_iloader_starts_with_another_server(self):
+        ours, other = b'{"anisetteServer3-2": "mac-ani.jkcoxson.com"}', b'{"anisetteServer3-2": "new.ani.sidestore.io"}'
+        before = b'{"anisetteServer3-1": "mac-ani.jkcoxson.com"}'
+        for version in ((2, 4, 6), (2, 5, 0), (3, 0, 0)):
+            for settings in (b'{}', before, other):
+                with self.subTest(version=version, settings=settings):
+                    self.refused('Choose Jkcoxson', settings=settings, program=iloader_program(*version))
+                    self.assertEqual(self.phone.asked, [])
+            self.assertEqual(self.run_program(settings=ours, program=iloader_program(*version))[0], 0)
+            self.phone.asked.clear()
+            self.phone.files.clear()
+        for version in ((2, 3, 9), (1, 9, 9)):
+            self.assertEqual(self.run_program(settings=other, program=iloader_program(*version))[0], 0)
+
+    def test_nothing_is_read_while_iloader_uses_another_server(self):
+        settings, programs, _ = fake_iloader(self.home, program=iloader_program(2, 4, 6))
+        with self.assertRaises(program.Stop):
+            program.iloader_sign_in(settings, programs, self.fail)
 
     def test_problems_with_the_iphone_are_named(self):
         for reason, changes in (
