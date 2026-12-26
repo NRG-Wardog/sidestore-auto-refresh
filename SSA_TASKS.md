@@ -60,7 +60,7 @@ published as PR #6).
 | SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | BUILD_VERIFIED | device rendering |
 | SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | BUILD_VERIFIED | device run |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
-| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | BUILD_VERIFIED | device sign-in |
+| SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | BUILD_VERIFIED | diagnostic text naming the build; the owner reports a working sign-in |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
@@ -450,6 +450,7 @@ published as PR #6).
 - **Repair:** SideSign `9bc37322` raises `reprovisionRequired` only for `GetHeadersError` with `-45061`; SideStore reports `anisetteRemoteReprovisionRequired` (`T55`, `server_code=-45061`) with the reset as the recovery; LiveContainer offers "Open Anisette Servers". Nothing is reset or provisioned automatically.
 - **Tests:** `tests/refresh/test_anisette_reprovision_and_removal.py`, the account-diagnostics and operation-retry harnesses; all ran on macOS at `da1be1a` (run `51806119544`, 1,508 required tests, 0 skips). Native build `51806119543` passed.
 - **Device evidence (2026-12-25, candidate `da1be1a`):** the owner reset the identity and signed out, and a new identity was provisioned. The sign-in that recovery needs was then refused, SSA-AUTH-10, so the recovery is not complete.
+- **Device evidence (2026-12-26):** the owner reports that this sign-in now works, see SSA-AUTH-10. The refresh that completes the recovery is still open.
 - **Remaining risks:** Apple may refuse the new identity or the sign-in.
 - **Mission status:** BUILD_VERIFIED; DEVICE_VERIFICATION_REQUIRED.
 
@@ -520,10 +521,11 @@ published as PR #6).
   - Found in review: after a cancel, the app could create a WebSocket or a request in a session that had already ended, which raises an exception on iOS. Both check first now.
 - **Messages:** `-20970` (`A17`) and `-29004` (`A18`) have their own message and advice. Both were shown as an unknown reason. The `-29004` advice no longer promises that waiting a few minutes helps, and names the iLoader route.
 - **Tests:** `tests/authentication/test_grandslam_client_spelling.py` (the name is sent in the two password steps and nowhere else), `tests/authentication/test_remote_identity_retry.py` (limits, Cancel, saved and kept identity, the file from the computer, the report, no retry after a proof), `tests/test_copy_iloader_sign_in.py` (the program against a simulated iPhone), `test_v3_auth_errors.py`, `tests/test_v3_diagnostic_codes.py`, the setup localization contract.
-- **Remaining risks:** the second version is not proven on a device. Cartouche saw 6 of 192 new identities accepted on 2026-12-26. At that rate 20 tries fail in about half of all sign-ins, 60 in one of seven and 200 in one of five hundred. If Apple refuses every new identity, only one it accepted before helps. One public report says that Apple stopped making new identities for one phone for about 40 minutes after many in a row.
+- **Device result (2026-12-26, second version):** the owner reports that the sign-in worked. The instructions were to install `4ead90c`, leave Remote Mac selected and sign in without the copied identity. No diagnostic text came with the report, so the build, the route and the number of tries are not confirmed yet. On-Device Anisette has not been tried since `da1be1a`.
+- **Remaining risks:** one reported sign-in does not show how often it works. Cartouche saw 6 of 192 new identities accepted on 2026-12-26. At that rate 20 tries fail in about half of all sign-ins, 60 in one of seven and 200 in one of five hundred. If Apple refuses every new identity, only one it accepted before helps. One public report says that Apple stopped making new identities for one phone for about 40 minutes after many in a row.
 - **Not tested:** the USB copy with a real iPhone, and iLoader's real entry. Neither the entry nor the phone was touched, because that needs the owner's explicit yes.
 - **Rollback:** to return to the first version, restore the pins to SideSign `8d36b786`, SideStore `00260932` and LiveContainer `55825d01`. To drop only the retry, restore SideSign `d78bc15e`, SideStore `ef568628` and LiveContainer `d27410ae`. To drop both parts, restore SideSign `9bc37322`, SideStore `fab2ad81` and LiveContainer `3d9cb30f`.
-- **Mission status:** BUILD_VERIFIED at `4ead90c`; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `4ead90c`; device sign-in reported by the owner; DEVICE_VERIFICATION_REQUIRED until a diagnostic text names the build.
 
 ### SSA-UI-ADVICE
 - **Severity / repositories:** Medium; NRG-Wardog/LiveContainer.

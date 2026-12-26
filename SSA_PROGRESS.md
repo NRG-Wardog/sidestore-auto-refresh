@@ -607,7 +607,14 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   skips, native build `51904972652`).
 - Found on the way, not changed: the VPN row of the setup screen needs only local facts,
   but it waits until the embedded service has started or failed, at most 45 seconds.
-- Device state: not verified.
+- Device result (2026-12-26): the owner reports that the sign-in worked. It is the first
+  reported sign-in in the app since 2026-12-25. The instructions named `4ead90c`, Remote Mac
+  and no copied identity. No diagnostic text came with it, so the build and the number of
+  tries are not confirmed. Refresh and install have not been reported.
+- Checked on the way: iLoader #1640 says that `-29004` comes from the outdated Mac that
+  Anisette servers describe. The app already sends a newer one, the same Mac Cartouche
+  describes, and got `-29004` with it. Cartouche found the same share of refusals with
+  another newer Mac (13 of 24, its decision 245). No change was made for it.
 
 ## Current status
 - Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged.
@@ -616,4 +623,4 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Simulator preview, not one of the required checks: failed once and passed once on the
   same commit, see M22.
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no. RELEASE_READY: no.
-- Next: the owner runs the acceptance plan in SSA_OWNER_ACCEPTANCE.md.
+- Next: the owner runs steps 6 to 8 of the acceptance plan in SSA_OWNER_ACCEPTANCE.md.

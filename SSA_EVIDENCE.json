@@ -1343,6 +1343,34 @@
         "device": false
       },
       "interpretation": "The test machines are the likely cause of the slow answers; this is not proven. Rendering evidence only, no successful start of the embedded service."
+    },
+    {
+      "id": "EV-M22-OWNER-2",
+      "kind": "device_report",
+      "command": "owner statement, 2026-12-26",
+      "source_identity": "SSA 4ead90c by instruction; no diagnostic text confirms the builder_commit",
+      "result": {
+        "signed_in": "yes (owner statement)",
+        "anisette_source": "Remote Mac by instruction",
+        "copied_identity": "none by instruction",
+        "identities_tried": null,
+        "refresh": "not reported",
+        "install": "not reported"
+      },
+      "interpretation": "First reported sign-in in the app since 2026-12-25. It proves neither the build nor a refresh."
+    },
+    {
+      "id": "EV-M22-UPSTREAM-2",
+      "kind": "source_check",
+      "command": "read iLoader #1640, Cartouche decisions 245, 248 and 249 and the Mac descriptions in both sources; no request with an account or a new identity",
+      "source_identity": "nab138/iloader #1640, cartouche-app/Cartouche #606",
+      "result": {
+        "claim": "-29004 is caused by the outdated Mac that Anisette servers describe",
+        "mac_sent_by_this_app": "Mac15,7 with macOS 27.0, as in Cartouche",
+        "refused_with_another_newer_mac": "13 of 24 (Cartouche decision 245)",
+        "claim_supported": false
+      },
+      "interpretation": "The described Mac does not explain the refusals. No change was made for it."
     }
   ],
   "limitations": [
