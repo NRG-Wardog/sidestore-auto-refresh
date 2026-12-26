@@ -89,11 +89,11 @@ If the connection stops working after a long pause, close this app completely an
 | The app says | What to do |
 | --- | --- |
 | **No Wi-Fi** | Connect the device to Wi-Fi. Mobile data is not enough. |
-| **VPN app needed** | Set up LocalDevVPN or WireGuard as described above. |
+| **VPN app needed** | Set up LocalDevVPN or WireGuard as described above. If WireGuard is set up already, open it and turn on its tunnel. |
 | **LocalDevVPN is off** | Open LocalDevVPN and tap **Connect**. |
-| **The VPN is on, but it does not work** | Turn off every other VPN. Both addresses must belong to the Wi-Fi you use now, end in `/32`, differ from each other, and be unused. In LocalDevVPN, turn on **Allow Intermediate Addresses**, tap **Save & Apply**, then disconnect and connect again. With WireGuard, check that **WireGuard EMP** is on, then close this app completely and open it again. |
-| **SideStore is not ready** | Close this app completely and open it again. |
-| **Pairing file missing**, **Pairing file not accepted** | Place the pairing file of this device again, as in step 5 of [Install](#installation). |
+| **The VPN is on, but it does not work** | Turn off every other VPN. Compare the two addresses with the steps above. In LocalDevVPN, and in WireGuard on iOS 26.4 or newer, both must belong to the Wi-Fi you use now, end in `/32`, differ from each other, and be unused. In LocalDevVPN, turn on **Allow Intermediate Addresses**, tap **Save & Apply**, then disconnect and connect again. With WireGuard, check that **WireGuard EMP** is on, then close this app completely and open it again. |
+| **SideStore is not ready** | Close this app completely, open it and start the install or refresh again. |
+| **Pairing file not loaded**, **Pairing file not accepted** | Place the pairing file of this device again, as in step 5 of [Install](#installation). |
 
 ### Sign in and refresh
 

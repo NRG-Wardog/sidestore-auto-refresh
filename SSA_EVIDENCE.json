@@ -1432,6 +1432,54 @@
         "staged_file_check": "22 of 60 runs failed by chance before the repair, 0 of 60 after"
       },
       "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M24-REVIEW",
+      "kind": "source_check",
+      "command": "independent automated review of the M23 change, each finding checked in the source afterwards",
+      "source_identity": "LiveContainer 58c7288c",
+      "result": {
+        "findings": 9,
+        "confirmed_in_the_source": 9,
+        "repaired": 9,
+        "most_serious": "a result that nothing had confirmed could read Completed (also in 4ead90c)",
+        "help_opens_a_blocked_retry": false,
+        "found_afterwards_by_the_new_test": 1
+      },
+      "interpretation": "A review is not a device test. The repairs still need a native build and a run on the device."
+    },
+    {
+      "id": "EV-M24-CI-9ADCE95",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview",
+      "source_identity": "SSA 9adce955ac8799786b9f22d5d96afee43afd1ce0, LiveContainer 58c7288c",
+      "result": {
+        "documentation": "51955109611 success",
+        "custom_integration": "51955109574 success",
+        "contracts": "51955109550 success, with the repaired check of SSA-CI-8 on macOS",
+        "native_build": "51955109553 failure: missing import, and new test cases that the required list did not name",
+        "simulator_preview": "51955127083 failure: missing import",
+        "ipa_produced": false
+      },
+      "interpretation": "Both reasons came from the change itself. They are repaired, and a quick test now finds each of them."
+    },
+    {
+      "id": "EV-M24-LOCAL",
+      "kind": "local_test",
+      "command": "refresh truth suites with the native build's own rule, setup recovery step, VPN recovery cases, portable workflow steps, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 6acbe6ab, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "still running at this commit",
+        "new_tests": "connection guide 9 of 9, VPN step of an install 3 of 3, finished operation 2 of 2, lists of the native build 2 of 2",
+        "component_tests": "same result as at b80a629b in 41 of 41 files",
+        "text_contract": "236 texts in five languages; the text renderer passes 2275 cases",
+        "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at 4ead90c",
+        "vpn_recovery_cases": "111 of 111 pass with a run loop on the main thread, as on Apple systems",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no error in the changed screens; the stand-ins themselves cause the same 352 errors before and after",
+        "deliberate_faults": "120 of 120 in the rules and the screens, 12 of 12 in the type check, 12 of 12 in the lists"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
     }
   ],
   "limitations": [

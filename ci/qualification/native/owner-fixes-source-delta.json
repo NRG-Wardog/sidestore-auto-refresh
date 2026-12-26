@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "c248232103391c45084f8768a24bf7130958315e",
-      "after_commit": "58c7288c219a11802a9d2e34b5499c9793a56119",
-      "after_sha256": "0f4295d556b613a413614a3871964bf8773f7a16094ec14eb35f13374157c781",
+      "after_blob": "b255b001af17207862e215cb109b56a23ead873f",
+      "after_commit": "6acbe6ab7dd30e72a312fabcaca520b12a7e2a28",
+      "after_sha256": "46b8e10ab93405b04cd0dc5879f5ff55c34275d7a3bbaa649ee4e04444f7bfb8",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -423,13 +423,21 @@
             403
           ],
           "before": "    }\n\n    static func advice(_ error: Error) -> String {\n        let native = error as NSError\n        guard native.domain == \"LiveContainerRefresh.Network\" else {\n            return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n        }\n        switch native.code {\n        case 1: return \"Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry.\"\n        case 3: return \"LiveContainer could not open LocalDevVPN. Install/open it, enable the connection, then retry.\"\n        case 4: return \"LocalDevVPN did not return before the activation wait ended. Return to LiveContainer and retry after enabling it.\"\n        default: return \"LocalDevVPN is not connected. Turn it on, then try again.\"\n        }\n"
+        },
+        {
+          "after": "            let stopped = error\n            do { try await activate() }\n            catch {\n                // LocalDevVPN did not open, so nothing was tried. The first failure still says what\n                // is wrong, also to a person who uses another VPN app.\n                let native = error as NSError\n                guard native.domain == \"LiveContainerRefresh.Network\", native.code == 3 else { throw error }\n                throw stopped\n            }\n",
+          "after_lines": [
+            370,
+            379
+          ],
+          "before": "            try await activate()\n"
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "b006b11f86a28605af4e37c58c6303bcba0db2b3",
-      "after_commit": "58c7288c219a11802a9d2e34b5499c9793a56119",
-      "after_sha256": "726bd0bcb7e912a306ab89a330dfa797503ae96cc4649b217870a33a0d524846",
+      "after_blob": "d7a1bce1ae45fd5f1f533e190313e98fe22ac805",
+      "after_commit": "6acbe6ab7dd30e72a312fabcaca520b12a7e2a28",
+      "after_sha256": "6274614d96c22f6ca9e7bb52bcac11a8fb3c464053b0932b60b1c01f444d34c4",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1433,6 +1441,46 @@
             13155
           ],
           "before": "            return \"Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself.\"\n"
+        },
+        {
+          "after": "    /// A first install has no earlier expiration to compare with, so its profile and certificate decide.\n    public static let installs: Set<String> = [\"install\", \"installURL\", \"installSharedIPA\", \"update\"]\n\n",
+          "after_lines": [
+            888,
+            891
+          ],
+          "before": ""
+        },
+        {
+          "after": "        [\"refresh\", \"refreshApp\", \"resign\", \"install\", \"update\", \"reinstall\", \"activate\", \"restore\", \"legacyReplacement\"].contains(operation)\n    }\n    // V3_OPERATION_RESULT_V1: the operation finished, and this device showed its result. Finished\n    // without that evidence is \"not confirmed\", never a success.\n    public static func confirms(_ reply: [String: Any], operation: String) -> Bool {\n        guard reply[\"state\"] as? String == \"completed\",\n              let evidence = V3RefreshProfileEvidence(reply[\"verification\"]) else { return false }\n        if let unknown = reply[\"outcomeUnknown\"] {\n            guard let flag = unknown as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID(),\n                  !flag.boolValue else { return false }\n        }\n        guard installs.contains(operation) else { return applies(operation) && evidence.isRenewed }\n        return evidence.installAcknowledged && evidence.profileStore == \"matched\" &&\n            evidence.certificate == \"valid\" && evidence.renewal != \"shortened\"\n    }\n    /// For the technical details: what the evidence of this result says, in fixed words.\n    public static func diagnostics(_ reply: [String: Any]) -> String {\n        guard let evidence = V3RefreshProfileEvidence(reply[\"verification\"]) else { return \"result_evidence=missing\" }\n        return \"result_evidence=present acknowledged=\\(evidence.installAcknowledged ? \"yes\" : \"no\")\" +\n            \" profile_store=\\(evidence.profileStore) renewal=\\(evidence.renewal)\" +\n            \" certificate=\\(evidence.certificate) reason=\\(evidence.reason ?? \"none\")\"\n",
+          "after_lines": [
+            892,
+            913
+          ],
+          "before": "        [\"refresh\", \"resign\", \"install\", \"update\", \"reinstall\", \"activate\", \"restore\", \"legacyReplacement\"].contains(operation)\n"
+        },
+        {
+          "after": "        if installs.contains(operation), confirms(reply, operation: operation) { return nil }\n",
+          "after_lines": [
+            916,
+            917
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // The service sends evidence as soon as the refresh of one app has started.\n        if operation == \"refreshApp\" { return false }\n",
+          "after_lines": [
+            931,
+            933
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // Refreshing one app again is safe; only an installation without an answer needs the check first.\n        if operation == \"refreshApp\" { return outcome == .mutationUnconfirmed }\n",
+          "after_lines": [
+            951,
+            953
+          ],
+          "before": ""
         }
       ]
     },

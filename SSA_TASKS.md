@@ -61,6 +61,7 @@ published as PR #6).
 | SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | DEVICE_VERIFIED | - |
 | SSA-VPN-2 | High | Apple, LocalDevVPN | LocalDevVPN is no longer offered to new users in the App Store | PLATFORM_LIMITATION | WireGuard try on a device |
 | SSA-FB-1 | High | LiveContainer | A failed install or refresh did not say in plain words what is missing or what to do | TEST_VERIFIED | native build, device run |
+| SSA-FB-2 | High | LiveContainer | An install or a refresh could read "Completed" without a confirmed result, and a good first install read "Renewal not confirmed" | TEST_VERIFIED | native build, device run |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only, one sign-in; On-Device Anisette not tried |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
@@ -72,7 +73,8 @@ published as PR #6).
 | SSA-SIGN-5 | Low | SideStore | Certificate selection requires profiles that contain the verified signer | DISCOVERED | device |
 | SSA-SIGN-6 | Low | Apple | Free team App ID limit (10) | PLATFORM_LIMITATION | - |
 | SSA-CI-7 | Low | SideStore | `init_diagnostics` and `adi_consumption` component harnesses fail and SSA CI does not run them | DISCOVERED | - |
-| SSA-CI-8 | Low | SSA tests | Two checks depended on the speed of the test machine or on how it rounds file dates | TEST_VERIFIED | macOS run |
+| SSA-CI-8 | Low | SSA tests | Two checks depended on the speed of the test machine or on how it rounds file dates | TEST_VERIFIED | - |
+| SSA-CI-9 | Medium | SSA tests | The local checks missed a missing import and new test cases that the native build's list did not name | TEST_VERIFIED | native build |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
 
 ## Detail
@@ -543,18 +545,39 @@ published as PR #6).
 - **Severity / repositories:** High; NRG-Wardog/LiveContainer.
 - **Evidence (owner device, 2026-12-26, candidate `4ead90c`):** an install without Wi-Fi ended with `SS-CMD-C11-S36`, `source_step=refreshReadiness`, `refresh_failure_kind=noConnection`, nothing dispatched. The screen said that SideStore did not start the installation and offered "Open Connection Settings" and "Retry (retryability unknown)". Nothing on it named the missing Wi-Fi.
 - **Owner request:** say when the VPN app is missing and link to it; when a VPN is on but does not work, say that its settings are the likely reason and link to the instructions on GitHub; more feedback through the whole process.
-- **Repair:** LiveContainer `58c7288c`.
+- **Repair:** LiveContainer `58c7288c`, corrected by `6acbe6ab`.
   - `V3ConnectionProblem` reads the finished failure and names one of seven problems: no Wi-Fi, VPN app missing, VPN off, VPN on but not working, pairing file missing, pairing file not accepted, SideStore not ready. Each has a title, a sentence, numbered steps and its links. Any other failure keeps its own message.
   - The app can now ask iOS whether LocalDevVPN is installed (`localdevvpn` in `LSApplicationQueriesSchemes`). It cannot see its settings, so the text says "most likely".
   - `V3OperationSteps` shows how far an install, an update, a refresh of one app or Refresh All got, from the phases the service reports. A step never counts as done because it started, and Refresh All shows all steps done only when every new expiry date is verified.
   - While LocalDevVPN opens, the steps stay on the screen instead of the error.
   - "Try Again" appears when the steps to fix the problem are on the screen. A retry that the app's own rule blocks stays blocked. The first version did not keep that rule; the component's own tests found it before the push.
   - The Setup Assistant and the Connection page offer the same help and links.
-- **Unchanged:** when a refresh or an install is allowed, the order of its checks, the automatic LocalDevVPN step, and the technical details. Two values are added to them: `connection_problem` and `localdevvpn_installed`.
+- **Corrected after an independent review:**
+  - A VPN counts as connected only when the app finds a VPN interface with an IPv4 address. iOS keeps tunnels of its own, so a VPN that was off had read as one with wrong settings.
+  - Refresh All and the Setup Assistant recognise another connected VPN, for example WireGuard, and do not ask for a VPN app then.
+  - Every list of steps ends with a button that is on the screen: "Try Again", or start again where a retry is not possible.
+  - An app from a link is downloaded before the connection is checked, so its steps have their own order. Refresh All has its own steps, too.
+  - "Pairing file not accepted" appears when the device refuses the file before the first step.
+  - When LocalDevVPN cannot be opened, the first reason stays on the screen.
+- **Unchanged:** when a refresh or an install is allowed, the order of its checks, the automatic LocalDevVPN step, and the technical details. Three values are added to them: `connection_problem`, `localdevvpn_installed` and `vpn_connected`. One rule is stricter: a screen that was reconnected to an earlier operation offers no new try, because it no longer knows the app.
 - **Not covered:** Activate, Deactivate, Delete from Device, Backup, Restore and JIT still give no finite reason, so they keep the general message.
+- **Known leftover:** a reconnected screen that asks for a missing source adds the source and then stays as it is. It has not been seen; closing the screen and starting again works.
 - **Open:** the guide's link reaches the VPN section only after the default branch has it, which needs the owner's yes.
 - **Tests:** `tests/installation/test_connection_guide.py`, `tests/installation/test_install_vpn_recovery.py`, `tests/authentication/test_remote_identity_retry.py`, the setup localization contract and the refresh truth suite of the component.
-- **Rollback:** restore the LiveContainer pin to `b80a629b`.
+- **Rollback:** restore the LiveContainer pin to `b80a629b`. `58c7288c` alone does not build.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-2
+- **Severity / repository:** High; NRG-Wardog/LiveContainer.
+- **Finding (independent review, confirmed in the source; also in `4ead90c`):** an install from a link or a shared file, and a refresh of one app, were not judged by the evidence of this device. They ended with a green "Completed" and "completed successfully" even when nothing had confirmed the result. The opposite was wrong as well: a good first install ended with "Renewal not confirmed", because it has no earlier expiration date to compare with.
+- **Repair:** LiveContainer `6acbe6ab`.
+  - `V3DirectProfileVerificationPolicy.confirms` decides alone whether an install, an update or a refresh reads "Completed". An install or an update needs an acknowledged installation, the matching profile on this device and a valid certificate. A refresh needs a later expiration date, read from this device.
+  - Everything else reads "Result not confirmed" or "Renewal not confirmed", with what to do next. The technical details name the missing part.
+  - The renewal history gets that same result, not a general "completed".
+  - A link install without an answer says that its result could not be confirmed. Before, it said "completed, but SideStore has not confirmed that its backend session settled". It was and is held until someone has looked at the device.
+- **Device rule kept:** a retry that was blocked before stays blocked. A refresh of one app may run again after a failure, except when the installation was requested and never answered.
+- **Tests:** `tests/installation/test_operation_result.py` runs the real screen code with the service's own replies; 29 new cases in the refresh truth suite of the component.
+- **Rollback:** as SSA-FB-1.
 - **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-CI-8
@@ -562,7 +585,17 @@ published as PR #6).
 - **Finding 1:** the check that Cancel ends the search for an identity measured the whole time since the start, so it also measured how fast the machine was. It failed on macOS in contracts run `51941734095`. It now measures from the moment of the cancel and takes the quickest of at most three tries; the limit of 1.2 seconds is unchanged.
 - **Finding 2:** the check of staged files stored a file date and asked for it in the same instant. The file system rounds the date, sometimes upwards, and a file from the future is removed. On Linux 22 of 60 runs failed by chance; with a time in whole seconds none of 60 did. The app never asks in the instant it stores.
 - **Product impact:** none in both cases.
-- **Mission status:** TEST_VERIFIED on Linux; the macOS run is pending.
+- **Mission status:** TEST_VERIFIED on Linux and on macOS (contracts run `51955109550` of `9adce95`).
+
+### SSA-CI-9
+- **Severity / repository:** Medium; sidestore-auto-refresh, tests only.
+- **Evidence:** native build `51955109553` and simulator preview `51955127083` of `9adce95` failed. No IPA was made.
+- **Finding 1:** `V3ConnectionGuide.swift` used types of `SideStoreSupport` without importing it. The local type check compiled all files as one module, where the import is not needed.
+- **Finding 2:** the native build demands exactly the cases listed in `LC_TRUTH_CASES`. The component's suite had new cases, and the list did not.
+- **Finding 3, before the push:** the setup recovery step has its own list of texts, and the new text of the Setup Assistant was not on it. The local copy of the CI steps found it.
+- **Repair:** the import; 45 names and one text added to the two lists, with nothing removed, renamed or moved; the type check keeps each file's own imports; the local copy now judges each suite with the native build's own rule. `tests/test_native_build_lists.py` and `test_every_file_of_the_app_imports_the_shared_module_it_uses` find each of the three mistakes on every computer, without a compiler.
+- **Product impact:** none; no build was delivered.
+- **Mission status:** TEST_VERIFIED; the native build is pending.
 
 ### SSA-UI-ADVICE
 - **Severity / repositories:** Medium; NRG-Wardog/LiveContainer.

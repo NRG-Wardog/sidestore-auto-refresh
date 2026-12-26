@@ -79,11 +79,11 @@ SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測
 | App 顯示 | 處理方法 |
 | --- | --- |
 | **沒有 Wi-Fi** | 將裝置連接到 Wi-Fi。只有行動網路並不足夠。 |
-| **需要 VPN App** | 依照上文設定 LocalDevVPN 或 WireGuard。 |
+| **需要 VPN App** | 依照上文設定 LocalDevVPN 或 WireGuard。如果已設定過 WireGuard，請打開它並開啟其中的通道。 |
 | **LocalDevVPN 未開啟** | 打開 LocalDevVPN，點選**連線（Connect）**。 |
-| **VPN 已開啟，但無法正常運作** | 關閉所有其他 VPN。兩個位址必須屬於目前使用的 Wi-Fi、以 `/32` 結尾、互不相同且未被使用。在 LocalDevVPN 中開啟 **Allow Intermediate Addresses**，點選 **Save & Apply**，然後中斷連線並重新連線。使用 WireGuard 時，請確認已開啟 **WireGuard EMP**，然後完全關閉本 App，再重新打開。 |
-| **SideStore 尚未就緒** | 完全關閉本 App，再重新打開。 |
-| **缺少配對檔案**、**配對檔案未被接受** | 依照[安裝](#installation)第 5 步，重新放置此裝置的配對檔案。 |
+| **VPN 已開啟，但無法正常運作** | 關閉所有其他 VPN。將兩個位址與上述步驟進行比對。在 LocalDevVPN 中，以及在 iOS 26.4 或更新版本的 WireGuard 中，兩個位址必須屬於目前使用的 Wi-Fi、以 `/32` 結尾、互不相同且未被使用。在 LocalDevVPN 中開啟 **Allow Intermediate Addresses**，點選 **Save & Apply**，然後中斷連線並重新連線。使用 WireGuard 時，請確認已開啟 **WireGuard EMP**，然後完全關閉本 App，再重新打開。 |
+| **SideStore 尚未就緒** | 完全關閉本 App，重新打開，然後再次開始安裝或重新簽署。 |
+| **配對檔案未載入**、**配對檔案未被接受** | 依照[安裝](#installation)第 5 步，重新放置此裝置的配對檔案。 |
 
 ### 登入並重新簽署
 

@@ -655,12 +655,58 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   an app that is not installed, a blocked retry that opens and a step shown as done too
   early. The first round missed one, a time-out of a later step read as "not ready". The
   code was right, the test did not feed it in; it does now.
-- An independent review of the change was still running at this commit.
+- An independent review of the change was still running at this commit. It found nine
+  problems, see M24.
+- CI, native build and device state: not verified at this commit. The native build failed,
+  see M24.
+
+## M24 - "Completed" only when this device confirms it (2026-12-26)
+- The review of M23 found nine problems. Each was checked in the source and is repaired in
+  LiveContainer `6acbe6ab`:
+  - An app from a link or a shared file, and a refresh of one app, ended with a green
+    "Completed" also when nothing had confirmed the result. A good first install ended with
+    "Renewal not confirmed", because it has no earlier expiration date to compare with.
+    `4ead90c` has both, too. "Completed" now needs the profile and the certificate that this
+    device read back; anything else says that the result is not confirmed (SSA-FB-2).
+  - With the VPN off, the app could say that the VPN is on but does not work, because iOS
+    keeps tunnels of its own. It now looks for a connected VPN itself.
+  - Refresh All and the Setup Assistant told people who use WireGuard to get a VPN app.
+  - Some steps ended with "tap Try Again" where that button was not shown. "Check Wi-Fi and
+    the VPN" could be ticked too early. "Pairing file not accepted" never appeared. A screen
+    reconnected to an earlier operation offered a new try that could only fail.
+- The review found no way in which the help opens a retry that the app's own rule blocks.
+- A new test runs the real end of an operation with the service's own replies. It found one
+  more case: a link install without an answer said "completed, but SideStore has not
+  confirmed that its backend session settled". It now says that the result could not be
+  confirmed.
+- `9adce95`, the commit of M23, did not pass its native build. Both reasons were in the
+  change, and the local checks had missed them (SSA-CI-9):
+  - The connection guide lacked `import SideStoreSupport`. The local type check had put all
+    files into one module, which hides that. It now keeps each file's own imports.
+  - The native build demands a fixed list of the component's test cases, and the new cases
+    were not on it. The list has 163 names now, before 118: 45 added, none removed or moved.
+- The local copy of the CI steps found one more of that kind before the push: the setup step
+  has its own list of texts, and one new text was not on it. Tests that run on every
+  computer now find each of these mistakes at once.
+- The documentation, custom integration and contracts workflows passed at `9adce95`. The
+  contracts run also passed the repaired check of SSA-CI-8 on macOS. The simulator preview
+  failed for the missing import.
+- Pins: LiveContainer `6acbe6ab`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: the full run was still in progress at this commit.
+  The component's own tests end as they did at `b80a629b` in all 41 files. The texts are
+  complete in five languages.
+- The 16 refresh truth suites, judged by the native build's own rule, the setup recovery
+  step and the portable steps of the native workflow (84 pass, 16 lack tools or built outputs
+  here) end as they do at `4ead90c`. The 111 VPN recovery cases of the native build pass, the
+  changed hand-off to LocalDevVPN among them.
+- Deliberate faults: 120 of 120 noticed in the rules and the screens, 12 of 12 in the type
+  check and 12 of 12 in the lists. One more was the same rule written differently and was
+  taken out.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status
 - Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its replacement
-  (M23) is not built yet.
+  (M24) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes for `4ead90c`. NATIVE_BUILD_VERIFIED: yes for `4ead90c` (unsigned release
   build).

@@ -28,7 +28,34 @@ struct InstallVPNRecoveryHarness {
             activationAlreadyAttempted: attempted, cancellationRequested: cancelled, activeRefreshRunID: refresh)
     }
 
-    static func main() {
+    /// How one refresh with one hand-off to LocalDevVPN ends when that hand-off fails.
+    @MainActor static func ending(_ handOff: Error) async -> (runs: Int, error: Error?) {
+        var runs = 0
+        do {
+            try await LiveContainerVPNRefreshRecoveryPolicy.run(
+                attempt: { runs += 1; throw failure(operation: "refresh", evidence: nil) }, mayRecover: { _ in true },
+                activate: { throw handOff }, settle: {}, prepareRetry: {})
+        } catch { return (runs, error) }
+        return (runs, nil)
+    }
+
+    @MainActor static func handOffs() async {
+        // LocalDevVPN did not open: what stopped the refresh is still the reason, and it says what to do.
+        let notOpened = await ending(NSError(domain: "LiveContainerRefresh.Network", code: 3))
+        precondition(notOpened.runs == 1 && (notOpened.error as? CombinedFailure)?.signingContext["refresh_failure_kind"] == "noVPN")
+        // Any other end of the hand-off says more than the first failure does.
+        for (domain, code) in [("LiveContainerRefresh.Network", 1), ("LiveContainerRefresh.Network", 2),
+                               ("LiveContainerRefresh.Network", 4), ("other", 3)] {
+            let ended = await ending(NSError(domain: domain, code: code))
+            let native = ended.error.map { $0 as NSError }
+            precondition(ended.runs == 1 && native?.domain == domain && native?.code == code, "\(domain) \(code)")
+        }
+        let cancelled = await ending(CancellationError())
+        precondition(cancelled.runs == 1 && cancelled.error is CancellationError)
+    }
+
+    static func main() async {
+        await handOffs()
         // The three readiness observations that a connected VPN can resolve.
         precondition(permits())
         precondition(permits(failure(kind: "invalidVPN", reason: "peerProbeFailed")))

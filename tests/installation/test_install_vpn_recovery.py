@@ -54,7 +54,7 @@ class InstallVPNRecoveryTests(unittest.TestCase):
         failed = sheet[sheet.index('        case "failed":\n            let failure ='):]
         failed = failed[:failed.index('        default: break')]
         self.assertLess(failed.index('retryBlocked = '), failed.index('permitsRecovery('))
-        self.assertIn('if !retryBlocked, LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(', failed)
+        self.assertIn('if retryAllowed, LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(', failed)
         handoff = declaration(sheet, 'private func connectVPNAndRetry(')
         order = ['vpnActivationAttempted = true', 'enableInForeground(runID: sessionID, resumesRefresh: false)',
                  'settleAfterActivation(ownsRun: ownsAttempt)', 'guard ownsAttempt()', 'retry()']

@@ -66,7 +66,7 @@ SideStore 通过设备上的一个小型 VPN 应用连接本机。没有这个�
 
 SideStore 支持这种方式，但**尚未在装有本合并应用的真机上测试**。它不能与**通过蜂窝网络刷新（Cellular Refresh）**同时使用。
 
-1. 从 App Store 安装 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。它是免费的，但并非所有国家或地区都提供，中国大陆的 App Store 就没有。
+1. 从 App Store 安装 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。它是免费的，但并非所有国家或地区都提供。中国大陆的 App Store 没有它；如果你也从未下载过 LocalDevVPN，本指南目前没有适合你的方法。
 2. 在设备上下载 [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf)，这是 SideStore 提供的隧道文件。在 WireGuard 中轻点 **+ → 导入配置或压缩包**，选择该文件，并允许添加 VPN 配置。
 3. 在 iOS 26.4 或更新版本上，还需要修改地址。按照 [LocalDevVPN](#localdevvpn) 的第 1 步和第 2 步选择两个空闲地址。在 WireGuard 中打开该隧道并轻点**编辑（Edit）**。在**接口 → 局域网 IP 地址**中填写第一个地址，在**节点 → 路由的 IP 地址（段）**中填写第二个地址，两者都使用 **`/32`**。不要更改其他内容，然后保存。
 4. 在本应用中打开**设置 → 安装与签名选项（Settings → Installation and Signing Options）**，开启 **WireGuard EMP**。
@@ -79,11 +79,11 @@ SideStore 支持这种方式，但**尚未在装有本合并应用的真机上�
 | 应用显示 | 处理方法 |
 | --- | --- |
 | **没有 Wi-Fi** | 将设备连接到 Wi-Fi。仅有蜂窝网络不够。 |
-| **需要 VPN 应用** | 按上文设置 LocalDevVPN 或 WireGuard。 |
+| **需要 VPN 应用** | 按上文设置 LocalDevVPN 或 WireGuard。如果已设置过 WireGuard，请打开它并开启其中的隧道。 |
 | **LocalDevVPN 未开启** | 打开 LocalDevVPN，轻点 **Connect**。 |
-| **VPN 已开启，但无法正常工作** | 关闭所有其他 VPN。两个地址必须属于当前使用的 Wi-Fi、以 `/32` 结尾、互不相同且空闲。在 LocalDevVPN 中开启 **Allow Intermediate Addresses**，点击 **Save & Apply**，然后断开并重新连接。使用 WireGuard 时，请确认已开启 **WireGuard EMP**，然后完全关闭本应用，再重新打开。 |
-| **SideStore 尚未就绪** | 完全关闭本应用，再重新打开。 |
-| **缺少配对文件**、**配对文件未被接受** | 按照[安装](#installation)第 5 步，重新放置此设备的配对文件。 |
+| **VPN 已开启，但无法正常工作** | 关闭所有其他 VPN。将两个地址与上述步骤进行比对。在 LocalDevVPN 中，以及在 iOS 26.4 或更新版本的 WireGuard 中，两个地址必须属于当前使用的 Wi-Fi、以 `/32` 结尾、互不相同且空闲。在 LocalDevVPN 中开启 **Allow Intermediate Addresses**，点击 **Save & Apply**，然后断开并重新连接。使用 WireGuard 时，请确认已开启 **WireGuard EMP**，然后完全关闭本应用，再重新打开。 |
+| **SideStore 尚未就绪** | 完全关闭本应用，重新打开，然后再次开始安装或续签。 |
+| **配对文件未加载**、**配对文件未被接受** | 按照[安装](#installation)第 5 步，重新放置此设备的配对文件。 |
 
 ### 登录并续签
 

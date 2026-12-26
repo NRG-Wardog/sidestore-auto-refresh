@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.owner_source import owner_source
+from tests.owner_source import owner_root, owner_source
 from tests.support.local_signin_owner_runtime import declaration
 from tests.support.product_sources import ProductSource
 
@@ -25,6 +25,12 @@ README = {'en': 'README.md', 'he': 'README.he.md', 'ru': 'README.ru.md',
 
 def catalog():
     return json.loads(owner_source('Resources/Localizable.xcstrings'))['strings']
+
+
+def code_only(source):
+    """Swift source without its texts and comments."""
+    source = re.sub(r'"""(?:.|\n)*?"""|"(?:\\.|[^"\\\n])*"', '""', source)
+    return re.sub(r'//[^\n]*|/\*(?:.|\n)*?\*/', '', source)
 
 
 def translated(text, strings):
@@ -43,7 +49,8 @@ class ConnectionGuideTests(unittest.TestCase):
             root = Path(directory)
             sources = {'Contract': '\n'.join(ProductSource(name).read_text() for name in (
                 'v3_wire_contract.swift', 'combined_failure.swift', 'v3_behavioral_primitives.swift'))}
-            sources.update({Path(path).stem: owner_source(path) for path in (
+            # One module here, two in the app; the import between them has its own check below.
+            sources.update({Path(path).stem: owner_source(path).replace('import SideStoreSupport\n', '') for path in (
                 'LiveContainerSwiftUI/Models/V3SignInReport.swift',
                 'LiveContainerSwiftUI/Utilities/V3Localization.swift', MODEL)})
             sources['Harness'] = HARNESS.read_text(encoding='utf-8')
@@ -69,10 +76,27 @@ class ConnectionGuideTests(unittest.TestCase):
         self.assertIn('V3_CONNECTION_GUIDE PASS', result.stdout)
         return result.stdout.splitlines(), strings
 
+    def test_every_file_of_the_app_imports_the_shared_module_it_uses(self):
+        """The app and SideStoreSupport are two modules. Tests that compile both as one never notice a
+        missing import; only the build on a Mac does."""
+        shared = owner_source('SideStoreSupport/SideStore.swift')
+        names = set(re.findall(r'^(?:@\w+(?:\([^)]*\))? +)*public (?:final |indirect )?'
+                               r'(?:enum|struct|class|protocol|actor) (\w+)', shared, re.M))
+        self.assertTrue({'CombinedFailure', 'V3DirectProfileVerificationPolicy', 'V3ServiceBridge'} <= names)
+        used = re.compile(r'\b(?:' + '|'.join(sorted(names)) + r')\b')
+        using, root = [], owner_root()
+        for file in sorted((root / 'LiveContainerSwiftUI').rglob('*.swift')):
+            path = file.relative_to(root).as_posix()
+            code = code_only(owner_source(path))
+            if used.search(code):
+                using.append(path)
+                self.assertRegex(code, r'(?m)^import SideStoreSupport$', path)
+        self.assertTrue({MODEL, SHELL, 'LiveContainerSwiftUI/App/AppDelegate.swift'} <= set(using), using)
+
     def test_every_problem_step_and_link_over_the_service_reply(self):
         lines, strings = self.run_model()
         texts = [json.loads(line[5:])[0] for line in lines if line.startswith('TEXT ')]
-        self.assertGreater(len(texts), 30)
+        self.assertGreater(len(texts), 40)
         self.assertEqual([text for text in texts if not translated(text, strings)], [])
         guides = dict(line.split(' ')[1:] for line in lines if line.startswith('GUIDE '))
         self.assertEqual(guides, {language: 'https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/HEAD/'
@@ -108,10 +132,13 @@ class ConnectionGuideTests(unittest.TestCase):
         shown = re.findall(r'V3KeepOpenNotice\(text: "([^"]+)"\)', views + shell)
         shown += re.findall(r'\? "(If LocalDevVPN is off[^"]+)"', refresh)
         shown += re.findall(r'"\\n([^"\\]+)\\n" \+ failure\.diagnosticLabel', sheet)
-        shown += re.findall(r'(?:message|whatToDo) = "([^"\\]+\.)"\n', declaration(sheet, 'private func applyCompletionSettlement('))
+        shown += re.findall(r'"([A-Z][^"\\]+\.)"', declaration(sheet, 'private func showFinishedText() {'))
+        shown += re.findall(r'\? "([^"]+)" : outcome\.title', declaration(sheet, 'private var unconfirmedResult: String? {'))
+        shown += re.findall(r'else if V3VPNApp\.isConnected \{\s+V3LocalizedText\("([^"]+)"\)',
+                            declaration(shell, 'struct V3SetupAssistantView: View {'))
         shown += re.findall(r'connectionProblem != nil \? "([^"]+)"', sheet + refresh)
         shown += re.findall(r'title: "([^"]+)"', declaration(shell, 'func stagePickerIPA('))
-        self.assertGreaterEqual(len(set(shown)), 8, shown)
+        self.assertGreaterEqual(len(set(shown)), 15, shown)
         self.assertEqual([text for text in shown if not translated(text, strings)], [])
 
     def test_the_operation_screen_explains_a_connection_problem_before_it_offers_another_try(self):
@@ -119,23 +146,27 @@ class ConnectionGuideTests(unittest.TestCase):
         failed = sheet[sheet.index('        case "failed":\n            let failure ='):]
         failed = failed[:failed.index('        default: break')]
         # Only after the safety decision, and only when another attempt is allowed at all.
-        order = ['failureContext.recordPipelineFailure(failure)', 'retryBlocked = ', 'steps?.stop(at: failure)',
-                 'if !retryBlocked, let problem = V3ConnectionProblem(failure, vpnAppInstalled: V3VPNApp.isInstalled)',
-                 'present(problem, for: failure)', 'LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(']
+        order = ['failureContext.recordPipelineFailure(failure)', 'retryBlocked = ',
+                 'let problem = retryBlocked ? nil : V3ConnectionProblem(failure,',
+                 'vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)',
+                 'steps?.stop(at: failure, problem: problem)', 'if let problem { present(problem, for: failure) }',
+                 'if retryAllowed, LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(']
         self.assertEqual(sorted(map(failed.index, order)), list(map(failed.index, order)))
         self.assertEqual(sheet.count('V3ConnectionProblem('), 1)
         allowed = declaration(sheet, 'private var retryAllowed: Bool {')
-        self.assertLess(allowed.index('!retryBlocked, !profileMutationObserved'), allowed.index('connectionProblem != nil'))
-        self.assertIn('(failureContext.retryDisposition == .prerequisite && connectionProblem != nil)', allowed)
+        rules = ['!retryBlocked, !profileMutationObserved', 'guard request.recoverySessionID == nil else { return false }',
+                 '(failureContext.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true)']
+        self.assertEqual(sorted(map(allowed.index, rules)), list(map(allowed.index, rules)))
         shown = declaration(sheet, 'private func present(')
         self.assertIn('problem.message + "\\nNothing was changed on this device.\\n" + failure.diagnosticLabel', shown)
-        self.assertIn('problem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled)', shown)
+        self.assertIn('problem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)', shown)
         # The app opens LocalDevVPN without showing an error first, and explains what is left if that fails.
         self.assertIn('if !message.isEmpty, !connectingVPN {', sheet)
         self.assertIn('note: connectingVPN ? whatToDo : ""', sheet)
         self.assertIn('present((connectionProblem ?? .vpnOff).afterActivation(error), for: failure)',
                       declaration(sheet, 'private func connectVPNAndRetry('))
-        self.assertIn('V3ConnectionHelp(problem: connectionProblem, next: .tryAgain)', sheet)
+        # "Tap Try Again" is only said where that button is.
+        self.assertIn('V3ConnectionHelp(problem: connectionProblem, next: retryAllowed ? .tryAgain : .startAgain)', sheet)
         # A new attempt starts clean.
         for start in ('private func startAttempt(', 'private func retry() {'):
             block = declaration(sheet, start)
@@ -146,29 +177,51 @@ class ConnectionGuideTests(unittest.TestCase):
         shell = owner_source(SHELL)
         sheet = declaration(shell, 'struct V3OperationSheet: View {')
         state = declaration(sheet, 'private var stepState: String? {')
-        self.assertIn('case "completed": return completionAwaitingSettlement ? nil : "completed"', state)
+        self.assertIn('case "completed": return completionAwaitingSettlement || !resultConfirmed ? nil : "completed"', state)
         self.assertIn('connectingVPN ? "working" : needsDeviceConfirmation ? nil : "stopped"', state)
         self.assertIn('default: return nil', state)
         self.assertIn('steps?.advance(to: operationPhase)', declaration(sheet, 'private func apply('))
         self.assertIn('steps = nil', declaration(sheet, 'private func presentCurrentFailure() {'))
+        # A look at the earlier operation tells how it ended, not how far it got.
+        readback = sheet[sheet.index('retryBlocked = !V3OperationReconciliationPolicy.mayStartNewAttempt(readback)'):]
+        self.assertLess(readback.index('steps = nil'), readback.index('message = '))
         refresh = declaration(shell, 'struct V3RefreshAllButton: View {')
-        self.assertIn('attempt.counts?.isFullyVerified == true ? "completed" : nil',
-                      declaration(refresh, 'private var stepState: String? {'))
+        state = declaration(refresh, 'private var stepState: String? {')
+        rules = ['attempt.counts?.isFullyVerified == true ? "completed" : nil', 'if attempt.monitorExpired { return nil }',
+                 'return isBusy ? "working" : "stopped"']
+        self.assertEqual(sorted(map(state.index, rules)), list(map(state.index, rules)))
 
     def test_refresh_all_uses_the_same_words_and_steps(self):
         refresh = declaration(owner_source(SHELL), 'struct V3RefreshAllButton: View {')
         failure = declaration(refresh, 'private func renderFailure(')
-        self.assertIn('steps?.stop(at: failure)', failure)
-        self.assertIn('V3ConnectionProblem($0, vpnAppInstalled: V3VPNApp.isInstalled)', failure)
-        self.assertIn('connectionProblem.message + "\\n" + failure.diagnosticLabel', failure)
+        order = ['V3ConnectionProblem($0, vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)',
+                 'steps?.stop(at: failure, problem: connectionProblem)',
+                 'connectionProblem.message + "\\n" + failure.diagnosticLabel',
+                 'connectionProblem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled,']
+        self.assertEqual(sorted(map(failure.index, order)), list(map(failure.index, order)))
         # It says nothing about unchanged apps: a run can stop after some were renewed.
         self.assertNotIn('Nothing was changed', refresh)
-        self.assertIn('steps?.advance(record: record)', declaration(refresh, 'private func renderAttempt('))
+        self.assertIn('steps?.advance(record: record, vpnConnected: V3VPNApp.isConnected)',
+                      declaration(refresh, 'private func renderAttempt('))
         start = declaration(refresh, 'private func start() {')
-        self.assertLess(start.index('V3RefreshPrerequisite.evaluate('), start.index('steps = V3OperationSteps(operation: "refreshAll")'))
+        # A missing pairing file is explained in the same words, before there are any steps.
+        order = ['V3RefreshPrerequisite.evaluate(', 'V3ConnectionProblem(failure, vpnAppInstalled: V3VPNApp.isInstalled,',
+                 'connectionProblem = problem', 'steps = V3OperationSteps(operation: "refreshAll")']
+        self.assertEqual(sorted(map(start.index, order)), list(map(start.index, order)))
+        self.assertIn('note: steps.current == .network && V3VPNApp.isInstalled', refresh)
         for name in ('steps = nil', 'connectionProblem = nil'):
             self.assertIn(name, declaration(refresh, 'private func acknowledge() {'))
         self.assertIn('mayRetry(terminalFailure)', declaration(refresh, 'private func retryFailedAttempt() {'))
+        self.assertIn('terminalFailure.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true',
+                      declaration(refresh, 'private func mayRetry('))
+        self.assertIn('next: mayRetry(terminalFailure) ? .tryAgain : .startAgain)', refresh)
+        # The way to the pairing page frees the button, so Refresh All can start as soon as the file is there.
+        pairing = declaration(refresh, 'private func openFailureRecovery(')
+        pairing = pairing[pairing.index('case "pairing":'):pairing.index('default: break')]
+        self.assertLess(pairing.index('acknowledge()'), pairing.index('status.pairingPresented = true'))
+        # VoiceOver reads this hint for the button only, not for every step below it.
+        self.assertEqual(refresh.count('.accessibilityHint('), 1)
+        self.assertLess(refresh.index('.accessibilityHint('), refresh.index('V3OperationStepList('))
 
     def test_the_app_can_tell_whether_localdevvpn_is_installed(self):
         info = plistlib.loads(owner_source('LiveContainer/Info.plist').encode('utf-8'))
@@ -179,9 +232,19 @@ class ConnectionGuideTests(unittest.TestCase):
         setup = declaration(shell, 'struct V3SetupAssistantView: View {')
         section = declaration(setup, 'Section("LocalDevVPN") {')
         self.assertIn('V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself)', section)
-        self.assertIn('V3ConnectionLinks(links: [.guide])', section)
+        # Somebody with another VPN app is not told to install one.
+        branches = ['if V3VPNApp.isInstalled {', '} else if V3VPNApp.isConnected {', '} else { V3ConnectionHelp(problem: .vpnAppMissing']
+        self.assertEqual(sorted(map(section.index, branches)), list(map(section.index, branches)))
+        self.assertIn('V3ConnectionLinks(links: [.guide])', section[section.index(branches[1]):section.index(branches[2])])
         self.assertIn('contains(setup.tunnel.state), V3VPNApp.isInstalled {', setup)
-        self.assertIn('V3ConnectionLinks(', declaration(shell, 'struct V3ConnectionView: View {'))
+        connection = declaration(shell, 'struct V3ConnectionView: View {')
+        self.assertIn('V3ConnectionLinks(', connection)
+        self.assertIn('let _ = scenePhase', connection, 'looks again after a visit to the App Store')
+        # "On" is asked of the interfaces of this device, for any VPN app.
+        connected = declaration(views, 'static var isConnected: Bool {')
+        for needed in ('getifaddrs(&first) == 0', 'freeifaddrs(first)', 'V3VPNTunnel.isVPN(interface: String(cString: entry.pointee.ifa_name),',
+                       'ifa_flags & UInt32(IFF_UP) != 0', 'family: Int32(address.pointee.sa_family))'):
+            self.assertIn(needed, connected)
         # "Open Pairing File" really opens it, from both screens.
         self.assertIn('case "pairing": status.pairingPresented = true',
                       declaration(shell, 'private func operationSheetDidDismiss() {'))
@@ -190,10 +253,17 @@ class ConnectionGuideTests(unittest.TestCase):
         views = owner_source(VIEWS)
         notice = declaration(views, 'struct V3KeepOpenNotice: View {')
         # Counted once per notice, so two at once neither lock the phone early nor keep the screen on for good.
-        self.assertIn('guard !counted else { return }', notice)
-        self.assertIn('app.isIdleTimerDisabled = Self.awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)', notice)
-        self.assertIn('UIApplication.shared.isIdleTimerDisabled = Self.awake.disappeared()',
-                      declaration(notice, '.onDisappear {'))
+        appeared, left = declaration(notice, '.onAppear {'), declaration(notice, '.onDisappear {')
+        self.assertLess(appeared.index('guard !counted else { return }'), appeared.index('V3ScreenAwake.hold()'))
+        self.assertLess(left.index('guard counted else { return }'), left.index('V3ScreenAwake.release()'))
+        awake = declaration(views, 'enum V3ScreenAwake {')
+        self.assertIn('private static var awake = V3KeepAwake()', awake)
+        self.assertIn('app.isIdleTimerDisabled = awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)', awake)
+        self.assertIn('UIApplication.shared.isIdleTimerDisabled = awake.disappeared()', awake)
+        # Refresh All goes on behind other pages, so it asks for itself, once for each start.
+        run = declaration(declaration(owner_source(SHELL), 'struct V3RefreshAllButton: View {'), 'private func monitorRun(')
+        self.assertIn('V3ScreenAwake.hold()\n        defer { V3ScreenAwake.release() }', run)
+        self.assertLess(run.index('V3ScreenAwake.hold()'), run.index('while !Task.isCancelled'))
         steps = declaration(views, 'struct V3OperationStepList: View {')
         self.assertIn('if state == "working" {', steps)
         self.assertIn('if note.isEmpty { V3KeepOpenNotice(', steps)

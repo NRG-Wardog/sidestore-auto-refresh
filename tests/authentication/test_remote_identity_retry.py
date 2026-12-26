@@ -167,8 +167,11 @@ class RemoteIdentityRetryTests(unittest.TestCase):
         self.assertIn('V3SignInSteps(report: report, state: auth.state)', declaration(host, 'struct V3SignInView: View {'))
         # A phone that locks while the app waits would end the sign-in.
         self.assertIn('if working { V3KeepOpenNotice(text: "Keep the app open until the sign-in finishes.") }', steps)
-        self.assertIn('app.isIdleTimerDisabled = Self.awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)', notice)
-        self.assertIn('UIApplication.shared.isIdleTimerDisabled = Self.awake.disappeared()', notice)
+        self.assertIn('V3ScreenAwake.hold()', declaration(notice, '.onAppear {'))
+        self.assertIn('V3ScreenAwake.release()', declaration(notice, '.onDisappear {'))
+        awake = declaration(views, 'enum V3ScreenAwake {')
+        self.assertIn('app.isIdleTimerDisabled = awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)', awake)
+        self.assertIn('UIApplication.shared.isIdleTimerDisabled = awake.disappeared()', awake)
         # What is copied starts with the report and still carries every technical detail.
         self.assertIn('UIPasteboard.general.string = auth.diagnostics(for: failure)', host)
         copied = declaration(host, '    func diagnostics(for failure: [String: Any]) -> String {')

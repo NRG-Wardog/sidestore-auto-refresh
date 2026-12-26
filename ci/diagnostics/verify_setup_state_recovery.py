@@ -470,6 +470,7 @@ SSA_VPN_SETUP_KEYS = (
     'On Demand',
     "LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings.",
     'Open LocalDevVPN',
+    'Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.',
 )
 SSA_COLD_CASES = (
     'background_cold_vpn_defers_to_owned_probe',

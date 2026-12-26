@@ -149,8 +149,8 @@ func makeRequest(_ address: String, step: String, info: String) throws -> URLReq
             status = try await send("init")
             expect(status == code && FrontDoor.shared.headers() == [oldSpelling], "other reply \(code)")
         }
-        // Cancel ends a pause within half a second, and nothing more is sent. It follows the third request,
-        // not the clock, and a busy computer can only add time: the quickest of three attempts counts.
+        // Cancel ends a pause long before the next request is due, which is two seconds after the third one,
+        // and nothing more is sent. A busy computer can only add time: the quickest of three attempts counts.
         var quickest = TimeInterval.infinity
         for _ in 1...3 where quickest >= 1.2 {
             try reset(); FrontDoor.shared.script(refusing: ["<Mac OS X;"], status: 500)
