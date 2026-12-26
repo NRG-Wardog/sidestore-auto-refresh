@@ -1,5 +1,11 @@
 
 @MainActor
+final class UIDevice {
+    static let current = UIDevice()
+    let systemVersion = "27.2"
+}
+
+@MainActor
 final class V3ServiceBridge {
     static let shared = V3ServiceBridge()
     static let authSessionLifetime: TimeInterval = 600
@@ -9,6 +15,7 @@ final class V3ServiceBridge {
     var snapshot: [String: Any] = [:]
     var starts: [[String: Any]] = []
     var terminalState = "authenticatedProvisioningIncomplete"
+    var signInReport: [String: Any]?
     func reconcileAuthSessionOwnership(sessionID: String, authenticationActive: Bool) {}
     func confirmAuthSessionUnavailable(sessionID: String) {}
     func request(operation: String, target: String = "", payload: [String: Any] = [:],
@@ -26,6 +33,7 @@ final class V3ServiceBridge {
         case "authPoll", "authCancel":
             reply = ["session": target, "state": terminalState, "authenticated": true,
                 "resumable": false, "revision": 1, "message": "Provisioning was deferred."]
+                .merging(signInReport.map { ["signInReport": $0] } ?? [:]) { $1 }
         default: fatalError("Unexpected IO: \(operation)")
         }
         let bytes = try PropertyListSerialization.data(fromPropertyList: reply, format: .binary, options: 0)
@@ -81,6 +89,7 @@ struct RecoveryStoreHarness {
         // Real UI closure -> real store start -> real request producer.
         let button = Button.render(auth: store)[0]
         precondition(!button.isDisabled)
+        bridge.signInReport = ["version": 1, "step": 5, "seconds": 3]
         button.action(); button.action()
         for _ in 0..<100 where bridge.starts.isEmpty { await Task.yield() }
         precondition(bridge.starts.count == 1, "double tap dispatched two sign-ins")
@@ -89,6 +98,15 @@ struct RecoveryStoreHarness {
         // Server Finish Later is a terminal reply, distinct from local dismissal.
         try await Task.sleep(nanoseconds: 1_200_000_000)
         precondition(store.hasProvisioningProblem && !store.provisioningFinishedLater)
+        // The service's report reaches the store. What a person copies starts with it, and the
+        // technical details follow unchanged; without a report they are all there is.
+        let failure: [String: Any] = ["stage": "authentication", "kind": "anisetteIdentityRefused", "retryable": false]
+        let details = V3AuthStore.failureDetails(from: failure), copied = store.diagnostics(for: failure)
+        precondition(store.signInReport?.step == .finishing && !details.isEmpty)
+        precondition(copied.hasPrefix("SIGN-IN REPORT\n") && copied.contains("\nTime: 3 seconds\n") && copied.contains(", iOS 27.2\n"), copied)
+        precondition(copied.hasSuffix("\n\nTECHNICAL DETAILS\n" + details), copied)
+        precondition(oldPeer.signInReport == nil && oldPeer.diagnostics(for: failure) == details)
+        bridge.signInReport = nil
         let afterTerminal = await store.reconcile(force: true)
         precondition(afterTerminal && Button.render(auth: store).count == 1)
         let fresh = V3AuthStore()
@@ -111,6 +129,10 @@ struct RecoveryStoreHarness {
         bridge.snapshot["identityStamp"] = "service-A:2"
         let changed = await fresh.reconcile(force: true)
         precondition(changed && fresh.hasProvisioningProblem && Button.render(auth: fresh).count == 1)
+        // The next sign-in starts without the report of the last one.
+        precondition(store.signInReport != nil)
+        Button.render(auth: store)[0].action()
+        precondition(store.state == "working" && store.signInReport == nil)
         print("V3_AUTH_RECOVERY_STORE_PASS")
     }
 }

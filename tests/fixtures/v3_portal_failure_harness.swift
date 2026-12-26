@@ -35,6 +35,15 @@ enum OperationError: Error, Equatable {
 }
 enum OCSPValidationError: Error { case verificationUnavailable }
 enum HarnessAppOperation { case install, refresh }
+// The account diagnostics harness executes the production classifier. This
+// double returns its result for a rejected identity and nil for every other
+// error, so the install handler is exercised with both.
+struct HarnessRejectedAnisetteIdentity: Error {}
+func v3RefreshSessionDataFailureContext(_ error: Error) -> [String: String]? {
+    guard error is HarnessRejectedAnisetteIdentity else { return nil }
+    return ["typed_error": "anisetteRemoteReprovisionRequired", "server_code": "-45061",
+            "http_status": "unavailable"]
+}
 
 
 actor AuthManagerBindingBoundary {
@@ -132,10 +141,11 @@ $ACTUAL_PIPELINE_FAILURE_HANDLER$
     }
 }
 
-private func roundTrip(_ failure: Error, operation: String = "install") throws -> CombinedFailure {
+private func roundTrip(_ failure: Error, operation: String = "install",
+                       step: PipelineStep = .resignApp) throws -> CombinedFailure {
     let identifier = UUID().uuidString
     do {
-        try pipelineFailure(failure, step: .resignApp)
+        try pipelineFailure(failure, step: step)
     } catch {
         let captured = CombinedFailure.capture(error, operation: operation,
             stage: .installation, id: identifier)
@@ -290,6 +300,18 @@ private func roundTrip(_ failure: Error, operation: String = "install") throws -
                 precondition(details.retryDisposition == .blocked)
             }
         }
+        // V3_INSTALL_SESSION_DATA_FAILURE_V1: an install that needs a new Anisette
+        // identity names it and the reset, never an unknown certificate problem.
+        let rejected = try roundTrip(HarnessRejectedAnisetteIdentity(), step: .verifyCertificate)
+        let rejectedDetails = V3OperationFailureDetails(rejected)
+        precondition(rejected.operation == "install" && rejected.stage == .signing &&
+                     rejected.sourceStep == .certificateValidation)
+        precondition(rejected.safeCause == .anisetteDataUnavailable && rejected.diagnosticCode.hasSuffix("-T55"))
+        precondition(rejected.signingContext["server_code"] == "-45061")
+        precondition(rejectedDetails.recoveryDestination == "anisette" &&
+                     rejectedDetails.recommendedAction.contains("Reset Remote Mac Identity"))
+        let unnamed = try roundTrip(NSError(domain: "PRIVATE", code: 1), step: .verifyCertificate)
+        precondition(unnamed.safeCause == .unknownSigningCause && unnamed.signingContext["typed_error"] == nil)
         print("PINNED_PORTAL_FAILURE_CONTEXT_PASS")
     }
 

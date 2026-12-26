@@ -111,7 +111,7 @@ enum V3WireContract {
         "devTeams", "devDevices", "devAppIDs", "devGroups", "devProfiles",
         "sourcePreview", "sourceAddConfirmed", "sourceRemoveConfirmed",
         "pairingImportData", "pairingUsePlaced", "settingsGet", "settingsSet",
-        "anisetteList", "anisetteReset", "anisetteSync",
+        "anisetteList", "anisetteReset", "anisetteSync", "anisetteRemoteReset",
         "sidesignGet", "sidesignSet", "sidesignReset", "sidesignImport", "sidesignExport",
         "logTail", "healthSnapshot", "accountExport", "accountImport"]
     static let readOperations: Set<String> = ["legacyReplacementPrepare", "snapshot", "catalog", "appIcon",
@@ -135,7 +135,7 @@ enum V3WireContract {
         let emptyTargetOperations: Set<String> = [
             "snapshot", "opStart", "accountExport", "ipaActiveTokens", "refreshSources", "signOut", "pairingUsePlaced",
             "syncAppIDs", "clearCache", "settingsGet", "settingsSet", "sidesignGet", "sidesignSet",
-            "sidesignReset", "sidesignExport", "anisetteList", "anisetteReset", "anisetteSync",
+            "sidesignReset", "sidesignExport", "anisetteList", "anisetteReset", "anisetteSync", "anisetteRemoteReset",
             "logTail", "certList", "certExportActive", "certPortalList", "certCreate", "opRecoveryPrepare",
             "recoveryDiscardUnreadable", "authReconcileStorage",
             "devTeams", "devDevices", "devAppIDs", "devGroups", "devProfiles"

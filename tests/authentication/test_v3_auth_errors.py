@@ -118,6 +118,17 @@ class V3AuthErrorTests(unittest.TestCase):
         for code in ("-22411", "-20102", "-21668"):
             self.assertIn(code, text)
 
+    def test_refusals_before_the_password_are_not_reported_as_unknown(self):
+        text = runtime()
+        classifier = text[text.index("func v3ClassifyAuthError("):text.index("// MARK: - Provisioning failure guidance")]
+        self.assertIn("if code == -20970 { return .signInRefusedBeforePassword }", classifier)
+        self.assertIn("if code == -29004 { return .anisetteIdentityRefused }", classifier)
+        # Apple has not looked at the password yet, so neither may blame it.
+        message = text[text.index("enum V3AuthFailureDisplay {"):text.index("enum V3TwoFactorPhoneSelectionPolicy")]
+        for source in (message, shell()):
+            self.assertIn('case "signInRefusedBeforePassword": return "Apple refused this sign-in before checking your password."', source)
+            self.assertIn('case "anisetteIdentityRefused": return "Apple turned this sign-in away before checking your account or password."', source)
+
     def test_attempt_markers_are_safe(self):
         text = runtime()
         self.assertIn("[V3_AUTH] ATTEMPT_FAILED", text)

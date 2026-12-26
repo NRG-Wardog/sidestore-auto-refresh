@@ -71,12 +71,19 @@ def settings(rows, require_support_size=False):
     return result
 
 
+# A clang or swiftc message about a file. xcodebuild can break one across two
+# lines inside a quoted word, so it is not shell syntax and is never a command.
+DIAGNOSTIC = re.compile(r'/\S+:\d+:\d+: (?:note|remark|warning|error|fatal error): ')
+
+
 def support_commands(text):
     commands = []
     for line in text.splitlines():
         # Only compiler command lines, not echo, diagnostic prose, or test logs.
         stripped = line.strip()
         if not (stripped.startswith(('/', '"/', "'/")) or stripped.startswith('builtin-SwiftDriver -- ')):
+            continue
+        if DIAGNOSTIC.match(stripped):
             continue
         tokens = shlex.split(stripped)
         if tokens[:2] == ['builtin-SwiftDriver', '--']:

@@ -1,0 +1,1444 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-09",
+  "repository": "NRG-Wardog/sidestore-auto-refresh",
+  "branch": "fix/ssa-84-85-86",
+  "source_commit": "c33353f",
+  "component_fix": {
+    "repository": "NRG-Wardog/LiveContainer",
+    "branch": "fix/ssa-88-clone-framework-closure",
+    "commit": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+    "published": true,
+    "change": "Keep SideStoreSupport.framework in generated LiveContainer clones",
+    "diffstat": "5 insertions, 1 deletion",
+    "remote_branch": "origin/fix/ssa-88-clone-framework-closure",
+    "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/6"
+  },
+  "candidate_graph": {
+    "schema_version": 1,
+    "verified_trees": {
+      "LiveContainer": "d8761758b06088fb4e6c28f5452d82c78f615909",
+      "SideStore": "e5c60692050d525334382b9a65c15e952121653e"
+    },
+    "owners": {
+      "AnisetteKit": "25fc5b5d634c74280ee714c1ed090e3358cde454",
+      "LiveContainer": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+      "RemotePairingKit": "e3f70d16c0c551540a533a39d540e78e5b0a60a8",
+      "SideStore": "c5ee3b0c7dd1d6ce59da983f8ee15875651b6439",
+      "SideStore/Dependencies/SideSign": "3036cfb7803844842d604d17d9697ddbbbc4d50f",
+      "SideStore/Dependencies/minimuxer": "254097c229ccbe7b37c8b64c055ecfb68243ab4f",
+      "idevice": "72c0044c62b4b28e813fb6670dfd4651622bf20a",
+      "jktcp": "a46594f6af56b66b6d9342ed9f5ee6d1b7fb9cc9"
+    }
+  },
+  "environment": {
+    "platform": "Windows",
+    "python": "3.12 (py -3.12)",
+    "available": [
+      "git",
+      "node",
+      "gh (read-only use)"
+    ],
+    "unavailable": [
+      "Xcode",
+      "Swift",
+      "clang",
+      "cargo",
+      "iOS device",
+      "iOS simulator"
+    ],
+    "consequence": "Native builds, IPA packaging, simulator rendering and device validation were not executed."
+  },
+  "evidence": [
+    {
+      "id": "EV-TESTS-WORKSPACE",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest discover -s tests -p 'test_*.py'",
+      "source_identity": "workspace checkouts (not the candidate pins)",
+      "result": {
+        "ran": 1343,
+        "failures": 18,
+        "errors": 791,
+        "skipped": 118
+      },
+      "interpretation": "Invalid for product judgement: 704 errors were 'checkout is not the current pinned owner'.",
+      "log": ".audit/baseline-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TESTS-PINNED-LF",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest discover -s tests -p 'test_*.py' with exact-pin LF worktrees via MAINTAINED_*_TEST_SOURCE",
+      "source_identity": "candidate pins",
+      "result": {
+        "ran": 1407,
+        "failures": 16,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "All residual failures triaged to host/toolchain limitations; no product defect demonstrated.",
+      "log": ".audit/pinned-tests-lf.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TESTS-FINAL",
+      "kind": "test_run",
+      "command": "same as EV-TESTS-PINNED-LF after adding the clone closure controls",
+      "source_identity": "candidate pins",
+      "result": {
+        "ran": 1418,
+        "failures": 15,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "Adds 11 new tests; no regression introduced by this session's changes.",
+      "log": ".audit/final-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-TARGETED-ISSUES",
+      "kind": "test_run",
+      "command": "py -3.12 -m unittest -v tests.installation.test_v3_provisioning_extension_identity tests.refresh.test_refresh_scheduler tests.refresh.test_v3_home_verified_refresh tests.ci.native.test_preservation_successor_projection tests.ci.native.test_upstream_candidate_projection tests.ci.native.test_refresh_truth_receipt tests.ci.vpn.test_runner",
+      "source_identity": "candidate pins",
+      "result": {
+        "ran": 83,
+        "failures": 1,
+        "errors": 3,
+        "skipped": 5
+      },
+      "interpretation": "All four non-passing cases are Windows artifacts: symlink privilege, CRLF text-mode writes, chmod no-op.",
+      "log": ".audit/targeted.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-CLONE-CLOSURE-TESTS",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.test_clone_dependency_closure -v",
+      "source_identity": "exact-pin LiveContainer worktree (.audit/pinned/LiveContainer @ c815cd8)",
+      "result": {
+        "ran": 21,
+        "failures": 0,
+        "errors": 0
+      },
+      "interpretation": "Synthetic validator controls, statement-scope classification, and the source-bound candidate characterization."
+    },
+    {
+      "id": "EV-IPA-PACKAGED-CLOSURE",
+      "kind": "source_check",
+      "command": "py -3.12 -B ci/packaging/clone_dependency_closure.py --ipa LiveContainer-SideStore-issues-experimental.ipa [--emulate-removal ...]",
+      "source_identity": "native run 48445377296 artifact, sha256 9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5",
+      "result": {
+        "plain": "PASS, 15 Mach-O binaries, no unresolved dependency",
+        "real_clone_removals": "PASS, 9 binaries (PlugIns, Frameworks/SideStore.framework, Frameworks/SideStoreApp.framework)",
+        "extra_SideStoreSupport_removal": "REJECT: @rpath/SideStoreSupport.framework/SideStoreSupport unresolved from LiveContainer and LiveContainerSwiftUI"
+      },
+      "interpretation": "Binary-level confirmation of SSA-88 on the packaged artifact, not only on source text."
+    },
+    {
+      "id": "EV-EOL-CI-ROOT-CAUSE",
+      "kind": "test_run",
+      "command": "GIT_ALLOW_PROTOCOL=https git clone <local temp repo> (WSL reproduction)",
+      "result": {
+        "restricted": "fatal: transport 'file' not allowed, exit 128",
+        "unrestricted": "exit 0"
+      },
+      "interpretation": "Exactly explains the bounded-contracts failure; 3756b84 clears only that variable for the test-owned temporary clone."
+    },
+    {
+      "id": "EV-CLONE-VALIDATOR-PIN",
+      "kind": "source_check",
+      "command": "py -3.12 -m ci.packaging.clone_dependency_closure --source <pin>",
+      "source_identity": "a555d707d21244efabd7badcc39312900edd096d",
+      "result": {
+        "status": "REJECT",
+        "removed_but_required": [
+          "SideStoreSupport.framework"
+        ],
+        "removed_by_clone_packaging": [
+          "SideStore.framework",
+          "SideStoreApp.framework",
+          "SideStoreSupport.framework"
+        ]
+      },
+      "interpretation": "Reproduces SSA-88 statically."
+    },
+    {
+      "id": "EV-CLONE-VALIDATOR-FIXED",
+      "kind": "source_check",
+      "command": "py -3.12 -m ci.packaging.clone_dependency_closure --source <fixed worktree>",
+      "source_identity": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+      "result": {
+        "status": "PASS",
+        "removed_but_required": [],
+        "removed_by_clone_packaging": [
+          "SideStore.framework",
+          "SideStoreApp.framework"
+        ]
+      },
+      "interpretation": "Fix removes the required framework deletion while preserving isolation removals."
+    },
+    {
+      "id": "EV-INTEGRATION-CI-DISCOVERY",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.test_integration_contracts.TestSuiteLayoutTests.test_ci_suites_remain_explicitly_discoverable",
+      "result": {
+        "status": "PASS"
+      },
+      "interpretation": "Resolves SSA-CI-1 after moving the new suite to root discovery."
+    },
+    {
+      "id": "EV-V601-ASSET-DIGEST",
+      "kind": "external_verification",
+      "command": "gh release view v6.0.1 --json assets",
+      "result": {
+        "asset": "LiveContainer-SideStore-v6.0.1.ipa",
+        "sha256": "eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3",
+        "readme_claim_matches": true
+      }
+    },
+    {
+      "id": "EV-V600-PROVENANCE",
+      "kind": "external_verification",
+      "command": "gh release download v6.0.0 --pattern release-provenance.json",
+      "result": {
+        "source_graph_equals_candidate_delta_baseline": true
+      }
+    },
+    {
+      "id": "EV-84-ROOT-CAUSE",
+      "kind": "source_diff",
+      "command": "git -C sources/SideStore show <rev>:SideStore/Core/Operations/PipelineOperations/PrepareAppExtensionBundleIDsOperation.swift",
+      "result": {
+        "v6.0.0": "replacingOccurrences(parent→target)",
+        "v6.0.1": "replacingOccurrences(parent→target)",
+        "candidate": "V3ExtensionIdentifier.rebase (leading component only)"
+      },
+      "interpretation": "Long-standing identity-rebase defect fixed by the candidate; specific YouTube device case unverified."
+    },
+    {
+      "id": "EV-JOURNAL-PRESENCE",
+      "kind": "source_check",
+      "command": "git -C sources/SideStore grep -l V3OperationRecoveryJournal <v6.0.0|v6.0.1|candidate>",
+      "result": {
+        "v6.0.0": "present",
+        "v6.0.1": "present",
+        "candidate": "present"
+      },
+      "interpretation": "Corrects an initial single-file check that wrongly suggested absence at v6.0.1."
+    },
+    {
+      "id": "EV-PIN-ADVANCE",
+      "kind": "source_check",
+      "command": "updated candidate-graph owners.LiveContainer, reviewed_deltas.LiveContainer.tree and files[LCUtils.m]",
+      "result": {
+        "owner": "c815cd867ff7b5f9012a9f4641abe171161ffdab",
+        "tree": "d8761758b06088fb4e6c28f5452d82c78f615909",
+        "lcutils_blob": "fa4677923e14315338a88345de2c45155bb03bb3"
+      },
+      "interpretation": "Rebound multitask source, patch-surface owner variant, presentation coverage, owner-fixes delta and integrity manifest to the same pin."
+    },
+    {
+      "id": "EV-INTEGRITY-PASS",
+      "kind": "test_run",
+      "command": "py -3.12 -B ci/contracts/integrity/verify.py",
+      "result": {
+        "status": "PASS",
+        "reviewed_files": 226,
+        "workflow_inventory": "exact"
+      },
+      "interpretation": "Runs on Windows with the same canonical digests as macOS/Linux after the LF policy."
+    },
+    {
+      "id": "EV-EOL-POLICY",
+      "kind": "source_check",
+      "command": "git ls-files --eol before/after re-checkout; unit test test_line_ending_policy_makes_checkouts_hash_stable",
+      "result": {
+        "before": "787 text files i/lf w/crlf (autocrlf=true)",
+        "after": "806 text files w/lf",
+        "index_crlf_files": 0
+      },
+      "interpretation": "No blob changes; the policy only makes checkouts deterministic. Regression covers autocrlf false/true/input and binary preservation."
+    },
+    {
+      "id": "EV-CI-RUNS",
+      "kind": "external_verification",
+      "command": "gh run list --repo NRG-Wardog/sidestore-auto-refresh --branch fix/ssa-84-85-86",
+      "result": {
+        "documentation_def9eba": "success (48445377302)",
+        "custom_integration_def9eba": "success (48445377476)",
+        "bounded_contracts_def9eba": "success (48445377308, 20m33s)",
+        "native_build_def9eba": "success (48445377296, 55m39s)"
+      },
+      "interpretation": "All four required workflows pass at the final head."
+    },
+    {
+      "id": "EV-NATIVE-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 48445377296; Get-FileHash; compare SHA256SUMS and provenance",
+      "result": {
+        "run": 48445377296,
+        "head": "def9eba",
+        "artifact": "experimental-issues-8f5f6aadc40f487088a0ec0d0c42d8d0ce6aebf7-48445377296-1",
+        "ipa": "LiveContainer-SideStore-issues-experimental.ipa",
+        "bytes": 25159790,
+        "sha256": "9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5",
+        "sha256sums_match": true,
+        "provenance_source_graph_equals_candidate": true,
+        "signing_policy": "reviewed Apple ad-hoc; original designated requirement replaced; installer resigning required",
+        "physical_device_validation": false
+      },
+      "interpretation": "Downloadable experimental IPA for the exact candidate source graph; it requires installer resigning and device acceptance."
+    },
+    {
+      "id": "EV-INDEPENDENT-REVIEW",
+      "kind": "source_check",
+      "command": "two delegated read-only reviews of the exact-pin sources and tests",
+      "result": {
+        "fixes_review": "no release-critical source defect in #84/#85/#86/#88; pins verified equal to the graph",
+        "ui_review": "success never claimed from start/acknowledgment alone and no fabricated progress; per-app outcomes are not rendered (SSA-UI-1), plus diagnostic and accessibility gaps (SSA-UI-2..4)",
+        "residuals": [
+          "SSA-84-HOST",
+          "SSA-86-LOCK"
+        ]
+      },
+      "interpretation": "Findings were dispositioned as tasks; no unverified product-source change was made."
+    },
+    {
+      "id": "EV-FINAL-COMPONENT-PINS",
+      "kind": "source_check",
+      "command": "git -C <component worktree> rev-parse HEAD; candidate-graph rebind",
+      "source_identity": "final integration round",
+      "result": {
+        "LiveContainer": {
+          "pin": "9a6669320a055b24e718ac820b11c2e71108aa45",
+          "tree": "7c2e94550d346f98e0a6051bde5fb8073b6884ac",
+          "pull_request": "https://github.com/NRG-Wardog/LiveContainer/pull/7"
+        },
+        "SideStore": {
+          "pin": "414674f1faf1474c05628d9eb6e30025efe74db1",
+          "tree": "b591ada7a16f86b43e3ae51c6e600d29abbdbb4c",
+          "pull_request": "https://github.com/NRG-Wardog/SideStore/pull/5"
+        }
+      },
+      "interpretation": "Pin-bound records (presentation coverage, patch surface, multitask source, owner-fixes delta, integrity manifest) were rebound to the same exact commits."
+    },
+    {
+      "id": "EV-SWIFT-PARSE",
+      "kind": "test_run",
+      "command": "swiftc -parse (Swift 6.0.3 for Ubuntu 24.04) on every modified Swift file",
+      "result": {
+        "files": 13,
+        "parse_failures": 0
+      },
+      "interpretation": "Real Swift syntax validation on Linux; it caught and corrected a cross-module type dependency that brace checks could not."
+    },
+    {
+      "id": "EV-UI-HARNESS",
+      "kind": "test_run",
+      "command": "swiftc -parse-as-library main-linux.swift wire.swift helper.swift failure.swift shim.swift; ./refresh_all_harness",
+      "source_identity": "new component pins",
+      "result": {
+        "compile": "PASS",
+        "execution": "stopped in a pre-existing Darwin-only Foundation bridging assertion before the new cases; macOS CI is the execution authority"
+      },
+      "interpretation": "The extended harness compiles; no new-case result is claimed from Linux."
+    },
+    {
+      "id": "EV-LOCK-CONTRACT",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest tests.installation.test_v3_operation_recovery -v",
+      "result": {
+        "ran": 5,
+        "skipped": 2,
+        "failures": 0
+      },
+      "interpretation": "The bounded-lock source contract passes; the two native lock/journal executions are skipped without swiftc on Windows and must run in macOS CI."
+    },
+    {
+      "id": "EV-TESTS-M9",
+      "kind": "test_run",
+      "command": "py -3.12 -B -m unittest discover -s tests -p 'test_*.py' with exact new pins via MAINTAINED_*_TEST_SOURCE",
+      "source_identity": "candidate pins after M9",
+      "result": {
+        "ran": 1431,
+        "failures": 12,
+        "errors": 115,
+        "skipped": 177
+      },
+      "interpretation": "Run at the preceding pin set (before the acceptance-review corrections). Comparing failing test IDs: exactly one new failure (a Refresh Manager source assertion caused by the button change) was corrected and its suite now passes 20/20; two previously failing IDs now pass. The independent acceptance review then found further presentation and binding issues that were corrected; the macOS CI at the final pins is the authority.",
+      "log": ".audit/final2-tests.txt (local only, gitignored)"
+    },
+    {
+      "id": "EV-PR83-RECONCILE",
+      "kind": "source_check",
+      "command": "git rebase fix/ssa-84-85-86 in isolated PR #83 worktree; cherry-pick",
+      "result": {
+        "rebase": "aborted: all nine commits touch pin-bound records whose owner commits are outside the current lineage",
+        "integrated": "d2cf463 -> 157ab35 (tests/test_v3_service.py deterministic prompt-gate scheduling)"
+      },
+      "interpretation": "One pin-independent commit was preserved; the rest needs a deliberate re-pin and native revalidation, not a manifest edit."
+    },
+    {
+      "id": "EV-LC-ACTIONS-DISABLED",
+      "kind": "external_verification",
+      "command": "gh workflow run build.yml --repo NRG-Wardog/LiveContainer --ref fix/ssa-88-clone-framework-closure",
+      "result": {
+        "http": 422,
+        "message": "Actions has been disabled for this repository"
+      },
+      "interpretation": "Exact blocker for component-level CI; the SSA native build remains the verification path."
+    },
+    {
+      "id": "EV-PR-RECONCILIATION",
+      "kind": "external_verification",
+      "command": "gh pr edit 87; gh pr comment 72; gh pr comment 83",
+      "result": {
+        "87": "body updated to current pins and evidence state",
+        "83": "test merge conflicts in pin-binding chain; not merged",
+        "72": "all edited paths retired; obsolete"
+      }
+    },
+    {
+      "id": "EV-PRESERVATION-RELEASE",
+      "kind": "external_verification",
+      "command": "gh release create ssa-candidate-def9eba --draft --prerelease ...",
+      "result": {
+        "draft": true,
+        "prerelease": true,
+        "assets": [
+          "LiveContainer-SideStore-issues-experimental.ipa",
+          "SHA256SUMS",
+          "provenance.json",
+          "native-receipt.json",
+          "candidate-preservation.json"
+        ],
+        "ipa_sha256": "9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5"
+      },
+      "interpretation": "Durable preservation for owner device acceptance; not published."
+    },
+    {
+      "id": "EV-SIMULATOR-PREVIEW",
+      "kind": "test_run",
+      "command": "simulator-preview.yml triggered by the simulator-preview label",
+      "result": {
+        "run": 48457498114,
+        "conclusion": "failure",
+        "failing_step": "Build LiveContainer for the iOS Simulator",
+        "error": "no XCFramework at sources/LiveContainer/GeneratedDependencies/OpenSSL35/OpenSSL.xcframework"
+      },
+      "interpretation": "The trigger now works on the candidate branch; simulator rendering requires the native OpenSSL generation pipeline. No screenshot or runtime evidence is claimed."
+    },
+    {
+      "id": "EV-UAT02-READINESS",
+      "kind": "test_run",
+      "command": "swiftc -parse-as-library (v3_refresh_all_attempt_harness) with the production failure slice, Swift 6.0.3",
+      "result": {
+        "safeMessage": "SideStore's refresh readiness check could not find a usable local VPN connection.",
+        "contains_vpn_connection": true,
+        "degrades_to_unknown": false,
+        "recovery_directs_to_vpn": true,
+        "retry_disposition": "prerequisite",
+        "recovery_destination": "connection"
+      },
+      "interpretation": "A validated VPN readiness cause is preserved to the user and converted into a prerequisite action; the harness executes the production CombinedFailure slice."
+    },
+    {
+      "id": "EV-UAT-CANDIDATE",
+      "kind": "external_verification",
+      "command": "gh run download 48538802455; compare SHA256SUMS and provenance",
+      "result": {
+        "head": "9a705cd",
+        "ipa_sha256": "a40856d86a47644f3a1510c7bb7693ee780ebf4b07c969f512a372b8fc25de19",
+        "ipa_bytes": 25161928,
+        "artifact": "experimental-issues-45118f0a7fe40ca23863a7a3c0d7db4dc80e1a3e-48538802455-1",
+        "source_graph_equal": true,
+        "closure": "PASS",
+        "preserved_release": "ssa-candidate-9a705cd (draft prerelease)"
+      },
+      "interpretation": "Qualified UAT-02 candidate; UAT-01/03 remain unverified device issues."
+    },
+    {
+      "id": "EV-UAT-DIAGNOSTICS",
+      "kind": "external_verification",
+      "command": "gh run download 48742271288; compare SHA256SUMS and provenance",
+      "result": {
+        "head": "c33353f",
+        "ipa_sha256": "680e5814df1d69916e299b2553d48473472c299c28441a7f785a814f500b8ce3",
+        "ipa_bytes": 25165908,
+        "artifact": "experimental-issues-c18870a108dba715e14916534f7d62cb825d6e82-48742271288-1",
+        "source_graph_equal": true,
+        "closure": "PASS",
+        "preserved_release": "ssa-candidate-c33353f"
+      },
+      "interpretation": "Qualified UAT diagnostic candidate; Spotify and clone-install root causes remain open device issues."
+    },
+    {
+      "id": "EV-M13-HARNESS-CLOSURE",
+      "kind": "test_run",
+      "command": "swiftc 6.0.3 in a Linux container against exact-pin worktrees",
+      "source_identity": "candidate c2c95ec pins: LiveContainer 97f41138, SideStore 708140d9",
+      "result": {
+        "sidestore_refresh_truth": "8/8 pass",
+        "sidestore_refresh_failure": "compiles; Linux Foundation gaps only",
+        "livecontainer_postdispatch_wire": "compiles; Linux Foundation gaps only",
+        "wire_service_and_host": "compile; Linux URLError.Code optionality only",
+        "profile_preconditions": "compiles; no duplicate install declarations",
+        "provisioning_identity": "composes parent lookups; reaches Linux NSPredicate(format:) gap",
+        "owner_fixes_projection": "5/5 pass",
+        "russian_setup_projection": "6/6 pass",
+        "repository_integrity": "11/11 pass"
+      },
+      "interpretation": "The install evidence closure is repaired at the owners. Linux Foundation differences are not product failures; native iOS remains CI evidence."
+    },
+    {
+      "id": "EV-M13-FULL-DISCOVERY-LINUX",
+      "kind": "test_run",
+      "command": "python3 -B -m unittest discover -s tests -v (Swift 6.0.3 Linux container)",
+      "source_identity": "candidate c2c95ec pins",
+      "result": {
+        "ran": 1496,
+        "failures": 106,
+        "errors": 17,
+        "skipped": 25
+      },
+      "interpretation": "Every failure class is a container toolchain gap (missing CryptoKit, Objective-C interop, URLError.Code optionality, #keyPath, NSPredicate(format:), Security/CoreGraphics modules). No product defect is demonstrated; macOS CI is the authority."
+    },
+    {
+      "id": "EV-M13-BASELINE-PRESERVATION",
+      "kind": "external_verification",
+      "command": "gh api repos/NRG-Wardog/sidestore-auto-refresh/releases",
+      "result": {
+        "protected_release_id": "482397383",
+        "tag": "ssa-supervisor-0f68f92c",
+        "ipa_sha256": "8db6ea41e107858beb95d13da11560aa33fd96dabcd429315fc70eca9eb7edb5",
+        "ipa_bytes": 25268351,
+        "duplicate_draft_id": "482466444",
+        "duplicate_action": "left intact; releases are never deleted to resolve duplicates"
+      },
+      "interpretation": "The physically verified baseline artifact is preserved by immutable Release ID; no rollback candidate was removed."
+    },
+    {
+      "id": "EV-M13-CLONE-PREFLIGHT-SOURCE",
+      "kind": "source_check",
+      "command": "source inspection of LiveContainer LCUtils.m at 97f41138",
+      "source_identity": "LiveContainerSwiftUI/Utilities/LCUtils.m:515",
+      "result": {
+        "clone_removes": ["PlugIns", "Frameworks/SideStore.framework", "Frameworks/SideStoreApp.framework"],
+        "required_app_ids": "one main App ID per generated clone; zero extension App IDs",
+        "side_store_support_framework": "retained (SSA-88)"
+      },
+      "interpretation": "SOURCE_VERIFIED only. The effective signing transformation and App ID consumption remain device-pending; nominal availability is never presented as authoritative Apple capacity."
+    },
+    {
+      "id": "EV-M13-SUPERVISOR",
+      "kind": "test_run",
+      "command": "scripts/test-ssa-ci-supervisor.ps1",
+      "result": {
+        "result": "SYNTHETIC_SUPERVISOR_TESTS_PASS",
+        "restored_commits": ["d5e0b82", "e4ed061"],
+        "release_readback": "immutable Release ID"
+      },
+      "interpretation": "The corrected supervisor implementation is restored; draft releases are resolved by ID and verified by collection readback."
+    },
+    {
+      "id": "EV-M13-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 49553894334; SHA256SUMS, provenance and Release ID readback",
+      "source_identity": "candidate c2c95ec67df94d4cc14d7727658667078faf09a4",
+      "result": {
+        "native_run": 49553894334,
+        "artifact_id": 16894660072,
+        "artifact": "experimental-issues-385a0ef6b0aa7e31c1dfd74733f68216f53a8a53-49553894334-1",
+        "ipa_sha256": "3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0",
+        "ipa_bytes": 25330379,
+        "sha256sums_equal": true,
+        "provenance_source_graph_equal": true,
+        "release_id": 483394441,
+        "release_tag": "ssa-supervisor-c2c95ec6",
+        "release_draft_prerelease": true,
+        "duplicate_draft_ids": ["483781999"]
+      },
+      "interpretation": "The IPA was downloaded and hashed from its bytes, not metadata. The duplicate draft was created when the supervisor's release collection lookup failed despite the existing draft; releases are preserved, never deleted, and the delivery record uses the immutable Release ID."
+    },
+    {
+      "id": "EV-M13-DELIVERY",
+      "kind": "external_verification",
+      "command": "Copy-Item to Downloads; Get-FileHash; explorer /select",
+      "result": {
+        "path": "%USERPROFILE%\\Downloads\\SSA-c2c95ec.ipa",
+        "sha256": "3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0",
+        "bytes": 25330379,
+        "matches_qualified_artifact": true,
+        "explorer_opened_with_selection": true,
+        "pull_request_comment_id": 7716262025
+      },
+      "interpretation": "Owner delivery completed and independently verified from the local file. Installation remains an owner action."
+    },
+    {
+      "id": "EV-M14-PRIORITY-SYNC",
+      "kind": "test_run",
+      "command": "swiftc 6.0.3 container: swiftc -parse LCMultiLCManagementView.swift; python3 -B tests/test_developer_capacity.py -v",
+      "source_identity": "LiveContainer 08097bf9",
+      "result": {
+        "parse": "clean",
+        "capacity_contract": "7/7 pass",
+        "new_regression": "one installation observation shared by indicator and launch priority, refreshed on appearance and foreground"
+      },
+      "interpretation": "Source-level and executable Python contract evidence. SwiftUI rendering and on-device canOpenURL behavior remain CI/simulator and device evidence."
+    },
+    {
+      "id": "EV-M14-SECONDARY-ARCH",
+      "kind": "source_check",
+      "command": "source inspection of LCUtils.m, SideStoreSupport/SideStore.swift, LCMultiLCManagementView.swift, V3UnifiedShell.swift",
+      "source_identity": "LiveContainer 08097bf9 / SideStore 708140d9",
+      "result": {
+        "clone_packaging": "removes PlugIns (LCUtils.m:515)",
+        "host_resolution": "own extension first, primary identifier guessed only for LC2 (LCUtils.m:90-104)",
+        "service_discovery": "requires the running app's own PlugIns/LiveProcess.appex (SideStore.swift:6021-6062; main bundle LCBootstrap.m:967)",
+        "cross_container_reuse": "not established",
+        "no_speculative_redesign": true
+      },
+      "interpretation": "Root cause confirmed for SS-DISC-C01-L03 in a secondary container. Secure reuse or routing through the primary needs device validation of extension access, app-group permissions, IPC ownership, authentication and lifecycle; no such capability is claimed."
+    },
+    {
+      "id": "EV-M14-ACTIVE-APPS",
+      "kind": "source_check",
+      "command": "source inspection of DeveloperServicesViewModel activeAppFacts",
+      "result": {
+        "displayed": "1/3",
+        "usage_source": "sum of requiredActiveSlots over local InstalledApp CoreData inventory",
+        "limit_source": "UserDefaults.activeAppsLimit for free accounts",
+        "authoritative_apple_count": false
+      },
+      "interpretation": "The value is a local inventory snapshot that can lag an installation; it is not authoritative device capacity. No product change is claimed for it."
+    },
+    {
+      "id": "EV-M14-ARTIFACT",
+      "kind": "external_verification",
+      "command": "gh run download 50174742252; SHA256SUMS, provenance and Release ID 487204182 readback",
+      "source_identity": "candidate d9e165b63d8787c81318a02468b82be430e2fb6f",
+      "result": {
+        "native_run": 50174742252,
+        "artifact_id": 17175403893,
+        "artifact": "experimental-issues-f559d876777a4aa1982d3b641b2ef4cf138c9a72-50174742252-1",
+        "ipa_sha256": "cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a",
+        "ipa_bytes": 25330441,
+        "sha256sums_equal": true,
+        "provenance_source_graph_equal": true,
+        "release_id": 487204182,
+        "release_tag": "ssa-supervisor-d9e165b6",
+        "release_draft_prerelease": true,
+        "simulator_run": 50174752280,
+        "simulator_verdict": "PASS rendering only; embedded service DEGRADED_UI (SS-LAUNCH-C11-L12)"
+      },
+      "interpretation": "All five required workflows passed on the exact candidate. The IPA was hashed from its bytes and its provenance equals the candidate pins; the draft release was read back by immutable ID. The simulator proves rendering only, so capacity and installation-diagnostic screens are not claimed from it."
+    },
+    {
+      "id": "EV-M14-DELIVERY",
+      "kind": "external_verification",
+      "command": "Copy-Item to Downloads; Get-FileHash; explorer /select; supervisor delivery readback",
+      "result": {
+        "path": "%USERPROFILE%\\Downloads\\SSA-d9e165b.ipa",
+        "sha256": "cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a",
+        "bytes": 25330441,
+        "matches_qualified_artifact": true,
+        "explorer_opened_with_selection": true,
+        "supervisor_phase": "DELIVERED",
+        "supervisor_delivery": "verified=True matrix=True checklist=True comment=updated",
+        "pull_request_comment_id": 7716262025
+      },
+      "interpretation": "Owner delivery completed and independently verified from the local file; the marked PR evidence was updated in place by the corrected supervisor. Installation remains an owner action."
+    },
+    {
+      "id": "EV-M15-MULTI-LC-LOCAL",
+      "kind": "test_run",
+      "command": "Swift 6.0.3 Linux container and Windows Python against exact-pin worktrees",
+      "source_identity": "LiveContainer 7a831f4a, SideStore 81c70f31",
+      "result": {
+        "livecontainer_capacity_contract": "7/7 pass with real swiftc",
+        "container_placement_contract": "4/4 pass",
+        "install_localization_regression": "1/1 pass",
+        "language_suites": "pass",
+        "swift_parse": "clean on every edited Swift file",
+        "sidestore_refresh_truth": "8/8 pass",
+        "sidestore_install_diagnostics": "9/9 pass",
+        "ssa_projection_and_repository": "41/41 pass"
+      },
+      "interpretation": "Local evidence only. Native iOS compilation, simulator rendering and device behavior remain CI or device evidence."
+    },
+    {
+      "id": "EV-M15-DETERMINATIONS",
+      "kind": "source_check",
+      "command": "six parallel read-only source investigations against the pinned owners",
+      "source_identity": "LiveContainer 7a831f4a, SideStore 81c70f31",
+      "result": {
+        "secondary_service": "the LiveProcess extension belongs to the primary; a clone requests it by identifier and hosts the scene; cross-container authorization, app-group sharing, IPC ownership and lifecycle are not established",
+        "capacity": "active apps is local InstalledApp inventory plus a configured limit; the preflight blocks on App ID availability only",
+        "guest_handoff": "three-second single-slot handoff is non-atomic and does not clear stale requests; open result is ignored",
+        "install_ui": "per-tap Tasks, shared alert continuation, no single-flight or visible errors",
+        "pipeline": "the preserving boundary dropped typed readiness/preflight evidence for install operations"
+      },
+      "interpretation": "Source-confirmed facts and remaining device-validation questions. No claim is made that locating an extension proves cross-container execution or guest readiness."
+    },
+    {
+      "id": "EV-M16-CI",
+      "kind": "ci",
+      "command": "five required GitHub Actions workflows",
+      "source_identity": "SSA a90e4fc23212e0703c97e2ec6eedb02edee2bd28",
+      "result": {
+        "documentation": 51357081261,
+        "custom_integration": 51357081306,
+        "contracts": 51357081312,
+        "required_tests": 1502,
+        "required_tests_skipped": 0,
+        "native_build": 51357081299,
+        "simulator_preview": 51357071967,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M16-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash and compare provenance with ci/build/candidate-graph.json",
+      "source_identity": "run 51357081299",
+      "result": {
+        "ipa_sha256": "bb3c8da35a56dddab8bd98a9a7a2302012ec893e5d116b8dca005b4da55a4e61",
+        "ipa_bytes": 25348107,
+        "builder_commit": "e80c86edcda866c908f7d7381a6de3471aee7158",
+        "owners_match_graph": 11,
+        "native_receipt": "COMPILE_ONLY_PASS_REQUIRES_REVIEW",
+        "draft_release_id": 494814161,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M16-ROOT-CAUSE",
+      "kind": "source_check",
+      "command": "read the sign-in, refresh and keychain paths at the pinned owners",
+      "source_identity": "SideStore 22763511 and dc3f5d7ffc, LiveContainer c17b4ddc",
+      "result": {
+        "remote_identity": "normal sign-in saves a Remote Mac identity that refresh reuses; its reset had no caller",
+        "masking": "a refresh Anisette failure inside the certificate step was reported as SS-SIGN-C11-S14-F21",
+        "owner_failure_cause": "unconfirmed"
+      }
+    },
+    {
+      "id": "EV-M16-UPSTREAM",
+      "kind": "source_check",
+      "command": "two read-only upstream investigations (iLoader/isideload releases and issues; dependency comparison); no commits found upstream after 2026-12-21 at the freeze check",
+      "source_identity": "snapshot 2026-12-23",
+      "result": {
+        "iloader_explains_ssa": "UNCONFIRMED",
+        "integrated_upstream_repairs": 0,
+        "record": "SSA_UPSTREAM_REVIEW.md"
+      }
+    },
+    {
+      "id": "EV-M17-LABEL",
+      "kind": "source_check",
+      "command": "account-free requests to Apple's sign-in, lookup, provisioning and developer-service addresses with each client spelling, certificate verification on",
+      "source_identity": "snapshot 2026-12-23",
+      "result": {
+        "sign_in_macos_status": 503,
+        "sign_in_mac_os_x": "not refused",
+        "other_addresses": "same answer for both",
+        "real_sign_in": false
+      }
+    },
+    {
+      "id": "EV-M17-LOCAL",
+      "kind": "local_test",
+      "command": "Swift 6.0.3 on Linux: the new test and SideSign .ci/owned-oda/run.sh; Windows: full Python discovery before and after",
+      "source_identity": "SideSign b410728252f50eac02f601437e5a069ef90a074c",
+      "result": {
+        "spelling_tests": "2/2",
+        "owned_oda_runs": "10/10",
+        "windows_before": "1475 run, 11 failures, 90 errors",
+        "windows_after": "1480 run, 11 failures, 89 errors",
+        "failures_only_after": 0
+      },
+      "interpretation": "Windows failures are missing POSIX interfaces, privileges and compilers; they are not passes."
+    },
+    {
+      "id": "EV-M17-CI",
+      "kind": "ci",
+      "command": "five required GitHub Actions workflows",
+      "source_identity": "SSA f56d9c0762972436f752876da30b55a7084cf61e",
+      "result": {
+        "documentation": 51398143410,
+        "custom_integration": 51398143585,
+        "contracts": 51398143337,
+        "required_tests": 1504,
+        "required_tests_skipped": 0,
+        "native_build": 51398143370,
+        "simulator_preview": 51398179636,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M17-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare binaries with the previous candidate",
+      "source_identity": "run 51398143370",
+      "result": {
+        "ipa_sha256": "ba8c8edb28ca0e417c3e8ea3a879410b94f6505e26dab65a102ade25fd450117",
+        "ipa_bytes": 25415524,
+        "builder_commit": "c8ad76227fbd04a319113ca4825cb7f4a7a76ea4",
+        "owners_match_graph": 11,
+        "native_receipt": "COMPILE_ONLY_PASS_REQUIRES_REVIEW",
+        "draft_release_id": 495077739,
+        "sidestore_code_growth_bytes": 184064,
+        "same_pin_rebuild_code_difference_bytes": 256,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M18-PROBE",
+      "kind": "external_probe",
+      "command": "POST v3/get_headers to the Remote Mac Anisette server with a synthetic identity from the audit host",
+      "source_identity": "2026-12-25",
+      "result": {
+        "http_status": 200,
+        "result": "GetHeadersError",
+        "code": -45061,
+        "owner_reply_captured": false,
+        "provisioning_performed": false
+      },
+      "interpretation": "Shows the server's current behavior; it does not prove the reply the owner's device received."
+    },
+    {
+      "id": "EV-M18-LOCAL",
+      "kind": "local_test",
+      "command": "full discovery before and after on Linux with Swift 6.0.3, repeated with a test-only CryptoKit stand-in",
+      "source_identity": "SideSign 9bc37322, SideStore e9198199, LiveContainer 1153415b; the run without the stand-in used SideStore 4de1f97c",
+      "result": {
+        "new_tests": "4/4",
+        "linux_before": "1495 run, 105 failures, 18 errors, 22 skipped",
+        "linux_after": "1499 run, 105 failures, 18 errors, 22 skipped",
+        "linux_stand_in_before": "1500 run, 123 failing test IDs",
+        "linux_stand_in_after": "1504 run, the same 123 failing test IDs",
+        "failures_only_after": 0
+      },
+      "interpretation": "Linux failures are missing Apple frameworks and Foundation differences; they are not passes."
+    },
+    {
+      "id": "EV-M18-CI",
+      "kind": "ci",
+      "command": "five required GitHub Actions workflows",
+      "source_identity": "SSA da1be1a963c9e1490925d670f7930efd0a8f0a93",
+      "result": {
+        "documentation": 51806119531,
+        "custom_integration": 51806119599,
+        "contracts": 51806119544,
+        "required_tests": 1508,
+        "required_tests_skipped": 0,
+        "native_build": 51806119543,
+        "simulator_preview": 51806167394,
+        "simulator_embedded_service": "DEGRADED_UI",
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M18-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare contents with the previous candidate",
+      "source_identity": "run 51806119543",
+      "result": {
+        "ipa_sha256": "dff81a6f562d2d305efbb8efe565fad5a998bdf30b24e77fdbe7a022f8695f9e",
+        "ipa_bytes": 25431585,
+        "builder_commit": "f92ce9223d34738cfe87a2f54b54a26ffde495e0",
+        "owners_match_graph": 11,
+        "draft_release_id": 497496980,
+        "members_added_or_removed": 0,
+        "new_messages_in_binaries": true,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M19-OWNER",
+      "kind": "device_report",
+      "command": "owner diagnostics from two installs",
+      "source_identity": "builder_commit f92ce9223d34738cfe87a2f54b54a26ffde495e0 (candidate da1be1a)",
+      "result": {
+        "vpn_off": "SS-CMD-C11-S36 refreshReadiness noVPN",
+        "vpn_on": "SS-SIGN-C11-S14-F21 certificateValidation unknownSigningCause",
+        "mutation_dispatched": false
+      },
+      "interpretation": "The Anisette rejection as the cause of the second failure is inferred by elimination, not observed."
+    },
+    {
+      "id": "EV-M19-LOCAL",
+      "kind": "local_test",
+      "command": "suite modules one process each on Linux with Swift 6.0.3 and a test-only CryptoKit stand-in; the modules with known Linux failures again, before and after, with a local rewrite for Linux Foundation",
+      "source_identity": "SideStore bf592068, LiveContainer a691e88d, SideSign 9bc37322",
+      "result": {
+        "new_test_module": "3/3 with the Linux Foundation rewrite",
+        "portal_failure_harness_install_T55": "pass with the Linux Foundation rewrite",
+        "known_failure_modules": 51,
+        "before": "524 run, 122 failing entries",
+        "after": "524 run, the same 122 failing entries",
+        "before_source": "SSA fc47e105, SideStore 41c2d0df, LiveContainer 26f6e991",
+        "discovery_only_modules": "14 modules, 142 run before and after, the same 1 failure",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs",
+        "setup_localization": "235 keys, 1175 values, pass",
+        "failures_only_after": 0
+      },
+      "interpretation": "The rewrite forces one optional that Linux Foundation returns and imports FoundationNetworking. Linux failures are not passes; macOS CI has not run at this commit."
+    },
+    {
+      "id": "EV-M19-CI-1",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 73e91ab775a253d626ef582a3a98adc972e3f468",
+      "result": {
+        "documentation": 51823311412,
+        "custom_integration": 51823311232,
+        "contracts": 51823311256,
+        "native_build": 51823311257,
+        "conclusion": "failure",
+        "both_applications_compiled": true,
+        "failed_fixtures": [
+          "LiveContainer .ci/refresh-truth (retry admission rule changed)",
+          "profile-preconditions (VPN message without the exact readiness reason)"
+        ],
+        "device": false
+      },
+      "interpretation": "Product faults in SideStore bf592068 and LiveContainer a691e88d; the fixtures are unchanged."
+    },
+    {
+      "id": "EV-M19-LOCAL-2",
+      "kind": "local_test",
+      "command": "the two failed fixtures, the other refresh-truth suites and the full suite on Linux with the local rewrite for Linux Foundation",
+      "source_identity": "SideStore fab2ad81, LiveContainer 3d9cb30f, SideSign 9bc37322",
+      "result": {
+        "full_suite": "1507 run, 60 failing test names, all of them failing before this pass",
+        "failures_only_after": 0,
+        "refresh_truth_LiveContainer": "7 of 8 pass, including both tests that failed in CI; the other needs UserNotifications",
+        "other_refresh_truth_suites": "12 of 15 pass; 3 need Apple frameworks",
+        "profile_preconditions": "with checks reporting instead of aborting, the CI failure reproduces on bf592068 and is absent on fab2ad81; 7 dictionary comparisons fail on both on Linux and passed on macOS"
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M19-CI-2",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA f7daa10736314722307b6cb7176c262495d0ef91",
+      "result": {
+        "documentation": 51831652157,
+        "custom_integration": 51831652114,
+        "contracts": 51831652121,
+        "native_build": 51831652080,
+        "conclusion": "native build failed after both applications compiled",
+        "failed_step": "Reject instrumentation in actual native Release compiler commands",
+        "ipa_produced": false,
+        "device": false
+      },
+      "interpretation": "The build tool broke one clang note across two lines inside a quoted word, and release_coverage.py parsed that note as a command. Not a product fault. The checker now skips compiler messages; a broken command still fails."
+    },
+    {
+      "id": "EV-M20-OWNER",
+      "kind": "device_report",
+      "command": "owner sign-in diagnostic and statement, 2026-12-25",
+      "source_identity": "SSA da1be1a",
+      "result": {
+        "diagnostic_code": "SS-AUTH-C11-S03-T01-A00",
+        "server_code": -20970,
+        "http_status": 200,
+        "step": "init",
+        "remote_mac": "-20970 (diagnostic)",
+        "on_device": "-20970 (owner statement)"
+      },
+      "interpretation": "Apple refused the first sign-in request with both Anisette sources, before any password was sent."
+    },
+    {
+      "id": "EV-M20-UPSTREAM",
+      "kind": "public_report",
+      "command": "reading of public issues and commits, 2026-12-25",
+      "source_identity": "FrizzleM/SideInstaller 02dea1619ef7af29f21cc408481f1380960c6fc5",
+      "result": {
+        "reports": [
+          "FrizzleM/SideInstaller#260",
+          "altstoreio/AltStore#1922",
+          "barismd/BariStore#118"
+        ],
+        "claimed_cause": "the init request names no app",
+        "claimed_real_sign_in": "one, in siboot, reported by its maintainer",
+        "identities_accepted_after_naming": "27 of 326"
+      },
+      "interpretation": "Third-party claims, not verified here."
+    },
+    {
+      "id": "EV-M20-PROBE",
+      "kind": "account_free_probe",
+      "command": "init requests with an empty address and the app's default Anisette server, with and without an app name",
+      "source_identity": "request shapes of SideSign 9bc37322 and SideInstaller 02dea161",
+      "result": {
+        "requests": 13,
+        "answers": "-20970 for all",
+        "client_descriptions": 3,
+        "name_in": [
+          "none",
+          "headers",
+          "cpd"
+        ]
+      },
+      "interpretation": "Inconclusive: the public server's shared identity was used, and no new identity was made. No account was involved."
+    },
+    {
+      "id": "EV-M20-LOCAL",
+      "kind": "local_test",
+      "command": "sign-in modules, refresh-truth suites and full suite on Linux with Swift 6.0.3 and the local rewrite for Linux Foundation",
+      "source_identity": "SideSign d78bc15e, SideStore ef568628, LiveContainer d27410ae",
+      "result": {
+        "full_suite": "1509 run, 61 failing test names, all of them failing before this pass",
+        "failures_only_after": 0,
+        "client_name_and_spelling": "pass, compiled and executed",
+        "refresh_truth": "12 of 16 suites pass; 4 need Apple frameworks",
+        "intermittent": "test_secret_handoff_keeps_credentials_codes_and_backup_passwords_out_of_plists fails some runs on both the old and the new code on Linux"
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M20-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and the artifact check",
+      "source_identity": "SSA a7449103225c1953a34f9554ae3af930b12e0722",
+      "result": {
+        "documentation": 51839414308,
+        "custom_integration": 51839414337,
+        "contracts": 51839414346,
+        "native_build": 51839414389,
+        "conclusion": "success",
+        "ipa_sha256": "12c30d1b78e02b793fafd7589e3f981a3a2c9094f906e19971cdeb3d1c4aad2e",
+        "ipa_bytes": 25437792,
+        "pins_match": true,
+        "handed_over": false,
+        "device": false
+      },
+      "interpretation": "The app-name change builds and passes on macOS. It is not evidence that Apple accepts a sign-in."
+    },
+    {
+      "id": "EV-M21-OWNER",
+      "kind": "owner_decision",
+      "command": "owner statement, 2026-12-25",
+      "source_identity": "SSA a7449103",
+      "result": {
+        "decision": "automatic new identities after -29004 during sign-in",
+        "reason": "the person signing in should not need to understand identities",
+        "limits_set_by_implementation": {
+          "identities": 20,
+          "seconds": 180,
+          "servers": 1
+        }
+      },
+      "interpretation": "Permission for this case only. It is not evidence that a sign-in works."
+    },
+    {
+      "id": "EV-M21-LOCAL-1",
+      "kind": "local_test",
+      "command": "the same suites and the portable native-workflow steps on the first version",
+      "source_identity": "SideSign 8d36b786, SideStore dd0fa975, LiveContainer 2a0ec1b0",
+      "result": {
+        "new_failures": [
+          "SideStore tests/upstream_sync test_operation_routes_only_after_credentials",
+          "test_sign_in_disappearance_leaves_certificate_invalidation_to_root_event_owner"
+        ]
+      },
+      "interpretation": "Both came from how the change was written. The product code was corrected and the checks are unchanged."
+    },
+    {
+      "id": "EV-M21-LOCAL-2",
+      "kind": "local_test",
+      "command": "retry, sign-in and refresh-truth suites and full suite on Linux with Swift 6.0.3 and the local rewrite for Linux Foundation",
+      "source_identity": "SideSign 8d36b786, SideStore 28ea1247, LiveContainer 55825d01",
+      "result": {
+        "full_suite": "1514 run, 61 failing test names, all of them failing before this pass",
+        "failures_only_after": 0,
+        "retry_tests": "5 of 5 pass, compiled and executed against scripted Apple replies",
+        "deliberate_faults": "7 of 8 caught; the eighth removed one of two Cancel checks and the other still stopped the attempt",
+        "refresh_truth": "12 of 16 suites pass; 4 need Apple frameworks"
+      },
+      "interpretation": "No request was sent to Apple. Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M21-CI-1",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 8fc1ecdbf62a1572e62a465e143f6b1bea388dc8",
+      "result": {
+        "documentation": 51848610650,
+        "custom_integration": 51848610635,
+        "contracts": 51848610623,
+        "native_build": 51848610627,
+        "conclusion": "one native-build step failed; every other step that ran passed",
+        "failed_step": "Check comprehensive auth request provenance and real IPC copy with fake boundaries once",
+        "failed_check": "SideStore .ci/iloader-onboarding-scope test_phase_scope_and_existing_cancellation_are_preserved",
+        "both_applications_compiled": true,
+        "ipa_produced": false,
+        "device": false
+      },
+      "interpretation": "Caused by how the retry wrapped the sign-in call. The product code was corrected and the check is unchanged."
+    },
+    {
+      "id": "EV-M21-LOCAL-3",
+      "kind": "local_test",
+      "command": "every command of the failed step on two trees, the retry and sign-in tests, the portable workflow steps and the full suite on Linux with Swift 6.0.3",
+      "source_identity": "SideSign 8d36b786, SideStore 00260932, LiveContainer 55825d01",
+      "result": {
+        "failed_step_commands": "47 run; 38 pass and 9 fail, the same 9 as at a7449103, whose native build passed",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs",
+        "full_suite": "1514 run, 60 failing test names, all of them failing before this pass",
+        "failures_only_after": 0
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M21-CI-2",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA f58b03866910b4f944451d790b084af2d016b85c",
+      "result": {
+        "documentation": 51856516313,
+        "custom_integration": 51856516294,
+        "contracts": 51856516287,
+        "required_tests": 1518,
+        "required_tests_skipped": 0,
+        "native_build": 51856516284,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M21-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare contents with the previous candidate",
+      "source_identity": "run 51856516284",
+      "result": {
+        "ipa_sha256": "4c131333f5e3dee25ebe8fc89efb423278258255fcd586e51d5a2db8d4a89305",
+        "ipa_bytes": 25390883,
+        "builder_commit": "222e923e91f324669cc7b476e8866635004ba94b",
+        "owners_match_graph": 11,
+        "draft_release_id": 497823532,
+        "members_added_or_removed": 0,
+        "new_messages_in_binaries": true,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M22-OWNER",
+      "kind": "device_report",
+      "command": "owner sign-in diagnostic, 2026-12-26",
+      "source_identity": "builder_commit 222e923e91f324669cc7b476e8866635004ba94b (candidate f58b038)",
+      "result": {
+        "diagnostic_code": "SS-AUTH-C11-S03-T01-A18",
+        "server_code": -29004,
+        "identities_tried": 20,
+        "identities_refused": 20,
+        "app_name_accepted": true,
+        "signed_in": false
+      },
+      "interpretation": "Naming the app removed -20970. The first version of the retry ran as designed and was not enough."
+    },
+    {
+      "id": "EV-M22-ILOADER",
+      "kind": "source_check",
+      "command": "iLoader 2.4.5 source, its installed program and the state lines of its own log on the owner's computer",
+      "source_identity": "nab138/iloader 0e2586b, nab138/isideload aa13fec",
+      "result": {
+        "server": "mac-ani.jkcoxson.com, the one the app uses",
+        "identity": "loaded from an earlier sign-in, not made new",
+        "code_requested": false,
+        "identity_or_account_read": false
+      },
+      "interpretation": "iLoader signs in because it reuses an identity Apple accepted before."
+    },
+    {
+      "id": "EV-M22-UPSTREAM",
+      "kind": "public_report",
+      "command": "reading of public issues, pull requests and releases, 2026-12-26",
+      "source_identity": "cartouche-app/Cartouche#603 and #606, FrizzleM/SideInstaller#260 and v2.7.1, nab138/iloader#1591, #1611 and #1629, altstoreio/AltStore#1920, SideStore/SideStore#1842",
+      "result": {
+        "cartouche_new_identities_refused": "385 of 419 on 2026-12-25, 186 of 192 on 2026-12-26",
+        "cartouche_sign_ins_ended_by_http_503": "66 on 31 devices, 2026-12-19 to 2026-12-21",
+        "cartouche_limit": "60 in 0.25.0, 200 in the open #606",
+        "cartouche_test_sign_ins": "6 of 6",
+        "sideinstaller_limit": "20 on each of two servers",
+        "sideinstaller_runs_with_every_identity_refused": "2 of 7",
+        "official_statement_from_apple": null
+      },
+      "interpretation": "Third-party measurements, not repeated here."
+    },
+    {
+      "id": "EV-M22-LOCAL",
+      "kind": "local_test",
+      "command": "component suites, sign-in tests, the simulated iPhone, the portable workflow steps, the 47 commands of the native diagnostics step and the full suite on Linux with Swift 6.0.3; the simulated iPhone also on Windows",
+      "source_identity": "SideSign 9a7aee9f, SideStore 1d1d3750, LiveContainer b80a629b",
+      "result": {
+        "full_suite": "1527 run, 60 failing test names, all of them failing before this change",
+        "failures_only_after": 0,
+        "retry_tests": "6 of 6 pass, compiled and executed against scripted Apple and server replies",
+        "transport_tests": "3 of 3 pass, compiled and executed",
+        "copy_program": "10 of 10 pass against a simulated iPhone, on Linux and on Windows",
+        "component_suites": "iLoader parity 36, authentication request 318, identity 55, onboarding 8, profile provenance 12 and localization 2265 cases pass",
+        "deliberate_faults": "94 of 94 noticed",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs",
+        "native_diagnostics_step_commands": "47 run; 38 pass and 9 fail, the same 9 as at f58b038, whose native build passed",
+        "limits": {
+          "identities": 200,
+          "seconds": 300,
+          "made_ahead": 4,
+          "servers": 1,
+          "repeats_of_a_busy_request": 4
+        }
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS. No real iPhone, iLoader entry or Apple request was used."
+    },
+    {
+      "id": "EV-M22-CI-1",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 40f02ebde3cf54c311797aa5b48ed5c7f39b00cd",
+      "result": {
+        "documentation": 51896149235,
+        "custom_integration": 51896149113,
+        "contracts": 51896149160,
+        "native_build": 51896149118,
+        "conclusion": "one test failed, in the contract suite and in the native build; every other step that ran passed",
+        "required_tests": 1531,
+        "required_tests_failed": 1,
+        "required_tests_skipped": 0,
+        "failed_test": "tests.test_v3_auth_recovery_audit test_production_store_reloads_and_real_button_starts_same_account_mode",
+        "both_applications_compiled": false,
+        "ipa_produced": false,
+        "device": false
+      },
+      "interpretation": "The test builds the account store from product files and its list lacked the new report file. The list was completed and checks of the report were added; no product code changed."
+    },
+    {
+      "id": "EV-M22-ILOADER-246",
+      "kind": "source_check",
+      "command": "comparison of iLoader v2.4.5 with v2.4.6 and of isideload aa13fec with 3ee31ce, and the decision of scripts/copy_iloader_sign_in.py for the installed 2.4.5 and the unpacked 2.4.6 program with synthetic settings and data",
+      "source_identity": "nab138/iloader v2.4.6 (094395c), iloader-windows-x64.msi sha256 92bdf0a8f0a4195148914f09a7373608e3cc53ac5602bdffee00fba8fd20bec6",
+      "result": {
+        "sign_in_code_changed": false,
+        "default_server_before": "mac-ani.jkcoxson.com",
+        "default_server_now": "ani.iloader.app",
+        "earlier_choice_kept": false,
+        "saved_identity_replaced_if_the_server_answers_45061": true,
+        "new_server_answer_to_a_foreign_identity": "not tested",
+        "published_difference_between_the_servers": "none on 2026-12-23 (90 identities) and 2026-12-25 (419 identities)",
+        "copy_program": "takes data from 2.4.5 by default and from 2.4.6 only with mac-ani.jkcoxson.com chosen",
+        "tests": "12 of 12 pass on Windows",
+        "deliberate_faults": "16 of 16 noticed",
+        "program_run": false,
+        "identity_or_account_read": false
+      },
+      "interpretation": "Updating iLoader can lose an accepted identity. The app keeps its server, because no measurement favours the other one."
+    },
+    {
+      "id": "EV-M22-LOCAL-2",
+      "kind": "local_test",
+      "command": "full suite, portable workflow steps, the 47 commands of the native diagnostics step and deliberate faults in the repaired test, on Linux with Swift 6.0.3 and a stand-in that gets past Combine and the Objective-C error class",
+      "source_identity": "SSA 4ead90c with SideSign 9a7aee9f, SideStore 1d1d3750, LiveContainer b80a629b",
+      "result": {
+        "full_suite": "1527 run, 52 failing test names, all of them known; 60 with the earlier stand-in",
+        "failures_only_after": 0,
+        "timeouts": "one test needs 10 s of computing and has 30 s; it ran out of time beside seven others and passed 14 of 14 repeats, eight of them at once",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "native_diagnostics_step_commands": "47 run; the same 9 fail as at f58b038, whose native build passed",
+        "deliberate_faults": "7 of 7 noticed"
+      },
+      "interpretation": "Linux failures are not passes; the native build must pass on macOS."
+    },
+    {
+      "id": "EV-M22-CI",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 4ead90c7587c6fa6aa5a3ae9b440886e4cb05822",
+      "result": {
+        "documentation": 51898567641,
+        "custom_integration": 51898567685,
+        "contracts": 51898567661,
+        "required_tests": 1531,
+        "required_tests_skipped": 0,
+        "native_build": 51898567642,
+        "conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M22-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and compare contents with the previous candidate",
+      "source_identity": "run 51898567642",
+      "result": {
+        "ipa_sha256": "ac11ae79776850177c673182d621826a8e95071225aa8a502cc8f90fd5b411a2",
+        "ipa_bytes": 25453003,
+        "builder_commit": "3d4693db492fd974c7f213593331bf07c3320846",
+        "owners_match_graph": 11,
+        "draft_release_id": 498087650,
+        "members_added_or_removed": 0,
+        "new_parts_in_binaries": true,
+        "new_texts_translated_into": 4,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M22-SIMULATOR-1",
+      "kind": "simulator",
+      "command": "simulator-preview.yml, and the start events of this run and nine earlier ones read from their result bundles",
+      "source_identity": "SSA 4ead90c7587c6fa6aa5a3ae9b440886e4cb05822",
+      "result": {
+        "run": 51900584568,
+        "conclusion": "failure",
+        "failed_check": "setup-he-rtl-vpn",
+        "screen_tests": "8 of 8 pass",
+        "picture_comparisons": "7 of 7 pass",
+        "start_requests_without_an_answer": {
+          "setup-he-rtl": "33.3 s, until the test ended",
+          "home-ax-xxl": "14.9 s, until the test ended"
+        },
+        "earlier_runs": {
+          "runs": 9,
+          "scenarios": 72,
+          "without_an_answer": 0,
+          "slowest_answer_seconds": 9.7
+        },
+        "start_code_changed_since_the_last_passing_run": false,
+        "embedded_service": "DEGRADED_UI",
+        "device": false
+      },
+      "interpretation": "The simulator did not answer the app's start request in time, so the log line the check needs was not written yet. Rendering evidence only. The repeat on the same commit is recorded separately."
+    },
+    {
+      "id": "EV-M22-SIMULATOR-2",
+      "kind": "simulator",
+      "command": "simulator-preview.yml repeated on the same commit; every start request timed in eleven result bundles; plug-ins of the two IPA files compared byte by byte",
+      "source_identity": "SSA 4ead90c7587c6fa6aa5a3ae9b440886e4cb05822",
+      "result": {
+        "run": 51904705835,
+        "conclusion": "success",
+        "screen_tests": "8 of 8 pass",
+        "picture_comparisons": "7 of 7 pass",
+        "slow_start": {
+          "scenario": "setup-he-rtl",
+          "answer_after_seconds": 32.6
+        },
+        "starts_at_4ead90c": {
+          "runs": 2,
+          "starts": 19,
+          "median_seconds": 1.1,
+          "over_10_seconds": 3
+        },
+        "starts_in_earlier_runs": {
+          "runs": 9,
+          "starts": 90,
+          "median_seconds": 1.1,
+          "over_10_seconds": 0
+        },
+        "started_program_identical_in_the_da1be1a_and_4ead90c_ipa": true,
+        "start_code_project_and_screen_tests_changed": false,
+        "earlier_commit_repeated_on_the_same_day": false,
+        "embedded_service": "DEGRADED_UI",
+        "device": false
+      },
+      "interpretation": "The test machines are the likely cause of the slow answers; this is not proven. Rendering evidence only, no successful start of the embedded service."
+    },
+    {
+      "id": "EV-M22-OWNER-2",
+      "kind": "device_report",
+      "command": "owner statement, 2026-12-26",
+      "source_identity": "SSA 4ead90c by instruction; no diagnostic text confirms the builder_commit",
+      "result": {
+        "signed_in": "yes (owner statement)",
+        "anisette_source": "Remote Mac by instruction",
+        "copied_identity": "none by instruction",
+        "identities_tried": null,
+        "refresh": "not reported",
+        "install": "not reported"
+      },
+      "interpretation": "First reported sign-in in the app since 2026-12-25. It proves neither the build nor a refresh."
+    },
+    {
+      "id": "EV-M22-UPSTREAM-2",
+      "kind": "source_check",
+      "command": "read iLoader #1640, Cartouche decisions 245, 248 and 249 and the Mac descriptions in both sources; no request with an account or a new identity",
+      "source_identity": "nab138/iloader #1640, cartouche-app/Cartouche #606",
+      "result": {
+        "claim": "-29004 is caused by the outdated Mac that Anisette servers describe",
+        "mac_sent_by_this_app": "Mac15,7 with macOS 27.0, as in Cartouche",
+        "refused_with_another_newer_mac": "13 of 24 (Cartouche decision 245)",
+        "claim_supported": false
+      },
+      "interpretation": "The described Mac does not explain the refusals. No change was made for it."
+    },
+    {
+      "id": "EV-M23-OWNER",
+      "kind": "device_report",
+      "command": "owner message with a screenshot and the diagnostics of an install without Wi-Fi, 2026-12-26",
+      "source_identity": "builder_commit 3d4693db492fd974c7f213593331bf07c3320846 (candidate 4ead90c)",
+      "result": {
+        "signed_in": "yes (owner statement)",
+        "install_without_wifi": "failed before anything was sent: SS-CMD-C11-S36, refresh_failure_kind=noConnection",
+        "wifi_named_on_the_screen": false,
+        "install_with_vpn_off": "LocalDevVPN opened, the install worked after the return (owner statement)",
+        "refresh": "not reported"
+      },
+      "interpretation": "The sign-in and the VPN step of an install work on the device. A refresh with new expiry dates is still not reported."
+    },
+    {
+      "id": "EV-M23-LOCALDEVVPN",
+      "kind": "public_report",
+      "command": "reading of public pages, 2026-12-26; no request with an account",
+      "source_identity": "jkcoxson/LocalDevVPN, SideStore/SideStore #1826 and #1839, docs.sidestore.io, support.apple.com/102417",
+      "result": {
+        "in_the_app_store_for_new_users": false,
+        "left_the_store": "about 2026-12-09",
+        "download_again_from_purchases": true,
+        "supported_alternative": "WireGuard with SideStore's own switch",
+        "alternative_tried_on_a_device_with_this_app": false
+      },
+      "interpretation": "A store link to LocalDevVPN would be dead. The app links to WireGuard and to the guide."
+    },
+    {
+      "id": "EV-M23-CI-RECORDS",
+      "kind": "ci",
+      "command": "four pull request workflows",
+      "source_identity": "SSA 5222b41857912436fd4f42f413e900299dd9b765 (records only, pins of f074d44)",
+      "result": {
+        "documentation": "51941734102 success",
+        "custom_integration": "51941734090 success",
+        "contracts": "51941734095 failure: one check measured the speed of the runner, see SSA-CI-8",
+        "native_build": "51941734092 failure: GitHub lost the Mac runner",
+        "ipa_produced": false
+      },
+      "interpretation": "Neither failure is a product result. The check was repaired."
+    },
+    {
+      "id": "EV-M23-LOCAL",
+      "kind": "local_test",
+      "command": "full suite, refresh truth suites, setup recovery step, portable workflow steps, the component's own tests against the delivered version, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 58c7288c, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1537 run; 52 known failing test names, and the staged-file check that failed by chance and passes since its repair",
+        "failures_only_after": 0,
+        "connection_guide_tests": "8 of 8 pass, the model compiled and executed over the service's own failure format",
+        "component_tests": "same result as at b80a629b in 41 of 41 files",
+        "text_contract": "235 texts in five languages",
+        "refresh_truth_suites": "16 run; the same 4 fail as at 4ead90c, whose native build passed",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no error in the changed screens; the stand-ins themselves cause the same 512 errors before and after",
+        "deliberate_faults": "57 of 57 noticed; one needed a new test case",
+        "staged_file_check": "22 of 60 runs failed by chance before the repair, 0 of 60 after"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    }
+  ],
+  "limitations": [
+    "Native builds and the experimental IPA are produced by GitHub CI, not on this Windows host; the final-head run 48185026974 succeeded and its IPA was validated.",
+    "Windows-only suite failures are host limitations, not product regressions.",
+    "The LiveContainer repository Actions are disabled, so component PR #6 cannot run its own checks.",
+    "No iOS device: #84/#85/#86/#88 device scenarios remain pending, and the IPA requires installer resigning.",
+    "PR #83 needs a rebase and native revalidation; PR #72 is obsolete."
+  ]
+}

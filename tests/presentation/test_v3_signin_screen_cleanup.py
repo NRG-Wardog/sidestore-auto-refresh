@@ -56,7 +56,7 @@ class SignInScreenCleanupTests(unittest.TestCase):
         self.assertIn('previousFailureMessage: promptFailureMessage', VIEW)
         self.assertIn('previousFailureDetails: promptFailureDetails', VIEW)
         self.assertIn('V3AuthPromptFailurePolicy.isVisible(auth.previousFailure,', VIEW)
-        self.assertIn('visiblePromptFailure.map { V3AuthStore.failureDetails(from: $0) }', VIEW)
+        self.assertIn('visiblePromptFailure.map { auth.diagnostics(for: $0) }', VIEW)
         failure = PROMPT[PROMPT.index('if !previousFailureMessage.isEmpty'):PROMPT.index('if !message.isEmpty')]
         self.assertIn('Text(previousFailureMessage)', failure)
         self.assertIn('DisclosureGroup("Technical details") {', failure)

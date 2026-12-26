@@ -26,20 +26,25 @@ EXTERNAL_IO = r'''
 // No library/network acquisition is possible in these local-route races.
 enum ILoaderRemoteError: Error { case consentRequired, invalidState, invalidProvider }
 enum FixtureEndpoint: String { case macJkcoxson = "https://mac-ani.jkcoxson.com" }
-struct FixtureProfile { let endpoint: FixtureEndpoint }
+struct ILoaderRemoteProfile {
+    let endpoint: FixtureEndpoint, clientInfo: String, userAgent: String
+    static func describing(clientInfo: String, userAgent: String, endpoint: FixtureEndpoint) throws -> Self {
+        Self(endpoint: endpoint, clientInfo: clientInfo, userAgent: userAgent)
+    }
+}
 struct ILoaderRemoteState {
-    let profile: FixtureProfile
+    let profile: ILoaderRemoteProfile
     let identity = Data(repeating: 0, count: 16)
     let adiPB: String? = nil
-    init(profile: FixtureProfile) { self.profile = profile }
-    init(restoring profile: FixtureProfile, identity: Data, adiPB: String) throws {
+    init(profile: ILoaderRemoteProfile) { self.profile = profile }
+    init(restoring profile: ILoaderRemoteProfile, identity: Data, adiPB: String) throws {
         fatalError("unexpected remote identity restoration")
     }
 }
 final class ILoaderRemoteAnisetteClient: @unchecked Sendable {
-    init(endpoint: FixtureEndpoint) {}
+    init(endpoint: FixtureEndpoint, acquisitionTimeoutNanoseconds: UInt64 = 0, profile: ILoaderRemoteProfile? = nil) {}
     func invalidate() {}
-    func fetchProfile() async throws -> FixtureProfile { fatalError("unexpected remote network") }
+    func fetchProfile() async throws -> ILoaderRemoteProfile { fatalError("unexpected remote network") }
     func fetch(state: ILoaderRemoteState, sim: String?) async throws -> (ALTAnisetteData, ILoaderRemoteState) {
         fatalError("unexpected remote network")
     }

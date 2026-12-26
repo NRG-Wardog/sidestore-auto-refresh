@@ -1,0 +1,210 @@
+# SSA Owner Acceptance Guide
+
+One pass for the experimental candidate. Record the IPA SHA-256, device model,
+iOS version and LocalDevVPN version with every result. Never attach pairing
+records, credentials, private keys or raw logs.
+
+## Current candidate `4ead90c` (2026-12-26)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-4ead90c.ipa`
+- SHA-256: `ac11ae79776850177c673182d621826a8e95071225aa8a502cc8f90fd5b411a2`
+- Diagnostics from it show
+  `builder_commit=3d4693db492fd974c7f213593331bf07c3320846`.
+- It replaces `f58b038`, whose sign-in failed on the device: Apple refused all 20 new
+  identities (`-29004`). The added change is the second version of SSA-AUTH-10.
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer. If a tool asks to revoke a certificate, cancel and stop.
+Do not use "Reset Anisette State" in iLoader: it deletes the data that step 2 needs.
+Decline its update to 2.4.6. If it is installed already, choose the server Jkcoxson in
+its settings before you sign in there: with the new server it can replace that data.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it once | It opens and shows your data |
+| 2 | iPhone on USB and unlocked: run `scripts/copy_iloader_sign_in.py` on the PC | It ends with "4. Copied." |
+| 3 | Open Sign In in the app | The form says the data from your computer is ready |
+| 4 | Sign in once, leave Remote Mac as it is, and keep the app open | Steps 1 and 2 of the list turn green; Apple may ask for a code |
+| 5 | Enter the code if asked | Sign-in completes |
+| 6 | LocalDevVPN on: refresh LiveContainer | Verified result, and the expiry date advanced |
+| 7 | LocalDevVPN off: install an app | LocalDevVPN opens, and the install continues after you return |
+| 8 | Open your apps | Data is intact |
+
+Step 2 needs the owner's explicit yes, because it reads one saved entry of iLoader and
+writes it to the phone. It has only been tested against a simulated iPhone. Without it,
+skip steps 2 and 3: the app tries up to 200 new identities by itself. That can take five
+minutes and can still fail, because Apple refused 31 of 32 of them on 2026-12-26.
+
+**Result so far (2026-12-26):** steps 1, 4, 5 and 7 passed by the owner's report, and the
+diagnostics name this build. Steps 2 and 3 are not needed any more. Open: steps 6 and 8.
+
+Do not use "Reset Remote Mac Identity" now: the app keeps the identity Apple accepted, and
+a new one can be refused.
+
+If the sign-in stops, tap Copy Diagnostics and send the whole text. It starts with a
+short report of where the sign-in stopped. Do not change the password or reset anything.
+
+## Previous candidate `f58b038` (2026-12-26)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-f58b038.ipa`
+- SHA-256: `4c131333f5e3dee25ebe8fc89efb423278258255fcd586e51d5a2db8d4a89305`
+- Diagnostics from it show
+  `builder_commit=222e923e91f324669cc7b476e8866635004ba94b`.
+- It replaces `da1be1a`; the added changes are SSA-VPN-1, SSA-AUTH-9, SSA-AUTH-10
+  and SSA-UI-ADVICE.
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer. If a tool asks to revoke a certificate, cancel and stop.
+The app is signed out, so it cannot install this update itself.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it | It opens and shows your data |
+| 2 | Sign in once, leave Remote Mac as it is, and keep the app open | Apple asks for a code, at once or after "The app keeps trying by itself" |
+| 3 | Enter the code | Sign-in completes |
+| 4 | LocalDevVPN on: refresh LiveContainer | Verified result, and the expiry date advanced |
+| 5 | LocalDevVPN off: install an app | LocalDevVPN opens, and the install continues after you return |
+| 6 | Open your apps | Data is intact |
+
+Step 1 needs a sign-in in iLoader unless it is still signed in. Apple can refuse it
+with `-20970` or `-29004`. SideInstaller 2.7.1 or later reports a fix for both and can
+install an IPA file you choose, but this project has not tested that route.
+
+If step 2 ends with a message that Apple turned the sign-in away, wait a few minutes
+and sign in once more. After a second failure, or any other message, tap Copy
+Diagnostics and send the whole text. Do not change the password or reset anything.
+
+Steps 2 to 4 of the previous candidate still apply if you did not finish them.
+
+## Previous candidate `da1be1a` (2026-12-25)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-da1be1a.ipa`
+- SHA-256: `dff81a6f562d2d305efbb8efe565fad5a998bdf30b24e77fdbe7a022f8695f9e`
+- Diagnostics from it show
+  `builder_commit=f92ce9223d34738cfe87a2f54b54a26ffde495e0`.
+- It replaces `f56d9c0`; the added changes are SSA-AUTH-8, SSA-LIB-1 and
+  SSA-HEALTH-1.
+
+**Safety:** install over the current app with the same signing Apple Account. Do
+not delete LiveContainer, revoke a certificate or reset `adi.pb`. If iLoader fails
+with `-29004`, stop and report it. For any other failure, tap Copy Diagnostics and
+send the whole text before trying anything else.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer and open it | It opens and shows your data |
+| 2 | Open Health Check | "Sign-in Anisette" says "Remote Mac, saved identity (checked only when used)" |
+| 3 | LocalDevVPN off: use "Remove from Library" on the expired Spotify entry | The entry goes without an error; other apps stay |
+| 4 | Close and reopen the app | Spotify is still gone from the library |
+| 5 | LocalDevVPN on: refresh LiveContainer | Verified result (go to 8), or a code ending `T55` with "Open Anisette Servers" (go to 6) |
+| 6 | Tap "Open Anisette Servers", then "Reset Remote Mac Identity"; sign out and sign in | Sign-in completes |
+| 7 | Refresh LiveContainer again | Verified result |
+| 8 | Compare the expiry date and open your apps | The date advanced and data is intact |
+
+Step 3 erases Spotify's backups in the library, and Spotify must be installed again
+to be managed. Skip steps 3 and 4 if you need them. Use "Remove from Library", not
+"Delete from Device", which is a different action and is unchanged.
+
+Do step 6 only after a `T55` code. Apple may ask for a verification code and can
+refuse the sign-in; refresh then stays unavailable until a sign-in succeeds. The
+certificates and pairing file are kept. A failure with another code in step 5 means
+the inferred cause is wrong or incomplete: stop and send the text.
+
+## Previous candidate `f56d9c0` (2026-12-23)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-f56d9c0.ipa`
+- SHA-256: `ba8c8edb28ca0e417c3e8ea3a879410b94f6505e26dab65a102ade25fd450117`
+- Diagnostics from it show
+  `builder_commit=c8ad76227fbd04a319113ca4825cb7f4a7a76ea4`.
+- It replaces `a90e4fc`; the added change is the sign-in fallback (SSA-AUTH-6).
+  Apple refuses a new sign-in on `a90e4fc`.
+
+**Safety:** install over the current app. Do not delete LiveContainer or Spotify
+(an expired app keeps its data until deleted). Do not sign out, reset the Remote
+Mac identity, reset `adi.pb` or revoke a certificate during this pass (step 15 is
+the one sign-out, and it comes last). If iLoader
+fails with `-29004`, stop and report it; do not follow advice to delete or
+reinstall from scratch.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Before installing, open Spotify | It launches |
+| 2 | Open LiveContainer, then install the IPA over it with the same signing Apple Account | Both open and show your data |
+| 3 | Open Account and Signing | The local certificate status is shown |
+| 4 | Open the certificates list | It loads, or names a specific failure with a next step |
+| 5 | On-Device Anisette with zero servers | **Not testable:** normal sign-in uses the Remote Mac server (SSA-AUTH-5) |
+| 6 | Refresh Spotify only | Verified result, or a named failure |
+| 7 | Refresh LiveContainer only | Verified result, or a named failure |
+| 8 | Refresh All | Every app has its own outcome |
+| 9 | Compare expiry dates | They advanced for each refreshed app |
+| 10 | Open both apps | Data is intact |
+| 11 | Check LiveContainer2 | Still installed |
+| 12 | Launch LiveContainer2 and return | Launches and returns |
+| 13 | Open Refresh Manager | Scheduled is not shown as completed |
+| 14 | For any failure, use Copy Diagnostics | The text names a cause and recovery, with no secrets |
+| 15 | Optional, only after steps 6-8 pass: sign out, then sign in again | Sign-in completes and the next refresh is verified |
+
+Step 15 is the only check of the new sign-in. Signing out discards the saved
+session: if sign-in then fails, refresh stops working until a sign-in succeeds.
+Do it right after a verified refresh so the apps have their full period left, and
+send the diagnostic text if it fails.
+
+For a refresh that fails with an Anisette message, the text now says so instead
+of reporting a certificate problem. Send the whole diagnostic text. Simulator
+evidence is rendering only (`DEGRADED_UI`) and replaces none of these steps.
+
+# Earlier candidate (kept for reference)
+
+## Candidate
+
+- IPA: `LiveContainer-SideStore-issues-experimental.ipa`
+- SHA-256: `9ca5d8ccad481da3f307faa14446dc4494b81dffb9d52c1b724461675f7da9c5`
+- Verified head: `def9eba` (PR #87). This is an experimental candidate, not a
+  stable release.
+
+## Prepare
+
+1. Keep the previously installed build and its data (do not delete the app).
+2. Install the IPA with iLoader using the **same signing identity** as the
+   existing install, keeping the required extensions (including LiveProcess).
+3. Place the pairing file for this exact device, connect Wi-Fi and enable
+   LocalDevVPN.
+4. Sign in under Settings → Account and Signing.
+
+## Scenarios
+
+Status categories are separate and must be recorded individually:
+`REGISTER_PASS`, `SCHEDULE_PASS`, actual `TRIGGER`, `OPERATION_START`, verified
+`COMPLETE`.
+
+| # | Steps | Expected outcome | Evidence to capture |
+|---|---|---|---|
+| 1 | Fresh launch after install | App opens, Home shows status without a crash | Screenshot, `Home` health text |
+| 2 | Manual Refresh All | Button moves through starting/refreshing/verifying; terminal card lists every app with an outcome | Screenshot before/after, Copy Diagnostics |
+| 3 | Refresh All with one app deliberately broken (e.g. stop its extension profile) | Aggregate is orange/partial, the failing app is named with a reason; never a green "all verified" | Screenshot, Copy Diagnostics |
+| 4 | Interrupt a refresh (background the app or kill it mid-run), reopen | Run is shown as unconfirmed/recovery, no automatic retry, acknowledgment requires a device check | Screenshot, `run_id`, diagnostics |
+| 5 | Acknowledge the exact uncertain attempt after checking the app | Lock clears only for that attempt; renewal is not marked verified; a new run is possible | Screenshot, diagnostics |
+| 6 | Open Refresh Manager | Scheduled status, last result and history appear; Copy/Preview Diagnostics show run-correlated detail | Screenshot, Preview Diagnostics |
+| 7 | Tap "Refresh SideStore now" | Immediate "Refresh requested" acknowledgement; button disables until a result appears | Screenshot |
+| 8 | Background refresh with LocalDevVPN connected | `SCHEDULE_PASS` then actual `TRIGGER`; successful refresh reaches verified `COMPLETE` | Notification, history entry |
+| 9 | Background refresh with VPN disconnected | Either a safe stop before mutation or the documented peer-override recovery; never a false success | Notification, history entry |
+| 10 | Refresh YouTube (extension whose suffix repeats the parent ID) | No `unexpectedProfileKeys`; extension profiles match the installed appex | Copy Diagnostics |
+| 11 | Preservation refresh of Spotify (PR #83 case) | Installed app preserved; only the main profile renewed; expiry observed before/after | Copy Diagnostics |
+| 12 | Create LiveContainer2 and LiveContainer3, launch both | Both launch; SideStore UI is absent inside clones | Screenshot |
+| 13 | Check expiration after a verified refresh | Expiration actually advanced for the installed profile(s) | Settings screenshot before/after |
+| 14 | Wi-Fi loss, wrong VPN interface, unreachable peer | Bounded failure with actionable text; no mutation claimed | Copy Diagnostics |
+| 15 | Upgrade from v6.0.1 without deleting data | Account, apps and pairing survive; history is readable | Screenshots |
+| 16 | Diagnostic export | Preview matches the copied text; no secrets; error ID present | Preview screenshot |
+
+## Required diagnostics
+
+For any failure, attach: the visible message **and** its Error ID, the Copy/Preview
+Diagnostics text (it contains `builder_commit`, `run_id`/`request_id`, stage,
+error code, retryability, mutation/acknowledgment status and the recovery
+action), the app name, and the step where it stopped.
+
+## Sign-off
+
+Record for each scenario: pass / fail / not reached, plus the category reached
+(`REGISTER_PASS` … `COMPLETE`). A scheduled request is not a completed refresh,
+and an acknowledgment is not a verified renewal.

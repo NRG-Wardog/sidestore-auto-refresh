@@ -96,6 +96,11 @@ class DiagnosticCodeTests(unittest.TestCase):
         self.assertEqual(registry['authKind']['anisetteIdentityStateInvalid'], 'A12')
         primitives = (ProductSource('v3_behavioral_primitives.swift')).read_text()
         self.assertIn('case "anisetteIdentityStateInvalid": kindToken = "A12"', primitives)
+        for kind, token in (('signInRefusedBeforePassword', 'A17'), ('anisetteIdentityRefused', 'A18')):
+            self.assertEqual(registry['authKind'][kind], token)
+            self.assertIn(f'case "{kind}": kindToken = "{token}"', primitives)
+        tokens = list(registry['authKind'].values())
+        self.assertEqual(len(tokens), len(set(tokens)))
 
     def test_native_coverage_has_live_owner_and_evidence_references(self):
         coverage = json.loads((ROOT/'ci/diagnostics/presentation-coverage.json').read_text())

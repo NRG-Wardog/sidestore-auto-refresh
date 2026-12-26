@@ -10,8 +10,27 @@ import Glibc
 /// Advisory process-shared lock for operations that must coordinate between
 /// the LiveContainer app and its embedded service process. NSLock is process local.
 enum V3AppGroupProcessLock {
+    /// A bounded acquisition policy. A holder that is suspended rather than
+    /// terminated keeps its flock, so an unbounded wait can stall a caller
+    /// forever. Polling with LOCK_NB either takes the lock atomically or reports
+    /// that it is held; it never takes over a live lock.
+    struct WaitPolicy {
+        let timeout: TimeInterval
+        let pollInterval: TimeInterval
+
+        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {
+            self.timeout = min(max(0, timeout), 3600)
+            self.pollInterval = min(max(0.001, pollInterval), 1)
+        }
+
+        /// Normal critical sections are short Keychain or plist work. Five
+        /// seconds bounds a suspended holder while tolerating a slow live one.
+        static let bounded = WaitPolicy(timeout: 5)
+    }
+
     static func withLock<T>(containerRoot: URL? = nil,
                             selectedGroup: String? = nil,
+                            wait: WaitPolicy? = nil,
                             onFailure: ((String, String, Int) -> Void)? = nil,
                             diagnostics: V3SecretHandoffDiagnostics? = nil,
                             _ operation: () throws -> T) throws -> T {
@@ -72,13 +91,54 @@ enum V3AppGroupProcessLock {
             throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: "lock",
                        osStatus: Int32(errno))
         }
-        guard flock(descriptor, LOCK_EX) == 0 else {
-            onFailure?("flock", NSPOSIXErrorDomain, Int(errno))
-            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: "lock",
-                       osStatus: Int32(errno))
+        if let wait {
+            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)
+        } else {
+            // Callers that cannot turn a failed acquisition into a safe outcome
+            // keep the historical indefinite wait. LCSharedKeychainFileLock in
+            // embedded_shared_keychain.swift is one: its read/write wrappers
+            // collapse a lock error into a missing value or a logged no-op that
+            // callers may treat as a completed transaction.
+            guard flock(descriptor, LOCK_EX) == 0 else {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(errno))
+                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: "lock",
+                           osStatus: Int32(errno))
+            }
         }
         defer { _ = flock(descriptor, LOCK_UN) }
         return try operation()
+    }
+
+    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,
+                                onFailure: ((String, String, Int) -> Void)?,
+                                diagnostics: V3SecretHandoffDiagnostics?) throws {
+        // systemUptime is monotonic, so a wall-clock change cannot extend or
+        // shorten the wait. The lock either returns from a successful LOCK_NB
+        // or reports that another open file description still owns it.
+        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout
+        while true {
+            // An available lock is taken even by an already-cancelled caller,
+            // matching the old immediate-acquisition behavior for best-effort
+            // cleanup. Cancellation only aborts waiting for a held lock.
+            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }
+            let code = errno
+            guard code == EWOULDBLOCK || code == EINTR else {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(code))
+                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,
+                           operation: "lock", osStatus: Int32(code))
+            }
+            if Task.isCancelled {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(ECANCELED))
+                throw CancellationError()
+            }
+            let remaining = deadline - ProcessInfo.processInfo.systemUptime
+            guard remaining > 0 else {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(ETIMEDOUT))
+                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,
+                           operation: "lock", osStatus: Int32(ETIMEDOUT))
+            }
+            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))
+        }
     }
 }
 

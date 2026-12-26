@@ -1,0 +1,671 @@
+# SSA Progress
+
+Source commit: `fix/ssa-84-85-86` @ `def9eba` (all four workflows green; this record's documentation commit follows it).
+Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
+@ `9a666932` (PR #7) and NRG-Wardog/SideStore `fix/ssa-ui-host-lock-integration`
+@ `414674f1` (PR #5), stacked on the earlier fix branches.
+
+## M1 - Reconnaissance
+- Fast-forwarded the branch 15 commits; working tree clean.
+- Mapped repository layout, docs, CI tooling and the candidate graph.
+- No changes to `sources/`.
+
+## M2 - Production state reconstruction
+- Candidate pins verified for all owners; `LiveContainer` tree `56cc017d…`
+  and `SideStore` tree `e5c60692…` match the graph.
+- Workspace checkouts found ahead of the pins (LiveContainer, SideStore,
+  LocalDevVPN); no workspace checkout was modified.
+- Exact-pin worktrees created with LF bytes for all nine maintained checkouts.
+
+## M3 - Test baseline and triage
+- Initial workspace run: 1343 tests, 18 failures, 791 errors, 118 skips
+  (704 errors were pin-mismatch; invalid for product judgement).
+- Exact-pin LF run: 1407 tests, 16 failures, 115 errors, 177 skips.
+- Final run including the new controls: 1418 tests, 15 failures, 115 errors,
+  177 skips (11 controls at that time; the suite now has 12, focused run 12/12).
+- Every remaining failure triaged to a host/toolchain limitation: missing
+  Swift/clang/Xcode, POSIX-only APIs, symlink privilege, CRLF/text-mode writes,
+  Windows path separators. No product defect was demonstrated by them.
+
+## M4 - Historical reconciliation
+- PR #87 open with a stale body naming older pins, no device evidence and an
+  unchecked full-test item; PRs #83/#72 open; SideStore #3 / LiveContainer #5 open.
+- v6.0.1 IPA checksum in README verified against the GitHub release asset.
+- v6.0.0 provenance equals the current candidate delta baseline; v6.0.1 was
+  built from a diverged lineage. `V3OperationRecoveryJournal` exists at v6.0.0,
+  v6.0.1 and the candidate (whole-tree grep).
+
+## M5 - Issue work
+- #84: root cause confirmed at source level (global parent-ID replacement in
+  v6.0.0/v6.0.1 vs leading-component rebase in the candidate). Device cases remain.
+- #85: documented platform limitation; cold-VPN projections pass; device
+  activation remains.
+- #86: journal/admission/reconciliation audited; refresh projections pass;
+  device recovery remains.
+- #88: root cause confirmed; component fix `c815cd8`; validator added
+  (`ci/packaging/clone_dependency_closure.py`), 12 controls pass, validator
+  REJECT→PASS.
+- New: `SSA-CI-1` (my first test placement had no workflow caller) fixed by
+  moving to root discovery.
+
+## M6 - Remote integration
+- Pushed root `da4a028` and then the corrected candidate; pushed component
+  branch `fix/ssa-88-clone-framework-closure` (`c815cd8`) and opened
+  NRG-Wardog/LiveContainer PR #6.
+- The first pushed CI run failed the source-integrity contract because the new
+  product test was not registered in `ci/contracts/product-tests.json`; fixed
+  in `d9ae397`.
+- Advanced the LiveContainer candidate pin to `c815cd8` (tree
+  `d8761758…`, `LCUtils.m` blob `fa467792…`) and rebound multitask source,
+  patch-surface, presentation coverage, owner-fixes delta and the integrity
+  manifest.
+- LiveContainer Actions are disabled for the repository (HTTP 422 on
+  dispatch), so PR #6 cannot run its own workflows. The SSA macOS native build
+  compiles the full pinned graph instead.
+- PR #87 body reconciled; #83 conflicts in the pin-binding chain; #72 is
+  obsolete against the retired layout.
+
+## M7 - Line-ending root cause
+- Data: 787 tracked text files were `i/lf w/crlf`; none were stored CRLF.
+- Added `* text=auto eol=lf`; forced a clean re-checkout; all 806 text files are
+  now `w/lf` on Windows.
+- `ci/contracts/integrity/verify.py` passes: 226 reviewed files and the exact
+  workflow inventory.
+- Regression test covers `core.autocrlf=false/true/input` and binary payloads.
+- The five pin-rebound hashes were confirmed equal to their canonical LF content
+  before the policy change.
+
+## M8 - Final integration, packaged artifact and CI requalification
+- Downloaded the experimental IPA from the successful native runs. Final
+  artifact at head `6d2be16` (run `48185026974`): 25,107,656 bytes,
+  `sha256 e8da6098160fc42d61e3ee961d014408a0f5af532fd4b81c55fb4a9c43eb5ecb`,
+  matching the published `SHA256SUMS`; provenance `source_graph` equals the
+  candidate pins exactly. The earlier run `48141372369` produced the same graph
+  with `sha256 a6db0987…c582f43`.
+- Packaged-artifact validation: 15 embedded Mach-O binaries, all thin arm64,
+  every required dependency resolves (`PASS`). Emulating the real clone
+  removals (`PlugIns`, `Frameworks/SideStore.framework`,
+  `Frameworks/SideStoreApp.framework`) stays `PASS` with 9 binaries. Adding
+  `Frameworks/SideStoreSupport.framework` is `REJECT` with unresolved
+  `@rpath/SideStoreSupport.framework/SideStoreSupport` from both `LiveContainer`
+  and `LiveContainerSwiftUI`, exactly matching the reported dyld crash.
+- The bounded-contracts failure at `40fdccb` was one root cause: the LF
+  regression test inherited `GIT_ALLOW_PROTOCOL=https`, so its local-path clone
+  failed with exit 128. Reproduced as `fatal: transport 'file' not allowed`.
+  `3756b84` clears only that variable for the test-owned temporary repository;
+  the assertion itself is unchanged.
+- Validator hardening `6d2be16`: runtime framework literals are classified per
+  statement, so a multiline `dlopen` is still a hard load. 21 clone-closure
+  tests pass against the exact-pin checkout.
+- Pushed `6d2be16`; `Validate current repository contracts` run `48185026950`
+  now **succeeds** (Linux source-integrity job and the full macOS
+  bounded-contracts product suite), and native run `48185026974` for the same
+  head also **succeeds** with a validated artifact.
+- PR dispositions rechecked: #83 is not superseded (its portal/preservation
+  projection files are absent from the candidate) but conflicts in the pin
+  binding chain and needs a rebase plus native revalidation; #72 edits retired
+  paths and is obsolete. Both remain for owner closure.
+
+## M9 - Final product completion: UI, feedback, diagnostics and residual defects
+- Baseline preserved: remote tag `ssa-baseline-d99141b` and its native artifact remain the rollback reference.
+- Work happened in isolated worktrees from the exact pins; `sources/` was not modified.
+- LiveContainer `fix/ssa-ui-feedback-diagnostics` (PR #7, head `9a666932`): per-app
+  Refresh All rows and aggregates, non-authoritative monitor timeout, accessible
+  cancel bound to the exact run/request, unsuppressed recovery actions,
+  renewal-aware history, Error ID preservation, Refresh Manager and completed-run
+  diagnostics, preview/copy/export sheet, Dynamic Type and accessibility fixes,
+  translated presentation strings, and the preservation portal identity
+  diagnostics ported from PR #83 onto the current lineage.
+- SideStore `fix/ssa-ui-host-lock-integration` (PR #5, head `414674f1`):
+  leading-component host extension identity, bounded/cancellable process lock
+  with a typed retryable timeout in both the service and host copies, pre-refresh
+  expiration capture, install-level notification wording and the mirrored
+  manifest sanitizer.
+- Candidate graph advanced to `LiveContainer 9a666932` (tree `7c2e9455…`) and
+  `SideStore 414674f1` (tree `b591ada7…`); presentation coverage, patch surface,
+  multitask source, owner-fixes delta, direct-fixture delta and every localization
+  extension were rebound, and the integrity manifest re-reviewed.
+- Verification at `def9eba`: all four workflows pass - documentation
+  (`48445377302`), custom integration (`48445377476`), bounded contracts
+  (`48445377308`, 20m33s) and the macOS native build (`48445377296`, 55m39s).
+  The native artifact `experimental-issues-8f5f6aad…` (25,159,790 bytes,
+  `sha256 9ca5d8cc…a9c5`) matches its `SHA256SUMS`; provenance `source_graph`
+  equals the candidate pins; closure is `PASS` for 15 binaries and for the real
+  clone removals (9 binaries), and an extra `SideStoreSupport.framework`
+  removal is `REJECT` for both binaries.
+- Product-path measurement (same workload, Swift 6.0.3 `-O`, Linux, median of
+  five runs): before → after: 32-target manifest sanitization 495.8 → 450.0 µs,
+  target diagnostic rows 286.4 → 261.3 µs, copied details 214.4 → 210.7 µs,
+  terminal attempt observation 38.9 → 44.1 µs (the only structural cost: the
+  terminal state now builds the per-app rows once). Device timings were not
+  measured.
+- PR #83: the product diagnostics were ported to the current lineage; the
+  historical inverse-projection machinery no longer describes it and was not
+  brought over. The one pin-independent prompt-gate commit is integrated
+  (`157ab35`).
+- Simulator preview: a `simulator-preview.yml` workflow is prepared, but GitHub
+  only dispatches manual workflows that exist on the default branch, so it could
+  not run in this session. No screenshot is claimed.
+
+## M10 - Delivery infrastructure (product frozen at def9eba)
+- Verified product and IPA preserved in a durable location: draft pre-release
+  `ssa-candidate-def9eba` holds the IPA
+  (`sha256 9ca5d8cc…a9c5`), `SHA256SUMS`, `provenance.json`,
+  `native-receipt.json` and `candidate-preservation.json` (component pins,
+  qualification run IDs, rollback tag `ssa-baseline-d99141b`). It is draft and
+  marked pre-release, not a stable publication.
+- Simulator preview: the workflow trigger was fixed to a labeled
+  `pull_request` because GitHub only dispatches manual workflows that exist on
+  the default branch. Run `48457498114` executed on the candidate branch and
+  failed at the simulator build: `GeneratedDependencies/OpenSSL35/OpenSSL.xcframework`
+  is produced by the native workflow's crypto pipeline, which the preview does
+  not replicate. The launch step no longer suppresses failures; no screenshot
+  is claimed because no simulator build or launch occurred.
+- Owner acceptance guide added: [SSA_OWNER_ACCEPTANCE.md](SSA_OWNER_ACCEPTANCE.md).
+- Documentation-head requalification: at `d2f1c39` and `9d3e3e4` the
+  documentation, custom-integration and bounded-contracts workflows pass; the
+  native runs requalify documentation-only heads and do not change the frozen
+  candidate.
+
+## M11 - Physical-device UAT remediation
+- Baseline preserved: candidate `def9eba` and its IPA remain the rollback reference
+  (draft pre-release `ssa-candidate-def9eba`); the UAT fixes are a new candidate.
+- **UAT-02 fixed and qualified** (`LiveContainer 648681d`, `SideStore 60b1de58`,
+  SSA head `9a705cd`): a validated LocalDevVPN readiness observation now reaches
+  the safe message instead of degrading to "no safe underlying cause", the
+  failure details keep the readiness kind, retry becomes a prerequisite action
+  (Connection Settings) instead of a blind retry, and per-app rows say
+  "LocalDevVPN is not connected" rather than `Failed: noVPN`.
+- **UAT-01 (Spotify) not yet fixed:** the exported evidence cannot identify which
+  of the five `unexpectedProfileKeys` throws occurred, and the December 17 cached
+  expiration conflicts with the owner's expired observation. Required evidence
+  is recorded in SSA_TASKS.md. No fix is claimed.
+- **UAT-03 (LiveContainer3) not yet fixed:** `SS-INSTALL-C11` with
+  `source_step=unknown` and `safe_cause=unknown`; the clone closure is already
+  verified, so the packaging defect is not assumed. Required evidence is
+  recorded in SSA_TASKS.md.
+- **UAT-04/05 partially improved:** the readiness failure is now typed end to end
+  for presentation, retry safety and recovery. The broader shared contract and
+  timeline/provisioning/installation evidence fields remain open.
+- Simulator preview remains blocked at the generated OpenSSL inputs; the
+  existing generation pipeline is invoked, and the last run failed inside it
+  (evidence retained in the workflow log).
+- New artifact at `9a705cd`: 25,161,928 bytes,
+  `sha256 a40856d8…de19`, provenance equal to the candidate pins, closure PASS,
+  preserved in draft pre-release `ssa-candidate-9a705cd`.
+
+## M12 - UAT diagnostics qualification
+- Qualified candidate `c33353f` (PR #87): all four workflows pass - documentation
+  `48742271262`, custom integration `48742271370`, bounded contracts `48742271322`,
+  native build `48742271288`.
+- IPA `sha256 680e5814...8ce3` (25,165,908 bytes), provenance equal to the
+  candidate pins, closure PASS; preserved in draft pre-release
+  `ssa-candidate-c33353f`.
+- Delivered: typed VPN readiness feedback with a prerequisite action
+  (SSA-UAT-2), and a distinct diagnostic token for each of the five profile
+  selection rejection sites (SSA-UAT-1-DIAG), with the five explanations reviewed
+  in the localization catalog.
+- Not resolved: the Spotify root cause and the LiveContainer3 installation
+  failure (SSA-UAT-1, SSA-UAT-3); automatic VPN activation and On Demand remain
+  device/provider questions. No fix is claimed for those.
+
+## M13 - Install evidence closure, frozen contract rebind and candidate requalification
+- Protected baseline: the physically verified `0f68f92` candidate, its IPA
+  (`8db6ea41…`) and every existing draft release/rollback candidate are
+  preserved; Release ID `482397383` readback still carries the exact IPA. A
+  duplicate draft (`482466444`, created by the old supervisor lookup) is left
+  in place because releases are never deleted to resolve duplicates.
+- Recurring failure class: the capacity/installation integration made
+  `CombinedFailure`'s public surface name `V3InstallEvidence`, but the
+  source-composed Swift harnesses did not compose that declaration, and the
+  app's own evidence type stayed internal. The refresh-truth, wire-copy, portal
+  and profile fixtures failed with `cannot find type 'V3InstallEvidence' in
+  scope` and cascading inference errors.
+- Owner repairs (never by weakening a check):
+  - SideStore `708140d9` (`fix/ssa-install-evidence-closure`): the install
+    evidence type is public because the public failure API carries it; the
+    refresh-failure closure composes the four host declarations; the
+    provisioning rebase count records the reviewed four sites.
+  - LiveContainer `97f41138` (same branch name): the shared wire helper
+    composes the install evidence declarations once, and the profile fixture
+    extracts only the install boundary enum its pipeline handler names instead
+    of appending the whole file (which duplicated the model).
+- SSA rebinding: candidate graph owners/reviewed blobs/trees, presentation
+  coverage, patch surface, multitask source, owner-fixes source delta,
+  comprehensive-diagnostics contract, setup-state-recovery contract, Russian
+  setup extension pair, initial-provider rejection pins, profile static
+  closure pins and the integrity manifest.
+- Local verification (Windows host plus a Swift 6.0.3 Linux container; not
+  native iOS): SideStore refresh-truth contract 8/8 with real `swiftc`; wire
+  service/host and profile fixtures compile with only Linux Foundation gaps;
+  owner-fixes projection 5/5; Russian setup projection 6/6; repository
+  integrity 11/11; current-source bindings pass against the exact-pin
+  worktrees. The full Linux discovery (1496 tests) shows only container
+  toolchain gaps (missing `CryptoKit`, Objective-C interop, `URLError.Code`
+  optionality, `#keyPath`, `NSPredicate(format:)`), never a product defect.
+- CI for `c2c95ec`: all five required workflows pass on the exact head
+  (documentation `49553894306`, custom integration `49553894228`, bounded
+  contracts `49553894286`, native build `49553894334`, simulator preview
+  `49553916144`). The simulator evidence remains rendering-only
+  (`DEGRADED_UI`, `SS-LAUNCH-C11-L12`), so the capacity and installation
+  diagnostic screens are not exercised there.
+- Artifact: IPA `3936973c6a0adff5e3dcf89e217a28763b456c97ac4a228e5667a7bda8f0a1e0`
+  (25,330,379 bytes, artifact `experimental-issues-385a0ef6…-49553894334-1`),
+  verified from the downloaded bytes; its provenance graph equals the candidate
+  pins. Preserved as draft pre-release `ssa-supervisor-c2c95ec6`, immutable
+  Release ID `483394441`. A duplicate draft (`483781999`) exists because the
+  supervisor's release-collection lookup failed despite the existing draft; it
+  is preserved, never deleted.
+- Delivery: `%USERPROFILE%\Downloads\SSA-c2c95ec.ipa`, local SHA-256 and size
+  re-verified after copy; Explorer opened with the file selected. The marked PR
+  evidence comment (`7716262025`) was reconciled in place and read back.
+
+## M14 - Secondary container evidence: launch-priority synchronization
+- New owner evidence on `c2c95ec`: the clone capacity preflight is displayed
+  (seven registered App IDs, one new main App ID required, zero extension App
+  IDs, up to three available, active apps `1/3`); LiveContainer3 installed and
+  its application UI launched; LiveContainer2 was intentionally not installed
+  and is not classified as failed.
+- Agent A (secondary container architecture, source determination): the clone
+  packaging removes `PlugIns` by design (`LCUtils.m:515`), so a secondary
+  container has no `LiveProcess.appex`. `LCUtils.liveProcessBundleIdentifier`
+  resolves its own extension first and only guesses the primary's identifier
+  for LC2 (`LCUtils.m:90-104`), while the embedded service's
+  `discoverExtension()` reads the running app's own bundle and requires its
+  local `PlugIns/LiveProcess.appex` (`SideStoreSupport/SideStore.swift:6021-6062`,
+  main bundle from `LCBootstrap.m:967`). Cross-container reuse of the primary
+  extension or routing through the primary app is therefore not established;
+  locating the extension would not prove XPC ownership, authentication or
+  lifecycle work across containers. The one-main-ID/zero-extension clone
+  architecture is preserved and the mismatch is recorded as
+  ROOT_CAUSE_CONFIRMED pending device validation. No speculative
+  cross-container redesign was integrated.
+- Agent B (correction, implemented at LiveContainer `08097bf9`): the install
+  indicator refreshed on foreground activation while the launch priority list
+  was rebuilt only on view appearance. `LCMultiLCManagementView` now owns one
+  `canOpenURL` observation, passes it to both indicators and the priority
+  list, and refreshes on appearance and foreground. Saved ordering is kept.
+- Agent C (capacity): active apps is the sum of `requiredActiveSlots` over the
+  local `InstalledApp` CoreData inventory with `UserDefaults.activeAppsLimit`
+  as the free-account limit (`DeveloperServicesViewModel.swift:42-48`). It is
+  a local inventory snapshot, not Apple-authoritative state; the displayed
+  `1/3` can lag an installation and is presented as inventory.
+- Integration: LiveContainer pin advanced to `08097bf9` with the reviewed
+  blobs and tree rebound in the candidate graph, presentation coverage, patch
+  surface, multitask source, owner-fixes delta and integrity manifest.
+- Qualification: all five required workflows pass on `d9e165b` (documentation
+  `50174742284`, custom integration `50174742273`, bounded contracts
+  `50174742302`, native build `50174742252`, simulator preview `50174752280`).
+  The simulator is rendering-only (`DEGRADED_UI`, `SS-LAUNCH-C11-L12`).
+- Artifact: IPA `cdc8bd3ce4c9cca5f72e0f6ad2a9c893fd5140ec14834e9847c654b7a08b011a`
+  (25,330,441 bytes), provenance equal to the pins, preserved in draft Release
+  ID `487204182` (`ssa-supervisor-d9e165b6`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-d9e165b.ipa`, where the local SHA-256 and size
+  were recomputed. The corrected supervisor finished with phase `DELIVERED`
+  (`verified=True matrix=True checklist=True comment=updated`).
+
+## M15 - Multi-LiveContainer closure batch (2026-12-18)
+- Owner evidence: LC3 installed and launched; LC2 installation failed with
+  `SS-INSTALL-C11` (`install_origin=pipeline`, `install_boundary=unknown`,
+  `install_stage=pre_dispatch`, no admitted/dispatched/acknowledged mutation,
+  `retry_safe=not_required`, `install_recovery=reloadStatus`, unknown source
+  step and safe cause); capacity showed seven registered App IDs, one required
+  main ID, zero extension IDs, up to three available and active apps `1/3`;
+  the secondary container reported `SS-DISC-C01-L03`; LC3 was detected but
+  absent from Launch Priority. The correlation ID exists nowhere locally, so
+  the device export is the only evidence and the diagnostic gap is repaired at
+  its source rather than guessed.
+- Investigation: six parallel read-only agents (pipeline boundaries,
+  localization, secondary startup, guest launch, capacity, install UI); one
+  live ledger at `.audit/local/task-ledger.md`.
+- Owner implementations:
+  - LiveContainer `7a831f4a` (`fix/ssa-multi-lc-observation-sync`): one
+    installation observation feeds the clone indicator and Launch Priority and
+    refreshes on appearance and foreground; the install flow is single-owner
+    with an immediate busy state, visible error alert, off-main package
+    generation and a checked built-in handoff; positive container placement
+    (`livecontainer2/3` only) gates the embedded service snapshot, mutation and
+    cleanup paths and Home shows an explicit route to the primary instead of a
+    false fault; the twelve install explanation/recovery strings are in the
+    host catalog for en/he/ru/zh-Hans/zh-Hant.
+  - SideStore `81c70f31` (`fix/ssa-install-evidence-closure`): the
+    readiness/preflight preserving boundary now keeps typed evidence for a
+    homogeneous install population instead of returning the raw error; and the
+    install evidence type is public because the public failure API carries it.
+- Determinations (source, not device): the LiveProcess extension is the
+  primary app's, a clone requests it by identifier and hosts its scene, and
+  cross-container authorization, app-group sharing, IPC ownership and
+  lifecycle are unestablished - locating the extension is not proof. The
+  active-app figure is local CoreData inventory, not Apple capacity. The guest
+  launch path's three-second shared handoff has stale, duplicate and
+  non-atomic consume behavior; no guest readiness is claimed from a PID, open
+  call or window.
+- SSA rebinding: both owner pins with every reviewed blob and tree,
+  presentation coverage, patch surface, multitask source, owner-fixes delta,
+  six native projection records and the integrity manifest.
+- Local verification: LiveContainer capacity 7/7 (real Swift 6.0.3),
+  placement 4/4, install localization regression 1/1, language suites pass,
+  `swiftc -parse` clean on every edited Swift file; SideStore refresh-truth
+  8/8, install diagnostics 9/9, provisioning identity composition reaches the
+  Linux-only `NSPredicate(format:)` gap; SSA projection and repository suites
+  41/41.
+- Qualification: pending at the time of writing; the five-workflow result and
+  the artifact are recorded at delivery.
+
+## Status at M15 (2026-12-18)
+- Candidate: `c2c95ec` on `fix/ssa-84-85-86`; component pins
+  LiveContainer `97f41138`, SideStore `708140d9`.
+- Qualification: all five required workflows pass on `c2c95ec`.
+- Artifact: IPA `3936973c…a1e0` (25,330,379 bytes) preserved in draft Release
+  ID `483394441`; delivered to `%USERPROFILE%\Downloads\SSA-c2c95ec.ipa`.
+- Successor: LiveContainer `08097bf9` (launch-priority observation
+  synchronization) is qualified at `d9e165b` and its IPA `cdc8bd3c…011a` was
+  delivered to Downloads.
+- Physical acceptance stays with the owner: T02, T03, T04, T05, T06 and the
+  device halves of T01/T07/T10 are not transferable from CI. The original LC2
+  install failure remains ROOT_CAUSE_PENDING; the new diagnostics are the
+  evidence path for the next attempt.
+- No merge and no stable release: PR #87 stays draft and every preserved
+  release stays a draft pre-release.
+
+## M16 - Refresh Anisette failure and Remote Mac identity (2026-12-23)
+- Owner evidence on the `c1f82ab` candidate: manual refresh of LiveContainer and
+  Spotify failed with `SS-SIGN-C11-S14-F21`, `source_step=certificateValidation`,
+  `safe_cause=unknownSigningCause`; the certificate was present, the network
+  preflight passed and no installation was dispatched.
+- Findings: normal sign-in saves a Remote Mac identity that refresh reuses; it
+  had no reachable reset; a refresh-time Anisette failure lost its type and was
+  reported as a certificate failure (SSA-AUTH-1, SSA-AUTH-2).
+- Repairs: SideStore `302c1967`, LiveContainer `26f6e991`; SSA rebound at
+  `3fc36a1`, `3cf7f12`, `9f5e1c6`, `a90e4fc`. Three CI rounds found a diagnostic
+  code collision, stale fixtures and two unbound source records, all corrected
+  without relaxing a check.
+- Upstream review and correlation: [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md).
+- Qualification of `a90e4fc`: documentation `51357081261`, custom integration
+  `51357081306`, contracts `51357081312` (1,502 required tests, 0 skips), native
+  build `51357081299`, simulator preview `51357071967`, all successful. The
+  simulator is rendering-only (`DEGRADED_UI`).
+- Artifact: IPA `bb3c8da3…4e61` (25,348,107 bytes), preserved as draft
+  pre-release ID `494814161` (`ssa-supervisor-a90e4fc2`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-a90e4fc.ipa`. Releases `489089569` and
+  `482397383` are unchanged.
+- Device state: not verified. The cause of the owner's failure is unconfirmed.
+
+## M17 - Sign-in client spelling (2026-12-23)
+- Finding: Apple's sign-in address answered HTTP 503 for the `macOS;` client
+  description the app sent and did not for `Mac OS X;`. Reproduced without an
+  account (SSA-AUTH-6).
+- Owner decision: support both, because Apple may reverse which one it blocks
+  (D21).
+- Repair: SideSign `b410728` sends `Mac OS X;` to the sign-in address and falls
+  back to `macOS;` only on the refused opening handshake. SideStore `41c2d0df`
+  moves the submodule pointer; SSA rebound at `f56d9c0`.
+- Qualification of `f56d9c0`: documentation `51398143410`, custom integration
+  `51398143585`, contracts `51398143337` (1,504 required tests, 0 skips), native
+  build `51398143370`, simulator preview `51398179636`, all successful.
+- Artifact: IPA `ba8c8edb…0117` (25,415,524 bytes), preserved as draft
+  pre-release ID `495077739` (`ssa-supervisor-f56d9c07`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-f56d9c0.ipa`. The `a90e4fc` and `c1f82ab` files
+  and releases are unchanged.
+- Code size: the SideStore binary's code grew by 184,064 bytes. A rebuild of the
+  previous pins differs by 256 bytes, with the same Xcode and packages, so the
+  growth comes from this change. Compiler duplication at call sites is a likely
+  but unconfirmed explanation.
+- Device state: not verified. No real sign-in has used the new build.
+
+## M18 - Rejected Anisette identity and library removal (2026-12-25)
+- Owner evidence on `f56d9c0`: refresh failed with `SS-SIGN-C11-S14-F80-T52`
+  (`anisetteRemoteInvalidResponse`), nothing dispatched; "Delete from Library"
+  on the expired Spotify entry then returned an operation error. The app did not
+  crash. The error text of the removal was not recorded.
+- Findings: the Remote Mac server now rejects older identities with `-45061`
+  (SSA-AUTH-8); removal ran the signing pipeline and needed an account, a route
+  and a device connection (SSA-LIB-1). The two share the failed state the phone
+  was in, not a code defect.
+- Repairs: SideSign `9bc37322`, SideStore `e9198199`, LiveContainer `1153415b`.
+- CI rounds: `0af0ac1` failed one new assertion, whose test context held a key
+  the validator rejects, and the remote-identity wiring guard, because removal
+  had been folded into the account admission. The test was corrected and the
+  admitted path restored statement for statement; the guard is unchanged. The
+  `06e284c` native build was cancelled because it still had the second fault.
+  Both applications compiled on macOS at `0af0ac1`.
+- Local checks (2026-12-25): the four new tests pass with Swift 6.0.3 on Linux.
+  Full discovery on Linux, and again with a test-only stand-in for CryptoKit,
+  fails the same test IDs before and after the change. Harnesses that need
+  Apple frameworks or Foundation behavior, including the two extended here for
+  account diagnostics and operation retry, do not compile on Linux; macOS CI ran
+  them. SideStore's portable tests show no new failure.
+- Qualification of `da1be1a`: documentation `51806119531`, custom integration
+  `51806119599`, contracts `51806119544` (1,508 required tests, 0 skips), native
+  build `51806119543`, simulator preview `51806167394`, all successful. The
+  simulator run is `DEGRADED_UI`: it proves rendering only, and none of its
+  screens shows the new messages.
+- Artifact: IPA `dff81a6f…5f9e` (25,431,585 bytes), preserved as draft
+  pre-release ID `497496980` (`ssa-supervisor-da1be1a9`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-da1be1a.ipa`. The `f56d9c0` file and release are
+  unchanged. Compared with `f56d9c0`, no packaged file was added or removed; the
+  new messages are in the binaries and their four translations are present.
+- Device state: not verified.
+
+## M19 - Install VPN step and named install failures (2026-12-25)
+- Owner evidence on `da1be1a`: with LocalDevVPN off an install failed with
+  `SS-CMD-C11-S36` (`noVPN`); with it on, `SS-SIGN-C11-S14-F21`
+  (`unknownSigningCause` at `certificateValidation`). Nothing was dispatched in
+  either. The first also showed a placeholder in place of its advice.
+- Findings: SSA-VPN-1, SSA-AUTH-9 and SSA-UI-ADVICE. SSA-AUTH-9 is a gap in the
+  previous repair, which named Anisette failures for refresh only.
+- Repairs: SideStore `fab2ad81`, LiveContainer `3d9cb30f`. SideSign is unchanged.
+- CI round 1 (`73e91ab`, SideStore `bf592068`, LiveContainer `a691e88d`):
+  documentation, custom integration and contracts passed and both applications
+  compiled, but native run `51823311257` failed two source-owned fixtures. The
+  repair had added a condition to the reviewed retry rule, and showed the VPN
+  message on the failure kind alone. Both were corrected in the product; the
+  fixtures are unchanged. They had not been run locally before that push.
+- Local checks of the corrected commits: both retry tests that failed in CI pass
+  on Linux, and the VPN message failure reproduces on the first commit and is gone
+  on the second. The full suite ran 1,507 tests with no new failing test.
+- Local checks before CI round 1: on Linux with Swift 6.0.3, the new policy harness and the extended
+  portal-failure harness (an install now ends `T55`) run and pass. Both need a
+  local source rewrite for Linux Foundation, which CI does not use. The 51 test
+  modules with known Linux failures ran on the code before this pass's repairs and
+  on the new pins: 524 tests each, with the same failing entries. Fourteen modules
+  that cannot be loaded by dotted name ran through discovery instead: 142 tests
+  each, with the same single failure. 84 portable steps of the native workflow
+  pass; the other 16 need tools or built outputs missing on this host. The VPN
+  refresh fixture stops at the same case on the shipped and new code on Linux.
+- CI round 2: at `f7daa10` documentation, custom integration and contracts passed
+  and both applications compiled. Native run `51831652080` then failed in our log
+  checker: the build tool had broken one clang note across two lines and the checker
+  parsed it as a command. No IPA was produced. The checker now skips compiler
+  messages, and a broken compiler command still stops the build.
+
+## M20 - Apple's -20970 sign-in refusal (2026-12-25)
+- The owner reset the Remote Mac identity and signed out, as advised for `T55`.
+  Apple then refused the new sign-in with `-20970`, with Remote Mac and with
+  On-Device. While signed out, refresh and install cannot work.
+- Other sideloading tools report the same code from the same day. Issue #92
+  records it and links the SideInstaller report.
+- SideInstaller's change was reviewed before use. The part that names the app was
+  taken. The part that makes new device identities until one is accepted was not.
+- An account-free check from this host did not show a difference from the name, so
+  the repair rests on SideInstaller's measurements and one reported sign-in.
+- Pins: SideSign `d78bc15e`, SideStore `ef568628`, LiveContainer `d27410ae`.
+- Local checks: on Linux with Swift 6.0.3 the sign-in request test runs and passes,
+  and the full suite ran 1,509 tests with no test failing that did not fail before.
+- CI at `a744910`: all four workflows passed, and native run `51839414389` produced an
+  IPA whose hash, provenance and pins match. It was not handed over, because M21
+  replaces it. Device state: not verified.
+
+## M21 - Automatic retry after Apple refuses an identity (2026-12-25)
+- The owner decided that sign-in tries new Remote Mac identities by itself when
+  Apple answers `-29004`. This is an exception to three mission rules, limited to
+  that answer. The limits are in SSA-AUTH-10.
+- Until now a new identity could not replace a saved one at all, so a refused saved
+  identity needed a manual reset. It is now replaced after a new one signs in.
+- Pins: SideSign `8d36b786`, SideStore `00260932`, LiveContainer `55825d01`.
+- Local checks: the retry tests run and pass on Linux with Swift 6.0.3, and the full
+  suite ran 1,514 tests with no test failing that did not fail before. Deliberate
+  faults (too many tries, retry after a proof, replacing a saved identity without
+  the flag) are caught.
+- The first version broke two source checks: a SideStore check no longer saw the
+  sign-in call after the server choice, and a host check found a second leave
+  handler in the sign-in screen. The local runs caught both before a push here.
+  The product code was changed, not the checks.
+- CI at `8fc1ecd`: documentation, custom integration and contracts passed and both
+  applications compiled. Native run `51848610627` failed in one source check, which
+  no longer saw the cancel guard and the sign-in call together. No IPA was produced.
+  SideStore `00260932` keeps them together, so every try checks for Cancel first. The
+  local copy of the workflow had skipped that step. It now runs all 47 commands of it,
+  with the same results as `a744910`, whose native build passed.
+- At `00260932` the full suite ran 1,514 tests, again with no new failing test.
+- Qualification of `f58b038`: documentation `51856516313`, custom integration
+  `51856516294`, contracts `51856516287` (1,518 required tests, 0 skips) and native
+  build `51856516284`, all successful.
+- Artifact: IPA `4c131333…9305` (25,390,883 bytes), preserved as draft pre-release ID
+  `497823532` (`ssa-supervisor-f58b0386`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-f58b038.ipa`. The `da1be1a` and `f56d9c0` files are
+  unchanged. The retry is in the binaries and its message has four translations.
+- Installing it needs a sign-in in another tool, which meets the same refusals from
+  Apple. iLoader has no release with a fix yet; SideInstaller 2.7.1 reports one.
+- Device state: not verified.
+
+## M22 - Reusing an identity Apple accepted (2026-12-26)
+- Device result of `f58b038`: naming the app removed `-20970`. Apple then refused all
+  20 new identities with `-29004`, so the sign-in failed.
+- iLoader works on the owner's computer because it keeps one identity that Apple
+  accepted earlier, on the same server the app uses. The app had none: the saved one
+  was reset on 2026-12-25 after the server stopped taking it (`-45061`).
+- Published measurements put acceptance of new identities at one in twelve on 25
+  December and one in thirty-two on 26 December. Twenty tries were too few. The app
+  now makes up to 200 within five minutes, keeps the first accepted one at once, and
+  can start from the one iLoader uses.
+- Apple's sign-in server says now and then that it is busy. The app asks again up to
+  four times, except with a password proof. One such reply used to end the sign-in.
+- `scripts/copy_iloader_sign_in.py` copies that one entry from the owner's computer
+  to the phone over USB. It was tested against a simulated iPhone only and has not
+  been run on the owner's data.
+- iLoader 2.4.6 appeared on 2026-12-26 at 04:35 UTC. Its sign-in code is unchanged, but
+  it now starts with the server `ani.iloader.app`, "as a temporary workaround for
+  `-29004`". Cartouche had tested that server and the app's on 23 and 25 December and
+  found no difference, so the app keeps its server. If the new server does not take the
+  saved identity, iLoader replaces it. The copy program now stops unless iLoader uses the
+  app's server, and all five guides say which server to choose. Its decision was checked
+  with both real iLoader programs and synthetic data; 16 of 16 deliberate faults caught.
+- Sign-in now reports five steps on screen and in plain words on top of the copied
+  diagnostics.
+- Pins: SideSign `9a7aee9f`, SideStore `1d1d3750`, LiveContainer `b80a629b`.
+- Local checks on Linux with Swift 6.0.3: 1,527 tests ran. 60 test names fail;
+  all of them failed before this change, because they need macOS. Compared error by
+  error with `f58b038`, nothing is new. 84 portable workflow steps pass, and the same
+  16 as before lack tools or built outputs here. The 47 commands of the native
+  diagnostics step end as they do at `f58b038`, whose native build passed.
+- Deliberate faults: 94 of 94 caught, among them 600 tries, a second password
+  proof, a lost or never dropped identity, an identity shown as another Mac, a file
+  removed before it is stored and a copy to a device this computer was not paired with.
+- An independent review of the component changes found three defects: a kept identity
+  that fails without an explanation blocked every later sign-in, a saved identity could
+  be shown to Apple as another Mac, and a cancel just after Apple's acceptance could end
+  the app. All three are repaired, and each has its own test.
+- A component suite that needs AnisetteKit's sources was run with them for the first
+  time here. It showed that the contract file shared by SideStore and LiveContainer
+  had been changed in one of them only. Both now hold the same file.
+- Two test breaks of this change were found and repaired before the push. One was
+  hidden: its class failed while being set up, under the same name as an older local
+  failure. The comparison now keeps the class name and compares the error texts too.
+- First CI round (SSA `40f02eb`): on macOS 1,530 of 1,531 required tests passed. The
+  one that failed also stopped the native build before the apps were compiled. It builds
+  the account store from product files, and its list lacked the new report file. The
+  product was not at fault. The list is complete now, and the test also checks what the
+  store does with a report. Seven deliberate faults in that code are all noticed.
+- The gap did not show locally: on Linux this test stopped at an import only macOS has,
+  which hid everything after it. The local stand-in now gets past that line. With it, 52
+  test names fail on Linux instead of 60, all of them known.
+- Qualification of `4ead90c`: documentation `51898567641`, custom integration
+  `51898567685`, contracts `51898567661` (1,531 required tests, 0 skips) and native
+  build `51898567642`, all successful.
+- Artifact: IPA `ac11ae79…11a2` (25,453,003 bytes), preserved as draft pre-release ID
+  `498087650` (`ssa-supervisor-4ead90c7`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-4ead90c.ipa`. The `f58b038`, `da1be1a` and `f56d9c0` files are
+  unchanged. The new parts are in the binaries and their texts have four translations.
+- Simulator preview `51900584568` failed at one check. All eight screen tests and
+  all picture comparisons passed. In the Hebrew setup test the simulator's extension
+  service did not answer the app's start request for 33 seconds, until the test ended.
+  The app still showed "Checking", which was right, and had not yet written the VPN line
+  the check looks for; it writes that line when the start has ended. In nine earlier
+  runs the slowest answer took 9.7 seconds. The code that sends the request is the same
+  as at `da1be1a`, whose run passed. The check was not changed.
+- The repeat on the same commit, run `51904705835`, passed. The same Hebrew test again
+  waited 32.6 seconds for an answer, but this time it ran long enough. Over both runs 3
+  of 19 starts took more than ten seconds; in the nine earlier runs none of 90 did. The
+  middle value is 1.1 seconds in both groups. The program that is slow to start is
+  byte-identical in the `da1be1a` and `4ead90c` files, and the code that starts it, the
+  project and the screen tests did not change, so the test machines are the likely
+  cause. Not proven: `da1be1a` was not run again on the same day.
+- `f074d44` adds the copy program's server check, the guides and these records on the
+  same pins. It passed the four workflows (documentation `51904972711`, custom
+  integration `51904972558`, contracts `51904972519` with 1,533 required tests and 0
+  skips, native build `51904972652`).
+- Found on the way, not changed: the VPN row of the setup screen needs only local facts,
+  but it waits until the embedded service has started or failed, at most 45 seconds.
+- Device result (2026-12-26): the owner reports that the sign-in worked. It is the first
+  reported sign-in in the app since 2026-12-25. The instructions named `4ead90c`, Remote Mac
+  and no copied identity. No diagnostic text came with it, so the build and the number of
+  tries are not confirmed. Refresh and install have not been reported.
+- Checked on the way: iLoader #1640 says that `-29004` comes from the outdated Mac that
+  Anisette servers describe. The app already sends a newer one, the same Mac Cartouche
+  describes, and got `-29004` with it. Cartouche found the same share of refusals with
+  another newer Mac (13 of 24, its decision 245). No change was made for it.
+
+## M23 - Plain words when Wi-Fi, the VPN or the pairing stops something (2026-12-26)
+- Device result of `4ead90c`: the owner's diagnostics now name this build, so the sign-in
+  reported in M22 was made with it. An install with LocalDevVPN off opened LocalDevVPN by
+  itself and went on after the return. The error showed for a moment first.
+- Without Wi-Fi the same screen said only that "SideStore did not start the installation".
+  The reason, `refresh_failure_kind=noConnection`, was in the technical details. The owner
+  asked for messages a person can act on, for links, and for steps through the whole process.
+- An install, an update or a refresh now shows its steps while it runs and marks where it
+  stopped. Seven connection problems are named in plain words, with what to do in order: no
+  Wi-Fi, VPN app missing, VPN off, VPN on but not working, pairing file missing, pairing
+  file not accepted, SideStore not ready. While LocalDevVPN opens, the steps stay on the
+  screen instead of the error. Every text has five languages.
+- LocalDevVPN left the App Store around 9 December 2026. Its page is dead, so the app links
+  to WireGuard, which SideStore supports as the alternative, and to a new VPN guide in the
+  five READMEs. The WireGuard way was checked in the source only. It has never been tried
+  on a device with this app, and the guide says so.
+- The guide's link opens the section only when the default branch has it. That update waits
+  for the owner. Until then the link opens the top of the README.
+- Found by the component's own tests: the first version offered "Try Again" also where the
+  app's own rule blocks a retry, for example after a refresh whose answer got lost. The help
+  now asks that rule first, and a blocked retry stays blocked.
+- Found on the way: two "keep the app open" notices at the same time could let the phone lock
+  too early, or keep its screen on for good. One counter now serves all of them.
+- Two of our own checks depended on the test machine and are repaired (SSA-CI-8). One of them
+  is the reason why contracts run `51941734095` of `5222b41` failed. Native build
+  `51941734092` of the same commit ended because GitHub lost its Mac runner. That commit only
+  changed records; its pins are those of `f074d44`, which passed all four workflows.
+- Pins: LiveContainer `58c7288c`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: 1,537 tests ran. 52 test names fail, all of
+  them known, because they need macOS. One more, the staged-file check, failed by chance and
+  passes since its repair. Nothing else is new.
+- The 16 refresh truth suites, the setup recovery step and the portable steps of the native
+  workflow (84 pass, 16 lack tools or built outputs here) end as they do at `4ead90c`.
+- The changed screens cannot be compiled here. They were checked for types against stand-ins
+  for Apple's SwiftUI. That is not a build: the native build must still pass on macOS.
+- Deliberate faults: 57 of 57 caught, among them no Wi-Fi called a VPN problem, a link to
+  an app that is not installed, a blocked retry that opens and a step shown as done too
+  early. The first round missed one, a time-out of a later step read as "not ready". The
+  code was right, the test did not feed it in; it does now.
+- An independent review of the change was still running at this commit.
+- CI, native build and device state: not verified at this commit.
+
+## Current status
+- Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its replacement
+  (M23) is not built yet.
+- ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
+- CI_VERIFIED: yes for `4ead90c`. NATIVE_BUILD_VERIFIED: yes for `4ead90c` (unsigned release
+  build).
+- Simulator preview, not one of the required checks: failed once and passed once on the
+  same commit, see M22.
+- DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no; only the sign-in with Remote Mac and
+  the VPN step of an install are. RELEASE_READY: no.
+- Next: the owner runs steps 6 and 8 of the acceptance plan in SSA_OWNER_ACCEPTANCE.md.

@@ -107,8 +107,8 @@ def main():
         require(name in graph['owners'], 'unknown historical owner')
         target = baselines / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(['git', '-C', str(sources / name), 'worktree', 'add', '--detach',
-                        str(target), expected['commit']], check=True)
+        subprocess.run(['git', '-c', 'core.autocrlf=false', '-C', str(sources / name), 'worktree', 'add', '--detach',
+                        target.as_posix(), expected['commit']], check=True)
     subprocess.run([sys.executable, '-B', str((HERE.parents[1]/'build/verify_upstream_sync.py')), 'source-parity',
                     '--sources', str(baselines), '--output', 'evidence/historical-source-parity.json'], check=True)
     Path('evidence/candidate-source-delta.json').write_text(json.dumps({

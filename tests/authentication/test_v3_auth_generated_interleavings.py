@@ -232,10 +232,15 @@ def declarations_for_harness(auth: str, sign_in: str, coalescer: str) -> str:
             func remoteIdentityRouteBytes() throws -> Data? { try remoteIdentityRouteMarker()?.encoded }
             func remoteIdentityRecord() throws -> V3RemoteIdentityRecord? { nil }
             func commitRemoteIdentity(_ record: V3RemoteIdentityRecord, replacing: V3RemoteIdentityRecord?,
-                credentials: LCEmbeddedAuthenticationSnapshot, expectedRoute: Data) throws {
+                credentials: LCEmbeddedAuthenticationSnapshot, expectedRoute: Data, rotatingRefused: Bool) throws {
                 fatalError("unexpected remote identity write")
             }
             func resetRemoteIdentity() throws { fatalError("unexpected remote reset") }
+            func keptRemoteIdentity() throws -> V3KeptRemoteIdentity? { nil }
+            func keepRemoteIdentity(_ kept: V3KeptRemoteIdentity) throws { fatalError("unexpected remote identity write") }
+            func forgetKeptRemoteIdentity(_ identityID: String) throws { fatalError("unexpected remote identity write") }
+            func savedIdentityMac() throws -> V3SavedIdentityMac? { nil }
+            func describeSavedIdentity(_ mac: V3SavedIdentityMac) throws { fatalError("unexpected remote identity write") }
 
             var appleIDEmailAddress: String? { get { snapshot().appleIDEmailAddress } set { lock.lock(); email = newValue; lock.unlock() } }
             var appleIDPassword: String? { get { snapshot().appleIDPassword } set { lock.lock(); passwordValue = newValue; lock.unlock() } }
