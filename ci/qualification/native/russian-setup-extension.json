@@ -1,6 +1,6 @@
 {
   "schema": "reviewed-russian-setup-extension-v1",
-  "frozen_contract_sha256": "5c41a1ff6f429122db92e7197d5746840226fbadf2c2ebff6ed03136020609f6",
+  "frozen_contract_sha256": "6e27faaf5d731551b7792d8b677cb7990b75f4cf80ee3d16efee7c8c4ec90ef4",
   "original_case_count": 1292,
   "additional_cases": [
     "actual-pairing-live-result-producer-ru-adoptedConnectionNotReady",
@@ -475,10 +475,10 @@
   "localized_values": 920,
   "baseline_missing": 344,
   "candidate_inputs": {
-    "LiveContainer/Resources/Localizable.xcstrings": "df0a39946a847be3ede33d3a8f9c210fb596fc0fcc523e75625e1b3c3e7a5239",
-    "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "92c5b4c2917f2fc9be4da653d8c3b136a5a84db0cecd4fd90c900938a406895f",
+    "LiveContainer/Resources/Localizable.xcstrings": "50f9804182310fd43e2e8a2b16285e32850b5f32c7d6b2d0d9759d60a0f085c5",
+    "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "255b199310d1c0fba0125afe448d9db87253bc78d98baccd10b82f0954a670fb",
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "92f4d71a800f91e731e7e1af3c5df31827caea3f72140da4f5cc68895944f3c0",
-    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "ae7a48cf129f520e9be677513cdc58a24d966e8a14817789bb3baa2e23d62410",
+    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "0e49a9fe1ebd4016b7f8adb8f04a32e3eb3dbe5658ef57514b68323764293eed",
     "LiveContainer/.ci/comprehensive-diagnostics/setup_localization_harness.swift": "57a020935f12faa00d9e586dc84b96bd5d7dbf13a259a7838bae89137c598067",
     "LiveContainer/tests/fixtures/russian_reviewed_existing.json": "fd2259f2e1279d713d81dd24908fe1ff158e35ba0427d13a895ac9e5bc67711d"
   }

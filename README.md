@@ -146,6 +146,18 @@ If iLoader still signs in on your Windows PC, the app can use iLoader's sign-in 
 
 The program copies this data to your iPhone and nothing else: no Apple Account, password, or certificate. It sends nothing over the internet. Keep the data private.
 
+If the code is `-22410`, Apple did not accept the sign-in data that the app used. Your password is not the problem. This happens when On-Device was chosen under **Advanced diagnostics**. Sign in the normal way instead: it uses Remote Mac, and so does every refresh after it, whether **On-Device Anisette** is on or off. If the normal sign-in ends with `-22410` twice, open **Settings → Anisette Servers**, tap **Reset Remote Mac Identity**, and sign in once more.
+
+### LiveContainer2 shows no apps
+
+LiveContainer2 opens only the apps that you share with it. This lets you keep two apps open at the same time: one in LiveContainer and one in LiveContainer2.
+
+1. In LiveContainer, open **Apps**. Under **LiveContainer Guests**, hold the app and tap **Settings**.
+2. Tap **Convert to Shared App**, then **Move**. The app stays in LiveContainer too and keeps its data.
+3. Open LiveContainer2. The app is under **Apps** there. If it is missing, close LiveContainer2 completely and open it again.
+
+Signing in, installing and refreshing stay in LiveContainer, the one you installed first. After you update the app, install LiveContainer2 again under **Settings → Multiple LiveContainers**.
+
 <a id="build-it-yourself"></a>
 ## Development
 

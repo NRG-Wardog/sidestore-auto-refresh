@@ -96,9 +96,16 @@ class DiagnosticCodeTests(unittest.TestCase):
         self.assertEqual(registry['authKind']['anisetteIdentityStateInvalid'], 'A12')
         primitives = (ProductSource('v3_behavioral_primitives.swift')).read_text()
         self.assertIn('case "anisetteIdentityStateInvalid": kindToken = "A12"', primitives)
-        for kind, token in (('signInRefusedBeforePassword', 'A17'), ('anisetteIdentityRefused', 'A18')):
+        for kind, token in (('signInRefusedBeforePassword', 'A17'), ('anisetteIdentityRefused', 'A18'),
+                            ('anisetteIdentityNotAccepted', 'A19')):
             self.assertEqual(registry['authKind'][kind], token)
-            self.assertIn(f'case "{kind}": kindToken = "{token}"', primitives)
+        # Every way a sign-in can fail has a number of its own. Without one it is shown as unknown (A00).
+        numbers = {kind: token for kinds, token in re.findall(r'case ((?:"\w+"(?:, )?)+): kindToken = "(A\d+)"', primitives)
+                   for kind in re.findall(r'"(\w+)"', kinds)}
+        self.assertEqual(numbers, registry['authKind'] | {'anisette': 'A06', 'network': 'A07'})
+        classes = declaration(ProductSource('v3_headless_runtime.swift').read_text(), 'enum V3AuthFailureKind:')
+        kinds = {kind.strip() for group in re.findall(r'\bcase ([^\n]+)', classes) for kind in group.split(',')}
+        self.assertEqual(kinds, set(numbers) - {'anisetteFailure', 'networkFailure'})
         tokens = list(registry['authKind'].values())
         self.assertEqual(len(tokens), len(set(tokens)))
 

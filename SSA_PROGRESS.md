@@ -870,13 +870,74 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   unchanged. The new parts are in the binaries, and their texts have four translations.
 - Device state: not verified.
 
+## M28 - Signing in with On-Device, and a LiveContainer2 without apps (2026-12-27)
+- Two reports from the owner's iPhone:
+  - Build `4ead90c`: a sign-in with On-Device Anisette ends with `-22410` (SSA-AUTH-11). A
+    sign-in with Remote Mac works. A refresh works while the On-Device switch is on. New expiry
+    dates were not mentioned.
+  - LiveContainer2 was installed and opens, and its list of apps is empty (SSA-MLC-9). The
+    picture does not show which build it is.
+- What that means:
+  - Apple refused the On-Device data at the first request, before the password was used. Public
+    reports tie `-22410` to data that is shown as another Mac than the one it was made as. The
+    library makes On-Device data as `macOS;`, and since `f56d9c0` the app says `Mac OS X;` at the
+    sign-in, because Apple blocks the other spelling there. That this is the cause here is
+    inferred, not proven: the saved data does not say as which Mac it was made.
+  - The refresh does not show that On-Device works. After a sign-in with Remote Mac, every
+    refresh uses the Remote Mac identity, whatever the switch says (SSA-AUTH-5). Health names the
+    source under "Sign-in Anisette".
+  - An empty LiveContainer2 is intended: it opens only the apps that are shared with it. The app
+    did not say so.
+- SideStore `b2a4eadb` and LiveContainer `98e825fa`:
+  - `-22410` has its own message and code (`A19`) instead of "unknown": Apple did not accept the
+    sign-in data, and the password is not the problem. After On-Device the page offers "Sign In
+    with Remote Mac", which starts a normal sign-in. Nothing is switched by itself.
+  - "Try providers in order" goes on when Apple refuses On-Device before the password is used.
+    Until now it stopped there.
+  - Both On-Device switches say that a normal sign-in, and the refreshes after it, use Remote Mac.
+  - The pages of LiveContainer2 say what it is for and how an app gets into it, with the names of
+    the buttons to tap. SideStore's buttons, which cannot work there, are gone. "Multiple
+    LiveContainers" has the same steps. All of it is in the five languages.
+  - LiveContainer2 looks for shared apps again when it comes back to the front. Until now it read
+    the folder only when it started. An app keeps the data folder that the other LiveContainer
+    gave it.
+  - Found on the way, High: LiveContainer2 ran the whole refresh scheduler on the store that it
+    shares with the first LiveContainer (SSA-MLC-8). Opening it could report a running refresh of
+    the first one as interrupted, and plan runs that cannot work. It leaves that store alone now.
+- Left out on purpose (D25): no advice to reset the On-Device data, because Apple refuses new
+  On-Device data at the moment; no made-up serial number; no guess how the data was made.
+- LiveContainer2 is a copy of the app. An update of the first LiveContainer does not change it: it
+  has to be installed again under Settings, Multiple LiveContainers.
+- Pins: LiveContainer `98e825fa`, SideStore `b2a4eadb`. SideSign is unchanged.
+- Local checks on Linux with Swift 6.0.3: 1,568 tests ran
+  against the exact commits, no new failing one. The 51 that need macOS and the 22 skips are
+  the same as before. In a first run three more failed: test programs that copy single
+  functions out of the app did not know the new ones. They know them now, and also try the
+  new behaviour.
+- The component's own tests end as before in 40 of 41 files. The last one, about the pages of
+  LiveContainer2, failed since `b80a629b` and passes now. The 16 refresh truth suites, judged by
+  the native build's own rule, end as at `9bfd2ca`.
+- The portable steps of the native workflow: 84 pass, 16 lack tools or built outputs here, the
+  same as before. One of them found that the list of files which a check reads lacked a file
+  of SideSign. The list names it now. The native build would have stopped there.
+- Deliberate faults: 12 of 12 noticed in the scheduler, 26 of 26 in the pages and the list of
+  LiveContainer2, 29 of 29 in the sign-in.
+- A temporary version of the simulator preview took 119 pictures of the new pages and messages,
+  in the five languages and with very large text (run `52131038036`; its branches are deleted).
+  They show what they should. One of its tests puts an app into the shared folder while
+  LiveContainer2 is in the background: the app is in the list after the return, and gone after
+  it was taken back. Dark mode was not seen, because the pictures for it came out light. Two
+  older flaws of texts were found (SSA-FB-15).
+- CI, native build and device state: not verified at this commit.
+
 ## Current status
 - Candidate: `9bfd2ca` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result.
+  with a device result. The replacement of `9bfd2ca` (M28) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes for `9bfd2ca`. NATIVE_BUILD_VERIFIED: yes for `9bfd2ca` (unsigned release
   build).
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no; only the sign-in with Remote Mac and
-  the VPN step of an install are, both at `4ead90c`. RELEASE_READY: no.
+  the VPN step of an install are, both at `4ead90c`, and the launch of LiveContainer2 and
+  LiveContainer3. RELEASE_READY: no.
 - Next: the owner runs the acceptance plan of `9bfd2ca` in SSA_OWNER_ACCEPTANCE.md.
-  Refresh All with new expiry dates is the step that has never been reported.
+  A refresh was reported as working on 2026-12-27. New expiry dates have never been reported.

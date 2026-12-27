@@ -187,3 +187,21 @@ LoopSign `ea6ace96` and altkeeper `ee61a7a7` also mention the code; their
 handling was not reviewed in detail. Whether Apple accepts a newly provisioned
 identity for this account has not been tested: nothing was provisioned from the
 audit host.
+
+## Sign-in data shown as another Mac: `-22410` (2026-12-27)
+
+The owner's sign-in with On-Device Anisette ended with this number. What others report:
+
+| Source (read 2026-12-27) | What it says |
+|---|---|
+| nab138/iloader #1648 | The same identity passes or gets `-22410` depending only on the letter case of the device number. It must be shown exactly as it was made |
+| nab138/isideload #37 | Saved data keeps getting it after the server or the client description changed. The maintainer made everyone create new data |
+| xtool-org/xtool #538 | It came with an identity made before the client description was rewritten. A new one, made with the description used at the sign-in, worked |
+| altstoreio/AltStore #1894 | A fixed Mac model that is not the server's own gets it since 2026-12-12 |
+| SideStore/SideStore #1745 | `macOS;` is blocked with 503. After the change to `Mac OS X;` the saved data gets `-22410` |
+| SideStore/SideStore #1745, #1765 | Making new On-Device data fails with HTTP 401 at the last step, and then with `-45063` |
+
+Adopted: the meaning, as a message of its own (SSA-AUTH-11). Not adopted: a reset of the
+On-Device data, because nothing can replace it at the moment, and the made-up serial number
+that some people enter against `-29004` (SideStore #1862). The way that works in #1745 is a
+server on a real Mac. A normal sign-in of this app uses one already.

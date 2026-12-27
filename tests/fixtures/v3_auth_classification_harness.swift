@@ -10,6 +10,24 @@ struct AuthClassificationHarness {
         precondition(v3ClassifyAuthError(DeveloperPortalError.tooManyAttempts(cause: "PRIVATE_RATE_LIMIT")) == .rateLimited)
         precondition(v3ClassifyAuthError(ServerError.underlyingError(
             code: -22411, message: "PRIVATE_RATE_LIMIT_BODY")) == .rateLimited)
+        // Turned away before the password: never "unknown", never blamed on the password, and each with
+        // a number of its own in the words that a person copies.
+        let earlyRefusals: [(Error, V3AuthFailureKind, String)] = [
+            (ServerError.underlyingError(code: -20970, message: "PRIVATE_BODY"), .signInRefusedBeforePassword, "A17"),
+            (ServerError.underlyingError(code: -29004, message: "PRIVATE_BODY"), .anisetteIdentityRefused, "A18"),
+            (ServerError.underlyingError(code: -22410, message: "PRIVATE_BODY"), .anisetteIdentityNotAccepted, "A19"),
+            (ServerError.underlyingError(code: -80045, message: "PRIVATE_BODY"), .anisetteIdentityNotAccepted, "A19"),
+            (OwnedODAInitialProviderRejection(context: OwnedODAAuthenticationContext()), .anisetteIdentityNotAccepted, "A19")
+        ]
+        for (refusal, kind, token) in earlyRefusals {
+            precondition(v3ClassifyAuthError(refusal) == kind && v3AuthFailureStage(kind) == .authentication, token)
+            var wire = CombinedFailure.capture(refusal, operation: "signIn", stage: .authentication, id: UUID().uuidString).wire
+            wire["kind"] = kind.rawValue
+            let message = v3HostAuthFailureMessage(from: wire)
+            precondition(message.hasSuffix("\nError ID: SS-AUTH-C11-" + token) && !message.contains("PRIVATE_BODY"), message)
+            precondition(message.contains("before checking your") || message.contains("Your password is not the problem."), message)
+        }
+        precondition(v3ClassifyAuthError(ServerError.underlyingError(code: 22410, message: "PRIVATE_BODY")) == .unknown)
         let invalidResponses: [ServerError] = [
             .badServerResponse(reason: "unreadable", jsonPayload: "PRIVATE_SERVER_BODY"),
             .invalidResponseFormat(rawPayload: "PRIVATE_SERVER_BODY"),

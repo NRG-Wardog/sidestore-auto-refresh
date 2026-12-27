@@ -24,6 +24,7 @@ class LiveContainerRuntimeTests(unittest.TestCase):
         source = "\n".join(read_product_source(role) for role in roles)
         source += "\n" + (ROOT / "tests/fixtures/livecontainer_scheduler_stubs.swift").read_text()
         source += "\n" + "\n".join(read_product_source(role) for role in (
+            "v3_container_placement.swift",
             "v3_shared_app_group.swift", "livecontainer_refresh_policy.swift",
             "livecontainer_vpn_recovery.swift", "livecontainer_refresh_scheduler.swift"))
         source += "\n" + owner_source("LiveContainerSwiftUI/Utilities/V3Localization.swift")
@@ -40,6 +41,7 @@ class LiveContainerRuntimeTests(unittest.TestCase):
             result = subprocess.run([str(exe)], text=True, capture_output=True, timeout=20)
             self.assertEqual(result.returncode, 0, f"scheduler exit={result.returncode}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}")
             self.assertIn("SCHEDULER_BEHAVIOR_TESTS_PASSED", result.stdout)
+            self.assertIn("SECONDARY_CONTAINER_LEAVES_REFRESH_STATE_ALONE", result.stdout)
             self.assertIn("underlying_domain=redacted underlying_code=unknown", result.stdout)
             self.assertNotIn(r"\(runID", result.stdout)
             self.assertNotIn("SECRET_TOKEN", result.stdout)

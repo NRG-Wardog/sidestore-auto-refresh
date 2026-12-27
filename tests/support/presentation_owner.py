@@ -5,6 +5,7 @@ PATHS = (
     "LiveContainerSwiftUI/Views/V3UnifiedShell.swift",
     "SideStoreSupport/SideStore.swift",
     "LiveContainerSwiftUI/Models/V3SignInReport.swift",
+    "LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift",
     "LiveContainerSwiftUI/Utilities/Shared.swift",
     "LiveContainerSwiftUI/Utilities/V3Localization.swift",
     "LiveContainerSwiftUI/Utilities/V3LanguageSettings.swift",

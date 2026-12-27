@@ -59,6 +59,7 @@ class MaintainedFixtureClosureTests(unittest.TestCase):
                 shell.parent.mkdir(parents=True); support.parent.mkdir(); report.parent.mkdir()
                 shell.write_bytes(self.shell.read_bytes())
                 report.write_bytes((self.host / renderer.SIGNIN_REPORT).read_bytes())
+                (root / renderer.PROVIDERS).write_bytes((self.host / renderer.PROVIDERS).read_bytes())
                 if mutation is not None:
                     support.write_text(mutation)
                 with self.assertRaises((ValueError, FileNotFoundError)):

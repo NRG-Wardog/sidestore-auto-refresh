@@ -41,6 +41,9 @@ DECLARATIONS = (
 # The copied text starts with the store's own sign-in report; these are the types it reads.
 SIGNIN_REPORT = "LiveContainerSwiftUI/Models/V3SignInReport.swift"
 REPORT_DECLARATIONS = ("enum V3AuthTerminalFailureAction", "enum V3AuthTerminalFailureActionPolicy")
+# The advice in that report depends on the provider that was asked last.
+PROVIDERS = "LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift"
+PROVIDER_DECLARATIONS = ("enum V3DiagnosticProvider", "struct V3DiagnosticProviderPlan", "struct V3DiagnosticProviderResult")
 VIEW_MEMBERS = (
     "var body: some View", "private var shouldShowAccountSection: Bool",
     "private var visiblePromptFailure: [String: Any]?",
@@ -220,6 +223,14 @@ def extract_sources(source: Path, templates: Path | None = None) -> tuple[dict[s
         report_types = "\n".join(
             [retain(item.split()[-1], declaration(source_text, item)) for item in REPORT_DECLARATIONS]
             + [retain("V3SignInReport", declaration(report.read_text(), "struct V3SignInReport"))])
+    if "    private func nextStep(" in auth:
+        auth_members.append("private func nextStep")
+        providers = source.parents[2] / PROVIDERS
+        if providers.is_symlink() or not providers.is_file():
+            raise ValueError("Sign-in provider dependency missing or linked: " + str(providers))
+        hashes["maintained-source/" + PROVIDERS] = digest(providers)
+        report_types += "\n" + "\n".join(
+            retain(item.split()[-1], declaration(providers.read_text(), item)) for item in PROVIDER_DECLARATIONS)
     extracted["V3AuthStoreDiagnostics.swift"] = imports + "extension V3AuthStore {\n" + "\n".join(
         retain("V3AuthStore." + item, member(auth, item)) for item in auth_members) + "}\n" + report_types
     for typename, filename, signatures in (

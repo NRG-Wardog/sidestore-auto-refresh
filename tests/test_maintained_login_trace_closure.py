@@ -70,7 +70,7 @@ class LoginTraceClosureTests(unittest.TestCase):
         store = renderer.declaration(self.shell_text, 'final class V3AuthStore')
         retained = self.sources['V3AuthStoreDiagnostics.swift']
         copied = renderer.declaration(retained, 'extension V3AuthStore')
-        for signature in ('static func failureMessage', 'static func failureDetails', 'func diagnostics'):
+        for signature in ('static func failureMessage', 'static func failureDetails', 'func diagnostics', 'private func nextStep'):
             self.assertIn(renderer.member(store, signature), copied)
         # The types the copied text reads are production's own as well.
         report = self.live / renderer.SIGNIN_REPORT
@@ -78,6 +78,10 @@ class LoginTraceClosureTests(unittest.TestCase):
         self.assertEqual(self.hashes['maintained-source/' + renderer.SIGNIN_REPORT], renderer.digest(report))
         for signature in renderer.REPORT_DECLARATIONS:
             self.assertIn(renderer.declaration(self.shell_text, signature), retained)
+        providers = self.live / renderer.PROVIDERS
+        self.assertEqual(self.hashes['maintained-source/' + renderer.PROVIDERS], renderer.digest(providers))
+        for signature in renderer.PROVIDER_DECLARATIONS:
+            self.assertIn(renderer.declaration(providers.read_text(), signature), retained)
         # Detect state dependencies introduced into a retained production member.
         # Do not "fix" such drift by deleting the member or inventing diagnostics.
         required = set(re.findall(r'\bauth\.([A-Za-z_]\w*)', self.sources['V3SignInView.swift']))
@@ -103,7 +107,7 @@ class LoginTraceClosureTests(unittest.TestCase):
         }
         for name, support_text in mutations.items():
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
-                shell, _ = self.partial_host(Path(temporary), support_text)
+                shell, _, _ = self.partial_host(Path(temporary), support_text)
                 with self.assertRaisesRegex(ValueError, 'V3LoginDiagnosticSnapshot|login snapshot'):
                     renderer.extract_sources(shell, ROOT / 'scripts/templates')
 
@@ -111,29 +115,32 @@ class LoginTraceClosureTests(unittest.TestCase):
         """A host tree with everything the extractor reads before localization."""
         shell = live / 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
         support = live / 'SideStoreSupport/SideStore.swift'
-        report = live / renderer.SIGNIN_REPORT
-        for path in (shell, support, report):
+        report, providers = live / renderer.SIGNIN_REPORT, live / renderer.PROVIDERS
+        for path in (shell, support, report, providers):
             path.parent.mkdir(parents=True, exist_ok=True)
         shell.write_text(self.shell_text); support.write_text(support_text)
-        report.write_text((self.live / renderer.SIGNIN_REPORT).read_text())
-        return shell, report
+        for path, name in ((report, renderer.SIGNIN_REPORT), (providers, renderer.PROVIDERS)):
+            path.write_text((self.live / name).read_text())
+        return shell, report, providers
 
     def test_missing_linked_or_duplicate_sign_in_report_fails_closed(self):
-        actual = (self.live / renderer.SIGNIN_REPORT).read_text()
-        declared = renderer.declaration(actual, 'struct V3SignInReport')
-        for name, message in (('missing', 'report dependency missing or linked'),
-                              ('linked', 'report dependency missing or linked'),
-                              ('duplicate', 'struct V3SignInReport'), ('renamed', 'struct V3SignInReport')):
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
-                shell, report = self.partial_host(Path(temporary) / 'host', self.support_text)
-                if name in ('missing', 'linked'): report.unlink()
-                if name == 'linked':
-                    target = Path(temporary) / 'elsewhere.swift'; target.write_text(actual)
-                    report.symlink_to(target)
-                if name == 'duplicate': report.write_text(actual + '\n' + declared)
-                if name == 'renamed': report.write_text(actual.replace('struct V3SignInReport', 'struct OtherReport'))
-                with self.assertRaisesRegex(ValueError, message):
-                    renderer.extract_sources(shell, ROOT / 'scripts/templates')
+        for index, source, kind in ((1, renderer.SIGNIN_REPORT, 'struct V3SignInReport'),
+                                    (2, renderer.PROVIDERS, 'struct V3DiagnosticProviderResult')):
+            actual = (self.live / source).read_text()
+            declared = renderer.declaration(actual, kind)
+            unusable = ('report' if index == 1 else 'provider') + ' dependency missing or linked'
+            for name, message in (('missing', unusable), ('linked', unusable), ('duplicate', kind), ('renamed', kind)):
+                with self.subTest(name=name, source=source), tempfile.TemporaryDirectory() as temporary:
+                    host = self.partial_host(Path(temporary) / 'host', self.support_text)
+                    shell, file = host[0], host[index]
+                    if name in ('missing', 'linked'): file.unlink()
+                    if name == 'linked':
+                        target = Path(temporary) / 'elsewhere.swift'; target.write_text(actual)
+                        file.symlink_to(target)
+                    if name == 'duplicate': file.write_text(actual + '\n' + declared)
+                    if name == 'renamed': file.write_text(actual.replace(kind, 'struct Other'))
+                    with self.assertRaisesRegex(ValueError, message):
+                        renderer.extract_sources(shell, ROOT / 'scripts/templates')
 
     def test_login_dependency_alone_cannot_borrow_historical_support(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -257,6 +264,11 @@ class LoginTraceClosureTests(unittest.TestCase):
         # The same store once a service has reported: the second of five steps, three tries.
         reporting = store.replace(silent, 'let signInReport = V3SignInReport(["version": 1, "step": 2, "seconds": 7, '
             '"tries": 3, "limit": 60, "refused": 3, "serverFailures": 0, "first": "new", "current": "new"])\n')
+        # And after Apple did not accept On-Device: the copied advice is the one on the page.
+        no_provider, unknown = 'let diagnosticProviderResults: [V3DiagnosticProviderResult] = []\n', '"kind": "unknown", "stage"'
+        self.assertEqual((reporting.count(no_provider), reporting.count(unknown)), (1, 1))
+        refused = reporting.replace(unknown, '"kind": "anisetteIdentityNotAccepted", "stage"').replace(no_provider,
+            'let diagnosticProviderResults = V3DiagnosticProviderResult.parse([["provider": "onDevice", "outcome": "stopped"]])\n')
         platform = '''
 protocol ObservableObject: AnyObject {}
 @propertyWrapper struct Published<Value> { var wrappedValue: Value }
@@ -270,7 +282,7 @@ protocol ObservableObject: AnyObject {}
     }
 }
 '''
-        for name, fixture in (('silent', store), ('reporting', reporting)):
+        for name, fixture in (('silent', store), ('reporting', reporting), ('refused', refused)):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary); path = root / 'copied.swift'; binary = root / 'copied'
                 path.write_text(production + '\n' + fixture + platform)
@@ -290,6 +302,7 @@ protocol ObservableObject: AnyObject {}
                 self.assertEqual(lines[:2], ['SIGN-IN REPORT', 'Stopped at step 2 of 5: Apple lets the app in'])
                 self.assertIn('\nReason: ' + message + '\n', report)
                 self.assertIn('Tries: 3 of up to 60, turned away by Apple: 3, connection or server problems: 0', lines)
+                self.assertEqual("Use Remote Mac, the app's normal way to sign in." in report, name == 'refused')
 
 
 if __name__ == '__main__': unittest.main()

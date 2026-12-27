@@ -75,12 +75,23 @@ class BGTaskScheduler {
     static let shared = BGTaskScheduler()
     var requests: [BGTaskRequest] = []
     var reject = false
-    func register(forTaskWithIdentifier identifier: String, using queue: DispatchQueue?, launchHandler: @escaping (BGTask) -> Void) -> Bool { true }
+    var handlers: [String: (BGTask) -> Void] = [:]
+    var cancelled: [String] = []
+    func register(forTaskWithIdentifier identifier: String, using queue: DispatchQueue?, launchHandler: @escaping (BGTask) -> Void) -> Bool {
+        handlers[identifier] = launchHandler
+        return true
+    }
     func submit(_ request: BGTaskRequest) throws {
         if reject { throw NSError(domain: "BGTaskSchedulerErrorDomain", code: 3) }
         requests.append(request)
     }
-    func cancel(taskRequestWithIdentifier identifier: String) {}
+    func cancel(taskRequestWithIdentifier identifier: String) { cancelled.append(identifier) }
+}
+/// The placement rule itself is compiled from the maintained source. Only the
+/// Objective-C helper that reads this app's own URL scheme is a double.
+enum LCUtils {
+    static var scheme: String? = "livecontainer"
+    static func appUrlScheme() -> String? { scheme }
 }
 @MainActor class UIApplication {
     static let shared = UIApplication()
@@ -122,7 +133,8 @@ public class UNNotificationRequest {
         onAdd?(request)
         completion?(nil)
     }
-    func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {}
+    var removed: [String] = []
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String]) { removed += identifiers }
 }
 class FakeAppInfo { func bundlePath() -> String? { nil }; func bundleIdentifier() -> String { "test.guest" } }
 struct FakeGuest { var appInfo = FakeAppInfo() }
@@ -180,6 +192,8 @@ enum LiveContainerRefreshBridge {
 }
 @MainActor
 enum LiveContainerAutoRefreshAlarmProvider {
+    static var withdrawals = 0
     static func cancelIfAvailable() {}
     static func scheduleIfAvailable(deadline: Date) async {}
+    static func withdrawInSecondaryContainer() { withdrawals += 1 }
 }

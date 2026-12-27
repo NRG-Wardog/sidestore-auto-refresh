@@ -33,6 +33,7 @@
     "tests/authentication/test_v3_sidesign_reload_owner.py",
     "tests/authentication/test_v3_signer_model.py",
     "tests/authentication/test_v3_signout_postcondition.py",
+    "tests/host/test_another_livecontainer.py",
     "tests/host/test_cf_bundle_scan.py",
     "tests/host/test_combined_service_startup.py",
     "tests/host/test_coredevice_owner.py",

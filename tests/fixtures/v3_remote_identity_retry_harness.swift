@@ -270,9 +270,9 @@ final class SignInOperation: @unchecked Sendable {
 
     // One ordinary attempt: opening request, password proof, then the credential commit.
     private func signIn(appleID: String, password: String) async throws -> (ALTAccount, ALTAppleAPISession) {
-        guard let remote = v3RemoteContextSnapshot() else { throw apple(-1) }
+        let remote = v3RemoteContextSnapshot()
         await v3SignInHandler?.signInReached(.prepare)
-        let data = try await remote.fetch()
+        let data = try await remote?.fetch() ?? AnisetteData(identity: Data("on this device".utf8), clientInfo: computerMac)
         await v3SignInHandler?.signInReached(.opening)
         await v3DiagnosticAttemptClock?.willAuthenticate()
         for step in ["init", "complete"] {
@@ -283,7 +283,8 @@ final class SignInOperation: @unchecked Sendable {
             request.setValue(data.clientInfo, forHTTPHeaderField: "X-Mme-Client-Info")
             request.httpBody = try PropertyListSerialization.data(fromPropertyList: ["Request": ["o": step]], format: .xml, options: 0)
             let (body, response) = try await ILoaderRemoteAuthentication.$current.withValue(remote) {
-                try await OwnedODAAuthentication.data(for: request, legacySession: remote.session, remoteSelected: true)
+                try await OwnedODAAuthentication.data(for: request, legacySession: remote?.session ?? ILoaderRemoteTransport.makeSession(),
+                                                      remoteSelected: remote != nil)
             }
             if step == "init" { Script.shared.onOpening?(Script.shared.count("init")) }
             let status = (response as! HTTPURLResponse).statusCode
@@ -293,6 +294,7 @@ final class SignInOperation: @unchecked Sendable {
             if code != 0 { throw apple(code) }
         }
         if let failsAfterProof { throw failsAfterProof }
+        guard let remote else { return (ALTAccount(appleID: appleID), ALTAppleAPISession(dsid: "dsid", authToken: "token")) }
         try remote.checkActive()
         try installCredentials(appleID, password)
         v3RemoteAnisetteAttempt?.authorization?.adoptOwnedTransition(appleID: appleID, dsid: "dsid", token: "token")
@@ -461,6 +463,23 @@ func commit(_ operation: SignInOperation) async throws {
             operation = try start(); configure(operation)
             check(code(await failure(operation)) == -29004 && Script.shared.used.count == 1 && Script.shared.made == 1, "only interactive sign-in")
         }
+        // On-Device and a configured server have no other identity to go on with. Whoever tries them in
+        // order brings the record of the opening and reads there whether a password proof was sent.
+        let untouched = try fresh(saved: true)
+        for (step, answer, proof) in [("init", -22410, false), ("init", -29004, false), ("complete", -22406, true), ("complete", 0, true)] {
+            Script.shared.reset { $1 == 1 && $0 == step ? (200, answer) : (200, 0) }
+            operation = SignInOperation(nil)
+            let record = GrandSlamOpeningRecord()
+            let ended = await GrandSlamOpeningRecord.$current.withValue(record) { await failure(operation) }
+            check(code(ended) == (answer == 0 ? nil : answer) && (ended == nil) == (answer == 0), "the answer to \(step) stays")
+            check(record.proofSent == proof && Script.shared.count("complete") == (proof ? 1 : 0), "a proof after \(step) \(answer)")
+            check(Script.shared.count("init") == 1 && Script.shared.made == 0 && Script.shared.headerRequests == 0, "asked once, nothing made")
+        }
+        check(Keychain.shared.remote[identityKey] == untouched && Keychain.shared.writes == 0, "the saved Remote Mac identity is left alone")
+        // Without such a record the steps on the page still move on.
+        Script.shared.reset { _, _ in (200, 0) }
+        operation = SignInOperation(nil)
+        check(await failure(operation) == nil && reported("step") == 3, "the page reaches the password step")
         // Refresh and continuation attempts cannot take another identity at all.
         _ = try fresh(saved: true)
         remote(.manualSignInRequired, "a refresh attempt never rotates") {

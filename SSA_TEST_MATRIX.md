@@ -30,7 +30,7 @@ device required. A row is only qualified when every required column is met.
 | Notifications | presentation suite | yes | yes | yes | P partial; N/D pending |
 | Recovery after interruption | `tests/ci/native/test_refresh_truth_receipt.py`, refresh suite | yes | yes | yes | P partial; N/D pending |
 | LiveContainer2/3 creation | `tests/test_clone_dependency_closure.py` (static closure) | yes | yes | yes | P passes; N/D pending |
-| Clone installation and launch | none | no | yes | yes | D pending |
+| Clone installation and launch | none | no | yes | yes | D: LC3 (`c2c95ec`) and LC2 (2026-12-27) opened, by the owner's reports |
 | Update existing installation | preservation suites | yes | yes | yes | P partial; N/D pending |
 | Data and settings preservation | preservation suites (`tests/ci/native/test_preservation_*`) | yes | yes | yes | P partial; N/D pending |
 
@@ -44,7 +44,7 @@ row can be marked `DEVICE_VERIFIED` here.
 | #84 unexpectedProfileKeys | Source diff v6.0.0/v6.0.1 → candidate (`replacingOccurrences` → `rebase`) | preservation successor + extension identity projections | YouTube, Spotify: pending |
 | #85 automatic VPN readiness | Background ownership limitation documented | cold-VPN projections pass | On Demand activation, RSD readiness: pending |
 | #86 unconfirmed refresh lock | Journal reserve/dispatch/settle + reconciliation audit | refresh/recovery/truth projections pass | Interrupted install, host replacement: pending |
-| #88 clone missing framework | Validator REJECT at pin, PASS at fixed commit | 21 controls pass; packaged IPA closure passes and rejects an extra support-framework removal | LC2/LC3 launch: pending |
+| #88 clone missing framework | Validator REJECT at pin, PASS at fixed commit | 21 controls pass; packaged IPA closure passes and rejects an extra support-framework removal | LC3 (`c2c95ec`) and LC2 (2026-12-27) opened, by the owner's reports |
 
 ## Mandatory device scenarios (owner testing)
 

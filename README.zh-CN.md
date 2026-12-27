@@ -136,6 +136,18 @@ SideStore 支持这种方式，但**尚未在装有本合并应用的真机上�
 
 该程序只把这些数据复制到你的 iPhone，不包含 Apple Account、密码或证书，也不会通过互联网发送任何内容。请勿与他人分享这些数据。
 
+如果代码是 `-22410`，说明 Apple 没有接受应用使用的登录数据，问题不在密码。在**高级诊断**中选择 On-Device 时会出现这种情况。请改用常规方式登录：它使用 Remote Mac，之后的每次续签也是如此，无论**设备端 Anisette** 是否开启。如果常规登录两次都以 `-22410` 结束，请打开**设置 → Anisette 服务器**，轻点**重置 Remote Mac 身份**，然后再登录一次。
+
+### LiveContainer2 中没有应用
+
+LiveContainer2 只打开你共享给它的应用。这样可以同时打开两个应用：一个在 LiveContainer 中，另一个在 LiveContainer2 中。
+
+1. 在 LiveContainer 中打开**应用**。在 **LiveContainer 客体应用**下长按该应用，然后轻点**设置**。
+2. 轻点**转换为共享App**，然后轻点**移动**。该应用也会保留在 LiveContainer 中，数据不变。
+3. 打开 LiveContainer2。该应用位于其中的**应用**下。如果没有看到，请完全关闭 LiveContainer2，然后重新打开。
+
+登录、安装和续签仍在你最先安装的 LiveContainer 中进行。更新应用后，请在**设置 → 多LiveContainer** 中重新安装 LiveContainer2。
+
 <a id="build-it-yourself"></a>
 ## 开发
 

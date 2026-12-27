@@ -15,11 +15,122 @@ extension LiveContainerAutoRefreshScheduler {
         LiveContainerNetworkPreflight.checks = 0
         LiveContainerNetworkPreflight.runIDs = []
         BGTaskScheduler.shared.requests = []
+        BGTaskScheduler.shared.handlers = [:]
+        BGTaskScheduler.shared.cancelled = []
+        LCUtils.scheme = "livecontainer"
+        LiveContainerAutoRefreshAlarmProvider.withdrawals = 0
+        UNUserNotificationCenter.shared.removed = []
         UNUserNotificationCenter.shared.requests = []
         UNUserNotificationCenter.shared.onAdd = nil
         UNUserNotificationCenter.shared.settings = UNNotificationSettings()
         UIApplication.shared.openedURLs = []
     }
+    /// Everything the containers of one App Group share about refreshes.
+    static func sharedRefreshState() -> NSDictionary {
+        NSDictionary(dictionary: defaults.dictionaryRepresentation().filter {
+            $0.key.hasPrefix("liveContainerAutoRefresh")
+        })
+    }
+
+    /// What a new process does when its LiveContainer opens and comes forward.
+    static func openAnotherLiveContainer(scheme: String) async {
+        LCUtils.scheme = scheme
+        registered = false
+        register()
+        recoverAfterLaunchOrResume()
+        schedule()
+        for _ in 0..<200 { await Task.yield() }
+    }
+
+    static func exerciseSecondaryContainer() async {
+        // Each situation belongs to the primary. The same start as the primary
+        // is run last and really changes it, so an unchanged store for LC2 and
+        // LC3 is not the result of an idle path.
+        let situations: [(name: String, prepare: () -> Void, primaryChanged: () -> Bool)] = [
+            ("a refresh is running", {
+                let live = UUID().uuidString
+                defaults.set(true, forKey: enabledKey)
+                defaults.set(Date().addingTimeInterval(3600), forKey: earliestEligibleKey)
+                defaults.set(live, forKey: activeRunKey)
+                defaults.set(live, forKey: expectedRunKey)
+                saveRunRecord(["run_id": live, "request_id": "", "origin": "home", "source": "manual",
+                               "state": "refreshing", "started_at": Date().timeIntervalSince1970], runID: live)
+            }, { defaults.string(forKey: uncertainMutationKey) != nil && defaults.string(forKey: activeRunKey) == nil }),
+            ("a host replacement waits for its check", {
+                let pending = UUID().uuidString
+                saveRunRecord(["run_id": pending, "request_id": "", "origin": "home", "source": "manual",
+                               "state": "verifying", "started_at": Date().timeIntervalSince1970], runID: pending)
+                defaults.set(true, forKey: hostHandoffKey)
+                defaults.set(pending, forKey: hostHandoffRunKey)
+                defaults.set(Date().addingTimeInterval(-181), forKey: hostHandoffStartedKey)
+            }, { !defaults.bool(forKey: hostHandoffKey) }),
+            ("a refresh is due", {
+                defaults.set(true, forKey: enabledKey)
+                defaults.set(Date().addingTimeInterval(-60), forKey: earliestEligibleKey)
+                defaults.set(Date().addingTimeInterval(-60), forKey: deadlineKey)
+            }, { LiveContainerRefreshBridge.calls == 1 }),
+        ]
+        for situation in situations {
+            for scheme in ["livecontainer2", "livecontainer3"] {
+                clearTestState()
+                situation.prepare()
+                let before = sharedRefreshState()
+                precondition(before.count > 0)
+                await openAnotherLiveContainer(scheme: scheme)
+                precondition(sharedRefreshState() == before,
+                             "opening \(scheme) changed the primary's refresh state while \(situation.name)")
+                precondition(LiveContainerRefreshBridge.calls == 0 && LiveContainerNetworkPreflight.checks == 0 &&
+                             BGTaskScheduler.shared.requests.isEmpty && UNUserNotificationCenter.shared.requests.isEmpty,
+                             "opening \(scheme) started or scheduled a refresh while \(situation.name)")
+            }
+            clearTestState()
+            situation.prepare()
+            await openAnotherLiveContainer(scheme: "livecontainer")
+            precondition(situation.primaryChanged(), "the primary's own start no longer acts while \(situation.name)")
+        }
+
+        // Every other way into the scheduler is closed in LC2 as well, also
+        // while the primary still has a host replacement to check.
+        clearTestState()
+        situations[1].prepare()
+        defaults.set(true, forKey: enabledKey)
+        defaults.set(Date().addingTimeInterval(-60), forKey: earliestEligibleKey)
+        LCUtils.scheme = "livecontainer2"
+        let untouched = sharedRefreshState()
+        let delivered = BGTask()
+        await execute(source: "bgprocessing", task: delivered)
+        precondition(delivered.completions == [true], "iOS still has to be told that its task ended")
+        runNow(requestID: UUID().uuidString, origin: "home")
+        await requestRefreshNow()
+        scheduleChanged()
+        record(source: "manual_selected_app", result: "verified", detail: "another container")
+        for _ in 0..<200 { await Task.yield() }
+        precondition(sharedRefreshState() == untouched && LiveContainerRefreshBridge.calls == 0 &&
+                     BGTaskScheduler.shared.requests.isEmpty && UNUserNotificationCenter.shared.requests.isEmpty,
+                     "a second LiveContainer still reached the primary's refresh state")
+
+        // iOS keeps requests of an earlier version across an update and ends an
+        // app it starts for a task without a handler. Both identifiers therefore
+        // keep a handler that finishes, and only LC2's own work is withdrawn.
+        clearTestState()
+        LCUtils.scheme = "livecontainer2"
+        let processing = "com.kdt.livecontainer.FIXTURE.sidestore.automatic-refresh"
+        withdrawSecondaryBackgroundWork(info: ["BGTaskSchedulerPermittedIdentifiers": [processing, processing + ".watchdog"],
+                                               "UIBackgroundModes": ["processing", "fetch"]])
+        let both: Set<String> = [processing, processing + ".watchdog"]
+        precondition(Set(BGTaskScheduler.shared.handlers.keys) == both && Set(BGTaskScheduler.shared.cancelled) == both)
+        for handler in BGTaskScheduler.shared.handlers.values {
+            let leftover = BGTask()
+            handler(leftover)
+            precondition(leftover.completions == [true] && LiveContainerRefreshBridge.calls == 0)
+        }
+        precondition(UNUserNotificationCenter.shared.removed == [warningIdentifier] &&
+                     LiveContainerAutoRefreshAlarmProvider.withdrawals == 1 && sharedRefreshState().count == 0,
+                     "LC2 must withdraw exactly its own reminder and alarm and write nothing")
+        clearTestState()
+        print("SECONDARY_CONTAINER_LEAVES_REFRESH_STATE_ALONE")
+    }
+
     static func exercise() async {
         // Before any store access: every key below is cross-process state, and
         // the runner has no App Group entitlement to resolve one.
@@ -479,6 +590,7 @@ extension LiveContainerAutoRefreshScheduler {
         await execute(source: "manual", task: ended, gate: gate)
         precondition(ended.completions == [false])
         precondition(defaults.string(forKey: lastResultKey) != "verified")
+        await exerciseSecondaryContainer()
         clearTestState()
         print("SCHEDULER_BEHAVIOR_TESTS_PASSED")
     }

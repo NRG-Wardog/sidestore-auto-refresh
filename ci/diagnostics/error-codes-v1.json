@@ -266,8 +266,13 @@
     "credentialStorageUncertain": "A10",
     "accountIdentityMismatch": "A11",
     "anisetteIdentityStateInvalid": "A12",
+    "remoteIdentityInvalidRecord": "A13",
+    "remoteIdentityStorageUnverified": "A14",
+    "remoteIdentityStateChanged": "A15",
+    "remoteIdentityManualSignInRequired": "A16",
     "signInRefusedBeforePassword": "A17",
-    "anisetteIdentityRefused": "A18"
+    "anisetteIdentityRefused": "A18",
+    "anisetteIdentityNotAccepted": "A19"
   },
   "verdict": {
     "installationProfileRejected": "V01",

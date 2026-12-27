@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "2ffb3bd67dc876227a53b050569bf2ec5317a118",
-      "after_commit": "26d3c91270def2b5eb9ebff5339011a1439c35d0",
-      "after_sha256": "193a7e3b22fa865b5e0160fd3b01b9c3d75199be62a59ede80ff26874520069e",
+      "after_blob": "c73c55ee05c704dc35eac7388cb1ac772f43608d",
+      "after_commit": "98e825fa44c261047d5d7cdb0ae2cb44c6dd7546",
+      "after_sha256": "feea9ebd37f385c2d4829274e980e4a321f13ba3e952c9e69d34c5cf9e604520",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -439,13 +439,77 @@
             1002
           ],
           "before": "            content.title = V3Localization.prose(title, language: language)\n            content.body = V3Localization.prose(body, language: language)\n"
+        },
+        {
+          "after": "    /// V3_SECONDARY_REFRESH_OWNERSHIP_V1: every LiveContainer in this App Group\n    /// opens the same refresh store, but only the primary one has the built-in\n    /// SideStore that can run a refresh. Opening a second LiveContainer must not\n    /// report the primary's running refresh as interrupted, judge its pending\n    /// host handoff, or start, schedule or record a run of its own. Each entry\n    /// point below checks the placement before it opens the shared store.\n    ///\n    /// An earlier version let a second LiveContainer submit background work.\n    /// iOS keeps those requests across an app update and ends an app it starts\n    /// for a task without a handler, so both handlers are still registered and\n    /// finish at once; that is not a refresh result. Only this app's own\n    /// requests, reminder and alarm are withdrawn here.\n    private static func withdrawSecondaryBackgroundWork(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) {\n        if let own = try? LiveContainerRefreshTaskIdentifiers.resolve(info: info) {\n            for identifier in [own.processing, own.watchdog] {\n                _ = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in\n                    task.setTaskCompleted(success: true)\n                }\n                BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)\n            }\n        }\n        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [warningIdentifier])\n        if #available(iOS 26.1, *) { LiveContainerAutoRefreshAlarmProvider.withdrawInSecondaryContainer() }\n        print(\"[LIVE_CONTAINER_REFRESH] SECONDARY_CONTAINER own_background_work_withdrawn=1 shared_store_untouched=1\")\n    }\n\n",
+          "after_lines": [
+            966,
+            992
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1: the history belongs to the primary.\n        guard !V3ContainerPlacement.isSecondary else { return }\n",
+          "after_lines": [
+            1046,
+            1048
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1: a refresh runs in the primary only.\n        guard !V3ContainerPlacement.isSecondary else {\n            if gate.claim() { task?.setTaskCompleted(success: true) }\n            print(\"[LIVE_CONTAINER_REFRESH] NO_OP source=\\(source) reason=secondary_container\")\n            return\n        }\n",
+          "after_lines": [
+            1751,
+            1757
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1\n        guard !V3ContainerPlacement.isSecondary else {\n            registered = true\n            withdrawSecondaryBackgroundWork()\n            return\n        }\n",
+          "after_lines": [
+            2033,
+            2039
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1\n        guard !V3ContainerPlacement.isSecondary else { return }\n",
+          "after_lines": [
+            2085,
+            2087
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1\n        guard !V3ContainerPlacement.isSecondary else { return }\n",
+          "after_lines": [
+            2098,
+            2100
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1\n        guard !V3ContainerPlacement.isSecondary else { return }\n",
+          "after_lines": [
+            2114,
+            2116
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // V3_SECONDARY_REFRESH_OWNERSHIP_V1\n        guard !V3ContainerPlacement.isSecondary else { return }\n",
+          "after_lines": [
+            2148,
+            2150
+          ],
+          "before": ""
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "e8205313e0fff95012d3021a647c4fd5f9383836",
-      "after_commit": "26d3c91270def2b5eb9ebff5339011a1439c35d0",
-      "after_sha256": "f99a925ba432a8eb5be0295f15e49024a3fc5a679ef8235a1e59e7be30673f6c",
+      "after_blob": "b8546bca74941b8fd8c3df4ceb094e0ab060e3fc",
+      "after_commit": "98e825fa44c261047d5d7cdb0ae2cb44c6dd7546",
+      "after_sha256": "6e58f0cd4d84a37dab4be702b51812c852a1f42e6ed9250cc95f9c2a6d46eed7",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1497,13 +1561,37 @@
             917
           ],
           "before": ""
+        },
+        {
+          "after": "        case \"anisetteIdentityNotAccepted\": kindToken = \"A19\"\n",
+          "after_lines": [
+            13091,
+            13092
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"rateLimited\", \"signInRefusedBeforePassword\", \"anisetteIdentityRefused\", \"anisetteIdentityNotAccepted\":\n",
+          "after_lines": [
+            13164,
+            13165
+          ],
+          "before": "        case \"rateLimited\", \"signInRefusedBeforePassword\", \"anisetteIdentityRefused\":\n"
+        },
+        {
+          "after": "        case .beginNewSignIn(_) where kind == \"anisetteIdentityNotAccepted\":\n            return \"Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more.\"\n",
+          "after_lines": [
+            13195,
+            13197
+          ],
+          "before": ""
         }
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "1e4654b77d0ef5b1f64e75f21ab9f594632b6841",
-      "after_commit": "1d1d3750fab8ed367733ad781ac0730dc4566e94",
-      "after_sha256": "bdd0995f53b199c5e747451b4d723df9017b9e673ffbbe9f3df72865144dd2bb",
+      "after_blob": "debe0105c1be1c945a58ab6ffdafbd50823dcb93",
+      "after_commit": "b2a4eadb1f8010d5f21cce586223c51bc438b816",
+      "after_sha256": "75e868daea70086319ca449093e50e61e3ebb9280d3b8f21d2e9640b7f28ab2c",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -2795,6 +2883,86 @@
             13475
           ],
           "before": ""
+        },
+        {
+          "after": "        case \"anisetteIdentityNotAccepted\": kindToken = \"A19\"\n",
+          "after_lines": [
+            6642,
+            6643
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"rateLimited\", \"signInRefusedBeforePassword\", \"anisetteIdentityRefused\", \"anisetteIdentityNotAccepted\":\n",
+          "after_lines": [
+            6715,
+            6716
+          ],
+          "before": "        case \"rateLimited\", \"signInRefusedBeforePassword\", \"anisetteIdentityRefused\":\n"
+        },
+        {
+          "after": "        case .beginNewSignIn(_) where kind == \"anisetteIdentityNotAccepted\":\n            return \"Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more.\"\n",
+          "after_lines": [
+            6746,
+            6748
+          ],
+          "before": ""
+        },
+        {
+          "after": "    case signInRefusedBeforePassword, anisetteIdentityRefused, anisetteIdentityNotAccepted\n",
+          "after_lines": [
+            11908,
+            11909
+          ],
+          "before": "    case signInRefusedBeforePassword, anisetteIdentityRefused\n"
+        },
+        {
+          "after": "         .signInRefusedBeforePassword, .anisetteIdentityRefused, .anisetteIdentityNotAccepted:\n",
+          "after_lines": [
+            11926,
+            11927
+          ],
+          "before": "         .signInRefusedBeforePassword, .anisetteIdentityRefused:\n"
+        },
+        {
+          "after": "// - ServerError.underlyingError -22410 / -80045: the Anisette identity is not accepted\n",
+          "after_lines": [
+            11949,
+            11950
+          ],
+          "before": ""
+        },
+        {
+          "after": "    if error is OwnedODAInitialProviderRejection { return .anisetteIdentityNotAccepted }\n",
+          "after_lines": [
+            12179,
+            12180
+          ],
+          "before": ""
+        },
+        {
+          "after": "            // Apple knows the identity, but not as the Mac it is shown as now (-22410), or it is\n            // of a kind that Apple does not take (-80045). The account has no part in either.\n            if code == -22410 || code == -80045 { return .anisetteIdentityNotAccepted }\n",
+          "after_lines": [
+            12201,
+            12204
+          ],
+          "before": ""
+        },
+        {
+          "after": "        case \"anisetteIdentityNotAccepted\": return \"Apple did not accept the sign-in data the app used. Your password is not the problem.\"\n",
+          "after_lines": [
+            13155,
+            13156
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let allowed = [\"working\", \"succeeded\", \"providerUnavailable\", \"providerRejectedInit\", \"transientNetwork\", \"timedOut\", \"cleanupPending\", \"stopped\"]\n",
+          "after_lines": [
+            13207,
+            13208
+          ],
+          "before": "        let allowed = [\"working\", \"succeeded\", \"providerUnavailable\", \"transientNetwork\", \"timedOut\", \"cleanupPending\", \"stopped\"]\n"
         }
       ]
     }

@@ -1703,6 +1703,54 @@
         "downloads_copy_has_the_same_sha256": true,
         "device": false
       }
+    },
+    {
+      "id": "EV-M28-DEVICE",
+      "kind": "device",
+      "command": "two reports of the owner with pictures and one copied diagnostics text",
+      "source_identity": "SSA 4ead90c for the sign-in and the refresh; the build of LiveContainer2 is not visible",
+      "result": {
+        "sign_in_remote_mac": "works",
+        "sign_in_on_device": "refused by Apple with -22410 at the first request, HTTP 200, before the password proof",
+        "error_id": "SS-AUTH-C11-S03-T01-A00",
+        "refresh": "works while the On-Device switch is on; new expiry dates not mentioned",
+        "livecontainer2": "installed and opens; no app in the list"
+      },
+      "interpretation": "By the source, a refresh after a sign-in with Remote Mac uses the Remote Mac identity whatever the switch says, so this is no evidence for On-Device Anisette. The empty list is intended as long as no app is shared."
+    },
+    {
+      "id": "EV-M28-LOCAL",
+      "kind": "local_test",
+      "command": "every product test module, refresh truth suites with the native build's own rule, portable workflow steps, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 98e825fa, SideStore b2a4eadb, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1568 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before; one module ran out of time beside the others and passed on its own",
+        "first_full_run": "three more failed: test programs that extract single functions of the app did not know the new ones; corrected and passed",
+        "component_tests": "same result as at 9bfd2ca in 40 of 41 files; the last one failed since b80a629b and passes now",
+        "text_contract": "all texts of the setup and all new texts in five languages",
+        "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at 9bfd2ca",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before; a missing entry in the receipt list was found and added",
+        "type_check_of_the_screens": "no new error in the changed screens against stand-ins",
+        "deliberate_faults": "12 of 12 noticed in the scheduler, 26 of 26 in the pages and the list of LiveContainer2, 29 of 29 in the sign-in"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M28-PICTURES",
+      "kind": "simulator",
+      "command": "a temporary version of the simulator preview that opens as LiveContainer2 and shows chosen answers of a sign-in",
+      "source_identity": "LiveContainer 98e825fa with a preview-only commit on top; run 52131038036",
+      "result": {
+        "conclusion": "success",
+        "pictures": 119,
+        "languages": 5,
+        "very_large_text": true,
+        "dark_mode": "not seen, the pictures came out light",
+        "shared_app_appears_after_the_return": true,
+        "app_taken_back_disappears": true,
+        "device": false
+      },
+      "interpretation": "The pages were opened in a simulator with a made-up shared app that cannot run. Two LiveContainers side by side were not tried."
     }
   ],
   "limitations": [
