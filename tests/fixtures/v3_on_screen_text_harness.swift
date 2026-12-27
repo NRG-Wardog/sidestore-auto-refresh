@@ -81,7 +81,11 @@ import Foundation
             }
             onlyTheirOwnWords(result)
             onlyTheirOwnWords(V3RefreshResultText.spokenCounts(counts, language: language))
-            precondition(V3RefreshResultText.spokenCounts(counts, language: language).hasSuffix(result))
+            // iOS puts its two invisible marks around the inserted result, so they are left out here.
+            func unmarked(_ text: String) -> String {
+                String(String.UnicodeScalarView(text.unicodeScalars.filter { !("\u{2066}"..."\u{2069}").contains($0) }))
+            }
+            precondition(unmarked(V3RefreshResultText.spokenCounts(counts, language: language)).hasSuffix(unmarked(result)))
             // An alert has one text for everything: what happened, and what to do about it.
             let happened = "The embedded SideStore process could not be launched.\nError ID: SS-LAUNCH-C11-L12"
             let advice = "Reload the current status to check the result. If the cause remains unclear, copy Diagnostics before deciding whether to try again."

@@ -1631,18 +1631,42 @@
       "id": "EV-M27-LOCAL",
       "kind": "local_test",
       "command": "every product test module, refresh truth suites with the native build's own rule, portable workflow steps, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
-      "source_identity": "LiveContainer 4cdfde50, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "source_identity": "LiveContainer 26d3c912, SideStore 1d1d3750, SideSign 9a7aee9f",
       "result": {
-        "full_suite": "1555 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before; one slow file ran out of time beside the others and passed alone (10 of 10)",
-        "new_tests": "device check 2 of 2, texts on the screen 8 of 8, connection guide 12 of 12, finished operation 2 of 2",
+        "full_suite": "1557 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before",
+        "new_tests": "device check 2 of 2, texts on the screen 10 of 10, connection guide 12 of 12, finished operation 2 of 2",
         "component_tests": "same result as at b80a629b in 41 of 41 files",
         "text_contract": "236 texts of the setup and all new texts in five languages",
         "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at b24be29",
         "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
         "type_check_of_the_screens": "no new error in the changed screens against stand-ins",
-        "deliberate_faults": "114 of 114 noticed at LiveContainer 91c14e09, 3 of 3 for the last text fix at 4cdfde50; 4 unchanged controls pass"
+        "deliberate_faults": "114 of 114 noticed at LiveContainer 91c14e09, 3 of 3 for SSA-FB-13 at 4cdfde50, 5 of 5 for SSA-FB-14 at ac921dd1, 3 of 3 for the setup check at 26d3c912; 4 unchanged controls pass"
       },
       "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M27-FIRST-PUSH",
+      "kind": "ci",
+      "command": "contracts workflow, native build and manual simulator preview of the first push of M27",
+      "source_identity": "SSA a4b4a775",
+      "result": {
+        "contracts": 52030008116,
+        "contracts_conclusion": "failure",
+        "tests": 1559,
+        "failed_tests": 1,
+        "failed_test": "tests.presentation.test_on_screen_text.OnScreenTextTests.test_words_direction_and_results_in_every_language",
+        "native_build": 52030008102,
+        "native_conclusion": "failure",
+        "failed_step": "Check setup recovery against exact delivered baseline with fake boundaries once",
+        "failed_part": "localization-run",
+        "both_apps_compiled": true,
+        "ipa": false,
+        "different_setup_messages": 5,
+        "simulator_preview": 52030003965,
+        "simulator_conclusion": "success",
+        "device": false
+      },
+      "interpretation": "Both failures were in what the checks expected, not in the app: a new test did not expect the invisible marks that Apple systems put around a value inside a Hebrew sentence, and the setup check did not know five messages that have plainer words on purpose. Both checks are as strict as before. The simulator picture showed a flaw of the app, SSA-FB-14."
     }
   ],
   "limitations": [

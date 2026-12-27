@@ -73,6 +73,7 @@ published as PR #6).
 | SSA-FB-11 | Low | LiveContainer | The alert before a second LiveContainer is installed is English only | DISCOVERED | words for its lines |
 | SSA-FB-12 | Medium | LiveContainer | "Stopped here" could stand at a step before the one that failed | TEST_VERIFIED | native build, device run |
 | SSA-FB-13 | Low | LiveContainer | An action cancelled right at the start said "Tap Retry" without a Retry button | TEST_VERIFIED | native build, device run |
+| SSA-FB-14 | Low | LiveContainer | In Hebrew, pages that open over another one ran from left to right on a phone in another language | TEST_VERIFIED | native build, simulator picture |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only, one sign-in; On-Device Anisette not tried |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
@@ -694,6 +695,16 @@ published as PR #6).
 - **Tests:** `tests/fixtures/v3_device_check_harness.swift` cancels an installation before and after SideStore has begun, and wants the word and the button together or not at all.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
 - **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-14
+- **Severity / repository:** Low; NRG-Wardog/LiveContainer.
+- **Finding, from the picture `setup-he-rtl` of simulator run `52030003965`:** the setup had Hebrew words, but its titles, icons and arrows ran from left to right. The pictures of `da1be1a`, `4ead90c` and earlier versions show the same.
+- **Root cause:** the app sets the direction of the chosen language on its main screen. iOS does not pass it on to a page that opens over another one; such a page takes the direction of the phone's language. This concerns people who chose Hebrew in the app on a phone in another language. The temporary pictures of the new help did not show it, because that preview was no such page.
+- **Repair:** LiveContainer `ac921dd1`, `V3PageDirection`. The screen of an operation, sign-in, setup, connection, Anisette, certificates, pairing, the preview of the diagnostics and the review of a replacement get the direction of the chosen language, like the main screen. Copied diagnostics stay from left to right.
+- **Not included:** LiveContainer's own older pages of this kind: sorting, choosing a container, managing sources, help, JIT and the crash report.
+- **Tests:** `test_a_page_over_another_one_has_the_direction_of_the_chosen_language` in `tests/presentation/test_on_screen_text.py` reads every place in the shell that opens such a page. The picture `setup-he-rtl` shows the result.
+- **Rollback:** revert LiveContainer `ac921dd1` and move the pin.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; SIMULATOR_PICTURE_REQUIRED.
 
 ### SSA-CI-8
 - **Severity / repository:** Low; sidestore-auto-refresh, tests only.

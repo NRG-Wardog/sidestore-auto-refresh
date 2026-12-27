@@ -5,6 +5,7 @@ import plistlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -349,6 +350,26 @@ class OnScreenTextTests(unittest.TestCase):
         self.assertEqual(shell.count('label: { V3LocalizedText(isTransitioning ? "Waiting..." : retryButtonTitle) }'), 2)
         self.assertEqual(len(re.findall(r'\bretryButtonTitle\b', shell)), 3)
 
+    def test_the_component_agrees_about_its_setup_messages(self):
+        # Its own check of the actual texts, in every language. The native build runs it too, but only after 23 minutes.
+        if shutil.which('swiftc') is None:
+            self.skipTest('Swift compiler unavailable')
+        root, folder = owner_root('LiveContainer'), '.ci/comprehensive-diagnostics/'
+        for path in (folder + 'generate_setup_localization_fixture.py', folder + 'setup_localization_harness.swift',
+                     TEXTS, SHELL, SUPPORT, 'Resources/Localizable.xcstrings'):
+            owner_source(path)  # Exactly the pinned files.
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([sys.executable, '-B', str(root / folder / 'generate_setup_localization_fixture.py'),
+                                     '--candidate-root', str(root), '--output', directory, '--run'],
+                                    capture_output=True, text=True, encoding='utf-8', timeout=600)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            report = json.loads((Path(directory) / 'cases.json').read_text(encoding='utf-8'))
+        self.assertEqual((report['status'], report['case_count']), ('pass', len(set(report['cases']))))
+        # These are shown in plainer words, and the check knows which ones.
+        plainer = {key for key in self.aliases() if f'actual-source-copy-en-{key}' in report['cases']}
+        self.assertEqual(len(plainer), 5)
+        self.assertTrue({f'actual-source-copy-{language}-{key}' for language in LANGUAGES for key in plainer} <= set(report['cases']))
+
     def test_every_text_of_the_app_has_words(self):
         # Texts reach the screen through variables too, so every one in the app's own code counts.
         # The sentences with a name in them do not count: "Keep All" is not "Keep" and the name of something.
@@ -418,6 +439,36 @@ class OnScreenTextTests(unittest.TestCase):
         alert = declaration(owner_source(SHELL), 'private struct V3IssueAlert: ViewModifier {')
         self.assertRegex(alert, r'Text\(verbatim: V3IssueAlertText\.message\(status\.issue\?\.whatHappened \?\? status\.error \?\? "",\s+'
                                 r'advice: status\.issue\?\.whatToDo \?\? "",\s+language: \.resolve\(displayLocale\.identifier\)\)\)')
+
+    def test_a_page_over_another_one_has_the_direction_of_the_chosen_language(self):
+        # iOS gives such a page the direction of the phone's language. With Hebrew chosen on an English phone,
+        # the setup and the screen of an installation had Hebrew words, but ran from left to right.
+        shell, chosen, pages, of_ios = owner_source(SHELL), '.modifier(V3PageDirection())', [], []
+        for owner in ('struct V3PageDirection: ViewModifier {', 'struct V3UnifiedShell: View {'):
+            for line in ('.environment(\\.layoutDirection, languageState.selected.isRightToLeft ? .rightToLeft : .leftToRight)\n',
+                         '.background(V3HostLanguageUIKitBridge(language: languageState.selected))\n'):
+                self.assertEqual(declaration(shell, owner).count(line), 1, f'{owner} {line}')
+        for call in re.finditer(r'\.(?:sheet|fullScreenCover)\(', shell):
+            end = call.end()
+            while shell[end := end + len(expression(shell, end))] == ',':
+                end += 1
+            page = closure(shell, re.compile(r'\)\s*\{').match(shell, end).end())
+            name = (re.search(r'\bV3\w+(?:View|Sheet|Picker)(?=\()', page) or ['the review of a replacement'])[0]
+            # The file picker and the share sheet come from iOS. The preview of the diagnostics sets its direction itself.
+            if name in ('V3FilePicker', 'V3ActivitySheet'):
+                of_ios.append(name)
+                self.assertIn(f'struct {name}: UIViewControllerRepresentable {{', shell)
+                continue
+            pages.append(name)
+            if name == 'V3DiagnosticPreviewSheet':
+                page = declaration(shell, f'struct {name}: View {{')
+                # What it shows are the words of the code.
+                self.assertRegex(page, r'Text\(text\)(?:\n\s+\.[^\n]+)+\n\s+\.environment\(\\\.layoutDirection, \.leftToRight\)\n')
+            self.assertEqual(page.count(chosen), 1, f'{name}: {page}')
+        self.assertEqual(sorted(set(pages)), [
+            'V3AnisetteView', 'V3CertificatesView', 'V3ConnectionView', 'V3DiagnosticPreviewSheet', 'V3OperationSheet',
+            'V3PairingView', 'V3SetupAssistantView', 'V3SignInView', 'the review of a replacement'])
+        self.assertEqual((len(pages), len(of_ios)), (10, 5))
 
     def test_arrows_and_large_text(self):
         for path in SCREENS:

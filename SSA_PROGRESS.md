@@ -803,7 +803,7 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   Hebrew, Russian and Chinese and with very large text (runs `51987883786`, `52006529467`,
   `52014466340` and `52022145514`; its branches are deleted). The pictures, a reading of the
   code and new tests showed flaws that `b24be29` and the versions before it have.
-- LiveContainer `4cdfde50`:
+- LiveContainer `26d3c912`:
   - The operation screen could not be closed after "I checked" when the device gave no clear
     answer about an installation (SSA-FB-5). SideStore keeps answering "unknown" then, so the
     screen stayed locked until the app was force-quit. The check now closes it, as soon as
@@ -829,19 +829,35 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   - "Stopped here" could stand at a step before the one that failed (SSA-FB-12).
   - An action that was cancelled right at the start said "Tap Retry" without a Retry button
     (SSA-FB-13).
+  - Pages that open over another one, such as the setup and the screen of an installation, had
+    Hebrew words but ran from left to right when the phone itself has another language
+    (SSA-FB-14).
   - Found and left open: the alert before a second LiveContainer is installed is English only
     (SSA-FB-11).
 - Not changed: when a retry is allowed, what counts as a confirmed result, and every check of
   accounts, certificates and profiles.
-- Pins: LiveContainer `4cdfde50`. SideStore and SideSign are unchanged.
-- Local checks on Linux with Swift 6.0.3: 1,555 tests ran
+- Pins: LiveContainer `26d3c912`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: 1,557 tests ran
   against the exact commits, no new failing one. The 51 that need macOS and the 22 skips are
-  the same as before. One slow file ran out of time beside the others and passed alone.
+  the same as before.
 - The component's own tests end as they did at `b80a629b` in all 41 files. The 16 refresh truth
   suites, judged by the native build's own rule, and the portable steps of the native workflow
   (84 pass, 16 lack tools or built outputs here) end as they do at `b24be29`.
-- Deliberate faults: 114 of 114 noticed at `91c14e09`, the commit before the last text fix, and the 3
-  for that fix noticed at `4cdfde50`. The 4 unchanged controls pass.
+- Deliberate faults: 114 of 114 noticed at `91c14e09`, the 3 for SSA-FB-13 at `4cdfde50`, the 5 for
+  SSA-FB-14 at `ac921dd1` and the 3 for the setup check at `26d3c912`. The 4 unchanged controls pass.
+- First push `a4b4a775` (LiveContainer `4cdfde50`), not built:
+  - Its contracts run `52030008116` failed in one of 1,559 tests, a new one. Apple systems put two
+    invisible marks around a value inside a Hebrew sentence, Linux does not, and the test did not
+    expect them. The app was right. The test now compares without the marks; an imitation of them
+    on Linux shows the failure before and none after.
+  - Its native build `52030008102` compiled both apps, but one check failed, so there is no IPA.
+    Five messages of the setup have plainer words in this version, and the check that runs the
+    actual setup texts still wanted the old ones. The new words are intended, so the check now
+    knows these five pairs (LiveContainer `26d3c912`; the app itself is the one of `ac921dd1`). It reads
+    them from the app's own list and fails for one more, one less, other words or a missing
+    translation. The local run on Linux had stopped before this check, because other parts of
+    it need a Mac. It is one of the product tests now, and those run on Linux too.
+  - Its simulator run `52030003965` passed, and its picture of the Hebrew setup showed SSA-FB-14.
 - CI, native build and device state: not verified at this commit.
 
 ## Current status
