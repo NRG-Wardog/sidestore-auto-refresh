@@ -205,3 +205,18 @@ Adopted: the meaning, as a message of its own (SSA-AUTH-11). Not adopted: a rese
 On-Device data, because nothing can replace it at the moment, and the made-up serial number
 that some people enter against `-29004` (SideStore #1862). The way that works in #1745 is a
 server on a real Mac. A normal sign-in of this app uses one already.
+
+## Background work: what iOS allows (2026-12-27)
+
+What Apple says about the time that automatic refresh depends on:
+
+| Source (read 2026-12-27) | What it says |
+|---|---|
+| [BGProcessingTask](https://developer.apple.com/documentation/backgroundtasks/bgprocessingtask) | Runs only while the device is idle. The system ends it when somebody starts to use the device |
+| [Choosing background strategies](https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app) | Such work is meant for the night, while the device charges |
+| [setTaskCompleted(success:)](https://developer.apple.com/documentation/backgroundtasks/bgtask/settaskcompleted(success:)) | An app that does not answer in time may be ended |
+| [Extending background execution time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) | `beginBackgroundTask` gives an app that is left some time to finish. It is not meant for extensions |
+| [Low Power Mode](https://support.apple.com/101604) | Turns off Background App Refresh |
+
+Used in SSA-AUTO-1 to SSA-AUTO-3. Not found: a statement of Apple about closing an app in the
+app switcher and this kind of task, so the app only asks not to do it.

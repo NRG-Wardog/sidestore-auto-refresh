@@ -86,6 +86,20 @@ import Foundation
                 String(String.UnicodeScalarView(text.unicodeScalars.filter { !("\u{2066}"..."\u{2069}").contains($0) }))
             }
             precondition(unmarked(V3RefreshResultText.spokenCounts(counts, language: language)).hasSuffix(unmarked(result)))
+            // An entry of the refresh history: how it started and how it ended, each part with its own direction.
+            for (source, words) in LiveContainerRefreshHistoryPresentation.sources {
+                for (result, end) in LiveContainerRefreshHistoryPresentation.results {
+                    let entry = LiveContainerRefreshHistoryPresentation.title(source: source, result: result, language: language)
+                    let parts = unmarked(entry).replacingOccurrences(of: mark, with: "").components(separatedBy: " - ")
+                    precondition(parts.count == 2, entry)
+                    // Some words have plainer ones, in English too.
+                    translated(parts[0], V3Localization.prose(words, language: .english))
+                    translated(parts[1], V3Localization.prose(end, language: .english))
+                    let start = language == .hebrew ? mark + "\u{2067}" : "\u{2068}"
+                    precondition(entry.hasPrefix(start) && entry.hasSuffix("\u{2069}"), entry.debugDescription)
+                    precondition(language != .hebrew || !entry.contains("\u{2068}"), entry.debugDescription)
+                }
+            }
             // An alert has one text for everything: what happened, and what to do about it.
             let happened = "The embedded SideStore process could not be launched.\nError ID: SS-LAUNCH-C11-L12"
             let advice = "Reload the current status to check the result. If the cause remains unclear, copy Diagnostics before deciding whether to try again."

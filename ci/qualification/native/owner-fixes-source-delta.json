@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "c73c55ee05c704dc35eac7388cb1ac772f43608d",
-      "after_commit": "98e825fa44c261047d5d7cdb0ae2cb44c6dd7546",
-      "after_sha256": "feea9ebd37f385c2d4829274e980e4a321f13ba3e952c9e69d34c5cf9e604520",
+      "after_blob": "e91dd0cb745773165aa8a6e0274b68b510ac934b",
+      "after_commit": "2694f0ac1db2b9515268b8332214b94147d6c7ce",
+      "after_sha256": "078e1fbddbe3e2af4a5fd373ed618dc430a4a68ad7ab757fa8e84704694cbc23",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -503,12 +503,500 @@
             2150
           ],
           "before": ""
+        },
+        {
+          "after": "            Task { @MainActor in\n                LiveContainerAutoRefreshScheduler.recoverAfterLaunchOrResume()\n                LiveContainerAutoRefreshScheduler.screenBecameActive()\n            }\n",
+          "after_lines": [
+            48,
+            52
+          ],
+          "before": "            Task { @MainActor in LiveContainerAutoRefreshScheduler.recoverAfterLaunchOrResume() }\n"
+        },
+        {
+          "after": "            Task { @MainActor in\n                LiveContainerAutoRefreshScheduler.cancelWaitingStart()\n                LiveContainerAutoRefreshScheduler.schedule()\n            }\n",
+          "after_lines": [
+            54,
+            58
+          ],
+          "before": "            Task { @MainActor in LiveContainerAutoRefreshScheduler.schedule() }\n"
+        },
+        {
+          "after": "    static let day: TimeInterval = 24 * 60 * 60\n\n    /// How long before the chosen time a refresh may already run. iOS picks the moment itself, usually at\n    /// night while the phone charges, so a morning target has to include the night before it.\n    static func lead(frequency: String) -> TimeInterval {\n        switch frequency {\n        case \"daily\": return day / 2\n        case \"weekly\": return day\n        default: return 60 * 60\n        }\n    }\n\n    /// When a refresh that has not come yet counts as missing: after whole days, because each of them had a\n    /// night, and only between 9:00 and 21:00.\n    static func overdueDate(wanted: Date, days: Double = 1, calendar: Calendar = .autoupdatingCurrent) -> Date {\n        let date = wanted.addingTimeInterval(days * day)\n        guard !(9..<21).contains(calendar.component(.hour, from: date)) else { return date }\n        return calendar.nextDate(after: date, matching: DateComponents(hour: 9, minute: 0, second: 0),\n                                 matchingPolicy: .nextTime) ?? date\n    }\n\n    /// The next moment to say so: once a day for as long as no refresh is confirmed.\n    static func warningDate(wanted: Date, now: Date, calendar: Calendar = .autoupdatingCurrent) -> Date {\n        var days = max(1, (now.timeIntervalSince(wanted) / day).rounded(.down))\n        while overdueDate(wanted: wanted, days: days, calendar: calendar) <= now { days += 1 }\n        return overdueDate(wanted: wanted, days: days, calendar: calendar)\n    }\n\n",
+          "after_lines": [
+            130,
+            158
+          ],
+          "before": ""
+        },
+        {
+          "after": "    /// iOS started a refresh, and iOS woke the app for any reason.\n",
+          "after_lines": [
+            914,
+            915
+          ],
+          "before": ""
+        },
+        {
+          "after": "    static let lastWakeKey = \"liveContainerAutoRefreshLastWake\"\n",
+          "after_lines": [
+            916,
+            917
+          ],
+          "before": ""
+        },
+        {
+          "after": "    /// The target of the oldest refresh that is still missing. The target itself moves on when its tries are used up.\n    static let wantedKey = \"liveContainerAutoRefreshWantedSince\"\n",
+          "after_lines": [
+            942,
+            944
+          ],
+          "before": ""
+        },
+        {
+          "after": "    static let planChangedNotification = Notification.Name(\"LiveContainerAutoRefreshPlanChanged\")\n",
+          "after_lines": [
+            949,
+            950
+          ],
+          "before": ""
+        },
+        {
+          "after": "",
+          "after_lines": [
+            969,
+            969
+          ],
+          "before": "    static let leadTime: TimeInterval = 60 * 60 // Provisional policy, not a timing guarantee.\n"
+        },
+        {
+          "after": "    /// Between two tries while LiveContainer is open.\n    static let openScreenRetryDelay: TimeInterval = 60 * 60\n    /// How long LiveContainer's own screen has to stay open before a refresh that is due starts by itself.\n    static var openScreenDelay: TimeInterval = 10\n    static let guestSignatureMessage = \"LiveContainer signs this app again when you open it.\"\n    static let postponedMessage =\n        \"This refresh was stopped before it began, because you opened an app or left LiveContainer. Nothing was changed.\"\n",
+          "after_lines": [
+            970,
+            977
+          ],
+          "before": ""
+        },
+        {
+          "after": "        // Only the answer to something a person asked for makes a sound. What happens by itself, mostly at\n        // night, is there to read later.\n        let asked = requestID != nil\n        let inUse = UIApplication.shared.applicationState == .active\n",
+          "after_lines": [
+            1062,
+            1066
+          ],
+          "before": ""
+        },
+        {
+          "after": "            content.sound = asked ? .default : nil\n            if !asked, !inUse { content.interruptionLevel = .passive }\n",
+          "after_lines": [
+            1077,
+            1079
+          ],
+          "before": "            content.sound = .default\n"
+        },
+        {
+          "after": "            // Messages about one refresh replace each other, so that only the latest one is left to read.\n            let identifier = \"LiveContainerAutoRefresh.\" + (runID == nil ? kind : \"run\")\n            center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil)) { error in\n",
+          "after_lines": [
+            1084,
+            1087
+          ],
+          "before": "            center.add(UNNotificationRequest(identifier: \"LiveContainerAutoRefresh.\\(kind)\", content: content, trigger: nil)) { error in\n"
+        },
+        {
+          "after": "        guard let wanted = missingSince(), now > LiveContainerRefreshPolicy.overdueDate(wanted: wanted),\n              (defaults.object(forKey: warnedDeadlineKey) as? Date) != wanted else { return }\n        defaults.set(wanted, forKey: warnedDeadlineKey)\n",
+          "after_lines": [
+            1134,
+            1137
+          ],
+          "before": "        guard defaults.bool(forKey: enabledKey),\n              let deadline = defaults.object(forKey: deadlineKey) as? Date, now > deadline,\n              (defaults.object(forKey: satisfiedDeadlineKey) as? Date) != deadline,\n              (defaults.object(forKey: warnedDeadlineKey) as? Date) != deadline else { return }\n        defaults.set(deadline, forKey: warnedDeadlineKey)\n"
+        },
+        {
+          "after": "        record(source: \"watchdog\", result: \"missed_window\",\n               detail: \"No refresh was confirmed for more than a day. iOS may not have started it, or it did not work.\")\n        print(\"[LIVE_CONTAINER_REFRESH] MISSED_BACKGROUND_REFRESH wanted_since=\\(wanted.timeIntervalSince1970)\")\n    }\n\n    /// The time for which a refresh is still missing. nil while automatic refresh is off, and right after a\n    /// confirmed refresh.\n    static func missingSince() -> Date? {\n        guard defaults.bool(forKey: enabledKey), let deadline = defaults.object(forKey: deadlineKey) as? Date,\n              (defaults.object(forKey: satisfiedDeadlineKey) as? Date) != deadline else { return nil }\n        return defaults.object(forKey: wantedKey) as? Date ?? deadline\n    }\n\n    /// When the reminder and the optional alarm are due.\n    static func warningDate(now: Date = Date()) -> Date? {\n        missingSince().map { LiveContainerRefreshPolicy.warningDate(wanted: $0, now: now) }\n",
+          "after_lines": [
+            1138,
+            1154
+          ],
+          "before": "        record(source: \"watchdog\", result: \"missed_window\", detail: \"No verified refresh for the expected deadline. The task may have been delayed, failed, or never launched.\")\n        print(\"[LIVE_CONTAINER_REFRESH] MISSED_BACKGROUND_REFRESH deadline=\\(deadline.timeIntervalSince1970)\")\n"
+        },
+        {
+          "after": "        // A refresh that is running has the same mark as one that was cut off. It is no open question.\n        if let activeRun, marker == activeRun.uuidString { return .proceed }\n",
+          "after_lines": [
+            1173,
+            1175
+          ],
+          "before": ""
+        },
+        {
+          "after": "        if manual {\n            notify(title: \"Refresh started\", body: \"Checking SideStore refresh requirements. Success is not yet confirmed.\",\n                   kind: \"started\", runID: runID, requestID: correlatedRequestID, origin: origin)\n        } else if source == \"launch_or_resume\" {\n            notify(title: \"Automatic refresh started\", body: \"Please keep LiveContainer open until it has finished.\",\n                   kind: \"started\", runID: runID, origin: origin)\n        }\n",
+          "after_lines": [
+            1343,
+            1350
+          ],
+          "before": "        notify(title: \"Refresh started\", body: \"Checking SideStore refresh requirements. Success is not yet confirmed.\",\n               kind: \"started\", runID: runID, requestID: correlatedRequestID, origin: origin)\n"
+        },
+        {
+          "after": "        // Guests are not standalone InstalledApps and are never re-signed here. Some have no signature of\n        // LiveContainer at all: without its certificate, or when the person or the kind of app rules it out.\n        guard LCSharedUtils.certificatePassword() != nil else { return true }\n",
+          "after_lines": [
+            1807,
+            1810
+          ],
+          "before": "        // Guests are not standalone InstalledApps and are never re-signed here.\n"
+        },
+        {
+          "after": "        for guest in guests where !guest.appInfo.dontSign && !guest.appInfo.is32bit {\n",
+          "after_lines": [
+            1811,
+            1812
+          ],
+          "before": "        for guest in guests {\n"
+        },
+        {
+          "after": "                                gate: LiveContainerRefreshCompletionGate = LiveContainerRefreshCompletionGate(),\n                                work: Work? = nil) async {\n",
+          "after_lines": [
+            1823,
+            1825
+          ],
+          "before": "                                gate: LiveContainerRefreshCompletionGate = LiveContainerRefreshCompletionGate()) async {\n"
+        },
+        {
+          "after": "        let startedByIOS = source == \"bgprocessing\" || source == \"bgapprefresh\"\n        if startedByIOS { defaults.set(now, forKey: lastWakeKey) }\n",
+          "after_lines": [
+            1839,
+            1841
+          ],
+          "before": "        if source == \"bgprocessing\" || source == \"bgapprefresh\" { defaults.set(now, forKey: lastTaskKey) }\n"
+        },
+        {
+          "after": "        // iOS may suspend the app as soon as its task has ended. The answer therefore comes last, after the\n        // result is written down and the next task is requested.\n        var answer: Bool?\n        defer { if let answer { task?.setTaskCompleted(success: answer) } }\n",
+          "after_lines": [
+            1842,
+            1846
+          ],
+          "before": ""
+        },
+        {
+          "after": "            if gate.claim() { answer = success }\n",
+          "after_lines": [
+            1847,
+            1848
+          ],
+          "before": "            if gate.claim() { task?.setTaskCompleted(success: success) }\n"
+        },
+        {
+          "after": "        func alreadyRunning() async {\n            print(\"[LIVE_CONTAINER_REFRESH] RUN_COALESCED source=\\(source)\")\n            if manual {\n                record(source: source, result: \"coalesced\", detail: \"A refresh is already running. Wait for it to finish before retrying.\")\n                notify(title: \"Refresh already running\", body: \"A refresh is already running. Wait for it to finish before retrying.\", kind: \"coalesced\",\n                       requestID: manualRequestID)\n            }\n            if task != nil, let other = activeWork?.running, let otherID = activeRun?.uuidString {\n                // That refresh stops when iOS suspends the app, and iOS may do that once this task has ended.\n                // So the task stays open until the refresh is done, and answers for it.\n                await other.value\n                finish(runLedger()[otherID]?[\"state\"] as? String == \"completed\")\n            } else {\n                finish(true)\n            }\n            if task != nil { schedule() }\n        }\n        // Before anything else: the mark of a refresh that is running looks like the one of a refresh that was cut off.\n        if activeRun != nil { await alreadyRunning(); return }\n        if startedByIOS { advanceTarget(now: now) }\n",
+          "after_lines": [
+            1850,
+            1870
+          ],
+          "before": ""
+        },
+        {
+          "after": "                notify(title: \"Refresh awaiting verification\", body: \"A host replacement is still pending. Reopen LiveContainer and check the installed profile before retrying.\", kind: \"host_handoff\",\n                       requestID: manualRequestID)\n",
+          "after_lines": [
+            1872,
+            1874
+          ],
+          "before": "                notify(title: \"Refresh awaiting verification\", body: \"A host replacement is still pending. Reopen LiveContainer and check the installed profile before retrying.\", kind: \"host_handoff\")\n"
+        },
+        {
+          "after": "            await alreadyRunning()\n",
+          "after_lines": [
+            1901,
+            1902
+          ],
+          "before": "            print(\"[LIVE_CONTAINER_REFRESH] RUN_COALESCED source=\\(source)\")\n            if manual {\n                record(source: source, result: \"coalesced\", detail: \"A refresh is already running. Wait for it to finish before retrying.\")\n                notify(title: \"Refresh already running\", body: \"A refresh is already running. Wait for it to finish before retrying.\", kind: \"coalesced\")\n            }\n            finish(true)\n            if task != nil { schedule() }\n"
+        },
+        {
+          "after": "        activeWork = work\n        work?.runID = runID\n        if source == \"bgprocessing\" { defaults.set(now, forKey: lastTaskKey) }\n        // Locking the phone would cut this refresh off. iOS's own task needs no screen.\n        if task == nil { V3ScreenAwake.hold() }\n        defer {\n            if task == nil { V3ScreenAwake.release() }\n            if activeWork === work { activeWork = nil }\n            schedule()\n        }\n        // From here on another request stands by, in case iOS ends the whole app during this refresh.\n        if startedByIOS { schedule() }\n",
+          "after_lines": [
+            1904,
+            1916
+          ],
+          "before": "        defer { schedule() }\n"
+        },
+        {
+          "after": "            let extraTime = task == nil ? ExtraTime { stepAside() } : nil\n            defer { extraTime?.end() }\n",
+          "after_lines": [
+            1932,
+            1934
+          ],
+          "before": ""
+        },
+        {
+          "after": "                waitForReopening(runID, source: source, reason: verification.reason)\n",
+          "after_lines": [
+            1945,
+            1946
+          ],
+          "before": "                endRun(runID)\n                defaults.set(\"HOST_REFRESH_AWAITING_RELAUNCH\", forKey: healthStateKey)\n                record(source: source, result: \"host_handoff_awaiting_relaunch\", detail: verification.reason)\n                publishRunState(\"verifying\", runID: runID.uuidString, requestID: correlatedRequestID, origin: correlatedOrigin)\n                notify(title: \"Host refresh awaiting verification\", body: \"Reopen LiveContainer to check that its installed profile renewed.\",\n                       kind: \"host_handoff\", runID: runID.uuidString, requestID: correlatedRequestID,\n                       origin: correlatedOrigin)\n"
+        },
+        {
+          "after": "                answer = false\n",
+          "after_lines": [
+            1947,
+            1948
+          ],
+          "before": "                task?.setTaskCompleted(success: false)\n"
+        },
+        {
+          "after": "                guard markVerified(runID: runID.uuidString, source: source, detail: \"All requested installed-app results were confirmed.\") else {\n",
+          "after_lines": [
+            1952,
+            1953
+          ],
+          "before": "                if guestsValid {\n                    guard markVerified(runID: runID.uuidString, source: source, detail: \"All requested installed-app results were confirmed.\") else {\n                        let failure = CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                            code: .missingResult, id: runID.uuidString)\n                        _ = markFailed(runID: runID.uuidString, source: source, health: \"REFRESH_FAILED\",\n                                       failure: failure,\n                                       message: \"Refresh failed during refreshVerification, but no safe underlying cause was available.\")\n                        task?.setTaskCompleted(success: false)\n                        return\n                    }\n                    print(\"[LIVE_CONTAINER_REFRESH] REFRESH_RESULT run_id=\\(runID.uuidString) success=true verified=true\")\n                    task?.setTaskCompleted(success: true)\n                } else {\n"
+        },
+        {
+          "after": "                        code: .missingResult, id: runID.uuidString)\n                    _ = markFailed(runID: runID.uuidString, source: source, health: \"REFRESH_FAILED\",\n",
+          "after_lines": [
+            1954,
+            1956
+          ],
+          "before": "                        code: .failed, id: runID.uuidString)\n                    _ = markFailed(runID: runID.uuidString, source: source, health: \"GUEST_SIGNATURE_INVALID\",\n"
+        },
+        {
+          "after": "                                   message: \"Refresh failed during refreshVerification, but no safe underlying cause was available.\")\n                    answer = false\n                    return\n                }\n                print(\"[LIVE_CONTAINER_REFRESH] REFRESH_RESULT run_id=\\(runID.uuidString) success=true verified=true\")\n                answer = true\n                if !guestsValid {\n                    // A refresh does not sign the apps inside LiveContainer, so this is news of its own and does\n                    // not undo a result that this device confirmed.\n                    record(source: source, result: \"guest_signature_invalid\", detail: Self.guestSignatureMessage)\n                    notify(title: \"The signature of one app is not valid\", body: Self.guestSignatureMessage,\n                           kind: \"guest_invalid\", requestID: correlatedRequestID)\n",
+          "after_lines": [
+            1957,
+            1969
+          ],
+          "before": "                                   message: \"Refresh failed during refreshVerification because an installed guest signature did not verify.\",\n                                   result: \"guest_signature_invalid\")\n                    notify(title: \"Guest signature needs attention\", body: \"Open the affected guest in LiveContainer to check its signing status.\",\n                           kind: \"guest_invalid\", runID: runID.uuidString, requestID: correlatedRequestID)\n                    task?.setTaskCompleted(success: false)\n"
+        },
+        {
+          "after": "            // By day Wi-Fi or the VPN is often off. A try on the open screen does not count for the night.\n            let counts = source != \"launch_or_resume\"\n            let count = defaults.integer(forKey: retryCountKey) + (counts ? 1 : 0)\n",
+          "after_lines": [
+            1987,
+            1990
+          ],
+          "before": "            let count = defaults.integer(forKey: retryCountKey) + 1\n"
+        },
+        {
+          "after": "               let delay = counts ? LiveContainerRefreshPolicy.retryDelay(failureCount: count) : openScreenRetryDelay {\n",
+          "after_lines": [
+            2004,
+            2005
+          ],
+          "before": "               let delay = LiveContainerRefreshPolicy.retryDelay(failureCount: count) {\n"
+        },
+        {
+          "after": "            answer = false\n",
+          "after_lines": [
+            2017,
+            2018
+          ],
+          "before": "            task?.setTaskCompleted(success: false)\n"
+        },
+        {
+          "after": "    // USER_INITIATED_CANCEL: one started piece of refresh work. A cancel request cancels the same\n    // task the BGTask expiration handler cancels.\n    private final class Work {\n        let source: String\n        let requestID: String?\n        let task: BGTask?\n        let gate = LiveContainerRefreshCompletionGate()\n        var running: Task<Void, Never>?\n        var runID: UUID?\n        init(source: String, requestID: String? = nil, task: BGTask? = nil) {\n            self.source = source\n            self.requestID = requestID\n            self.task = task\n        }\n    }\n    /// The work that owns the active run, and the one that was started last. Work that finds another refresh\n    /// running only says so. It never takes the place of the refresh that a person can stop.\n    private static var activeWork: Work?\n    private static var latestWork: Work?\n    private static var waitingStart: DispatchWorkItem?\n",
+          "after_lines": [
+            2021,
+            2041
+          ],
+          "before": "    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel\n    // request cancels the same task the BGTask expiration handler cancels.\n    private static var activeRefreshWork: Task<Void, Never>?\n    private static var activeRefreshRequestID: String?\n"
+        },
+        {
+          "after": "    @discardableResult\n    private static func start(_ work: Work, _ body: @escaping @MainActor () async -> Void) -> Task<Void, Never> {\n        let running = Task { @MainActor in await body() }\n        work.running = running\n        latestWork = work\n        return running\n",
+          "after_lines": [
+            2042,
+            2048
+          ],
+          "before": "    private static func trackRefreshWork(_ work: Task<Void, Never>, requestID: String? = nil) {\n        activeRefreshWork = work\n        activeRefreshRequestID = requestID\n"
+        },
+        {
+          "after": "",
+          "after_lines": [
+            2051,
+            2051
+          ],
+          "before": "        guard let work = activeRefreshWork, !work.isCancelled else { return }\n"
+        },
+        {
+          "after": "        let requested = [activeWork, latestWork].compactMap { $0 }\n            .first { !requestID.isEmpty && $0.requestID == requestID }\n        guard let running = (matchesRun ? activeWork : requested)?.running, !running.isCancelled else {\n",
+          "after_lines": [
+            2055,
+            2058
+          ],
+          "before": "        let matchesRequest = !requestID.isEmpty && requestID == activeRefreshRequestID\n        guard matchesRun || matchesRequest else {\n"
+        },
+        {
+          "after": "        running.cancel()\n",
+          "after_lines": [
+            2062,
+            2063
+          ],
+          "before": "        work.cancel()\n"
+        },
+        {
+          "after": "    /// Whoever leaves LiveContainer during a refresh still leaves it about half a minute to finish.\n    @MainActor\n    private final class ExtraTime {\n        private var id = UIBackgroundTaskIdentifier.invalid\n        init(whenUsedUp: @escaping @MainActor () -> Void) {\n            id = UIApplication.shared.beginBackgroundTask(withName: \"LiveContainer refresh\") { [weak self] in\n                // UIKit calls this on the main thread and suspends the app after it.\n                MainActor.assumeIsolated {\n                    whenUsedUp()\n                    self?.end()\n",
+          "after_lines": [
+            2065,
+            2075
+          ],
+          "before": "    private static func handle(_ task: BGTask, source: String) {\n        let gate = LiveContainerRefreshCompletionGate()\n        let work = Task { @MainActor in await execute(source: source, task: task, gate: gate) }\n        trackRefreshWork(work)\n        task.expirationHandler = {\n            work.cancel()\n            guard gate.claim() else { return }\n            task.setTaskCompleted(success: false)\n            Task { @MainActor in\n                let count = defaults.integer(forKey: retryCountKey) + 1\n                defaults.set(count, forKey: retryCountKey)\n                if defaults.string(forKey: uncertainMutationKey) == nil,\n                   let delay = LiveContainerRefreshPolicy.retryDelay(failureCount: count) {\n                    defaults.set(Date().addingTimeInterval(delay), forKey: nextRetryKey)\n                } else { defaults.set(true, forKey: retryExhaustedKey) }\n                let detail = \"iOS ended the background execution window; refresh was not verified.\"\n                if let id = activeRun?.uuidString ?? defaults.string(forKey: activeRunKey) {\n                    let failure = CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                        code: .timedOut, id: id, retryable: true)\n                    _ = markFailed(runID: id, source: source, health: \"REFRESH_INTERRUPTED\",\n                                   failure: failure, message: detail, result: \"expired\")\n                } else {\n                    defaults.set(\"REFRESH_INTERRUPTED\", forKey: healthStateKey)\n                    record(source: source, result: \"expired\", detail: detail)\n                    notify(title: \"Refresh interrupted\", body: \"iOS ended background execution before completion. Open LiveContainer to check the result.\", kind: \"expired\")\n"
+        },
+        {
+          "after": "        func end() {\n            guard id != .invalid else { return }\n            UIApplication.shared.endBackgroundTask(id)\n            id = .invalid\n        }\n    }\n\n    /// Nothing of this refresh can have reached the device. SideStore sets the mark right before it sends the first\n    /// thing, and the mark goes away again only together with a result.\n    private static func hasSentNothing(_ runID: String) -> Bool {\n        defaults.string(forKey: uncertainMutationKey) == nil &&\n            defaults.dictionary(forKey: verificationKey)?[\"run_id\"] as? String != runID\n    }\n\n    /// LiveContainer itself was refreshed. Only a new start can confirm that.\n    private static func waitForReopening(_ run: UUID, source: String, reason: String) {\n        let request = runLedger()[run.uuidString]?[\"request_id\"] as? String ?? \"\"\n        let origin = runLedger()[run.uuidString]?[\"origin\"] as? String\n        endRun(run)\n        defaults.set(\"HOST_REFRESH_AWAITING_RELAUNCH\", forKey: healthStateKey)\n        record(source: source, result: \"host_handoff_awaiting_relaunch\", detail: reason)\n        publishRunState(\"verifying\", runID: run.uuidString, requestID: request.isEmpty ? nil : request, origin: origin)\n        notify(title: \"Host refresh awaiting verification\", body: \"Reopen LiveContainer to check that its installed profile renewed.\",\n               kind: \"host_handoff\", runID: run.uuidString, requestID: request.isEmpty ? nil : request, origin: origin)\n    }\n\n    /// Ends a refresh that has sent nothing yet, and leaves it due. A refresh that a person asked for only\n    /// ends this way when that person said so. false: a refresh is still running, and nothing was changed.\n    @discardableResult\n    private static func stepAside(evenIfAsked: Bool = false) -> Bool {\n        guard let id = activeRun, let work = activeWork, var run = runLedger()[id.uuidString],\n              evenIfAsked || work.source == \"launch_or_resume\" || work.source == \"bgprocessing\",\n              hasSentNothing(id.uuidString), work.gate.claim() else { return false }\n        work.running?.cancel()\n        run[\"state\"] = \"failed\"\n        run[\"terminal_intent\"] = \"failed\"\n        run[\"result\"] = \"postponed\"\n        run[\"health\"] = \"REFRESH_POSTPONED\"\n        run[\"message\"] = postponedMessage\n        run[\"terminal_at\"] = Date().timeIntervalSince1970\n        run[\"updated_at\"] = Date().timeIntervalSince1970\n        saveRunRecord(run, runID: id.uuidString)\n        endRun(id)\n        defaults.set(\"REFRESH_POSTPONED\", forKey: healthStateKey)\n        record(source: work.source, result: \"postponed\", detail: postponedMessage)\n        publishRunState(\"failed\", runID: id.uuidString, requestID: work.requestID, origin: run[\"origin\"] as? String)\n        schedule()\n        work.task?.setTaskCompleted(success: false)\n        return true\n    }\n\n    /// An app that opens ends LiveContainer, and a running refresh with it. A refresh that started by itself\n    /// and has sent nothing yet steps aside. For any other one the person has to decide.\n    static func mayCloseForAnApp() -> Bool {\n        cancelWaitingStart()\n        return activeRun == nil || stepAside()\n    }\n    /// The person decided to open the app. A refresh that has sent nothing ends properly then, so that nothing\n    /// has to be checked later.\n    static func closeForAnApp() { stepAside(evenIfAsked: true) }\n\n    private static func handle(_ task: BGTask, source: String) {\n        let work = Work(source: source, task: task)\n        let gate = work.gate\n        let running = start(work) { await execute(source: source, task: task, gate: gate, work: work) }\n        task.expirationHandler = {\n            // Claim the end first, so that the work does not write its cancellation down as a failure.\n            let ended = gate.claim()\n            running.cancel()\n            guard ended else { return }\n            Task { @MainActor in\n                // A refresh that this task only waited for keeps its own result.\n                var confirmed = false\n                if let run = work.runID, run == activeRun { confirmed = recordExpiration(of: run, source: source) }\n                schedule()\n                task.setTaskCompleted(success: confirmed)\n            }\n        }\n    }\n\n    /// Writes down what is known at the moment iOS takes its time back. true: the refresh was confirmed before that.\n    private static func recordExpiration(of run: UUID, source: String) -> Bool {\n        let id = run.uuidString\n        let hasResult = defaults.dictionary(forKey: verificationKey)?[\"run_id\"] as? String == id\n        let result = hasResult ? verifyRefreshManifest(runID: id) : nil\n        if let result, result.verified {\n            return markVerified(runID: id, source: source, detail: result.reason)\n        }\n        if let result, result.hostHandoff {\n            waitForReopening(run, source: source, reason: result.reason)\n            return false\n        }\n        let sentNothing = hasSentNothing(id)\n        let count = defaults.integer(forKey: retryCountKey) + 1\n        defaults.set(count, forKey: retryCountKey)\n        if sentNothing, let delay = LiveContainerRefreshPolicy.retryDelay(failureCount: count) {\n            defaults.set(Date().addingTimeInterval(delay), forKey: nextRetryKey)\n        } else { defaults.set(true, forKey: retryExhaustedKey) }\n        if let failure = result?.failure {\n            _ = markFailed(runID: id, source: source, health: \"REFRESH_FAILED\", failure: failure, message: failure.safeMessage)\n            return false\n        }\n        let failure = CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n            code: .timedOut, id: id, retryable: true)\n        let detail = sentNothing\n            ? \"iOS stopped this refresh before it began, for example because the phone was used. Nothing was changed. It is tried again later.\"\n            : \"iOS stopped this refresh in the middle, for example because the phone was used. Its result is not known, so automatic refresh is paused until you check your apps.\"\n        _ = markFailed(runID: id, source: source, health: \"REFRESH_INTERRUPTED\", failure: failure,\n                       message: detail + \"\\n\" + failure.diagnosticLabel, result: \"expired\")\n        return false\n",
+          "after_lines": [
+            2078,
+            2188
+          ],
+          "before": ""
+        },
+        {
+          "after": "            // Until the network check has passed, SideStore was not asked for anything. Such a run leaves\n            // nothing to check and does not pause automatic refresh.\n            let sentNothing = runLedger()[interruptedRunID]?[\"network_preflight\"] as? String == \"pending\" &&\n                defaults.string(forKey: uncertainMutationKey) != interruptedRunID\n            if !sentNothing { defaults.set(interruptedRunID, forKey: uncertainMutationKey) }\n",
+          "after_lines": [
+            2258,
+            2263
+          ],
+          "before": "            defaults.set(interruptedRunID, forKey: uncertainMutationKey)\n"
+        },
+        {
+          "after": "            let failure = CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                code: .interrupted, id: interruptedRunID, retryable: true)\n            let detail = sentNothing ? \"LiveContainer closed before this refresh began. Nothing was changed.\"\n                : \"LiveContainer closed while this refresh was running, so its result is not known. Check your apps and their expiration dates.\"\n",
+          "after_lines": [
+            2268,
+            2272
+          ],
+          "before": ""
+        },
+        {
+          "after": "                           failure: failure, message: detail + \"\\n\" + failure.diagnosticLabel,\n",
+          "after_lines": [
+            2273,
+            2274
+          ],
+          "before": "                           failure: CombinedFailure(operation: \"refresh\", stage: .refreshVerification,\n                               code: .interrupted, id: interruptedRunID, retryable: true),\n                           message: \"Refresh was interrupted when LiveContainer closed before its result was recorded.\",\n"
+        },
+        {
+          "after": "        let requestID = UUID().uuidString\n        let work = Work(source: \"alarm_action\", requestID: requestID)\n        let running = start(work) {\n            await execute(source: \"alarm_action\", manualRequestID: requestID, manualOrigin: \"deadlineAlarm\",\n                          gate: work.gate, work: work)\n        }\n        await withTaskCancellationHandler { await running.value } onCancel: { running.cancel() }\n",
+          "after_lines": [
+            2300,
+            2307
+          ],
+          "before": "        await execute(source: \"alarm_action\", manualRequestID: UUID().uuidString, manualOrigin: \"deadlineAlarm\")\n"
+        },
+        {
+          "after": "        let work = Work(source: \"manual\", requestID: requestID)\n        start(work) {\n",
+          "after_lines": [
+            2311,
+            2313
+          ],
+          "before": "        let work = Task { @MainActor in\n"
+        },
+        {
+          "after": "            await execute(source: \"manual\", manualRequestID: requestID, manualOrigin: origin,\n                          gate: work.gate, work: work)\n",
+          "after_lines": [
+            2317,
+            2319
+          ],
+          "before": "            await execute(source: \"manual\", manualRequestID: requestID, manualOrigin: origin)\n"
+        },
+        {
+          "after": "",
+          "after_lines": [
+            2320,
+            2320
+          ],
+          "before": "        trackRefreshWork(work, requestID: requestID)\n"
+        },
+        {
+          "after": "        // This only settles what happened before. iOS also starts the app without a screen, to give it time for\n        // a refresh. That time comes with iOS's own task: a refresh that started here would run without it.\n",
+          "after_lines": [
+            2327,
+            2329
+          ],
+          "before": ""
+        },
+        {
+          "after": "        observeMissedDeadline(now: Date())\n    }\n\n    /// LiveContainer's own screen is in front. A refresh that is due does not have to wait for the night then.\n    /// But most people come here to open an app, which ends LiveContainer. So it waits a moment first.\n    static func screenBecameActive() {\n        // V3_SECONDARY_REFRESH_OWNERSHIP_V1\n        guard !V3ContainerPlacement.isSecondary else { return }\n        guard activeRun == nil else { return }\n        guard requireSharedStore() else { return }\n        cancelWaitingStart()\n",
+          "after_lines": [
+            2330,
+            2341
+          ],
+          "before": ""
+        },
+        {
+          "after": "            let work = Work(source: \"vpn_return\")\n            start(work) { await execute(source: \"vpn_return\", gate: work.gate, work: work) }\n",
+          "after_lines": [
+            2342,
+            2344
+          ],
+          "before": "            Task { @MainActor in await execute(source: \"vpn_return\") }\n"
+        },
+        {
+          "after": "        if isDueOnOpenScreen(now: Date()) { startSoon() }\n    }\n\n    private static func startSoon() {\n        let waiting = DispatchWorkItem {\n            MainActor.assumeIsolated {\n                waitingStart = nil\n                guard activeRun == nil, UIApplication.shared.applicationState == .active,\n                      isDueOnOpenScreen(now: Date()) else { return }\n                guard !hasToWait else { startSoon(); return }\n                let work = Work(source: \"launch_or_resume\")\n                start(work) { await execute(source: \"launch_or_resume\", gate: work.gate, work: work) }\n            }\n        }\n        waitingStart = waiting\n        DispatchQueue.main.asyncAfter(deadline: .now() + openScreenDelay, execute: waiting)\n    }\n\n    /// SideStore does one thing at a time, an app that is being opened may end LiveContainer in a moment, and\n    /// two refreshes within a minute count as one.\n    private static var hasToWait: Bool {\n        let model = DataManager.shared.model\n        let last = defaults.object(forKey: lastAttemptKey) as? Date\n        return V3ServiceBridge.shared.isMutating || (model.apps + model.hiddenApps).contains { $0.isAppRunning } ||\n            last.map { Date().timeIntervalSince($0) < coalescingWindow } == true\n    }\n\n    static func cancelWaitingStart() {\n        waitingStart?.cancel()\n        waitingStart = nil\n    }\n\n    /// Before the time iOS may use for it, only a refresh that is already missing starts.\n    private static func isDueOnOpenScreen(now: Date) -> Bool {\n        guard defaults.bool(forKey: enabledKey), defaults.object(forKey: earliestEligibleKey) != nil else { return false }\n        let deadline = advanceTarget(now: now)\n        guard compactWorkIsDue(now: now) else { return false }\n        return now >= min(missingSince() ?? deadline, deadline.addingTimeInterval(-lead))\n",
+          "after_lines": [
+            2346,
+            2384
+          ],
+          "before": "        observeMissedDeadline(now: Date())\n        guard defaults.bool(forKey: enabledKey), defaults.object(forKey: earliestEligibleKey) != nil,\n              compactWorkIsDue(now: Date()) else { return }\n        Task { @MainActor in await execute(source: \"launch_or_resume\") }\n"
+        },
+        {
+          "after": "        defaults.removeObject(forKey: wantedKey)\n",
+          "after_lines": [
+            2393,
+            2394
+          ],
+          "before": ""
+        },
+        {
+          "after": "        content.body = V3Localization.prose(\"No refresh was confirmed for more than a day. Open LiveContainer and refresh by hand, or look at the refresh history.\")\n",
+          "after_lines": [
+            2413,
+            2414
+          ],
+          "before": "        content.body = V3Localization.prose(\"No completed refresh has been confirmed for this deadline. Open LiveContainer to check or refresh. A host replacement may still need verification.\")\n"
+        },
+        {
+          "after": "        defer { NotificationCenter.default.post(name: planChangedNotification, object: nil) }\n",
+          "after_lines": [
+            2425,
+            2426
+          ],
+          "before": ""
+        },
+        {
+          "after": "        let deadline = advanceTarget(now: now)\n        let warning = warningDate(now: now)\n        if let warning { scheduleDeadlineWarning(warning) } // Pre-scheduled; does not require a future app wake.\n",
+          "after_lines": [
+            2437,
+            2440
+          ],
+          "before": "        var deadline = defaults.object(forKey: deadlineKey) as? Date\n        if deadline == nil || deadline == (defaults.object(forKey: satisfiedDeadlineKey) as? Date) ||\n            (defaults.bool(forKey: retryExhaustedKey) && (deadline ?? now) < now) {\n            let advancingExistingWindow = deadline != nil\n            deadline = nextDate(after: now)\n            defaults.set(deadline, forKey: deadlineKey)\n            // Initial schedule creation must not erase a just-recorded failure/backoff.\n            if advancingExistingWindow {\n                defaults.removeObject(forKey: nextRetryKey)\n                defaults.set(false, forKey: retryExhaustedKey)\n                defaults.set(0, forKey: retryCountKey)\n            }\n        }\n        guard let deadline else { return }\n        scheduleDeadlineWarning(deadline) // Pre-scheduled; does not require a future app wake.\n"
+        },
+        {
+          "after": "        if let ids = identifiers, var earliest = nextStart(now: now) {\n            // During a refresh this request only stands by.\n            if activeRun != nil { earliest = max(earliest, now.addingTimeInterval(30 * 60)) }\n",
+          "after_lines": [
+            2441,
+            2444
+          ],
+          "before": "        if let ids = identifiers, processingRegistered, defaults.string(forKey: uncertainMutationKey) == nil,\n           !defaults.bool(forKey: retryExhaustedKey), !defaults.bool(forKey: hostHandoffKey) {\n            let earliest = LiveContainerRefreshPolicy.earliestUsefulDate(now: now, deadline: deadline, lead: leadTime,\n                eligible: defaults.object(forKey: earliestEligibleKey) as? Date,\n                retry: defaults.object(forKey: nextRetryKey) as? Date)\n"
+        },
+        {
+          "after": "        if #available(iOS 26.1, *), let warning {\n            Task { @MainActor in await LiveContainerAutoRefreshAlarmProvider.scheduleIfAvailable(deadline: warning) }\n",
+          "after_lines": [
+            2463,
+            2465
+          ],
+          "before": "        if #available(iOS 26.1, *), deadline > now {\n            Task { @MainActor in await LiveContainerAutoRefreshAlarmProvider.scheduleIfAvailable(deadline: deadline) }\n"
+        },
+        {
+          "after": "    /// iOS accepted this app's task. Without that, nothing can start by itself.\n    static var isPossible: Bool { processingRegistered }\n\n    /// From when iOS may start the next refresh by itself. nil while automatic refresh is off, not possible, or\n    /// waits for a person.\n    static func nextStart(now: Date) -> Date? {\n        guard isPossible, defaults.bool(forKey: enabledKey), let deadline = defaults.object(forKey: deadlineKey) as? Date,\n              defaults.string(forKey: uncertainMutationKey) == nil,\n              !defaults.bool(forKey: manualOnlyAfterUncertaintyKey), !defaults.bool(forKey: hostHandoffKey) else { return nil }\n        let earliest = LiveContainerRefreshPolicy.earliestUsefulDate(now: now, deadline: deadline, lead: lead,\n            eligible: defaults.object(forKey: earliestEligibleKey) as? Date,\n            retry: defaults.object(forKey: nextRetryKey) as? Date)\n        guard defaults.bool(forKey: retryExhaustedKey) else { return earliest }\n        // The tries for this target are used up. The next target gets its own time, without a visit to the app.\n        return max(earliest, deadline, nextDate(after: deadline).addingTimeInterval(-lead))\n    }\n\n    /// The time by which a refresh is wanted. It moves on after a confirmed refresh, and when it has passed and\n    /// its tries are used up.\n    @discardableResult\n    private static func advanceTarget(now: Date) -> Date {\n        let current = defaults.object(forKey: deadlineKey) as? Date\n        let satisfied = current != nil && current == defaults.object(forKey: satisfiedDeadlineKey) as? Date\n        if let current, !satisfied, !(defaults.bool(forKey: retryExhaustedKey) && current < now) { return current }\n        var from = now\n        if satisfied, frequency != \"interval\", let confirmed = defaults.object(forKey: lastSuccessfulKey) as? Date {\n            // A refresh shortly before the chosen time counts for that time.\n            from = max(now, confirmed.addingTimeInterval(lead))\n        }\n        let next = nextDate(after: from)\n        defaults.set(next, forKey: deadlineKey)\n        defaults.removeObject(forKey: satisfiedDeadlineKey)\n        if satisfied || current == nil { defaults.set(next, forKey: wantedKey) }\n        else if defaults.object(forKey: wantedKey) == nil { defaults.set(current, forKey: wantedKey) }\n        // Initial schedule creation must not erase a just-recorded failure/backoff.\n        if current != nil {\n            defaults.removeObject(forKey: nextRetryKey)\n            defaults.set(false, forKey: retryExhaustedKey)\n            defaults.set(0, forKey: retryCountKey)\n        }\n        return next\n    }\n\n    private static var frequency: String { defaults.string(forKey: frequencyKey) ?? \"interval\" }\n    private static var lead: TimeInterval { LiveContainerRefreshPolicy.lead(frequency: frequency) }\n\n",
+          "after_lines": [
+            2468,
+            2514
+          ],
+          "before": ""
+        },
+        {
+          "after": "",
+          "after_lines": [
+            2515,
+            2515
+          ],
+          "before": "        let frequency = defaults.string(forKey: frequencyKey) ?? \"interval\"\n"
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
       "after_blob": "b8546bca74941b8fd8c3df4ceb094e0ab060e3fc",
-      "after_commit": "98e825fa44c261047d5d7cdb0ae2cb44c6dd7546",
+      "after_commit": "2694f0ac1db2b9515268b8332214b94147d6c7ce",
       "after_sha256": "6e58f0cd4d84a37dab4be702b51812c852a1f42e6ed9250cc95f9c2a6d46eed7",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",

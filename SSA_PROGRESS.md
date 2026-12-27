@@ -951,9 +951,50 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   the one with On-Device stays open.
 - Device state of `44886f0`: not verified.
 
+## M29 - Automatic refresh at night (2026-12-27)
+- Automatic refresh was the last step that nobody had ever reported from a device. Before asking
+  the owner for a night with it, the whole path was read, and the app's own scheduler was run
+  with doubles for iOS. It could not work: iOS was told "finished" while the refresh was still
+  running (SSA-AUTO-1). The owner was asked not to test it with `44886f0` or older.
+- More faults of the same path were found and repaired in LiveContainer `2694f0ac`:
+  - Opening an app cut off a refresh that had just started by itself, and automatic refresh
+    stayed paused after that (SSA-AUTO-2).
+  - The plan warned in every cycle, left out the night before a morning target and stopped after
+    three failed tries (SSA-AUTO-3).
+  - One app inside LiveContainer with an invalid signature made every refresh count as failed
+    (SSA-AUTO-4).
+- The refresh page, Home and the history say in plain words, in the five languages, what
+  automatic refresh is doing, what it waits for and what it needs at night (SSA-AUTO-5).
+- SideStore and SideSign are unchanged. SideStore's own time limit in the background is a
+  possible further obstacle. Nothing proves it, so it was not touched (D30). The app now writes
+  down how long each run took.
+- Pictures of the new page in the five languages showed two flaws, which are repaired: entries of
+  the history in two narrow columns, cut off in Russian, and a Hebrew sentence that ran from
+  left to right. The repaired places are in a second set, run
+  `52168495326`, which was not finished at this commit.
+- An independent reader checked the scheduler change and had twelve points. Two were faults of
+  the change itself: a task that arrived after the other refresh had sent something still
+  answered at once, and a result that had just arrived was thrown away when iOS took its time
+  back. Ten are repaired, among them SSA-AUTO-4. Two are left: the question is not asked on
+  iOS 17.0 to 17.3 for an app with JIT and a window, and Home's diagnostics name the apps of a
+  finished Refresh All, which SSA-UI-3 wanted.
+- Pins: LiveContainer `2694f0ac`; SideStore `b2a4eadb` and SideSign `9a7aee9f` as before.
+- Local checks on Linux with Swift 6.0.3: 1,573 tests ran against the exact
+  commits, no new failing one. The 51 that need macOS and the 22 skips are the same as before.
+  In a first run two more failed: they still described the old alarm and the old way in which
+  Home starts a refresh. They describe the reviewed ones now.
+- The component's own tests and the 16 refresh truth suites end as at `44886f0`. The portable
+  steps of the native workflow: 84 pass, 16 lack tools or built outputs here, the same as
+  before.
+- Deliberate faults: 72 of 72 noticed in the scheduler, the plan and the page. One of them had first
+  shown a fault of the change itself: a refresh that ended at the same moment as iOS's time
+  stayed "running" for ever. It is repaired. After the pictures, 8 of 8 in the page and its
+  texts.
+- CI, native build and device state: not verified at this commit.
+
 ## Current status
 - Candidate: `44886f0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result.
+  with a device result. The replacement of `44886f0` (M29) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes for `44886f0`. NATIVE_BUILD_VERIFIED: yes for `44886f0` (unsigned release
   build).

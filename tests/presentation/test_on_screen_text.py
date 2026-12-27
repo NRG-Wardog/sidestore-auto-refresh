@@ -19,7 +19,9 @@ HARNESS = ROOT / 'tests/fixtures/v3_on_screen_text_harness.swift'
 FAILURES = ROOT / 'tests/fixtures/v3_failure_texts_harness.swift'
 TEXTS = 'LiveContainerSwiftUI/Utilities/V3Localization.swift'
 SUPPORT = 'SideStoreSupport/SideStore.swift'
-SCREENS = (SHELL, VIEWS, MODEL)
+AUTOMATIC = ('LiveContainerSwiftUI/Models/V3AutomaticRefresh.swift', 'LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift')
+REFRESH_PAGE = 'LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift'
+SCREENS = (SHELL, VIEWS, MODEL, *AUTOMATIC, REFRESH_PAGE)
 SCHEDULER = 'LiveContainerSwiftUI/App/AppDelegate.swift'
 # SideStore's questions, and an example for every value that it puts into one of them.
 ASKING = 'AltStore/AppDelegate.swift'
@@ -53,6 +55,7 @@ NOT_FOR_THE_SCREEN = {
     # Only in a log, in an error ID or in the copied diagnostics.
     'Captured host localization context is unavailable', 'Connection readiness: ', 'VPN activation: ', 'VPN activation: not recorded',
     'DEBUG TEMPORARY ', 'DEBUG TEMPORARY failed step: ', 'SIGN-IN REPORT', 'SS-',
+    'LiveContainer refresh',  # The name that iOS gets for the time after somebody leaves the app.
     # The screen says what V3ConnectionProblem makes of the failure instead.
     'Open LiveContainer in the foreground, then enable LocalDevVPN and retry refresh.', 'The LocalDevVPN activation link is unavailable.',
     'LiveContainer could not open LocalDevVPN. Open it, enable the connection, then retry refresh.',
@@ -153,7 +156,7 @@ class OnScreenTextTests(unittest.TestCase):
         """Texts that the app says in other words."""
         source = re.search(r'displayAliases: \[String: String\] = \[\n(.*?)\n    \]\n', owner_source(TEXTS), re.S).group(1)
         found = dict(re.findall(r'"([^"]+)":\s+"([^"]+)",\n', source + '\n'))
-        self.assertEqual(len(found), 141)
+        self.assertEqual(len(found), 176)
         self.assertEqual([text for text in found.values() if not self.complete(text)], [])
         return found
 
@@ -205,11 +208,16 @@ class OnScreenTextTests(unittest.TestCase):
             'Installed, but not confirmed. Check the app before you try again.',
             'It may already be changed. Check the app before you try again.'])
         shown['told'] = ['\n'.join(self.aliases().get(line, line) for line in text.split('\n')) for text in shown['sentences']]
-        self.assertEqual(sum(before != after for before, after in zip(shown['sentences'], shown['told'])), 1)
+        # A sentence with a number in it is found by its format, which has plainer words too.
+        shown['told'][0] = 'This device confirmed the new expiration dates. Apps that were open were left out: 2.'
+        self.assertEqual(sum(before != after for before, after in zip(shown['sentences'], shown['told'])), 2)
         self.assertGreater(len(shown['keys']), 2500)
         sources = {'Texts': owner_source(TEXTS), 'Results': 'import Foundation\n' + '\n'.join(declaration(shell, name) for name in (
             'struct V3RefreshAllTargetRow: Identifiable, Equatable {', 'struct V3RefreshAllOutcomeCounts: Equatable {',
-            'enum V3RefreshResultText {', 'enum V3IssueAlertText {')), 'Harness': HARNESS.read_text(encoding='utf-8')}
+            'enum V3RefreshResultText {', 'enum V3IssueAlertText {')) +
+                       # The program goes through every way to start and every result.
+                       '\n' + declaration(owner_source(REFRESH_PAGE), 'enum LiveContainerRefreshHistoryPresentation {').replace('private static let', 'static let'),
+                   'Harness': HARNESS.read_text(encoding='utf-8')}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name, source in sources.items():
@@ -289,11 +297,11 @@ class OnScreenTextTests(unittest.TestCase):
             *(form.format(kind) for kind in kinds for form in ('A previous {} may still be running', 'Recover {}')),
             *(f'A previous {request} has an unresolved result' for request in requests),
             *re.findall(r'message: "(Refresh failed during [^"]+)"', owner_source(SCHEDULER))]}
-        self.assertEqual(len(names['sentences']), 37)
+        self.assertEqual(len(names['sentences']), 36)
         scheduler = owner_source(SCHEDULER)
         names['sentences'] += [text for text, inserted in examples(declaration(
             scheduler, 'static func acknowledgeUncertaintyAfterUserDeviceCheck(')) if inserted]
-        self.assertEqual(len(names['sentences']), 39)
+        self.assertEqual(len(names['sentences']), 38)
         # SideStore asks, and LiveContainer shows the question.
         texts, names['questions'] = self.questions()
         self.assertGreater(len(texts), 150)
@@ -381,7 +389,7 @@ class OnScreenTextTests(unittest.TestCase):
             text = text.strip('\n').rsplit('\nError ID: ', 1)[0]
             return not text.strip() or self.complete(text) or '\n' in text and all(known(line) for line in text.split('\n'))
         root, found, unknown = owner_root('LiveContainer'), 0, {}
-        paths = [path.relative_to(root).as_posix() for path in sorted((root / 'LiveContainerSwiftUI').rglob('V3*.swift'))]
+        paths = [path.relative_to(root).as_posix() for path in sorted((root / 'LiveContainerSwiftUI').rglob('V3*.swift'))] + [REFRESH_PAGE]
         self.assertTrue(set(SCREENS) <= set(paths))
         for path in [*paths, SCHEDULER]:
             for text, before in literals(owner_source(path)):
@@ -470,6 +478,29 @@ class OnScreenTextTests(unittest.TestCase):
             'V3PairingView', 'V3SetupAssistantView', 'V3SignInView', 'the review of a replacement'])
         self.assertEqual((len(pages), len(of_ios)), (10, 5))
 
+    def test_a_hebrew_line_does_not_take_its_direction_from_an_english_name(self):
+        # iOS takes the direction of a line from its first letters. Only the app's own two text views set it; in
+        # SwiftUI's Text("...") the name and the full stop stood at the wrong ends of the sentence.
+        root, hebrew, wrong = owner_root('LiveContainer'), self.plain('he'), {}
+        shell = owner_source(SHELL)
+        rows = tuple(sorted(set(re.findall(r'\b(V3(?:Toggle|Text|Int|Picker)Row)\(store: ', shell))))
+        self.assertEqual(rows, ('V3TextRow', 'V3ToggleRow'))
+        for row in rows:
+            self.assertIn('V3LocalizedText(title)', declaration(shell, f'struct {row}: View {{'))
+        for path in sorted((root / 'LiveContainerSwiftUI').rglob('*.swift')):
+            name = path.relative_to(root).as_posix()
+            code = owner_source(name)
+            for call in SHOWS.finditer(code):
+                if call[0].startswith(('V3Localized', *rows)):
+                    continue
+                for text in shown_literals(code, call.end()):
+                    letters = re.sub(r'[^A-Za-z\u05d0-\u05ea]', '', re.sub(r'%(?:\d\$)?(?:@|l*d)', '', hebrew.get(text, '')))
+                    if re.match('[A-Za-z]', letters) and re.search('[\u05d0-\u05ea]', letters):
+                        wrong[text] = name
+        # Four older explanations on the pages of LiveContainer itself. SSA_TASKS.md has them as an open point.
+        self.assertEqual(set(wrong), {'lc.appSettings.launchWithJitDesc', 'lc.container.defaultContainerDesc',
+                                      'lc.settings.dontSignDesc', 'lc.settings.multiLCInstallAlertDesc %@'}, wrong)
+
     def test_arrows_and_large_text(self):
         for path in SCREENS:
             self.assertNotRegex(owner_source(path), r'"(?:chevron|arrow)\.(?:right|left)[."]', 'not mirrored in Hebrew: ' + path)
@@ -492,6 +523,10 @@ class OnScreenTextTests(unittest.TestCase):
         for shown in ('Text(verbatim: outcome)', 'Text(verbatim: reason)', 'Text(verbatim: expiration.text)'):
             line, = [line for line in listed.splitlines() if shown in line]
             self.assertNotIn('lineLimit', line)
+        # How a refresh started and how it ended were two narrow columns, and long words were cut off.
+        self.assertRegex(declaration(owner_source(REFRESH_PAGE), 'private func historyContent('),
+                         r'VStack\([^)]*\) \{\s+Text\(verbatim: LiveContainerRefreshHistoryPresentation\.title\([^{}]*\)\)\)' + WHOLE)
+        self.assertIn('V3ValueRow(Text(LocalizedStringKey(title))) {\n', declaration(owner_source(AUTOMATIC[1]), 'private func row('))
 
 
 if __name__ == '__main__':

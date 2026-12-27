@@ -25,7 +25,7 @@ device required. A row is only qualified when every required column is met.
 | Host self-refresh | `tests/refresh/test_refresh_scheduler.py` | yes | yes | yes | P partial; N/D pending |
 | Non-host app refresh | `tests/refresh/*`, `tests/installation/test_v3_provisioning_extension_identity.py` | yes | yes | yes | P partial; N/D pending |
 | Guest app signing | installation suite + SideSign native suite | yes | yes | yes | N/D pending |
-| Background refresh | `tests/refresh/test_refresh_scheduler.py` | yes | yes | yes | P partial; N/D pending |
+| Background refresh | `tests/refresh/test_refresh_scheduler.py`, `tests/refresh/test_automatic_refresh.py` | yes | yes | yes | P: the whole scheduler with doubles for iOS; N/D pending |
 | Expiration monitoring | maintenance/health contracts | yes | yes | yes | P partial; N/D pending |
 | Notifications | presentation suite | yes | yes | yes | P partial; N/D pending |
 | Recovery after interruption | `tests/ci/native/test_refresh_truth_receipt.py`, refresh suite | yes | yes | yes | P partial; N/D pending |

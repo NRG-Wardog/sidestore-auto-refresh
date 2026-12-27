@@ -442,7 +442,7 @@ def retained_baseline_copy(contract):
 # Match only the reviewed SSA UI and harness revisions. Existing releases
 # keep the exact original inventory and the full source/receipt checks below.
 SSA_ACK_UI = 'LiveContainer/LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift'
-SSA_ACK_UI_SHA = 'f98fc767bc4aabc4584a2fd52f5e71bb375adb05983493b27327691435e7d4d3'
+SSA_ACK_UI_SHA = '72a85ad1a1a44a33625be5696e9e618a77a0296bf3cbf146289a9fffeeb69f30'
 SSA_ACK_KEYS = (
     'Acknowledge this uncertain attempt?',
     'I checked the app and its expiration',

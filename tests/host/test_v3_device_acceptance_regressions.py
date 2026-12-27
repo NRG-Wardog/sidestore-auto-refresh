@@ -117,7 +117,7 @@ class DeviceAcceptanceBehaviorTests(unittest.TestCase):
         scheduler = read_product_source("livecontainer_refresh_scheduler.swift")
         self.assertIn('"origin": "home"', shell)
         self.assertIn('"origin": "setupAssistant"', shell)
-        self.assertIn('await execute(source: "manual", manualRequestID: requestID, manualOrigin: origin)', scheduler)
+        self.assertIn('await execute(source: "manual", manualRequestID: requestID, manualOrigin: origin,', scheduler)
         self.assertIn("NETWORK_PREFLIGHT_PASS", scheduler)
         self.assertIn("NETWORK_PREFLIGHT_START", scheduler)
         self.assertIn("MANIFEST run_id=", scheduler)

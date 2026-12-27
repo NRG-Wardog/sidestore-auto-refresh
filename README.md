@@ -158,6 +158,17 @@ LiveContainer2 opens only the apps that you share with it. This lets you keep tw
 
 Signing in, installing and refreshing stay in LiveContainer, the one you installed first. After you update the app, install LiveContainer2 again under **Settings → Multiple LiveContainers**.
 
+### Automatic refresh did not run
+
+iOS decides when it starts a refresh, usually at night. All of this has to be true then:
+
+- Background App Refresh is allowed for LiveContainer in the iOS Settings, and Low Power Mode is off.
+- Wi-Fi is on, and your VPN app is connected.
+- The device is charging, and nobody uses it. As soon as somebody uses it, iOS stops the refresh.
+- LiveContainer's own screen was the last thing you opened there, and you did not close it in the app switcher. While another app is open in LiveContainer, no refresh can start. Apps in LiveContainer2 are not in the way.
+
+In versions after 6.0.1, **Home → Open Refresh Manager** says what automatic refresh is doing and what it is waiting for. If something goes wrong, tap **Copy Refresh Diagnostics** there and add the text to your report.
+
 <a id="build-it-yourself"></a>
 ## Development
 

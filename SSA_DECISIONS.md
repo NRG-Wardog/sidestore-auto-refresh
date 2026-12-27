@@ -28,6 +28,10 @@
 | D24 | 2026-12-27 | "Try providers in order" goes on after Apple refuses On-Device before the password proof | The person chose this order, and nothing was sent that could count as a failed sign-in | A refusal of Remote Mac and every answer about the account still end the order |
 | D25 | 2026-12-27 | Do not suggest a reset of On-Device data, guess its description or send a made-up serial number | Apple refuses new On-Device data, so a reset would lose the old one without a replacement. The other two would tell Apple something that is not known to be true | A sign-in with On-Device stays refused; Remote Mac is the way the app offers |
 | D26 | 2026-12-27 | Another LiveContainer never touches the refresh store | It shares the store and cannot refresh, so every entry it makes there is wrong | Refreshing, its reminders and its history belong to the first LiveContainer |
+| D27 | 2026-12-27 | A refresh that is due starts on LiveContainer's own screen only after ten seconds | Most people open LiveContainer to open an app, and that ends it | A short visit starts no refresh; the night does |
+| D28 | 2026-12-27 | An app that would end a running refresh asks first, unless the refresh started by itself and has sent nothing | A refresh that is cut off in the middle has an unknown result and pauses automatic refresh | One question more, only while a refresh is running |
+| D29 | 2026-12-27 | The signature of an app inside LiveContainer does not decide about a refresh | A refresh does not sign these apps; the evidence for its result is read from the device | Such an app is reported on its own, and LiveContainer signs it again when it is opened |
+| D30 | 2026-12-27 | SideStore's time limit in the background stays as it is | Nothing proves that it ends a refresh inside LiveContainer, and its file belongs to frozen evidence | The diagnostics show how long each run took; the first night on a device decides |
 
 ## Rejected alternatives
 

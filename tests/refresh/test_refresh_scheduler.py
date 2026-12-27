@@ -28,6 +28,11 @@ class LiveContainerRuntimeTests(unittest.TestCase):
             "v3_shared_app_group.swift", "livecontainer_refresh_policy.swift",
             "livecontainer_vpn_recovery.swift", "livecontainer_refresh_scheduler.swift"))
         source += "\n" + owner_source("LiveContainerSwiftUI/Utilities/V3Localization.swift")
+        # What the page reads out of the scheduler, and what it copies for somebody who helps.
+        source += "\n" + owner_source("LiveContainerSwiftUI/Models/V3AutomaticRefresh.swift")
+        page = owner_source("LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift")
+        for part in ("extension V3AutomaticRefreshFacts {", "extension LiveContainerAutoRefreshScheduler {"):
+            source += "\n" + page[page.index(part):declaration_end(page, page.index(part))]
         support = owner_source("SideStoreSupport/SideStore.swift")
         begin = support.index("public enum V3RefreshNotificationLocalization {")
         source += "\n" + support[begin:declaration_end(support, begin)]
@@ -38,10 +43,11 @@ class LiveContainerRuntimeTests(unittest.TestCase):
             file.write_text(source)
             build = subprocess.run([compiler, "-swift-version", "5", "-parse-as-library", str(file), "-o", str(exe)], text=True, capture_output=True)
             self.assertEqual(build.returncode, 0, build.stderr)
-            result = subprocess.run([str(exe)], text=True, capture_output=True, timeout=20)
+            result = subprocess.run([str(exe)], text=True, capture_output=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"scheduler exit={result.returncode}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}")
             self.assertIn("SCHEDULER_BEHAVIOR_TESTS_PASSED", result.stdout)
             self.assertIn("SECONDARY_CONTAINER_LEAVES_REFRESH_STATE_ALONE", result.stdout)
+            self.assertIn("AUTOMATIC_REFRESH_KEEPS_ITS_TIME", result.stdout)
             self.assertIn("underlying_domain=redacted underlying_code=unknown", result.stdout)
             self.assertNotIn(r"\(runID", result.stdout)
             self.assertNotIn("SECRET_TOKEN", result.stdout)

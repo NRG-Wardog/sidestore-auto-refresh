@@ -23,9 +23,9 @@
     "baseline-reproduces-missing-owned-copy-zh-Hant-Review the observed profile validity and signing setup before another action. No automatic retry will occur."
   ],
   "candidate_inputs": {
-    "LiveContainer/Resources/Localizable.xcstrings": "50f9804182310fd43e2e8a2b16285e32850b5f32c7d6b2d0d9759d60a0f085c5",
+    "LiveContainer/Resources/Localizable.xcstrings": "70d50c23c19035e2e5d9d70686ad7f8fa4b152cbd691a2bd5f8fb78a3364c089",
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "92f4d71a800f91e731e7e1af3c5df31827caea3f72140da4f5cc68895944f3c0",
-    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "0e49a9fe1ebd4016b7f8adb8f04a32e3eb3dbe5658ef57514b68323764293eed",
+    "LiveContainer/.ci/comprehensive-diagnostics/test_setup_localization_contract.py": "3a1b30d2c7ef08381cb22aefb79dbc99df39a7209db0e5586c9487279c9a7517",
     "LiveContainer/.ci/refresh-truth/localization_keys.json": "2dba7c5729f042e4f115bb38ba06947eee35e117f181de2892c13652e0a4dfa6"
   },
   "key_count": 186,

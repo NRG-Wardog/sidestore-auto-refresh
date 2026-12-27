@@ -1812,6 +1812,70 @@
         "downloads_copy_has_the_same_sha256": true,
         "device": false
       }
+    },
+    {
+      "id": "EV-M29-REPRO",
+      "kind": "local_test",
+      "command": "the app's own scheduler of 44886f0 with doubles for iOS: a launch without a screen, then iOS's task",
+      "source_identity": "LiveContainer 98e825fa",
+      "result": {
+        "started_by": "the launch, with the origin launch_or_resume",
+        "answer_to_ios": "finished: true, while the refresh was still running",
+        "device": false
+      },
+      "interpretation": "iOS may suspend an app from the moment of this answer. That it does so on a device, and at which moment, was not seen."
+    },
+    {
+      "id": "EV-M29-LOCAL",
+      "kind": "local_test",
+      "command": "every product test module, refresh truth suites with the native build's own rule, portable workflow steps, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 2694f0ac, SideStore b2a4eadb, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1573 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before; one module ran out of time beside the others and passed on its own",
+        "first_full_run": "two more failed: they described the old alarm and the old way of Home to start a refresh; adapted to the reviewed change and passed",
+        "component_tests": "same result as at 44886f0",
+        "text_contract": "all texts of the setup and all new texts in five languages",
+        "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at 44886f0",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no new error in the changed screens against stand-ins",
+        "deliberate_faults": "72 of 72 noticed in the scheduler, the plan and the page; 8 of 8 in the repairs after the pictures"
+      },
+      "interpretation": "Linux failures are not passes, doubles are not iOS, and stand-ins are not a build. The native build must pass on macOS, and a night on a device has to show that iOS lets the refresh run."
+    },
+    {
+      "id": "EV-M29-REVIEW",
+      "kind": "review",
+      "command": "an independent reader of the whole change of the scheduler, with the code and without the conclusions of its author",
+      "source_identity": "LiveContainer d4c44a4",
+      "result": {
+        "points": 12,
+        "repaired_in": "LiveContainer 84b6ebbc",
+        "repaired": 10,
+        "left": [
+          "no question on iOS 17.0 to 17.3 before an app with JIT and a window replaces LiveContainer",
+          "Home's diagnostics name the apps of a finished Refresh All, as SSA-UI-3 wanted"
+        ]
+      },
+      "interpretation": "The repairs themselves were checked by tests and deliberate faults, not by a second reader."
+    },
+    {
+      "id": "EV-M29-PICTURES",
+      "kind": "simulator",
+      "command": "a temporary version of the simulator preview that shows Home and the refresh page in chosen states",
+      "source_identity": "LiveContainer 84b6ebbc with a preview-only commit on top; run 52162122705",
+      "result": {
+        "conclusion": "success",
+        "pictures": 103,
+        "languages": 5,
+        "very_large_text": true,
+        "found": [
+          "entries of the history in two narrow columns, cut off in Russian",
+          "a Hebrew sentence that ran from left to right"
+        ],
+        "both_repaired_in": "LiveContainer 2694f0ac",
+        "device": false
+      },
+      "interpretation": "The states were put in by the preview. No refresh ran, and iOS started nothing."
     }
   ],
   "limitations": [

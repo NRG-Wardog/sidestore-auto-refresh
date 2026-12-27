@@ -406,7 +406,7 @@
     },
     {
       "id": "da62bd861e6630e0",
-      "formatKey": "Profile renewal was verified for the attempted targets; %lld running app(s) were skipped. Future launch and certificate trust are not guaranteed.",
+      "formatKey": "This device confirmed the new expiration dates. Apps that were open were left out: %lld.",
       "pattern": "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$",
       "localizeArguments": [
         false

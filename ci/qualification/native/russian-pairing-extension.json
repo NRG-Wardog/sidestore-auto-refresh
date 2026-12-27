@@ -4,8 +4,8 @@
     "LiveContainer/.ci/comprehensive-diagnostics/generate_wire_fixture.py": "56eb0fb5f19b6456284d1157c345d30c7b547c84837268d6bcca69596b9082e1",
     "LiveContainer/.ci/comprehensive-diagnostics/pairing_recovery_harness.swift": "894e33d965582853fd988ec0c82209b2abe0fc2ef7fd84f73fea5337acd6fa20",
     "LiveContainer/.ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "3bf2b460ed162a04e7c59c3eea38161a096ca5ca891e8e52239d1981c9149411",
-    "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "255b199310d1c0fba0125afe448d9db87253bc78d98baccd10b82f0954a670fb",
-    "LiveContainer/Resources/Localizable.xcstrings": "50f9804182310fd43e2e8a2b16285e32850b5f32c7d6b2d0d9759d60a0f085c5"
+    "LiveContainer/LiveContainerSwiftUI/Utilities/V3Localization.swift": "ec894d78c85447bebf333c2f563d0baa2c3a98342fcc4c18b0e0bcec5c3ea42b",
+    "LiveContainer/Resources/Localizable.xcstrings": "70d50c23c19035e2e5d9d70686ad7f8fa4b152cbd691a2bd5f8fb78a3364c089"
   },
   "frozen_contract_sha256": "6bfe5b7ecacb447e966bc7056b25e3048e8a0ef2cccfdf7cab42aeb5bc06cb96",
   "schema": "reviewed-russian-pairing-extension-v1"

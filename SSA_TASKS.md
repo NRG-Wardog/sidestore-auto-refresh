@@ -76,7 +76,13 @@ published as PR #6).
 | SSA-FB-12 | Medium | LiveContainer | "Stopped here" could stand at a step before the one that failed | BUILD_VERIFIED | device run |
 | SSA-FB-13 | Low | LiveContainer | An action cancelled right at the start said "Tap Retry" without a Retry button | BUILD_VERIFIED | device run |
 | SSA-FB-14 | Low | LiveContainer | In Hebrew, pages that open over another one ran from left to right on a phone in another language | BUILD_VERIFIED | device run |
-| SSA-FB-15 | Low | LiveContainer | Two older texts name the wrong thing: a button on the Sign In page and a switch for the Anisette servers | DISCOVERED | new words |
+| SSA-FB-15 | Low | LiveContainer | Older texts: two name the wrong thing (a button on the Sign In page, a switch for the Anisette servers), and four Hebrew ones run from left to right | DISCOVERED | new words |
+| SSA-AUTO-1 | High | LiveContainer | iOS was told "finished" while its automatic refresh was still running | TEST_VERIFIED | native build, device run |
+| SSA-AUTO-2 | High | LiveContainer | Opening an app cut off a refresh that had just started by itself, and automatic refresh then stayed paused | TEST_VERIFIED | native build, device run |
+| SSA-AUTO-3 | Medium | LiveContainer | The plan of automatic refresh: a warning in every cycle, no night before a morning target, and nothing more after three failed tries | TEST_VERIFIED | native build, device run |
+| SSA-AUTO-4 | High | LiveContainer | One app inside LiveContainer with an invalid signature made every refresh count as failed, and it could start again at once | TEST_VERIFIED | native build, device run |
+| SSA-AUTO-5 | Medium | LiveContainer | The refresh page, Home and the history said in technical words what automatic refresh does | TEST_VERIFIED | native build, device run |
+| SSA-AUTO-DEVICE | High | Device | A refresh that iOS starts by itself at night, with new expiry dates | BLOCKED | physical device, one night |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only; On-Device Anisette is refused, SSA-AUTH-11 |
 | SSA-AUTH-11 | High | SideStore, LiveContainer | A sign-in that Apple refuses with `-22410` was reported as unknown, and "Try providers in order" stopped there | BUILD_VERIFIED | device run |
@@ -85,7 +91,7 @@ published as PR #6).
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
 | SSA-SIGN-2 | Low | SideStore | A failed intermediate certificate fetch stays cached | DISCOVERED | - |
 | SSA-SIGN-3 | Low | SideStore | Diagnostic certificate digest records the Active certificate, not the verified signer | DISCOVERED | - |
-| SSA-SIGN-4 | Medium | LiveContainer | Process death during the VPN round trip blocks resume | DISCOVERED | device |
+| SSA-SIGN-4 | Medium | LiveContainer | Process death during the VPN round trip blocks resume | TEST_VERIFIED | native build, device run; repaired in SSA-AUTO-2 |
 | SSA-SIGN-5 | Low | SideStore | Certificate selection requires profiles that contain the verified signer | DISCOVERED | device |
 | SSA-SIGN-6 | Low | Apple | Free team App ID limit (10) | PLATFORM_LIMITATION | - |
 | SSA-CI-7 | Low | SideStore | `init_diagnostics` and `adi_consumption` component harnesses fail and SSA CI does not run them | DISCOVERED | - |
@@ -539,6 +545,63 @@ published as PR #6).
 - **Remaining risk:** a new user may have no working way until someone confirms the WireGuard one.
 - **Mission status:** PLATFORM_LIMITATION; DEVICE_VERIFICATION_REQUIRED for WireGuard.
 
+### SSA-AUTO-1
+- **Severity / repository:** High; NRG-Wardog/LiveContainer.
+- **Finding (the app's own scheduler, run with doubles for iOS, 2026-12-27):** iOS starts the closed app for a refresh and hands over its task right after the launch. The launch itself began a refresh as well (`launch_or_resume`). The task then found a refresh running and answered "finished: true" while it was still going on. iOS may suspend the app from that moment. The run also had the wrong origin, so the check for a VPN that turns on by itself was not used. Every version up to `44886f0` has this by the source. It was never seen on a device.
+- **Repair:** LiveContainer `2694f0ac`.
+  - A launch only settles what happened before. A refresh starts with iOS's task, by hand, or on an open screen (SSA-AUTO-2).
+  - iOS gets its answer last, after the result is written down and the next task is requested. A task that finds another refresh running waits for it and answers with its result, also when that refresh has sent something already.
+  - When iOS takes its time back, the end is claimed first and written down before the answer. A result that is already there counts. Without one, a refresh that has sent nothing is tried again, and one that has sent something waits for a check by the person, as before.
+  - A second request stands by during a refresh, in case iOS ends the whole app.
+- **Tests:** `tests/refresh/test_refresh_scheduler.py` runs the production scheduler through these cases.
+- **Rollback:** restore the LiveContainer pin to `98e825fa`.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTO-2
+- **Severity / repository:** High; NRG-Wardog/LiveContainer. May be a cause of reports like #86; this is not proven.
+- **Finding (reading the source):** opening an app without a window of its own ends LiveContainer with SIGKILL. A refresh that was due started at the moment LiveContainer opened, so a person who came to open an app cut it off. The next start marked it as unknown, and automatic refresh stayed paused until a check and a confirmed refresh by hand. The same happened to a run that ended while LocalDevVPN was open (SSA-SIGN-4).
+- **Repair:** LiveContainer `2694f0ac`.
+  - A refresh that is due starts after LiveContainer's own screen has been open for ten seconds, not while SideStore is busy or an app is being opened, and only in the time that iOS may use for it or when it is already missing.
+  - An app that is opened: a refresh that started by itself and has sent nothing steps aside and stays due. For every other running refresh the app asks "Wait" or "Open Anyway".
+  - A run that ended while its check of Wi-Fi and VPN was still pending has sent nothing. It leaves no mark, and the return from LocalDevVPN goes on. Every other interrupted run is marked as before.
+  - Without iOS's task, a refresh asks for iOS's extra time after the app is left, and keeps the screen on.
+- **Limits:** the extra time is about half a minute, given by iOS. On iOS 17.0 to 17.3 an app that needs JIT also replaces LiveContainer when a window was chosen; there the app does not ask.
+- **Tests:** `tests/refresh/test_refresh_scheduler.py`, `tests/refresh/test_automatic_refresh.py`.
+- **Rollback:** as SSA-AUTO-1.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTO-3
+- **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
+- **Finding (reading the source):** with "Every six hours" the deadline was the first moment at which a refresh was allowed, so the warning came in every cycle. A daily or weekly target opened one hour before its time, so a morning target left out the night. After three failed tries nothing was requested until somebody opened LiveContainer. The next task was requested only after iOS had its answer.
+- **Repair:** LiveContainer `2694f0ac`. A daily target opens 12 hours before its time, a weekly one 24 hours. A refresh before the target counts for it. A refresh is missing after a whole day, and the message and the optional alarm come between 9:00 and 21:00, once a day. When the tries are used up, the next target is planned at once. Tries on an open screen do not count for the night. What happens by itself makes no sound.
+- **Tests:** `tests/refresh/test_refresh_scheduler.py`, with fixed dates and time zones for the warnings.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTO-4
+- **Severity / repository:** High; NRG-Wardog/LiveContainer. Found by an independent review of this version; older than it (`888e9b6`).
+- **Finding (reading the source):** after every confirmed refresh the app checked the signatures of all apps inside LiveContainer. One that did not pass turned the whole refresh into a failure, although a refresh does not sign them. Apps without LiveContainer's signature never pass: without its certificate, 32-bit apps, and those set to "Don't Sign". Nothing was written down that holds the next refresh back, so it could start again at once.
+- **Repair:** LiveContainer `2694f0ac`. A result that this device confirmed stays confirmed. A signature that does not pass is a message and a history entry of its own: LiveContainer signs the app again when it is opened. Apps that LiveContainer does not sign are left out.
+- **Not weakened:** the evidence for the refresh itself (profiles and certificate read back from the device) is unchanged.
+- **Tests:** `tests/refresh/test_refresh_scheduler.py`.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTO-5
+- **Severity / repository:** Medium; NRG-Wardog/LiveContainer, project pages.
+- **Finding:** "Protection: Standard", "Daemon Health", "Deadline watchdog" or "Background processing" do not tell a person whether automatic refresh works or what to do. The diagnostics could be copied only when there was an error, so not when iOS never starts a refresh. While a refresh was running, the page said that the previous result is uncertain.
+- **Repair:** LiveContainer `2694f0ac`, `V3_AUTOMATIC_REFRESH_V1`. The page and Home show one state in plain words with what to do about it: running, paused, off, not allowed by iOS, Low Power Mode, missing, or on. Below are the last confirmed refresh, the last one that iOS started, and from when the next one is possible. The page lists what automatic refresh needs at night. The history and the messages use the same words, in the five languages. The copied text has the plan, what iOS allows and the last six runs with their duration, and no names of accounts, devices or apps. The five project pages have the same list under Troubleshooting.
+- **From the pictures (run `52162122705`):** an entry of the history stood in two narrow columns, and long ones were cut off in Russian; a Hebrew sentence that begins with "iOS" ran from left to right. Both are repaired, with four older places of the same kind (a switch, two labels and a heading). A new test finds such Hebrew lines in the whole app.
+- **Tests:** `tests/refresh/test_automatic_refresh.py`, `tests/presentation/test_on_screen_text.py`, the setup localization contract of the component.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-AUTO-DEVICE
+- **Never seen on a device:** a refresh that iOS starts by itself.
+- **Only a device can show:**
+  - whether iOS lets the app start the built-in SideStore while no screen is open;
+  - whether SideStore's own limit ends a refresh in the background. `PipelineRunner.swift` asks for about half a minute of time and stops the run when it is used up. Nothing proves that this happens inside LiveContainer, and the file belongs to frozen evidence, so it is unchanged (D30). The copied diagnostics now show how long each run took;
+  - whether LocalDevVPN stays connected all night (SSA-85);
+  - what iOS does when an app inside LiveContainer is open in its place at that moment. By the source, no refresh can start then, and the page says so.
+- **Acceptance:** one night with the phone charging; the history says "Started by iOS" and "Refreshed and confirmed", and the expiry dates are new.
+
 ### SSA-AUTH-9
 - **Severity / repositories:** High; NRG-Wardog/SideStore.
 - **Evidence (owner device, 2026-12-25, candidate `da1be1a`):** with LocalDevVPN on, an install failed with `SS-SIGN-C11-S14-F21`, `source_step=certificateValidation`, `safe_cause=unknownSigningCause`, nothing dispatched.
@@ -766,6 +829,7 @@ published as PR #6).
   - A sign-in that ends for an unknown reason says "Copy Details to help identify the cause." The button has this name where a sign-in asks again, but is called "Copy Diagnostics" where it has ended.
   - "Disable Rotation" on the page of the Anisette servers means that only one server is used. The Hebrew text says that the screen does not turn, and the other languages can be read that way.
 - Both are older than M28 and hide nothing, so they were left out of it.
+- **Finding, from a new test in M29:** four explanations on the pages of LiveContainer itself begin with its name, so the Hebrew sentence runs from left to right and its full stop stands at the wrong end: JIT, the default container, "Don't Sign", and the alert before a second LiveContainer. They can be read. One of these files belongs to frozen evidence, so they were left out of M29; `tests/presentation/test_on_screen_text.py` names them.
 - **Next:** one name for the button, and words that name the servers.
 - **Mission status:** DISCOVERED.
 
