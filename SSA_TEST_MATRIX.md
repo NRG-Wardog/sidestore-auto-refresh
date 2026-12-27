@@ -14,14 +14,14 @@ device required. A row is only qualified when every required column is met.
 | Initial installation / IPA admission | `scripts/verify_candidate_ipa.py`, `tests/test_verify_candidate_ipa.py` | yes | yes | yes | P partial; N/D pending |
 | Setup Assistant readiness | presentation suite (`V3UnifiedShell`, setup intent) | yes | yes | yes | P partial; N/D pending |
 | Pairing | `tests/host/test_v3_shared_app_group.py`, minimuxer contracts | yes | yes | yes | P partial; N/D pending |
-| Apple Account authentication | `tests/authentication/*` | yes | yes | yes | P partial; N/D pending |
-| Anisette authentication | `tests/authentication/test_anisette_isolated_otp.py` | no | yes | yes | N/D pending |
+| Apple Account authentication | `tests/authentication/*` | yes | yes | yes | D: sign-in with Remote Mac (`4ead90c`), by the owner's reports |
+| Anisette authentication | `tests/authentication/test_anisette_isolated_otp.py` | no | yes | yes | D: Remote Mac works; On-Device is refused by Apple with `-22410` (2026-12-27) |
 | VPN setup and connection | `tests/ci/vpn/test_runner.py`, cold-VPN projections | yes | yes | yes | P partial; N/D pending |
 | Application import | installation suite | yes | yes | yes | P partial; N/D pending |
 | Source management | installation suite | yes | yes | yes | P partial; N/D pending |
 | App ID and certificate management | installation + authentication suites | yes | yes | yes | P partial; N/D pending |
-| Individual app refresh | `tests/refresh/*`, preservation projections | yes | yes | yes | P partial; N/D pending |
-| Refresh All (per-app results) | `tests/refresh/*` | yes | yes | yes | P partial; N/D pending |
+| Individual app refresh | `tests/refresh/*`, preservation projections | yes | yes | yes | D: a refresh gave new expiry dates (2026-12-27), by the owner's report; one app or all was not said |
+| Refresh All (per-app results) | `tests/refresh/*` | yes | yes | yes | P partial; N/D pending. A refresh worked, see the row above, but whether it was Refresh All was not said |
 | Host self-refresh | `tests/refresh/test_refresh_scheduler.py` | yes | yes | yes | P partial; N/D pending |
 | Non-host app refresh | `tests/refresh/*`, `tests/installation/test_v3_provisioning_extension_identity.py` | yes | yes | yes | P partial; N/D pending |
 | Guest app signing | installation suite + SideSign native suite | yes | yes | yes | N/D pending |
@@ -61,7 +61,8 @@ Status categories are separate and must be recorded individually:
 7. Background refresh from disconnected VPN with explicit peer override (where supported).
 8. Recovery from an unconfirmed refresh: acknowledge the exact attempt, verify no auto-retry, then recover.
 9. LiveContainer2 launch and LiveContainer3 launch (both installation routes).
-10. Expiration actually advances on the installed profile after a verified refresh.
+10. Expiration actually advances on the installed profile after a verified refresh. Reported by the
+    owner on 2026-12-27 for an earlier version, most likely `4ead90c`.
 11. Wi-Fi loss, wrong VPN interface, changed subnet, unreachable peer, activation timeout, background expiry.
 12. Diagnostic export preview and redaction check.
 

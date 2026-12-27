@@ -929,15 +929,37 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   it was taken back. Dark mode was not seen, because the pictures for it came out light. Two
   older flaws of texts were found (SSA-FB-15).
 - CI, native build and device state: not verified at this commit.
+- Qualification of `44886f0`: documentation `52135869387`, custom integration
+  `52135869375`, contracts `52135869357` (1,572 required tests, 0 skips) and native
+  build `52135869378`, all successful. The manual simulator
+  run `52135867652` passed too: 8 tests. Its pictures were looked at, and the eight main ones show
+  no visible difference from those of `9bfd2ca`. The pages of LiveContainer2 are not among them;
+  they were seen in the temporary preview.
+- Artifact: IPA `929e44e9…6f69` (25,598,617 bytes), preserved as draft pre-release ID
+  `499803032` (`ssa-supervisor-44886f03`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-44886f0.ipa`. The `9bfd2ca` file and the older ones are
+  unchanged. The new parts are in the binaries, and their texts have four translations.
+- LiveContainer2 on the owner's iPhone, 2026-12-27: after the steps for sharing an app the
+  owner reports "LC2 works!". That is the copy from before this version. Whether two apps were
+  open side by side was not said.
+- Refresh on the owner's iPhone: asked whether the apps showed a new expiry date after the last
+  refresh, the owner answers yes (2026-12-27). This is the first report of it. The build is most
+  likely `4ead90c`, the one in the owner's report of the same day. With it the recovery of
+  SSA-AUTH-8 is complete: identity reset, new sign-in, refresh. Whether it was Refresh All, how
+  many apps it was, and a refresh that starts by itself were not mentioned.
+- Issue #92, with the owner's yes: its last item is split. The sign-in with Remote Mac is ticked,
+  the one with On-Device stays open.
+- Device state of `44886f0`: not verified.
 
 ## Current status
-- Candidate: `9bfd2ca` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result. The replacement of `9bfd2ca` (M28) is not built yet.
+- Candidate: `44886f0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
+  with a device result.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes for `9bfd2ca`. NATIVE_BUILD_VERIFIED: yes for `9bfd2ca` (unsigned release
+- CI_VERIFIED: yes for `44886f0`. NATIVE_BUILD_VERIFIED: yes for `44886f0` (unsigned release
   build).
-- DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no; only the sign-in with Remote Mac and
-  the VPN step of an install are, both at `4ead90c`, and the launch of LiveContainer2 and
-  LiveContainer3. RELEASE_READY: no.
-- Next: the owner runs the acceptance plan of `9bfd2ca` in SSA_OWNER_ACCEPTANCE.md.
-  A refresh was reported as working on 2026-12-27. New expiry dates have never been reported.
+- DEVICE_VALIDATION_PENDING: yes, for `44886f0`. DEVICE_VERIFIED: no for `44886f0`. By the owner's
+  statements these work with earlier versions: the sign-in with Remote Mac, the VPN step of an
+  install and a refresh with new expiry dates (`4ead90c`), the launch of LiveContainer3, and
+  LiveContainer2 with a shared app. RELEASE_READY: no.
+- Next: the owner runs the acceptance plan of `44886f0` in SSA_OWNER_ACCEPTANCE.md.
+  Never reported from a device: a refresh that starts by itself in the background.

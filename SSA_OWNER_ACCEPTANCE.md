@@ -4,7 +4,44 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `9bfd2ca` (2026-12-27)
+## Current candidate `44886f0` (2026-12-27)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-44886f0.ipa`
+- SHA-256: `929e44e95296023afe20d3dd3c84f3b6b250d75e65514279003866ce03876f69`
+- Diagnostics from it show
+  `builder_commit=e5d5027c998781db9c4fd4ce70218b4dc0966f77`.
+- It replaces `9bfd2ca`, which was not tried on a device as far as we know. The added changes
+  are SSA-AUTH-11 (a sign-in with `-22410` says what happened and offers Remote Mac),
+  SSA-MLC-8 (LiveContainer2 leaves the refresh to the first LiveContainer) and SSA-MLC-9
+  (LiveContainer2 explains how apps get into it).
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer, do not sign out, and do not use "Reset Remote Mac Identity" or
+"Reset adi.pb": Apple refuses most new identities, and the app keeps the ones it has. If a
+tool asks to revoke a certificate, cancel and stop. Keep LocalDevVPN installed: Apple no
+longer offers it to new users.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it | It opens, shows your data, and you are still signed in |
+| 2 | Wi-Fi and LocalDevVPN on: tap Refresh All | Every step gets a green tick, and every app shows a new expiry date |
+| 3 | Settings, Multiple LiveContainers: install LiveContainer2 again, then open it | Its first page says "This LiveContainer opens shared apps" |
+| 4 | Leave LiveContainer2 open in the background. In LiveContainer: Apps, hold another app under LiveContainer Guests, Settings, Convert to Shared App, Move | The app is still in the list |
+| 5 | Go back to LiveContainer2, without closing it first | The app is under Apps there. It opens and has its data |
+| 6 | Open another app in LiveContainer, and change between both | Both stay open |
+| 7 | Open your apps | Data is intact |
+
+Step 2 matters most. An earlier version gave new expiry dates on 2026-12-27; this one has to do
+it too. If it stops, tap Copy Diagnostics and send the whole text. Do step 3 only after it:
+LiveContainer2 of an earlier version can disturb a refresh, so do not open it while one runs.
+
+A sign-in is not part of this plan, because you are signed in. If one is needed, use the
+normal way. "Try providers in order" with On-Device first should go on to Remote Mac now.
+
+The steps about Wi-Fi, the VPN and the questions of an install are in the plan of `9bfd2ca`
+below and still apply.
+
+## Previous candidate `9bfd2ca` (2026-12-27)
 
 - IPA: `%USERPROFILE%\Downloads\SSA-9bfd2ca.ipa`
 - SHA-256: `3ca2e4cb8a43ee177f8bddf605d2e265a3b2c2eee86674a1176e1d274427d20a`

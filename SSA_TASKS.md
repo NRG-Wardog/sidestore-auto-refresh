@@ -48,16 +48,16 @@ published as PR #6).
 | SSA-MLC-5 | High | LiveContainer | Repeated taps started overlapping clone installs with no busy state or visible error | TEST_VERIFIED | native build |
 | SSA-MLC-6 | Medium | LiveContainer | Install explanation and recovery prose was absent from every localization catalog | TEST_VERIFIED | - |
 | SSA-MLC-7 | High | SideStore | Pre-dispatch install failures lost their typed source step and safe cause | TEST_VERIFIED | native build |
-| SSA-MLC-8 | High | LiveContainer | LiveContainer2 ran the refresh scheduler on the store that it shares with the first LiveContainer | TEST_VERIFIED | native build, device run |
-| SSA-MLC-9 | Medium | LiveContainer | LiveContainer2 was empty, did not say why, and showed buttons that cannot work there | TEST_VERIFIED | native build, device run |
-| SSA-AUTH-1 | High | SideStore, LiveContainer | Saved Remote Mac identity could not be reset, and refresh depends on it | BUILD_VERIFIED | device for closure |
-| SSA-AUTH-2 | High | SideStore, LiveContainer | Refresh Anisette failure reported as a certificate failure (#89) | BUILD_VERIFIED | device for closure |
-| SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | BLOCKED | SSA-AUTH-8 is the inferred cause; needs a device run |
+| SSA-MLC-8 | High | LiveContainer | LiveContainer2 ran the refresh scheduler on the store that it shares with the first LiveContainer | BUILD_VERIFIED | device run |
+| SSA-MLC-9 | Medium | LiveContainer | LiveContainer2 was empty, did not say why, and showed buttons that cannot work there | BUILD_VERIFIED | device run |
+| SSA-AUTH-1 | High | SideStore, LiveContainer | Saved Remote Mac identity could not be reset, and refresh depends on it | DEVICE_VERIFIED | by the owner's statements |
+| SSA-AUTH-2 | High | SideStore, LiveContainer | Refresh Anisette failure reported as a certificate failure (#89) | DEVICE_VERIFIED | by the owner's diagnostics and statements |
+| SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | DEVICE_VERIFIED | the refresh works again; the cause stays inferred, SSA-AUTH-8 |
 | SSA-AUTH-4 | High | SideStore | Sign-in fails at Anisette fetch (#90, #91) | DISCOVERED | reporter diagnostic from a new build |
 | SSA-AUTH-5 | Medium | LiveContainer, SideStore | On-Device Anisette setting does not apply to normal sign-in or its refresh | ROOT_CAUSE_CONFIRMED | owner decision |
-| SSA-AUTH-6 | High | SideSign | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | BUILD_VERIFIED | device sign-in |
+| SSA-AUTH-6 | High | SideSign | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | DEVICE_VERIFIED | by the owner's statements |
 | SSA-AUTH-7 | Low | SideStore | "Reset adi.pb" keeps the device identifier | DISCOVERED | owner decision |
-| SSA-AUTH-8 | Critical | SideSign, SideStore, LiveContainer | Server rejection of the saved Remote Mac identity was unnamed and had no recovery path | BUILD_VERIFIED | owner reset and device refresh |
+| SSA-AUTH-8 | Critical | SideSign, SideStore, LiveContainer | Server rejection of the saved Remote Mac identity was unnamed and had no recovery path | DEVICE_VERIFIED | by the owner's statements |
 | SSA-LIB-1 | High | SideStore | Remove from Library required an account, a route and a device connection | BUILD_VERIFIED | device run |
 | SSA-HEALTH-1 | Medium | SideStore, LiveContainer | Health showed an unused server count and not the sign-in Anisette source | BUILD_VERIFIED | device rendering |
 | SSA-VPN-1 | High | LiveContainer, SideStore | An install with LocalDevVPN off failed instead of opening LocalDevVPN as a refresh does | DEVICE_VERIFIED | - |
@@ -79,7 +79,7 @@ published as PR #6).
 | SSA-FB-15 | Low | LiveContainer | Two older texts name the wrong thing: a button on the Sign In page and a switch for the Anisette servers | DISCOVERED | new words |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only; On-Device Anisette is refused, SSA-AUTH-11 |
-| SSA-AUTH-11 | High | SideStore, LiveContainer | A sign-in that Apple refuses with `-22410` was reported as unknown, and "Try providers in order" stopped there | TEST_VERIFIED | native build, device run |
+| SSA-AUTH-11 | High | SideStore, LiveContainer | A sign-in that Apple refuses with `-22410` was reported as unknown, and "Try providers in order" stopped there | BUILD_VERIFIED | device run |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
 | SSA-UPSTREAM-1 | Medium | SideSign, SideStore, CodeSignKit | Applicable upstream repairs not yet ported | DISCOVERED | review, device |
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
@@ -401,11 +401,12 @@ published as PR #6).
 - **Not changed:** the scheduler of the first LiveContainer.
 - **Tests:** `tests/refresh/test_refresh_scheduler.py` runs the production scheduler as LiveContainer2 against a store with a running refresh, and wants that store unchanged to the byte.
 - **Rollback:** restore the LiveContainer pin to `26d3c912`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `44886f0`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-MLC-9
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
 - **Evidence (owner device, 2026-12-27):** LiveContainer2 was installed and opens. The owner asks why it shows none of the apps of the first LiveContainer, and how to check that it works. The picture shows an empty list and SideStore's buttons.
+- **Device result (2026-12-27):** after the steps for sharing an app the owner reports "LC2 works!". That is the copy from before this repair. Whether two apps were open side by side was not said.
 - **Finding:** the empty list is intended. LiveContainer2 opens only shared apps, and most likely none was shared. The app said "Convert to shared app to show in LiveContainer2" in small print and offered buttons that need the SideStore that LiveContainer2 does not have. Its Settings asked that service as well and showed an error, by the source; the owner did not report one.
 - **Repair:** LiveContainer `98e825fa`, `V3_SECONDARY_CONTAINER_V1`.
   - The first page and the empty list of LiveContainer2 say what it is for and how an app gets into it, step by step with the names of the buttons, and offer to open the first LiveContainer. "Multiple LiveContainers" in the first one has the same steps.
@@ -415,7 +416,7 @@ published as PR #6).
 - **Limits:** settings of a shared app that were changed in one LiveContainer are seen by the other after its next start. An app whose signing was interrupted appears in LiveContainer2 after its next start. JIT through SideStore cannot work there. LiveContainer2 is a copy: it gets all this only when it is installed again.
 - **Tests:** `tests/host/test_another_livecontainer.py`, `tests/settings/test_v3_settings_layout.py`, `tests/test_container_placement.py` of the component.
 - **Rollback:** restore the LiveContainer pin to `0388b69a` and the SideStore pin to `1d1d3750`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `44886f0`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTH-1
 - **Severity / repositories:** High; NRG-Wardog/SideStore, NRG-Wardog/LiveContainer.
@@ -428,7 +429,8 @@ published as PR #6).
 - **Verification:** native build `51357081299`, contracts `51357081312` (`scripts/run_required_tests.py`, 1,502 tests, 0 skips).
 - **Candidate:** `a90e4fc` (SideStore `302c1967`, LiveContainer `26f6e991`).
 - **Remaining risks:** after a reset, refresh stops until Sign Out and a new sign-in, which Apple may refuse. Do not reset while the current sign-in still works.
-- **Mission status:** CI_VERIFIED, DEVICE_VERIFICATION_REQUIRED.
+- **Device result:** the owner reset the identity on 2026-12-25 (`da1be1a`), signed in again on 2026-12-26 (`4ead90c`) and got new expiry dates from a refresh, reported on 2026-12-27. A reset today can end without a new sign-in, because Apple refuses most new identities.
+- **Mission status:** DEVICE_VERIFIED, by the owner's statements of 2026-12-26 and 2026-12-27.
 
 ### SSA-AUTH-2
 - **Severity / repositories:** High; NRG-Wardog/SideStore, NRG-Wardog/LiveContainer.
@@ -442,14 +444,16 @@ published as PR #6).
 - **Candidate:** `a90e4fc`.
 - **Remaining risks:** this names the failure; it does not by itself make refresh succeed.
 - **Device acceptance:** a failing refresh shows the Anisette message with a `T` code, or refresh succeeds and the expiry advances.
-- **Mission status:** CI_VERIFIED, DEVICE_VERIFICATION_REQUIRED.
+- **Device result:** both happened. The failing refresh of 2026-12-25 (`f56d9c0`) showed the Anisette message with `T52`, see SSA-AUTH-8, and a refresh with new expiry dates was reported on 2026-12-27.
+- **Mission status:** DEVICE_VERIFIED, by the owner's diagnostics and statements.
 
 ### SSA-AUTH-3 / SSA-AUTH-4
 - **Evidence:** owner device `SS-SIGN-C11-S14-F21`; #90 (iOS 27.0) and #91 (iOS 27.2.1) `SS-AUTH-C11-S02-T13-A06`.
 - **Known:** both sign-ins failed at Anisette fetch. No dispatched mutation on the owner device.
 - **Not known:** why. A rejected Remote Mac provisioning or the `macOS;` identity are hypotheses.
 - **Needed:** a sanitized diagnostic from the candidate build.
-- **Mission status:** ROOT_CAUSE_UNCONFIRMED; DEVICE_VERIFICATION_REQUIRED.
+- **SSA-AUTH-3, device result (2026-12-27):** the refresh works again since the rejected identity was replaced, with new expiry dates. That fits SSA-AUTH-8. The server's answer to the old identity was never captured from the device, so the cause stays inferred.
+- **Mission status:** SSA-AUTH-3 DEVICE_VERIFIED for the refresh, by the owner's statement. SSA-AUTH-4 ROOT_CAUSE_UNCONFIRMED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTH-5
 - **Files:** `V3UnifiedShell.swift` (`usesRemoteMacAnisetteForSubmit`), `SignInOperation.swift` (`v3ResolveAnisetteRouteAfterCredentials`).
@@ -469,9 +473,10 @@ published as PR #6).
 - **Repair:** SideSign `b410728` (`OwnedODAAuthenticationContext.swift`, `V3_GRANDSLAM_CLIENT_SPELLING_V1`) through SideStore `41c2d0df` (D21). Requests to the sign-in address are sent with `Mac OS X;`. Only if the opening handshake (`o=init`) gets the HTML 503 is it sent once more with `macOS;`, and the spelling that got through is kept until the app restarts. Other addresses, identifiers, one-time passwords and saved state are unchanged.
 - **Tests:** `tests/authentication/test_grandslam_client_spelling.py` compiles the pinned transport with a scripted front door (7 cases); run with Swift 6.0.3 on Linux on 2026-12-23. SideSign `.ci/owned-oda/run.sh` passed with the changed file. At `f56d9c0` macOS CI ran 1,504 required tests with 0 skips (run `51398143337`) and the native build passed (run `51398143370`).
 - **Device evidence (2026-12-25, candidate `da1be1a`):** the opening request got HTTP 200, so this block no longer applies. The sign-in then failed for another reason, SSA-AUTH-10.
-- **Still unproven:** a complete sign-in from a device, and whether a saved Remote Mac identity provisioned under `macOS;` keeps working with `Mac OS X;`. Nothing resets it.
+- **Device result (2026-12-26 and 2026-12-27, candidate `4ead90c`):** complete sign-ins with Remote Mac, see SSA-AUTH-10.
+- **Still unproven:** whether a saved Remote Mac identity provisioned under `macOS;` keeps working with `Mac OS X;`. Nothing resets it. For saved On-Device data see SSA-AUTH-11.
 - **Rollback:** restore the pins to SideSign `3036cfb7` and SideStore `302c1967`.
-- **Mission status:** ROOT_CAUSE_CONFIRMED for the edge rejection; repair BUILD_VERIFIED. Not DEVICE_VERIFIED.
+- **Mission status:** ROOT_CAUSE_CONFIRMED for the edge rejection; repair DEVICE_VERIFIED with Remote Mac, by the owner's statements.
 
 ### SSA-AUTH-7 / SSA-UPSTREAM-1
 - See [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md). **Mission status:** OPEN.
@@ -498,9 +503,9 @@ published as PR #6).
 - **Tests:** `tests/refresh/test_anisette_reprovision_and_removal.py`, the account-diagnostics and operation-retry harnesses; all ran on macOS at `da1be1a` (run `51806119544`, 1,508 required tests, 0 skips). Native build `51806119543` passed.
 - **Device evidence (2026-12-25, candidate `da1be1a`):** the owner reset the identity and signed out, and a new identity was provisioned. The sign-in that recovery needs was then refused, SSA-AUTH-10, so the recovery is not complete.
 - **Device evidence (2026-12-26):** the owner reports that this sign-in now works, see SSA-AUTH-10. An install works again as well, see SSA-VPN-1.
-- **Device evidence (2026-12-27, candidate `4ead90c`):** the owner reports that a refresh works. New expiry dates were not mentioned, so the recovery is not proven complete.
+- **Device evidence (2026-12-27, candidate `4ead90c`):** the owner reports that a refresh works. Asked for them, the owner answers that the apps showed new expiry dates. That completes the recovery: reset, new sign-in, refresh.
 - **Remaining risks:** Apple may refuse the new identity or the sign-in.
-- **Mission status:** BUILD_VERIFIED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** DEVICE_VERIFIED, by the owner's statements. The build of the refresh is most likely `4ead90c`; no diagnostics of it exist.
 
 ### SSA-LIB-1
 - **Severity / repositories:** High; NRG-Wardog/SideStore.
@@ -599,7 +604,7 @@ published as PR #6).
 - **Not done:** a saved On-Device identity could keep the description of its Mac, as Remote Mac identities do. It has no effect while Apple makes no new ones.
 - **Tests:** `tests/authentication/test_v3_auth_errors.py`, `tests/authentication/test_remote_identity_retry.py`, `tests/test_v3_diagnostic_codes.py`, `.ci/initial-provider-rejection` of SideStore, the setup localization contract.
 - **Rollback:** restore the pins to SideStore `1d1d3750` and LiveContainer `0388b69a`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED. A sign-in with On-Device stays refused by Apple.
+- **Mission status:** BUILD_VERIFIED at `44886f0`; DEVICE_VERIFICATION_REQUIRED. A sign-in with On-Device stays refused by Apple.
 
 ### SSA-FB-1
 - **Severity / repositories:** High; NRG-Wardog/LiveContainer.

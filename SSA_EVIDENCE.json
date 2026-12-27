@@ -1751,6 +1751,67 @@
         "device": false
       },
       "interpretation": "The pages were opened in a simulator with a made-up shared app that cannot run. Two LiveContainers side by side were not tried."
+    },
+    {
+      "id": "EV-M28-DEVICE-LC2",
+      "kind": "device",
+      "command": "report of the owner after the steps for sharing an app with LiveContainer2, 2026-12-27",
+      "source_identity": "the copy of LiveContainer2 from before M28; its build is not known",
+      "result": {
+        "owner_statement": "LC2 works!",
+        "two_apps_side_by_side": "not mentioned"
+      },
+      "interpretation": "Sharing an app with LiveContainer2 works on the owner's iPhone. This says nothing about the changes of M28, because LiveContainer2 was not installed again."
+    },
+    {
+      "id": "EV-M28-DEVICE-REFRESH",
+      "kind": "device",
+      "command": "answer of the owner to the question whether the apps showed a new expiry date after the last refresh, 2026-12-27",
+      "source_identity": "most likely SSA 4ead90c, the build named in the owner's report of the same day; the answer does not name one",
+      "result": {
+        "owner_answer": "yes",
+        "refresh_all_or_one_app": "not mentioned",
+        "number_of_apps": "not mentioned",
+        "started_by_itself": "not mentioned"
+      },
+      "interpretation": "The first report of a refresh with new expiry dates. It is the owner's observation; no diagnostics of this refresh exist. It says nothing about a refresh in the background."
+    },
+    {
+      "id": "EV-M28-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview",
+      "source_identity": "SSA 44886f03c9dafbbf4a21548f885a4acae41fb9ac",
+      "result": {
+        "documentation": 52135869387,
+        "custom_integration": 52135869375,
+        "contracts": 52135869357,
+        "required_tests": 1572,
+        "required_tests_skipped": 0,
+        "native_build": 52135869378,
+        "conclusion": "success",
+        "simulator_preview": 52135867652,
+        "simulator_conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M28-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and look for the new parts and texts",
+      "source_identity": "run 52135869378",
+      "result": {
+        "ipa_sha256": "929e44e95296023afe20d3dd3c84f3b6b250d75e65514279003866ce03876f69",
+        "ipa_bytes": 25598617,
+        "builder_commit": "e5d5027c998781db9c4fd4ce70218b4dc0966f77",
+        "owners_match_graph": 11,
+        "draft_release_id": 499803032,
+        "new_parts_in_binaries": true,
+        "new_texts_looked_for": 22,
+        "new_texts_found_with_four_translations": 22,
+        "texts_of_earlier_versions_still_there": 25,
+        "downloads_copy_has_the_same_sha256": true,
+        "device": false
+      }
     }
   ],
   "limitations": [
