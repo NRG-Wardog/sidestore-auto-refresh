@@ -859,14 +859,24 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
     it need a Mac. It is one of the product tests now, and those run on Linux too.
   - Its simulator run `52030003965` passed, and its picture of the Hebrew setup showed SSA-FB-14.
 - CI, native build and device state: not verified at this commit.
+- Qualification of `9bfd2ca`: documentation `52037724385`, custom integration
+  `52037724312`, contracts `52037724361` (1,561 required tests, 0 skips) and native
+  build `52037724364`, all successful. The manual simulator
+  run `52037719097` passed too: its picture of the Hebrew setup runs from right to left, and
+  the other pictures are as before.
+- Artifact: IPA `3ca2e4cb…d20a` (25,578,946 bytes), preserved as draft pre-release ID
+  `499096029` (`ssa-supervisor-9bfd2ca4`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-9bfd2ca.ipa`. The `b24be29` file and the older ones are
+  unchanged. The new parts are in the binaries, and their texts have four translations.
+- Device state: not verified.
 
 ## Current status
-- Candidate: `b24be29` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result. The replacement of `b24be29` (M27) is not built yet.
+- Candidate: `9bfd2ca` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
+  with a device result.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes for `b24be29`. NATIVE_BUILD_VERIFIED: yes for `b24be29` (unsigned release
+- CI_VERIFIED: yes for `9bfd2ca`. NATIVE_BUILD_VERIFIED: yes for `9bfd2ca` (unsigned release
   build).
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no; only the sign-in with Remote Mac and
   the VPN step of an install are, both at `4ead90c`. RELEASE_READY: no.
-- Next: the owner runs the acceptance plan of `b24be29` in SSA_OWNER_ACCEPTANCE.md.
+- Next: the owner runs the acceptance plan of `9bfd2ca` in SSA_OWNER_ACCEPTANCE.md.
   Refresh All with new expiry dates is the step that has never been reported.

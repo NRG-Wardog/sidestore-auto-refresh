@@ -1667,6 +1667,42 @@
         "device": false
       },
       "interpretation": "Both failures were in what the checks expected, not in the app: a new test did not expect the invisible marks that Apple systems put around a value inside a Hebrew sentence, and the setup check did not know five messages that have plainer words on purpose. Both checks are as strict as before. The simulator picture showed a flaw of the app, SSA-FB-14."
+    },
+    {
+      "id": "EV-M27-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview",
+      "source_identity": "SSA 9bfd2ca4cd9f9529fb895270614ff16d964f92f8",
+      "result": {
+        "documentation": 52037724385,
+        "custom_integration": 52037724312,
+        "contracts": 52037724361,
+        "required_tests": 1561,
+        "required_tests_skipped": 0,
+        "native_build": 52037724364,
+        "conclusion": "success",
+        "simulator_preview": 52037719097,
+        "simulator_conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M27-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and look for the new parts and texts",
+      "source_identity": "run 52037724364",
+      "result": {
+        "ipa_sha256": "3ca2e4cb8a43ee177f8bddf605d2e265a3b2c2eee86674a1176e1d274427d20a",
+        "ipa_bytes": 25578946,
+        "builder_commit": "3835df8488976c159abfaf997fce2c7e0f071423",
+        "owners_match_graph": 11,
+        "draft_release_id": 499096029,
+        "new_parts_in_binaries": true,
+        "new_texts_in_the_program": 4,
+        "new_texts_translated_into": 4,
+        "downloads_copy_has_the_same_sha256": true,
+        "device": false
+      }
     }
   ],
   "limitations": [

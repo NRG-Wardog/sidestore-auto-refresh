@@ -64,16 +64,16 @@ published as PR #6).
 | SSA-FB-2 | High | LiveContainer | An install or a refresh could read "Completed" without a confirmed result, and a good first install read "Renewal not confirmed" | BUILD_VERIFIED | device run |
 | SSA-FB-3 | Medium | LiveContainer, guide | New users cannot get LocalDevVPN any more, and WireGuard had to be switched on by hand before each install or refresh | BUILD_VERIFIED | device run |
 | SSA-FB-4 | Medium | LiveContainer | The app did not say how WireGuard turns on by itself, and its setup guide told people without LocalDevVPN to enable it | BUILD_VERIFIED | device run |
-| SSA-FB-5 | High | LiveContainer | The operation screen could not be closed after "I checked" when the result of an installation stayed unknown | TEST_VERIFIED | native build, device run |
-| SSA-FB-6 | High | LiveContainer | Failures that name an action or a step were shown as "Some details are unavailable in the selected language.", in English too | TEST_VERIFIED | native build, device run |
-| SSA-FB-7 | Medium | LiveContainer | The result of Refresh All and the Developer Data page were English in every language | TEST_VERIFIED | native build, device run |
-| SSA-FB-8 | Low | LiveContainer | Direction of Hebrew lines, arrows, and line breaks at very large text | TEST_VERIFIED | native build, device run |
-| SSA-FB-9 | High | LiveContainer | Error alerts never showed their advice | TEST_VERIFIED | native build, device run |
-| SSA-FB-10 | High | LiveContainer | The question about the extensions of an app was shown as "Some details are unavailable in the selected language." | TEST_VERIFIED | native build, device run |
+| SSA-FB-5 | High | LiveContainer | The operation screen could not be closed after "I checked" when the result of an installation stayed unknown | BUILD_VERIFIED | device run |
+| SSA-FB-6 | High | LiveContainer | Failures that name an action or a step were shown as "Some details are unavailable in the selected language.", in English too | BUILD_VERIFIED | device run |
+| SSA-FB-7 | Medium | LiveContainer | The result of Refresh All and the Developer Data page were English in every language | BUILD_VERIFIED | device run |
+| SSA-FB-8 | Low | LiveContainer | Direction of Hebrew lines, arrows, and line breaks at very large text | BUILD_VERIFIED | device run |
+| SSA-FB-9 | High | LiveContainer | Error alerts never showed their advice | BUILD_VERIFIED | device run |
+| SSA-FB-10 | High | LiveContainer | The question about the extensions of an app was shown as "Some details are unavailable in the selected language." | BUILD_VERIFIED | device run |
 | SSA-FB-11 | Low | LiveContainer | The alert before a second LiveContainer is installed is English only | DISCOVERED | words for its lines |
-| SSA-FB-12 | Medium | LiveContainer | "Stopped here" could stand at a step before the one that failed | TEST_VERIFIED | native build, device run |
-| SSA-FB-13 | Low | LiveContainer | An action cancelled right at the start said "Tap Retry" without a Retry button | TEST_VERIFIED | native build, device run |
-| SSA-FB-14 | Low | LiveContainer | In Hebrew, pages that open over another one ran from left to right on a phone in another language | TEST_VERIFIED | native build, simulator picture |
+| SSA-FB-12 | Medium | LiveContainer | "Stopped here" could stand at a step before the one that failed | BUILD_VERIFIED | device run |
+| SSA-FB-13 | Low | LiveContainer | An action cancelled right at the start said "Tap Retry" without a Retry button | BUILD_VERIFIED | device run |
+| SSA-FB-14 | Low | LiveContainer | In Hebrew, pages that open over another one ran from left to right on a phone in another language | BUILD_VERIFIED | device run |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only, one sign-in; On-Device Anisette not tried |
 | SSA-UI-ADVICE | Medium | LiveContainer | Recovery advice was replaced by "Some details are unavailable in the selected language." | BUILD_VERIFIED | device rendering |
@@ -630,7 +630,7 @@ published as PR #6).
 - **Not changed:** the mirrored reconciliation, completion and cancellation policies.
 - **Tests:** `tests/installation/test_device_check.py` drives the production screen code and SideStore's reply code through 15 kinds of ends, work that still runs, lost answers and a relaunch.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-6
 - **Severity / repository:** High; NRG-Wardog/LiveContainer.
@@ -638,7 +638,7 @@ published as PR #6).
 - **Repair:** words for all these names, the general pattern behind the exact ones, and plain sentences for those two messages. Failures without a known cause, and the advice for them, use plain words instead of "no safe underlying cause was available" or "reload authoritative app status". The same holds for the messages about the way to this device, the start of SideStore, the signing files from Apple, a stopped action, an unclear request and a refresh, and for three buttons: 120 messages in all. The step of the temporary sign-in trace stays in the copied diagnostics and off the screen. Diagnostics keep the names of the code and the original sentences.
 - **Tests:** `test_every_failure_and_question_can_be_read` in `tests/presentation/test_on_screen_text.py` asks the production code for every failure, and wants each text readable and without a code word in the five languages. The text contract of the component binds the names to the code, so a new action or step without words fails there. `test_plainer_words_reach_the_screen` makes sure that no view shows the original sentence instead.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-7
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
@@ -646,7 +646,7 @@ published as PR #6).
 - **Repair:** `V3RefreshResultText` puts the result into the language of the screen; VoiceOver reads the same line, with the date. When a date is not proven, the text says so, as before.
 - **Tests:** `tests/presentation/test_on_screen_text.py`.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-8
 - **Severity / repository:** Low; NRG-Wardog/LiveContainer.
@@ -654,7 +654,7 @@ published as PR #6).
 - **Repair:** `V3OnScreenText` prepares a text for the screen, a part inside a line included; stored texts and diagnostics stay as they are. System arrows that follow the direction, a line of its own for the mark of a step and for a status at very large text (`V3ValueRow`), and rows that take as many lines as they need.
 - **Tests:** `tests/presentation/test_on_screen_text.py`; pictures in runs `51987883786`, `52006529467`, `52014466340` and `52022145514`.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-9
 - **Severity / repository:** High; NRG-Wardog/LiveContainer.
@@ -663,7 +663,7 @@ published as PR #6).
 - **Repair:** `V3IssueAlertText` makes one text of what happened, the heading and the advice, in the language of the screen.
 - **Tests:** `test_an_alert_has_one_text` in `tests/presentation/test_on_screen_text.py` reads every alert and dialog of the app and wants one text in each. The words of the alert are checked in the five languages.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-10
 - **Severity / repository:** High; NRG-Wardog/LiveContainer.
@@ -671,7 +671,7 @@ published as PR #6).
 - **Repair:** plain words in the five languages: what an extension is, what each button does, and that a free account gets 10 App IDs in 7 days. "Append Team ID" is a switch that sends the same two answers. SideStore still decides what is asked and what each answer does.
 - **Tests:** `test_every_failure_and_question_can_be_read` reads all 18 questions out of SideStore's own code, makes the explanations with that code, and wants every text readable in the five languages. `test_every_text_of_the_app_has_words` wants words for every text in LiveContainer's own screens.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-11
 - **Severity / repository:** Low; NRG-Wardog/LiveContainer.
@@ -685,7 +685,7 @@ published as PR #6).
 - **Repair:** `V3OperationSteps.stop` also reads the failed step "local code signing", and for Refresh All the stage of the failure. No step moves back, and a step counts as done only when the work of a later one had begun. A result that is missing or cannot be checked proves no renewal, so it moves nothing.
 - **Tests:** `tests/fixtures/v3_connection_guide_harness.swift` goes through every stage of a failure.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-13
 - **Severity / repository:** Low; NRG-Wardog/LiveContainer.
@@ -694,7 +694,7 @@ published as PR #6).
 - **Repair:** the text names Retry only when the button is on the screen. Otherwise it says that Done closes the screen and that the action can be started again. The rule for the button is not changed.
 - **Tests:** `tests/fixtures/v3_device_check_harness.swift` cancels an installation before and after SideStore has begun, and wants the word and the button together or not at all.
 - **Rollback:** restore the LiveContainer pin to `9a2da5a2`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-14
 - **Severity / repository:** Low; NRG-Wardog/LiveContainer.
@@ -704,7 +704,8 @@ published as PR #6).
 - **Not included:** LiveContainer's own older pages of this kind: sorting, choosing a container, managing sources, help, JIT and the crash report.
 - **Tests:** `test_a_page_over_another_one_has_the_direction_of_the_chosen_language` in `tests/presentation/test_on_screen_text.py` reads every place in the shell that opens such a page. The picture `setup-he-rtl` shows the result.
 - **Rollback:** revert LiveContainer `ac921dd1` and move the pin.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; SIMULATOR_PICTURE_REQUIRED.
+- **Result:** the picture `setup-he-rtl` of simulator run `52037719097` runs from right to left.
+- **Mission status:** BUILD_VERIFIED at `9bfd2ca`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-CI-8
 - **Severity / repository:** Low; sidestore-auto-refresh, tests only.

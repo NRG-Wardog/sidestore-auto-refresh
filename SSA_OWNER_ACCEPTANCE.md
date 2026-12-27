@@ -4,7 +4,43 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `b24be29` (2026-12-26)
+## Current candidate `9bfd2ca` (2026-12-27)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-9bfd2ca.ipa`
+- SHA-256: `3ca2e4cb8a43ee177f8bddf605d2e265a3b2c2eee86674a1176e1d274427d20a`
+- Diagnostics from it show
+  `builder_commit=3835df8488976c159abfaf997fce2c7e0f071423`.
+- It replaces `b24be29`, which was not tried on a device as far as we know. The added changes
+  are SSA-FB-5 (the screen of an install without a clear answer can be closed), SSA-FB-6 and
+  SSA-FB-7 (failures and the result of Refresh All can be read, in five languages), SSA-FB-8
+  (direction and line breaks), SSA-FB-9 (error alerts show their advice), SSA-FB-10 (the
+  question about the extensions of an app can be read), SSA-FB-12 ("Stopped here" stands at
+  the step that failed), SSA-FB-13 (a cancelled action names Retry only with its button) and
+  SSA-FB-14 (in Hebrew, the setup and similar pages run from right to left on every phone).
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer, do not sign out, and do not use "Reset Remote Mac Identity":
+Apple refuses most new identities, and the app keeps the one it accepted. If a tool asks
+to revoke a certificate, cancel and stop. Keep LocalDevVPN installed: Apple no longer
+offers it to new users.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it | It opens, shows your data, and you are still signed in |
+| 2 | Wi-Fi and LocalDevVPN on: tap Refresh All | Every step gets a green tick, and every app shows a new expiry date |
+| 3 | Wi-Fi off: install any app | It says "No Wi-Fi" and what to do. Nothing changes on the phone |
+| 4 | Wi-Fi on, LocalDevVPN off: tap Try Again there | The steps stay on the screen, LocalDevVPN opens, and after the return the install goes on |
+| 5 | Wait until the install ends | "The app was installed.", or "Result not confirmed" with what to do |
+| 6 | Only if step 5 asks you to check the device: look, tap "I checked" | The screen says what to do next, and Done closes it |
+| 7 | Install an app with a widget or a share button | If the app asks about its extensions, the question and its buttons can be read |
+| 8 | Open your apps | Data is intact |
+
+Step 2 matters most: a refresh with new expiry dates has not been reported yet. If it
+stops, tap Copy Diagnostics and send the whole text.
+
+WireGuard stays optional: see the plan of `b24be29` below.
+
+## Previous candidate `b24be29` (2026-12-26)
 
 - IPA: `%USERPROFILE%\Downloads\SSA-b24be29.ipa`
 - SHA-256: `58d93ad452d398fd0ec8164e2a5cf43aa40f70476007bd0d5b442a2def6a4b9c`
