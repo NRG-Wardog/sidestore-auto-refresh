@@ -783,15 +783,74 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Deliberate faults: 32 of 32 noticed in the new behaviour.
 - Not proven: nobody has tried WireGuard with this app on a real iPhone.
 - CI, native build and device state: not verified at this commit.
+- Qualification of `b24be29`: documentation `51985056632`, custom integration
+  `51985056574`, contracts `51985056580` (1,549 required tests, 0 skips) and native
+  build `51985056514`, all successful. The simulator preview
+  `51985053740` passed as well.
+- The full local run of the exact commits: 1,545 tests, no new failing one. The 51 that need
+  macOS and the 22 skips are the same as before.
+- The native build `51978121838` of `9a51d9d` (M25) ended successfully, too. Its IPA was not
+  delivered, because this version followed.
+- Artifact: IPA `58d93ad4…4b9c` (25,502,854 bytes), preserved as draft pre-release ID
+  `498746991` (`ssa-supervisor-b24be296`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-b24be29.ipa`. The `4ead90c` file and the older ones are
+  unchanged. The new parts are in the binaries, their texts have four translations, and the
+  app may ask iOS whether LocalDevVPN is installed.
+- Device state: not verified.
+
+## M27 - Every message can be read, and the operation screen can always be closed (2026-12-26)
+- A temporary version of the simulator preview took pictures of the new help, in English,
+  Hebrew, Russian and Chinese and with very large text (runs `51987883786`, `52006529467`,
+  `52014466340` and `52022145514`; its branches are deleted). The pictures, a reading of the
+  code and new tests showed flaws that `b24be29` and the versions before it have.
+- LiveContainer `4cdfde50`:
+  - The operation screen could not be closed after "I checked" when the device gave no clear
+    answer about an installation (SSA-FB-5). SideStore keeps answering "unknown" then, so the
+    screen stayed locked until the app was force-quit. The check now closes it, as soon as
+    SideStore accepted the check and nothing runs any more. The result stays "not confirmed",
+    and nothing is repeated by itself.
+  - Failure texts that name an action or a step without words were shown as "Some details are
+    unavailable in the selected language.", in English too: 646 lines in English and Hebrew
+    together (SSA-FB-6). All of them can be read now, in the five languages. A failure without a
+    known cause says so in plain words, and what to do next. 120 messages that named parts inside
+    the app, such as "device transport heartbeat" or "retryability unknown", say what happened.
+  - The question that SideStore asks for every app with extensions, such as a widget or a share
+    button, was shown as "Some details are unavailable in the selected language." too, and so were
+    the question after it, the one about another iOS version, both messages of the Anisette page
+    and two lines of the refresh history (SSA-FB-10). They say now what each button does.
+  - Error alerts never showed "What you can do" and the advice below it, because iOS shows only
+    the first text of an alert (SSA-FB-9). Both are one text now.
+  - The result of Refresh All, app by app and with its dates, was English in every language,
+    and VoiceOver did not read the dates (SSA-FB-7).
+  - Small things on the screen: the direction of Hebrew lines that start with an English name and
+    of lists inside a Hebrew sentence, arrows that did not follow the direction or were drawn
+    twice, breaks inside "Wi-Fi" and inside words at very large text, and cut-off reasons and
+    dates in the list of Refresh All (SSA-FB-8).
+  - "Stopped here" could stand at a step before the one that failed (SSA-FB-12).
+  - An action that was cancelled right at the start said "Tap Retry" without a Retry button
+    (SSA-FB-13).
+  - Found and left open: the alert before a second LiveContainer is installed is English only
+    (SSA-FB-11).
+- Not changed: when a retry is allowed, what counts as a confirmed result, and every check of
+  accounts, certificates and profiles.
+- Pins: LiveContainer `4cdfde50`. SideStore and SideSign are unchanged.
+- Local checks on Linux with Swift 6.0.3: 1,555 tests ran
+  against the exact commits, no new failing one. The 51 that need macOS and the 22 skips are
+  the same as before. One slow file ran out of time beside the others and passed alone.
+- The component's own tests end as they did at `b80a629b` in all 41 files. The 16 refresh truth
+  suites, judged by the native build's own rule, and the portable steps of the native workflow
+  (84 pass, 16 lack tools or built outputs here) end as they do at `b24be29`.
+- Deliberate faults: 114 of 114 noticed at `91c14e09`, the commit before the last text fix, and the 3
+  for that fix noticed at `4cdfde50`. The 4 unchanged controls pass.
+- CI, native build and device state: not verified at this commit.
 
 ## Current status
-- Candidate: `4ead90c` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. Its replacement
-  (M26) is not built yet.
+- Candidate: `b24be29` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
+  with a device result. The replacement of `b24be29` (M27) is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes for `4ead90c`. NATIVE_BUILD_VERIFIED: yes for `4ead90c` (unsigned release
+- CI_VERIFIED: yes for `b24be29`. NATIVE_BUILD_VERIFIED: yes for `b24be29` (unsigned release
   build).
-- Simulator preview, not one of the required checks: failed once and passed once on the
-  same commit, see M22.
 - DEVICE_VALIDATION_PENDING: yes. DEVICE_VERIFIED: no; only the sign-in with Remote Mac and
-  the VPN step of an install are. RELEASE_READY: no.
-- Next: the owner runs steps 6 and 8 of the acceptance plan in SSA_OWNER_ACCEPTANCE.md.
+  the VPN step of an install are, both at `4ead90c`. RELEASE_READY: no.
+- Next: the owner runs the acceptance plan of `b24be29` in SSA_OWNER_ACCEPTANCE.md.
+  Refresh All with new expiry dates is the step that has never been reported.

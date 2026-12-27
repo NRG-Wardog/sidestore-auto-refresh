@@ -195,11 +195,20 @@ class V3OperationRecoveryTests(unittest.TestCase):
         self.assertIn('request(operation: "opPoll", target: sessionID)', reconcile)
         self.assertIn("V3OperationReconciliationPolicy.readback", reconcile)
         self.assertIn("V3OperationReconciliationPolicy.mayStartNewAttempt", sheet)
-        # Only a proven terminal readback releases uncertainty ownership; an
-        # unavailable readback keeps the exact session blocked.
+        # A proven terminal readback releases uncertainty ownership. Without one the
+        # exact session stays blocked until SideStore accepted the device check of the
+        # person and nothing says that the work still goes on (test_device_check runs it).
         self.assertIn("case .completed, .settledFailure:", reconcile)
         self.assertIn("case .uncertain, .unavailable:", reconcile)
         self.assertNotIn("if readback != .uncertain", reconcile)
+        unproven = reconcile[reconcile.index("case .uncertain, .unavailable:"):]
+        checked = unproven.index("guard V3DeviceCheck.closes(accepted: deviceCheckAccepted, answered: readback != .unavailable,")
+        self.assertLess(checked, unproven.index("else { break }"))
+        self.assertLess(unproven.index("else { break }"), unproven.index("uncertainSessionID = nil"))
+        # Closed this way it is neither a success nor a retry.
+        self.assertIn("retryBlocked = !V3OperationReconciliationPolicy.mayStartNewAttempt(readback)", unproven)
+        self.assertEqual(unproven.count('state = "completed"'), 1)
+        self.assertLess(unproven.index("} else if readback == .completed {"), unproven.index('state = "completed"'))
         # The refresh path reuses refreshAdmissionReconcile and reports the
         # recovered ledger state instead of claiming a renewed app.
         self.assertIn("status.reconcileLostRefreshAfterDeviceCheck()", shell)

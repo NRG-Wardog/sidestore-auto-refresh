@@ -2,7 +2,7 @@
 def require(ok,why):
     if not ok:raise ValueError(why)
 LABELS=['swiftui-no-bridge-en','swiftui-no-bridge-he','swiftui-bridge-en','swiftui-bridge-he','negative-opaque-sibling']
-UNCHANGED_BRIDGE_HASHES={'LiveContainerSwiftUI/Utilities/V3LanguageSettings.swift':'b2c1162a1667ae277baff498148c94bcf7dfb058ae2af6f6f833d553db3e87d9'}
+UNCHANGED_BRIDGE_HASHES={'LiveContainerSwiftUI/Utilities/V3LanguageSettings.swift':'68e0d118e4bcd0f8217e42de9578143d9cd02379133e57fa9bd18dee2b0d4e7a'}
 BASELINE_VIRTUAL_SHA='3b31573f5ef5cf7d8d7ceb0ae72869eca97f52609957997174a4d820863bd785'
 PRODUCTION_FILES=('LiveContainerSwiftUI/Utilities/V3LanguageSettings.swift','MultitaskSupport/VirtualWindowsHostView.m','MultitaskSupport/VirtualWindowsHostView.h','MultitaskSupport/MultitaskDockView.swift')
 FIXTURE_FILES=('GuestBoundaryStubs.h','GuestBoundaryStubs.m','AttachmentFixture.swift','prepare.py','baseline/VirtualWindowsHostView.m')

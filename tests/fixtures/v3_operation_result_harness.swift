@@ -56,17 +56,25 @@ extension FinishedOperation {
                 precondition(screen.whatToDo.hasPrefix("You can open it from the Home Screen."))
                 precondition(!screen.needsDeviceConfirmation && screen.technicalDetails.isEmpty)
             }
-            // Finished, but this device did not show the result. It is never called installed or completed.
-            let unproven: [(String, [[String: Any]])] = [
-                ("certificate not checked", [evidence("unknown", certificate: "unknown", reason: "certificateUnknown")]),
-                ("certificate not valid", [evidence("unknown", certificate: "invalid", reason: "certificateRevoked")]),
-                ("profile not read", [evidence("unknown", store: "unavailable", reason: "readbackUnavailable")]),
-                ("other profile", [evidence("unknown", store: "mismatch", reason: "profileMismatch")]),
-                ("shorter than before", [evidence("shortened", reason: "expiryShortened")]),
-                ("no answer to the installation", [evidence("unknown", store: "unavailable", acknowledged: false)]),
-                ("nothing observed", []), ("two answers", [evidence("extended"), evidence("extended")])]
-            for (name, observed) in unproven {
+            // Finished, but this device did not show the result. It is never called installed or completed,
+            // and the screen says in plain words which of three things is known.
+            let notSeen = "The installation finished, but SideStore could not confirm the app's signature and expiration date."
+            let different = "The installation finished, but the signature or expiration date on this device is not the expected one."
+            let noAnswer = "SideStore sent the app to this device, but got no answer about the result."
+            let unproven: [(String, String, [[String: Any]])] = [
+                ("certificate not checked", notSeen, [evidence("unknown", certificate: "unknown", reason: "certificateUnknown")]),
+                ("certificate not valid", different, [evidence("unknown", certificate: "invalid", reason: "certificateRevoked")]),
+                ("profile not read", notSeen, [evidence("unknown", store: "unavailable", reason: "readbackUnavailable")]),
+                ("other profile", different, [evidence("unknown", store: "mismatch", reason: "profileMismatch")]),
+                ("shorter than before", different, [evidence("shortened", reason: "expiryShortened")]),
+                ("no answer to the installation", noAnswer, [evidence("unknown", store: "unavailable", acknowledged: false)]),
+                ("nothing observed", notSeen, []), ("two answers", notSeen, [evidence("extended"), evidence("extended")])]
+            for (name, words, observed) in unproven {
                 let screen = finished(operation, observed)
+                precondition(screen.message == words, "\(operation) \(name): \(screen.message)")
+                // The next step is on the screen as well: look at the phone, or start the install again.
+                precondition(screen.whatToDo == (screen.needsDeviceConfirmation ? V3DeviceCheck.first
+                    : "Open the app from the Home Screen. If it does not open, install it again."), "\(operation) \(name): \(screen.whatToDo)")
                 precondition(screen.status == "Result not confirmed" && screen.steps == nil, "\(operation) \(name) \(screen.status)")
                 for claim in ["was installed", "was updated", "completed", "successfully"] {
                     precondition(!screen.message.contains(claim), "\(operation) \(name): \(screen.message)")
@@ -77,7 +85,7 @@ extension FinishedOperation {
             // The answer about SideStore's own cleanup may come later. Until then nothing is ticked off.
             let early = FinishedOperation(operation)
             early.received(reply(operation, [evidence("unknown")], settled: false))
-            precondition(early.steps == nil && early.needsDeviceConfirmation, operation)
+            precondition(early.steps == nil && early.needsDeviceConfirmation && early.whatToDo == V3DeviceCheck.waiting, operation)
             early.received(reply(operation, [evidence("unknown")]))
             precondition(early.status == "Completed" && early.steps == "completed" && !early.needsDeviceConfirmation, operation)
             // Proof that arrives later replaces the doubt.

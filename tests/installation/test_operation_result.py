@@ -11,12 +11,13 @@ from tests.support.product_sources import ProductSource
 
 ROOT = Path(__file__).resolve().parents[2]
 SHELL = 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
+GUIDE = 'LiveContainerSwiftUI/Models/V3ConnectionGuide.swift'
 SERVICE = 'AltStore/AppDelegate.swift'
 HARNESS = ROOT / 'tests/fixtures/v3_operation_result_harness.swift'
 # The code of the operation screen that turns a finished reply into what a person reads.
 SCREEN = ('private var stepState: String? {', 'private var unconfirmedResult: String? {',
           'private var completionAwaitingSettlement: Bool {', 'private func noteEvidence(',
-          'private func applyCompletionSettlement(', 'private func showFinishedText() {')
+          'private func applyCompletionSettlement(', 'private func showFinishedText(')
 
 
 class OperationResultTests(unittest.TestCase):
@@ -37,6 +38,7 @@ class OperationResultTests(unittest.TestCase):
             'Service': 'import Foundation\nimport CoreFoundation\n' + declaration(
                 owner_source(SERVICE, 'SideStore'), 'enum V3DirectInstallEvidencePolicy {'),
             'Bridge': 'enum V3ServiceBridge {\n' + declaration(bridge, 'public static func strictBool(') + '\n}\n',
+            'Check': declaration(owner_source(GUIDE), 'enum V3DeviceCheck {'),
             'Screen': harness.replace('    // SCREEN CODE\n', ''.join(
                 '    ' + declaration(sheet, name) + '\n' for name in SCREEN))}
         with tempfile.TemporaryDirectory() as directory:
@@ -61,11 +63,11 @@ class OperationResultTests(unittest.TestCase):
         retry = declaration(sheet, 'private func retry() {')
         already = retry[retry.index('if disposition == .alreadyCompleted {'):]
         self.assertLess(retry.index('noteEvidence(reply)'), retry.index('if disposition == .alreadyCompleted {'))
-        self.assertLess(already.index('showFinishedText()'), already.index('recordRefresh('))
+        self.assertLess(already.index('showFinishedText(reply)'), already.index('recordRefresh('))
         # Closing the screen neither repeats nor changes a result that was shown and recorded before.
         close = declaration(sheet, 'private func acknowledgeAndDismiss() {')
         shown = declaration(close, 'if state != "completed" {')
-        for name in ('noteEvidence(reply)', 'showFinishedText()', 'recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)'):
+        for name in ('noteEvidence(reply)', 'showFinishedText(reply)', 'recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)'):
             self.assertIn(name, shown)
             self.assertEqual(close.count(name), 1, name)
         # The renewal history gets the verdict, not a general "completed".

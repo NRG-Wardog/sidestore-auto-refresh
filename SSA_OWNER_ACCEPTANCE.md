@@ -4,7 +4,44 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `4ead90c` (2026-12-26)
+## Current candidate `b24be29` (2026-12-26)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-b24be29.ipa`
+- SHA-256: `58d93ad452d398fd0ec8164e2a5cf43aa40f70476007bd0d5b442a2def6a4b9c`
+- Diagnostics from it show
+  `builder_commit=0255d05695dbea5c5d839b1159444b6e206606db`.
+- It replaces `4ead90c`, whose sign-in and install worked on the device. The added changes
+  are SSA-FB-1 (plain words, steps and links), SSA-FB-2 (an honest result at the end),
+  SSA-FB-3 (WireGuard for new users, and going on by itself once a VPN is on) and SSA-FB-4
+  (how WireGuard turns on by itself, in the app).
+
+**Safety:** install over the current app with the same Apple Account that signed it.
+Do not delete LiveContainer, do not sign out, and do not use "Reset Remote Mac Identity":
+Apple refuses most new identities, and the app keeps the one it accepted. If a tool asks
+to revoke a certificate, cancel and stop. Keep LocalDevVPN installed: Apple no longer
+offers it to new users.
+
+| # | Do this | Pass when |
+|---|---|---|
+| 1 | Install the IPA over LiveContainer with iLoader, and open it | It opens, shows your data, and you are still signed in |
+| 2 | Wi-Fi and LocalDevVPN on: tap Refresh All | Every step gets a green tick, and every app shows a new expiry date |
+| 3 | Wi-Fi off: install any app | It says "No Wi-Fi" and what to do. Nothing changes on the phone |
+| 4 | Wi-Fi on, LocalDevVPN off: tap Try Again there | The steps stay on the screen, LocalDevVPN opens, and after the return the install goes on |
+| 5 | Wait until the install ends | "The app was installed.", or "Result not confirmed" with what to do |
+| 6 | Open your apps | Data is intact |
+
+Step 2 matters most: a refresh with new expiry dates has not been reported yet. If it
+stops, tap Copy Diagnostics and send the whole text.
+
+Optional, and only with time for it: set up WireGuard as the guide in README.md says, turn
+LocalDevVPN off, and refresh without opening WireGuard. Nobody has tried that on a real
+iPhone with this app yet. To go back, turn the tunnel off in WireGuard, turn WireGuard EMP
+off in this app, close and open the app, and connect LocalDevVPN.
+
+LocalDevVPN is on this phone, so the setup guide shows the WireGuard tip only while WireGuard
+EMP is on (Settings, Installation and Signing Options, Network). It is next to that switch, too.
+
+## Previous candidate `4ead90c` (2026-12-26)
 
 - IPA: `%USERPROFILE%\Downloads\SSA-4ead90c.ipa`
 - SHA-256: `ac11ae79776850177c673182d621826a8e95071225aa8a502cc8f90fd5b411a2`

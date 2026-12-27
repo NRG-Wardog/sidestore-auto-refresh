@@ -138,13 +138,17 @@ class ConnectionGuideTests(unittest.TestCase):
         shown = re.findall(r'V3KeepOpenNotice\(text: "([^"]+)"\)', views + shell)
         shown += re.findall(r'\? "(If LocalDevVPN is off[^"]+)"', refresh)
         shown += re.findall(r'"\\n([^"\\]+)\\n" \+ failure\.diagnosticLabel', sheet)
-        shown += re.findall(r'"([A-Z][^"\\]+\.)"', declaration(sheet, 'private func showFinishedText() {'))
+        shown += re.findall(r'"([A-Z][^"\\]+\.)"', declaration(sheet, 'private func showFinishedText('))
         shown += re.findall(r'\? "([^"]+)" : outcome\.title', declaration(sheet, 'private var unconfirmedResult: String? {'))
         shown += re.findall(r'else if V3VPNApp\.isConnected \{\s+V3LocalizedText\("([^"]+)"\)',
                             declaration(shell, 'struct V3SetupAssistantView: View {'))
         shown += re.findall(r'connectionProblem != nil \? "([^"]+)"', sheet + refresh)
         shown += re.findall(r'title: "([^"]+)"', declaration(shell, 'func stagePickerIPA('))
-        self.assertGreaterEqual(len(set(shown)), 15, shown)
+        # What an unconfirmed installation says, and how the person closes it.
+        shown += re.findall(r'return "([^"]+)"', declaration(
+            owner_source('SideStoreSupport/SideStore.swift'), 'public static func unconfirmedInstall('))
+        shown += re.findall(r'static let \w+ = "([^"]+)"', declaration(owner_source(MODEL), 'enum V3DeviceCheck {'))
+        self.assertGreaterEqual(len(set(shown)), 23, shown)
         self.assertEqual([text for text in shown if not translated(text, strings)], [])
 
     def test_the_operation_screen_explains_a_connection_problem_before_it_offers_another_try(self):
@@ -251,7 +255,7 @@ class ConnectionGuideTests(unittest.TestCase):
             self.assertEqual(screen.count('.goesOnWithVPN('), 1)
             self.assertRegex(screen, r'\.goesOnWithVPN\(after: problemToGoOnFrom, waiting: \$waitingForVPN\) \{\s+'
                              + re.escape(again) + r'\s+if ' + state + r' == "failed" \{ return false \}\s+wentOnWithVPN = true\s+return true\s+\}')
-            self.assertRegex(screen, r'Button\(LocalizedStringKey\([^{}]+\)\) \{\s*' + re.escape(button) + r'\s*\}')
+            self.assertRegex(screen, r'Button \{ ' + re.escape(button) + r' \} label: \{\s*V3LocalizedText\([^{}]+\)\s*\}')
         self.assertIn('state == "failed" && retryAllowed && !connectingVPN && !wentOnWithVPN && !isDismissing ? connectionProblem : nil',
                       declaration(sheet, 'private var problemToGoOnFrom: V3ConnectionProblem? {'))
         self.assertIn('guard phase == "failed", !wentOnWithVPN, let terminalFailure, mayRetry(terminalFailure) else { return nil }',

@@ -295,6 +295,8 @@ import Foundation
         for place in ["packaging", "provisioning", "signing", "unknown"] {
             precondition(stop(stopped(nil, boundary: place), after: .preparing) == .app, "nothing was sent: \(place)")
         }
+        precondition(stop(stopped(.localCodeSigning), after: .preparing) == .signature)
+        precondition(stop(stopped(.localCodeSigning), after: .installing) == .install, "never back")
         precondition(stop(stopped(nil, boundary: "transport"), after: .signing) == .install)
         precondition(stop(stopped(nil, boundary: "installationDispatch"), after: .preparing) == .install)
 
@@ -332,11 +334,25 @@ import Foundation
                 precondition(marks(ended, "stopped") == (first ? [.stopped, .waiting, .waiting] : [.done, .stopped, .waiting]), "\(problem)")
                 precondition(marks(never, "stopped") == marks(ended, "stopped"), "\(problem)")
             }
+            // The work on the apps begins only when the network is there, also when nobody saw the VPN come up.
+            for stage in CombinedFailure.Stage.allCases {
+                var seen = all, unseen = V3OperationSteps(operation: "refreshAll")!
+                let failure = received(CombinedFailure(operation: "refresh", stage: stage, code: .failed, id: id))
+                seen.stop(at: failure, problem: nil)
+                unseen.stop(at: failure, problem: nil)
+                let begun = [.authentication, .provisioning, .signing, .filePreparation, .installation].contains(stage)
+                precondition(unseen.current == (begun ? .apps : .network), "\(stage)")
+                // Never back, and never past the renewal: a missing or unclear result proves none.
+                precondition(marks(seen, "stopped") == [.done, .stopped, .waiting], "\(stage)")
+            }
             var unexplained = all
             unexplained.stop(at: stopped(.refreshReadiness), problem: nil)
             precondition(marks(unexplained, "stopped") == [.done, .stopped, .waiting], "stays where it was")
             all.advance(record: ["state": "verifying", "network_preflight": passed], vpnConnected: true)
             precondition(marks(all, "working") == [.done, .done, .current])
+            all.stop(at: received(CombinedFailure(operation: "refresh", stage: .refreshVerification, code: .missingResult, id: id)),
+                     problem: nil)
+            precondition(marks(all, "stopped") == [.done, .done, .stopped], "the check itself had begun")
         }
     }
 

@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "b255b001af17207862e215cb109b56a23ead873f",
-      "after_commit": "9a2da5a28f75a33819b84f9329de99fc734581c8",
-      "after_sha256": "46b8e10ab93405b04cd0dc5879f5ff55c34275d7a3bbaa649ee4e04444f7bfb8",
+      "after_blob": "2ffb3bd67dc876227a53b050569bf2ec5317a118",
+      "after_commit": "4cdfde50743e0b6c73dedae909a12ee3b0e55b4e",
+      "after_sha256": "193a7e3b22fa865b5e0160fd3b01b9c3d75199be62a59ede80ff26874520069e",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -431,13 +431,21 @@
             379
           ],
           "before": "            try await activate()\n"
+        },
+        {
+          "after": "            content.title = V3OnScreenText.of(V3Localization.prose(title, language: language), language: language)\n            content.body = V3OnScreenText.of(V3Localization.prose(body, language: language), language: language)\n",
+          "after_lines": [
+            1000,
+            1002
+          ],
+          "before": "            content.title = V3Localization.prose(title, language: language)\n            content.body = V3Localization.prose(body, language: language)\n"
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
-      "after_blob": "d7a1bce1ae45fd5f1f533e190313e98fe22ac805",
-      "after_commit": "9a2da5a28f75a33819b84f9329de99fc734581c8",
-      "after_sha256": "6274614d96c22f6ca9e7bb52bcac11a8fb3c464053b0932b60b1c01f444d34c4",
+      "after_blob": "e8205313e0fff95012d3021a647c4fd5f9383836",
+      "after_commit": "4cdfde50743e0b6c73dedae909a12ee3b0e55b4e",
+      "after_sha256": "f99a925ba432a8eb5be0295f15e49024a3fc5a679ef8235a1e59e7be30673f6c",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "136a02e5a8c74a47cd463c91f6e8cabccc92f9bb9f19dab5c648099c1f603834",
@@ -1479,6 +1487,14 @@
           "after_lines": [
             951,
             953
+          ],
+          "before": ""
+        },
+        {
+          "after": "    }\n    /// Why an installation that finished does not count as confirmed, in plain words.\n    public static func unconfirmedInstall(_ reply: [String: Any]) -> String {\n        let evidence = V3RefreshProfileEvidence(reply[\"verification\"])\n        if let evidence, evidence.mutationDispatched, !evidence.installAcknowledged {\n            return \"SideStore sent the app to this device, but got no answer about the result.\"\n        }\n        if let evidence, evidence.profileStore == \"mismatch\" || evidence.renewal == \"shortened\" || evidence.certificate == \"invalid\" {\n            return \"The installation finished, but the signature or expiration date on this device is not the expected one.\"\n        }\n        return \"The installation finished, but SideStore could not confirm the app's signature and expiration date.\"\n",
+          "after_lines": [
+            906,
+            917
           ],
           "before": ""
         }

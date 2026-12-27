@@ -1575,6 +1575,74 @@
         "deliberate_faults": "32 of 32 in the new behaviour"
       },
       "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M26-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview",
+      "source_identity": "SSA b24be296af2f4bb2bbe5d682cea058fdcfe8864e",
+      "result": {
+        "documentation": "51985056632",
+        "custom_integration": "51985056574",
+        "contracts": "51985056580",
+        "required_tests": 1549,
+        "required_tests_skipped": 0,
+        "native_build": "51985056514",
+        "conclusion": "success",
+        "simulator_preview": "51985053740",
+        "simulator_conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M26-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and look for the new parts and texts",
+      "source_identity": "run 51985056514",
+      "result": {
+        "ipa_sha256": "58d93ad452d398fd0ec8164e2a5cf43aa40f70476007bd0d5b442a2def6a4b9c",
+        "ipa_bytes": 25502854,
+        "builder_commit": "0255d05695dbea5c5d839b1159444b6e206606db",
+        "owners_match_graph": 11,
+        "draft_release_id": 498746991,
+        "new_parts_in_binaries": true,
+        "new_texts_translated_into": 4,
+        "asks_ios_about_localdevvpn": true,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M27-REPRODUCTION",
+      "kind": "local_test",
+      "command": "the operation screen of the delivered version and SideStore's own reply code, compiled together, after \"sent, not acknowledged\" and an accepted device check; and every failure text of the production code, translated by the production code",
+      "source_identity": "LiveContainer 9a2da5a2, SideStore 1d1d3750",
+      "result": {
+        "screen_released_after_the_check": false,
+        "service_reply_after_the_check": "still unknown",
+        "different_failure_texts": 15779,
+        "unreadable_lines_english_and_hebrew": 646,
+        "names_of_actions_without_words": 17,
+        "names_of_steps_without_words": 26,
+        "unreadable_questions_and_messages_in_five_languages": 160
+      },
+      "interpretation": "These flaws are older than the pictures that led to them. Force-quitting the app released the screen."
+    },
+    {
+      "id": "EV-M27-LOCAL",
+      "kind": "local_test",
+      "command": "every product test module, refresh truth suites with the native build's own rule, portable workflow steps, the component's own tests against the last version that built, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 4cdfde50, SideStore 1d1d3750, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1555 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before; one slow file ran out of time beside the others and passed alone (10 of 10)",
+        "new_tests": "device check 2 of 2, texts on the screen 8 of 8, connection guide 12 of 12, finished operation 2 of 2",
+        "component_tests": "same result as at b80a629b in 41 of 41 files",
+        "text_contract": "236 texts of the setup and all new texts in five languages",
+        "refresh_truth_suites": "16 run; 12 pass the native build's own rule, 4 need Apple modules, as at b24be29",
+        "native_workflow_portable_steps": "84 pass, 16 fail for missing tools or built outputs, the same as before",
+        "type_check_of_the_screens": "no new error in the changed screens against stand-ins",
+        "deliberate_faults": "114 of 114 noticed at LiveContainer 91c14e09, 3 of 3 for the last text fix at 4cdfde50; 4 unchanged controls pass"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
     }
   ],
   "limitations": [
