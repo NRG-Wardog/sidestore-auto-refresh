@@ -2280,7 +2280,9 @@ enum V3RefreshAllPhase: String {
 }
 
 enum V3RefreshAllButtonPresentationPolicy {
-    static func title(phase: V3RefreshAllPhase, activeRunID: String) -> String {
+    static func title(phase: V3RefreshAllPhase, activeRunID: String, monitorExpired: Bool = false) -> String {
+        // A presentation monitor ending is not an operation failure.
+        if monitorExpired && !["completed", "failed"].contains(phase.rawValue) { return "Still Running..." }
         switch phase {
         case .starting: return "Starting Refresh..."
         case .refreshing: return "Refreshing..."
@@ -2292,6 +2294,43 @@ enum V3RefreshAllButtonPresentationPolicy {
 
     static func explainsConcurrentRun(phase: V3RefreshAllPhase, activeRunID: String) -> Bool {
         phase == .idle && !activeRunID.isEmpty
+    }
+}
+
+// UI_ONLY: bounded per-target presentation for the Refresh All terminal card.
+// Success is still decided by the verified manifest/summary, never by a row.
+struct V3RefreshAllTargetRow: Identifiable, Equatable {
+    let id: Int
+    let bundleID: String
+    let name: String
+    let outcome: String
+    let reason: String
+    let expiration: String
+    let previousExpiration: String
+
+    var isFailure: Bool { outcome == "failed" }
+    var isUnconfirmed: Bool { outcome == "unconfirmed" }
+    var isSkipped: Bool { outcome == "skipped" }
+}
+
+struct V3RefreshAllOutcomeCounts: Equatable {
+    var expected = 0
+    var verified = 0
+    var failed = 0
+    var unconfirmed = 0
+    var skipped = 0
+
+    var summary: String {
+        var parts = ["\(verified) of \(expected) verified"]
+        if failed > 0 { parts.append("\(failed) failed") }
+        if unconfirmed > 0 { parts.append("\(unconfirmed) unconfirmed") }
+        if skipped > 0 { parts.append("\(skipped) skipped") }
+        return parts.joined(separator: " · ")
+    }
+
+    var isFullyVerified: Bool {
+        // A skipped app was never attempted, so it can never be fully verified.
+        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0
     }
 }
 
@@ -2389,6 +2428,11 @@ struct V3RefreshAllAttemptState {
     private(set) var runID = ""
     private(set) var phase: V3RefreshAllPhase = .idle
     private(set) var terminalMessage = ""
+    private(set) var targets: [V3RefreshAllTargetRow] = []
+    private(set) var counts: V3RefreshAllOutcomeCounts?
+    // The presentation monitor's 600 s window ending is not an operation
+    // failure and does not release the run's ownership.
+    private(set) var monitorExpired = false
 
     var isTerminal: Bool { phase == .completed || phase == .failed }
 
@@ -2397,6 +2441,9 @@ struct V3RefreshAllAttemptState {
         runID = ""
         phase = .starting
         terminalMessage = ""
+        targets = []
+        counts = nil
+        monitorExpired = false
     }
 
     @discardableResult
@@ -2417,6 +2464,7 @@ struct V3RefreshAllAttemptState {
         case "verifying":
             phase = .verifying
         case "completed":
+            loadTargets(record)
             // Health and activeRun defaults may be observed out of order. The
             // correlated terminal record is authoritative, including when a
             // stale activeRun value is still visible to this view.
@@ -2437,6 +2485,7 @@ struct V3RefreshAllAttemptState {
                 ? "Refresh completed. All requested app results were verified."
                 : "Refresh completed. Results for this run were verified; \(skippedCount) running app(s) were skipped."
         case "failed":
+            loadTargets(record)
             phase = .failed
             guard let failureWire = record["failure"] as? [String: Any],
                   let failure = CombinedFailure.decode(failureWire, expectedID: runID),
@@ -2459,8 +2508,14 @@ struct V3RefreshAllAttemptState {
 
     mutating func markTimedOut() {
         guard !isTerminal else { return }
-        phase = .failed
-        terminalMessage = "Refresh did not reach a verified terminal result."
+        // Keep the phase: the run may still be active and is still owned by the
+        // scheduler. Only the local presentation window ended.
+        monitorExpired = true
+    }
+
+    mutating func resumeMonitoring() {
+        guard !isTerminal else { return }
+        monitorExpired = false
     }
 
     mutating func failBeforeStart(message: String) {
@@ -2474,6 +2529,9 @@ struct V3RefreshAllAttemptState {
         runID = ""
         phase = .idle
         terminalMessage = ""
+        targets = []
+        counts = nil
+        monitorExpired = false
     }
 
     static func record(in ledger: [String: Any], requestID: String,
@@ -2485,6 +2543,105 @@ struct V3RefreshAllAttemptState {
                   UUID(uuidString: recordRunID) != nil else { return false }
             return runID == nil || recordRunID == runID
         }
+    }
+
+    private mutating func loadTargets(_ record: [String: Any]) {
+        guard let summary = record["manifest_summary"] as? [String: Any] else {
+            targets = []
+            counts = nil
+            return
+        }
+        let presentation = Self.presentationByTarget(summary["target_presentation"])
+        let diagnostics = (summary["target_diagnostics"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in
+            guard let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }
+            result[target.intValue] = row
+        }
+        var rows: [V3RefreshAllTargetRow] = []
+        for target in presentation.keys.sorted() {
+            guard let identity = presentation[target] else { continue }
+            let diagnostic = diagnostics[target] ?? [:]
+            let operation = identity["operation"] ?? "failed"
+            let renewal = diagnostic["renewal"] as? String ?? "unknown"
+            let acknowledged = diagnostic["acknowledged"] as? String ?? "unknown"
+            let dispatched = diagnostic["dispatched"] as? String ?? "unknown"
+            let certificate = diagnostic["certificate"] as? String ?? "unknown"
+            let guardToken = diagnostic["guard"] as? String ?? "notRecorded"
+            let failureKind = diagnostic["failureKind"] as? String ?? "notRecorded"
+            let outcome: String
+            if operation == "completed" {
+                if renewal == "extended" && certificate == "valid" { outcome = "verified" }
+                else if acknowledged == "yes" { outcome = "installed" }
+                else if dispatched == "yes" { outcome = "unconfirmed" }
+                else { outcome = "completed" }
+            } else {
+                outcome = dispatched == "yes" && acknowledged != "yes" ? "unconfirmed" : "failed"
+            }
+            rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity["bundleID"] ?? "",
+                name: identity["name"] ?? "", outcome: outcome,
+                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,
+                    renewal: renewal, certificate: certificate,
+                    acknowledged: acknowledged, dispatched: dispatched),
+                expiration: identity["expiration"] ?? "",
+                previousExpiration: identity["previousExpiration"] ?? ""))
+        }
+        let skipped = (summary["skipped_ids"] as? [String] ?? []).prefix(32)
+        for (index, bundle) in skipped.enumerated() {
+            rows.append(V3RefreshAllTargetRow(id: 10_000 + index, bundleID: bundle, name: "",
+                outcome: "skipped", reason: "App was running and was skipped",
+                expiration: "", previousExpiration: ""))
+        }
+        targets = rows
+        var counts = V3RefreshAllOutcomeCounts()
+        counts.expected = V3RefreshAllTerminalEvidencePolicy.count("expected_count", in: summary)
+            ?? rows.filter { !$0.isSkipped }.count
+        counts.verified = rows.filter { $0.outcome == "verified" }.count
+        counts.failed = rows.filter { $0.isFailure }.count
+        counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count
+        counts.skipped = rows.filter { $0.isSkipped }.count
+        self.counts = counts
+    }
+
+    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {
+        guard let rows = value as? [[String: Any]] else { return [:] }
+        var result: [Int: [String: String]] = [:]
+        for row in rows {
+            guard let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),
+                  (1...64).contains(target.intValue),
+                  let bundle = row["bundleID"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,
+                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),
+                  let operation = row["operation"] as? String, ["completed", "failed"].contains(operation) else { continue }
+            var item = ["bundleID": bundle, "operation": operation]
+            if let name = row["name"] as? String, name.count <= 80,
+               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item["name"] = name }
+            for key in ["expiration", "refreshed", "previousExpiration"] {
+                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }
+            }
+            result[target.intValue] = item
+        }
+        return result
+    }
+
+    private static func targetReason(guardToken: String, failureKind: String, renewal: String,
+                                     certificate: String, acknowledged: String, dispatched: String) -> String {
+        switch guardToken {
+        case "preservationAuthorityConflict": return "Preserved profile authority conflict"
+        case "preservationEvidenceUnavailable": return "Preserved profile evidence unavailable"
+        default: break
+        }
+        if certificate == "invalid" { return "Certificate is not valid" }
+        if renewal == "shortened" { return "Expiration was shortened" }
+        if renewal == "unchanged" { return "Expiration did not advance" }
+        if dispatched == "yes" && acknowledged == "no" {
+            return "Installed but not acknowledged - check the app before retrying"
+        }
+        if dispatched == "yes" && acknowledged != "yes" {
+            return "Change may have been applied - verify before retrying"
+        }
+        if failureKind == "noVPN" { return "LocalDevVPN is not connected" }
+        if failureKind == "invalidVPN" { return "LocalDevVPN connection is not valid" }
+        if failureKind == "noDevice" { return "Device connection is not ready" }
+        if failureKind != "notRecorded" { return "Failed: \(failureKind)" }
+        return ""
     }
 
     private static func manifestIsVerified(_ manifest: [String: Any]?, runID: String) -> Bool {
