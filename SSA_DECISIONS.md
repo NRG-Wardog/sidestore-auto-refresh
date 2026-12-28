@@ -34,6 +34,7 @@
 | D30 | 2026-12-27 | SideStore's time limit in the background stays as it is | Nothing proves that it ends a refresh inside LiveContainer, and its file belongs to frozen evidence | The diagnostics show how long each run took; the first night on a device decides |
 | D31 | 2026-12-28 | A LiveContainer2 that never said which build it is from has to be opened once before the app asks for a new installation | A new copy and one from before M30 look the same until then | After this update the notice appears for every copy. For an older one it stays after it was opened, until it is installed again |
 | D32 | 2026-12-28 | `ff9ec9c` is not given to the owner, although its build is verified | Its simulator run failed three times in one check, and M30 was nearly ready. One night is a long test, so it is asked for once | M30 contains `ff9ec9c`. The file stays as a draft pre-release |
+| D33 | 2026-12-28 | D30 is confirmed: SideStore's time limit in the background stays | Measured in the simulator: it does not count while iOS gives LiveContainer time, and after that it stops SideStore before iOS can suspend it in the middle of something | A refresh at night has as long as iOS gives LiveContainer. The first night on a device shows how long that is |
 
 ## Rejected alternatives
 

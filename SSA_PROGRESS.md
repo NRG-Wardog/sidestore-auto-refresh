@@ -1050,17 +1050,39 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   that existed before look the same in the five languages. Without the rule, 390 of the new ones
   would have lost their words.
 - CI, native build and device state: not verified at this commit.
+- After the review, 69 more pictures (run `52190795775`; its branches are deleted) show the changed pages
+  in the five languages and with very large text: both notices about another LiveContainer, the step
+  on the refresh page, and three failures on the sign-in page. They show what they should.
+- Qualification of `0cfa26b`: documentation `52192801842`, custom integration
+  `52192801847`, contracts `52192801825` (1,581 required tests, 0 skips) and native
+  build `52192801820`, all successful.
+- The manual simulator run `52192817425` passed, and so did two more of the same commit
+  (`52192821204`, `52192825392`). Where `ff9ec9c` had been slow, the process of SideStore started
+  after 0.2, 1.5 and 0.2 seconds, and 1.44 of the 1.5 seconds passed in the system again.
+- Two open questions about the night (SSA-AUTO-DEVICE) were measured in the simulator with iOS 26.2.
+  A small program asked iOS for time as SideStore does, in the same kind of process, while
+  LiveContainer was in the background (runs `52195121921` and `52199348796`; never merged):
+  - iOS started the process from the background in four of four cases.
+  - While LiveContainer had time, the process had no limit. It still ran after 76 seconds, and the
+    half minute after which SideStore stops had not begun to count.
+  - Once the time of LiveContainer itself was over, the process had about 30 seconds more. Then the
+    limit ended it, before iOS could suspend it in the middle of something. So the limit stays (D33).
+  - What counts at night is how long iOS lets LiveContainer run. A simulator cannot show that.
+- Artifact: IPA `98685bbd…e1c8` (25,670,735 bytes), preserved as draft pre-release ID
+  `500197948` (`ssa-supervisor-0cfa26b4`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-0cfa26b.ipa`. The `44886f0` file and the older ones are
+  unchanged. The new parts are in the binaries, and their texts have four translations.
+- Device state of `0cfa26b`: not verified.
 
 ## Current status
-- Candidate: `44886f0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result. `ff9ec9c` (M29) is built and was not delivered. Its replacement (M30)
-  is not built yet.
+- Candidate: `0cfa26b` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
+  with a device result.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes for `44886f0` and `ff9ec9c`. NATIVE_BUILD_VERIFIED: yes for both (unsigned
-  release builds).
-- DEVICE_VALIDATION_PENDING: yes, for `44886f0`. DEVICE_VERIFIED: no for `44886f0`. By the owner's
+- CI_VERIFIED: yes for `0cfa26b`. NATIVE_BUILD_VERIFIED: yes for `0cfa26b` (unsigned release
+  build).
+- DEVICE_VALIDATION_PENDING: yes, for `0cfa26b`. DEVICE_VERIFIED: no for `0cfa26b`. By the owner's
   statements these work with earlier versions: the sign-in with Remote Mac, the VPN step of an
   install and a refresh with new expiry dates (`4ead90c`), the launch of LiveContainer3, and
   LiveContainer2 with a shared app. RELEASE_READY: no.
-- Next: the owner runs the acceptance plan of `44886f0` in SSA_OWNER_ACCEPTANCE.md.
+- Next: the owner runs the acceptance plan of `0cfa26b` in SSA_OWNER_ACCEPTANCE.md, with one night.
   Never reported from a device: a refresh that starts by itself in the background.

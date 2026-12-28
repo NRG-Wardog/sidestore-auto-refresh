@@ -2025,6 +2025,90 @@
         "device": false
       },
       "interpretation": "The older LiveContainer2 and the numbers of the account were put in by the preview. The pictures are from before the review and its repairs."
+    },
+    {
+      "id": "EV-M30-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and the manual simulator preview",
+      "source_identity": "SSA 0cfa26b45ba6478257f636feace7396127682a08",
+      "result": {
+        "documentation": 52192801842,
+        "custom_integration": 52192801847,
+        "contracts": 52192801825,
+        "required_tests": 1581,
+        "required_tests_skipped": 0,
+        "native_build": 52192801820,
+        "conclusion_of_the_four": "success",
+        "simulator_preview": 52192817425,
+        "simulator_conclusion": "success",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M30-PICTURES-2",
+      "kind": "simulator",
+      "command": "the temporary preview once more, with the pages that changed after the review and three failures of the sign-in page",
+      "source_identity": "LiveContainer cc58a5ec with a preview-only commit on top, SideStore 0493ed8a; run 52190795775",
+      "result": {
+        "conclusion": "success",
+        "pictures": 69,
+        "languages": 5,
+        "very_large_text": true,
+        "found": [],
+        "device": false
+      },
+      "interpretation": "The states were put in by the preview. The texts are put together by the code of the app."
+    },
+    {
+      "id": "EV-M30-START",
+      "kind": "simulator",
+      "command": "the simulator preview of 0cfa26b three times, with the log of the system",
+      "source_identity": "SSA 0cfa26b4; runs 52192817425, 52192821204 and 52192825392",
+      "result": {
+        "conclusion": "success in all three",
+        "seconds_until_the_process_of_sidestore_runs": [
+          0.2,
+          1.5,
+          0.2
+        ],
+        "of_the_slow_one_inside_the_system": 1.44,
+        "device": false
+      },
+      "interpretation": "Together with EV-M29-START: every slow start that has a log of the system was spent before any code of the app ran."
+    },
+    {
+      "id": "EV-AUTO-NIGHT",
+      "kind": "simulator",
+      "command": "a program that asks iOS for background time as SideStore does, started by LiveContainer from the background, once kept awake by the test tool and once without it, in two runs",
+      "source_identity": "LiveContainer cc58a5ec with preview-only commits on top; runs 52195121921 and 52199348796; iOS 26.2 simulator",
+      "result": {
+        "started_from_the_background": "4 of 4",
+        "livecontainer_kept_awake": "no limit for the process, still running after 76 seconds, the background task did not expire",
+        "livecontainer_with_its_usual_half_minute": "after that was over, 30 seconds were left for the process, and its background task expired after 30.5 seconds",
+        "log_of_the_system": "the background task of the process is created as inactive while LiveContainer's session with it exists",
+        "device": false
+      },
+      "interpretation": "In the first run the program crashed after a second for want of a start screen, so the times are from the second run. SideStore itself does not run in the simulator. How long iOS lets LiveContainer run at night is not known."
+    },
+    {
+      "id": "EV-M30-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and look for the new parts and texts",
+      "source_identity": "run 52192801820",
+      "result": {
+        "ipa_sha256": "98685bbdd84373c2a749e7fd81a8c0f514bc513afebdc5fc48a40752fa40e1c8",
+        "ipa_bytes": 25670735,
+        "builder_commit": "6d5068bbed1b44e33d924129c5f31da7217865e8",
+        "owners_match_graph": 11,
+        "draft_release_id": 500197948,
+        "delivered": true,
+        "new_parts_in_binaries": true,
+        "new_texts_looked_for": 120,
+        "new_texts_found_with_four_translations": 120,
+        "texts_of_earlier_versions_looked_for": 2746,
+        "texts_of_earlier_versions_still_there": 2738,
+        "device": false
+      }
     }
   ],
   "limitations": [
