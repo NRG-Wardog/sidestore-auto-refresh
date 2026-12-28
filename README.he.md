@@ -53,7 +53,7 @@ SideStore מתחבר למכשיר דרך אפליקציית VPN קטנה שפו�
 
 1. בהגדרות iOS פתחו **Wi-Fi → ⓘ** ובדקו את **כתובת ה-IP** ואת **מסכת רשת המשנה**.
 2. בחרו **שתי כתובות IPv4 שונות ופנויות באותה רשת משנה של ה-Wi-Fi**. אל תשתמשו בכתובת הטלפון, הנתב, המחשב או מכשיר אחר. בדקו את רשימת המכשירים או הקצאות DHCP בנתב; כישלון ping לבדו אינו מוכיח שהכתובת פנויה.
-3. ב-**LocalDevVPN → Settings → Network Configuration** הזינו **Tunnel IP** ו-**Device IP**, כל אחת עם **`/32`**.
+3. ב-**LocalDevVPN → Settings → Network Configuration** הזינו **Tunnel IP** ו-**Device IP**, כל אחת עם **`/32`**. בפעם הראשונה LocalDevVPN מציג אזהרה ומחזיר לשני השדות את הכתובות שלו (`10.7.x.x`). בדקו אותם והזינו שוב את הכתובות שבחרתם.
 4. הפעילו **Allow Intermediate Addresses**, לחצו **Done** ואז **Save & Apply**.
 5. חברו את LocalDevVPN ובדקו ב-**Session Details** שהכתובות נשמרו.
 

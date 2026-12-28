@@ -53,7 +53,7 @@ SideStore 通过设备上的一个小型 VPN 应用连接本机。没有这个�
 
 1. 在 iOS **设置 → Wi-Fi → ⓘ** 中查看当前 **IP 地址**和**子网掩码**。
 2. 选择**当前 Wi-Fi 同一子网内两个不同且未使用的 IPv4 地址**。不要使用手机、路由器、电脑或其他设备的地址。请查看路由器的 DHCP 租约或客户端列表；ping 无响应不能单独证明地址空闲。
-3. 在 **LocalDevVPN → Settings → Network Configuration** 中填写 **Tunnel IP** 和 **Device IP**，两者都使用 **`/32`**。
+3. 在 **LocalDevVPN → Settings → Network Configuration** 中填写 **Tunnel IP** 和 **Device IP**，两者都使用 **`/32`**。首次设置时，LocalDevVPN 会显示警告，并把这两项改回它自带的地址（`10.7.x.x`）。请检查并重新填写你选择的地址。
 4. 开启 **Allow Intermediate Addresses**，点击 **Done**，再点击 **Save & Apply**。
 5. 连接 LocalDevVPN，在 **Session Details** 中确认地址已保存。
 

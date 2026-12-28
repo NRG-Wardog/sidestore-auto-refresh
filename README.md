@@ -53,7 +53,7 @@ The official app is by **Coxson Engineering LLC**. This route does not require a
 
 1. In iOS **Settings → Wi-Fi → ⓘ**, check the current **IP Address** and **Subnet Mask**.
 2. Choose **two different unused IPv4 addresses in the same subnet as the current Wi-Fi connection**. Do not use the phone, router, computer, or another device's address. Check the router's lease/client list; a failed ping alone does not prove an address is unused.
-3. In **LocalDevVPN → Settings → Network Configuration**, enter the selected **Tunnel IP** and **Device IP**, each with **`/32`**.
+3. In **LocalDevVPN → Settings → Network Configuration**, enter the selected **Tunnel IP** and **Device IP**, each with **`/32`**. The first time, LocalDevVPN shows a warning and puts both fields back to its own addresses (`10.7.x.x`). Check them, and enter yours again.
 4. Enable **Allow Intermediate Addresses**, tap **Done**, then **Save & Apply**.
 5. Connect LocalDevVPN and verify the saved addresses in **Session Details**.
 
