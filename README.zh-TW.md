@@ -14,11 +14,11 @@
 <a id="verification-status"></a>
 ## 下載
 
-**[下載 v6.0.1 IPA](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.1/LiveContainer-SideStore-v6.0.1.ipa)** · [版本說明與限制](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.1)
+**[下載 v6.0.2 IPA](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.2/LiveContainer-SideStore-v6.0.2.ipa)** · [版本說明與限制](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.2)
 
-檔案：`LiveContainer-SideStore-v6.0.1.ipa`
+檔案：`LiveContainer-SideStore-v6.0.2.ipa`
 
-SHA-256：`eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3`
+SHA-256：`77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435`
 
 GitHub 原始碼壓縮檔不是可安裝的 IPA。請核對檔名和校驗值，不要只看 App 內顯示的版本。特定建置版本的驗證範圍和已知限制請見版本說明；建置成功不代表所有實機流程均已通過驗證。
 
@@ -79,7 +79,7 @@ SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測
 
 #### App 無法連線時
 
-6.0.1 之後的版本會顯示這些訊息。使用 6.0.1 時，請從上到下逐列檢查。
+6.0.2 及更新的版本會顯示這些訊息。使用更舊的版本時，請從上到下逐列檢查。
 
 | App 顯示 | 處理方法 |
 | --- | --- |
@@ -105,7 +105,7 @@ SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測
 <a id="updating-without-losing-your-setup"></a>
 ## 安全更新
 
-- 先備份重要的客體 App 資料，並閱讀[升級說明](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.1)。
+- 先備份重要的客體 App 資料，並閱讀[升級說明](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.2)。
 - 使用**相同的簽署身分（Apple Account / Personal Team）和相符的識別碼**，覆蓋安裝到對應的現有 **LiveContainer** App。
 - 保留必要的延伸功能，包括 **LiveProcess**。不要把刪除舊 App 當成一般更新步驟。
 - 獨立 SideStore IPA 不能代替合併版 LiveContainer IPA。
@@ -123,6 +123,41 @@ SideStore 支援這種方式，但**尚未在裝有本合併 App 的實機上測
 - 自動重新簽署未執行時，先測試手動重新簽署，並檢查 iOS 背景 App 重新整理設定。
 
 在 [Issues](https://github.com/NRG-Wardog/sidestore-auto-refresh/issues) 中提供建置版本、裝置型號與 iOS 版本、失敗操作及已移除私人資料的簡短錯誤。不要包含配對記錄、憑證、私密金鑰或未移除私人資料的裝置記錄。
+
+### Apple 在檢查密碼之前就拒絕登入
+
+自 2026 年 12 月下旬起，無論由哪個 App 產生，Apple 都會拒絕大多數新的登入資料。App 會顯示 `-29004`，並在五分鐘內自動嘗試新的資料，最多 200 次。在此期間請保持 App 開啟。更換密碼、改用其他帳號或重設都沒有幫助。
+
+如果 Windows 電腦上的 iLoader 仍能登入，本 App 可以使用它的登入資料：
+
+1. 不要在 iLoader 中使用**重設 Anisette 狀態**，否則會刪除 Apple 接受的資料。iLoader 2.4.6 預設改用另一台伺服器，可能會取代這些資料。使用該版本登入之前，請先在其設定中選擇 **Jkcoxson**。
+2. 用 USB 連接 iPhone 並解鎖，然後使用 [Python](https://www.python.org/downloads/) 3.9 或以上版本執行 [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py)：`py copy_iloader_sign_in.py`
+3. 開啟 App 並照常登入。登入表單會顯示來自電腦的資料已就緒。
+
+此程式只會把這些資料複製到你的 iPhone，不包含 Apple Account、密碼或憑證，也不會透過網際網路傳送任何內容。請勿與他人分享這些資料。
+
+如果代碼是 `-22410`，表示 Apple 沒有接受 App 使用的登入資料，問題不在密碼。在**進階診斷**中選擇 On-Device 時會出現這種情況。請改用一般方式登入：它使用 Remote Mac，之後的每次重新簽署也是如此，無論**裝置端 Anisette** 是否開啟。如果一般登入兩次都以 `-22410` 結束，請開啟**設定 → Anisette 伺服器**，點一下**重設 Remote Mac 身分**，然後再登入一次。
+
+### LiveContainer2 中沒有 App
+
+LiveContainer2 只會開啟你分享給它的 App。這樣可以同時開啟兩個 App：一個在 LiveContainer 中，另一個在 LiveContainer2 中。
+
+1. 在 LiveContainer 中開啟**應用程式**。在 **LiveContainer 客體應用程式**下長按該 App，然後點一下**設定**。
+2. 點一下**轉換為共享應用程式**，然後點一下**移動**。該 App 也會保留在 LiveContainer 中，資料不變。
+3. 開啟 LiveContainer2。該 App 位於其中的**應用程式**下。如果沒有看到，請完全關閉 LiveContainer2，然後重新開啟。
+
+登入、安裝和重新簽署仍在你最先安裝的 LiveContainer 中進行。更新 App 後，請在**設定 → 多個LiveContainer** 中重新安裝 LiveContainer2。
+
+### 自動重新簽署沒有執行
+
+何時開始重新簽署由 iOS 決定，通常在夜間。屆時需要同時符合以下條件：
+
+- 在 iOS「設定」中允許 LiveContainer 使用「背景 App 重新整理」，且低耗電模式已關閉。
+- Wi-Fi 已開啟，VPN App 已連線。
+- 裝置正在充電且無人使用。一旦有人使用裝置，iOS 就會停止重新簽署。
+- 你在 LiveContainer 中最後開啟的是它自己的畫面，並且沒有在 App 切換器中關閉它。當 LiveContainer 中開啟了其他 App 時，無法開始重新簽署。LiveContainer2 中的 App 不會造成影響。
+
+在 6.0.2 及更新的版本中，**主頁 → 開啟「重新整理管理器」**會顯示自動重新整理正在做什麼以及在等待什麼。如果出現問題，請在該頁面點一下**複製重新整理診斷資訊**，並將文字附在回報中。
 
 <a id="build-it-yourself"></a>
 ## 開發

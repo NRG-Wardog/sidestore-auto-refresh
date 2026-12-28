@@ -14,11 +14,11 @@ This is not an official [LiveContainer](https://github.com/LiveContainer/LiveCon
 <a id="verification-status"></a>
 ## Download
 
-**[Download v6.0.1 IPA](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.1/LiveContainer-SideStore-v6.0.1.ipa)** · [Release notes and limitations](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.1)
+**[Download v6.0.2 IPA](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.2/LiveContainer-SideStore-v6.0.2.ipa)** · [Release notes and limitations](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.2)
 
-File: `LiveContainer-SideStore-v6.0.1.ipa`
+File: `LiveContainer-SideStore-v6.0.2.ipa`
 
-SHA-256: `eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3`
+SHA-256: `77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435`
 
 GitHub source archives are not installable IPAs. Verify the filename and checksum, not just the displayed app version. Read the release notes for exact-build verification and known limitations; a successful build is not proof that every device flow works.
 
@@ -61,6 +61,8 @@ For example, only on a `192.168.1.x` network with mask `255.255.255.0`, unused `
 
 **When the Wi-Fi subnet changes, update both addresses before refreshing.**
 
+The app cannot turn on LocalDevVPN by itself in the background. **Leave it connected if you want automatic refresh.**
+
 <a id="wireguard"></a>
 #### WireGuard, if you cannot get LocalDevVPN
 
@@ -79,7 +81,7 @@ If the connection stops working after a long pause, close this app completely an
 
 #### If the app cannot connect
 
-Versions after 6.0.1 show these messages. In 6.0.1, go through the rows from top to bottom.
+Versions 6.0.2 and newer show these messages. In an older version, go through the rows from top to bottom.
 
 | The app says | What to do |
 | --- | --- |
@@ -100,12 +102,12 @@ Authentication uses the external Mac anisette provider `mac-ani.jkcoxson.com` an
 4. Only after a manual refresh succeeds, enable automatic refresh in **Refresh** and choose an available six-hour, daily, or weekly schedule.
 5. Enable iOS Background App Refresh and allow notifications if you want refresh and expiration alerts.
 
-After initial setup, the computer should not need to remain connected for the supported refresh path. **Background execution is best-effort:** iOS controls when tasks run. Check the last verified refresh before signing expires; a preferred time is not an exact alarm.
+After initial setup, the computer should not need to remain connected for the supported refresh path. **Background execution is best-effort:** iOS controls when tasks run, and the VPN has to be connected at that moment. Check the last verified refresh before signing expires; a preferred time is not an exact alarm.
 
 <a id="updating-without-losing-your-setup"></a>
 ## Update safely
 
-- Back up important guest data first and read the [release upgrade notes](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.1).
+- Back up important guest data first and read the [release upgrade notes](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.2).
 - Install over the matching existing **LiveContainer** app using the **same signing identity (Apple Account / Personal Team) and matching identifiers**.
 - Keep required extensions, including **LiveProcess**. Do not delete the app first as a routine update step.
 - A standalone SideStore IPA is not a replacement for the combined LiveContainer IPA.
@@ -123,6 +125,41 @@ Check these before changing data:
 - If automation did not run, try a manual refresh and check iOS Background App Refresh.
 
 Report the build, device/iOS version, failing action, and a minimal redacted error in [Issues](https://github.com/NRG-Wardog/sidestore-auto-refresh/issues). Never include pairing records, credentials, private keys, or unredacted device logs.
+
+### Apple refuses the sign-in before checking your password
+
+Since late December 2026, Apple refuses most new sign-in data, whichever app made it. The app reports this as `-29004` and tries new data by itself, up to 200 times within five minutes. Keep it open during that time. A new password, another account or a reset does not help.
+
+If iLoader still signs in on your Windows PC, the app can use iLoader's sign-in data:
+
+1. Do not use **Reset Anisette State** in iLoader. It deletes the data that Apple accepts. iLoader 2.4.6 starts with another server, where it can replace this data. Choose **Jkcoxson** in its settings before you sign in with that version.
+2. Connect the iPhone by USB, unlock it, and run [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py) with [Python](https://www.python.org/downloads/) 3.9 or newer: `py copy_iloader_sign_in.py`
+3. Open the app and sign in as usual. The sign-in form says that the data from your computer is ready.
+
+The program copies this data to your iPhone and nothing else: no Apple Account, password, or certificate. It sends nothing over the internet. Keep the data private.
+
+If the code is `-22410`, Apple did not accept the sign-in data that the app used. Your password is not the problem. This happens when On-Device was chosen under **Advanced diagnostics**. Sign in the normal way instead: it uses Remote Mac, and so does every refresh after it, whether **On-Device Anisette** is on or off. If the normal sign-in ends with `-22410` twice, open **Settings → Anisette Servers**, tap **Reset Remote Mac Identity**, and sign in once more.
+
+### LiveContainer2 shows no apps
+
+LiveContainer2 opens only the apps that you share with it. This lets you keep two apps open at the same time: one in LiveContainer and one in LiveContainer2.
+
+1. In LiveContainer, open **Apps**. Under **LiveContainer Guests**, hold the app and tap **Settings**.
+2. Tap **Convert to Shared App**, then **Move**. The app stays in LiveContainer too and keeps its data.
+3. Open LiveContainer2. The app is under **Apps** there. If it is missing, close LiveContainer2 completely and open it again.
+
+Signing in, installing and refreshing stay in LiveContainer, the one you installed first. After you update the app, install LiveContainer2 again under **Settings → Multiple LiveContainers**.
+
+### Automatic refresh did not run
+
+iOS decides when it starts a refresh, usually at night. All of this has to be true then:
+
+- Background App Refresh is allowed for LiveContainer in the iOS Settings, and Low Power Mode is off.
+- Wi-Fi is on, and your VPN app is connected.
+- The device is charging, and nobody uses it. As soon as somebody uses it, iOS stops the refresh.
+- LiveContainer's own screen was the last thing you opened there, and you did not close it in the app switcher. While another app is open in LiveContainer, no refresh can start. Apps in LiveContainer2 are not in the way.
+
+In versions 6.0.2 and newer, **Home → Open Refresh Manager** says what automatic refresh is doing and what it is waiting for. If something goes wrong, tap **Copy Refresh Diagnostics** there and add the text to your report.
 
 <a id="build-it-yourself"></a>
 ## Development

@@ -405,8 +405,40 @@
       ]
     },
     {
+      "id": "da62bd861e6630e0",
+      "formatKey": "This device confirmed the new expiration dates. Apps that were open were left out: %lld.",
+      "pattern": "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Profile renewal was verified for the attempted targets; \\(skippedCount) running app(s) were skipped. Future launch and certificate trust are not guaranteed.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "16a60d586ea5fcde",
+      "formatKey": "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.",
+      "pattern": "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$",
+      "localizeArguments": [
+        true
+      ],
+      "sourceTemplate": "The refresh hold was cleared after your device check. Recovered run state: \\(recoveredState). No installation was repeated.",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "5fb0924d3109190d",
+      "formatKey": "You checked this device yourself after a refresh with an unclear result. This does not prove a renewal, and nothing was installed again.",
+      "pattern": "^The\\ user\\ (?:checked\\ device\\ status\\ for\\ marked\\ run\\ [^\\ ]+,\\ but\\ its\\ terminal\\ record\\ was\\ unavailable|acknowledged\\ marked\\ run\\ [^\\ ]+\\ after\\ checking\\ device\\ status)\\.\\ This\\ is\\ not\\ verified\\ renewal;\\ no\\ installation\\ was\\ repeated\\.$",
+      "localizeArguments": [],
+      "sourceTemplate": "V3RefreshScheduler.acknowledgeUncertaintyAfterUserDeviceCheck",
+      "integerArguments": []
+    },
+    {
       "id": "75bd3f3a1c12bc28",
-      "formatKey": "Refresh failed during %@, but no safe underlying cause was available.",
+      "formatKey": "The refresh stopped at this step: %@. The exact cause is not known.",
       "pattern": "^Refresh\\ failed\\ during\\ (.+?),\\ but\\ no\\ safe\\ underlying\\ cause\\ was\\ available\\.$",
       "localizeArguments": [
         true
@@ -480,7 +512,7 @@
     },
     {
       "id": "9dc9751f28686a4d",
-      "formatKey": "SideStore could not start or complete the requested %@ action. The exact underlying cause could not be safely identified.",
+      "formatKey": "SideStore could not start or finish this action: %@. The exact cause is not known.",
       "pattern": "^SideStore\\ could\\ not\\ start\\ or\\ complete\\ the\\ requested\\ (.+?)\\ action\\.\\ The\\ exact\\ underlying\\ cause\\ could\\ not\\ be\\ safely\\ identified\\.$",
       "localizeArguments": [
         true
@@ -584,18 +616,6 @@
         false
       ],
       "sourceTemplate": "Sources (\\(status.sources.count))",
-      "integerArguments": [
-        false
-      ]
-    },
-    {
-      "id": "00c5e734b2a7cb7c",
-      "formatKey": "The %@ request was cancelled. Its result may need reconciliation.",
-      "pattern": "^The\\ (.+?)\\ request\\ was\\ cancelled\\.\\ Its\\ result\\ may\\ need\\ reconciliation\\.$",
-      "localizeArguments": [
-        true
-      ],
-      "sourceTemplate": "The \\(operation) request was cancelled. Its result may need reconciliation.",
       "integerArguments": [
         false
       ]
@@ -721,6 +741,18 @@
       ]
     },
     {
+      "id": "00c5e734b2a7cb7c",
+      "formatKey": "This request was cancelled: %@. It may already have taken effect, so check before you try again.",
+      "pattern": "^The\\ (.+?)\\ request\\ was\\ cancelled\\.\\ Its\\ result\\ may\\ need\\ reconciliation\\.$",
+      "localizeArguments": [
+        true
+      ],
+      "sourceTemplate": "The \\(operation) request was cancelled. Its result may need reconciliation.",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
       "id": "c8fa3fd431b03de9",
       "formatKey": "Unknown (last known: %@)",
       "pattern": "^Unknown\\ \\(last\\ known:\\ (.+?)\\)$",
@@ -764,6 +796,142 @@
         false
       ],
       "sourceTemplate": "\\\"\\((offer[\"name\"] ?? \"\"))\\\" is not added. Add it, then the operation retries automatically.",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "1d9f803381599bf7",
+      "formatKey": "This needs %lld new App IDs.",
+      "pattern": "^This\\ needs\\ (\\d+)\\ new\\ App\\ IDs\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "This needs \\(needed) new App IDs.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "647bfedf593cbf66",
+      "formatKey": "Your Apple account has %lld left.",
+      "pattern": "^Your\\ Apple\\ account\\ has\\ (\\d+)\\ left\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Your Apple account has \\(left) left.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "0d22d0ffe671d6fa",
+      "formatKey": "Your Apple account has at most %lld left.",
+      "pattern": "^Your\\ Apple\\ account\\ has\\ at\\ most\\ (\\d+)\\ left\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Your Apple account has at most \\(left) left.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "04ad785401fdd3be",
+      "formatKey": "Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days.",
+      "pattern": "^Not\\ enough\\ App\\ IDs:\\ (\\d+)\\ needed,\\ (\\d+)\\ left\\.\\ With\\ a\\ free\\ Apple\\ account,\\ each\\ one\\ is\\ free\\ again\\ after\\ 7\\ days\\.$",
+      "localizeArguments": [
+        false,
+        false
+      ],
+      "sourceTemplate": "Not enough App IDs: \\(required) needed, \\(available) left. With a free Apple account, each one is free again after 7 days.",
+      "integerArguments": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "eac939ee6c20a5b5",
+      "formatKey": "Active apps: %lld of %lld",
+      "pattern": "^Active\\ apps:\\ (\\d+)\\ of\\ (\\d+)$",
+      "localizeArguments": [
+        false,
+        false
+      ],
+      "sourceTemplate": "Active apps: \\(usage) of \\(limit)",
+      "integerArguments": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "33c07f364aea2dc8",
+      "formatKey": "Active apps: %lld",
+      "pattern": "^Active\\ apps:\\ (\\d+)$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Active apps: \\(usage)",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "e752cbf93f77b122",
+      "formatKey": "%@ may be from an earlier version",
+      "pattern": "^(LiveContainer\\d)\\ may\\ be\\ from\\ an\\ earlier\\ version$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "\\(name) may be from an earlier version",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "23dbbe66e7c1dae4",
+      "formatKey": "Open %@ once",
+      "pattern": "^Open\\ (LiveContainer\\d)\\ once$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Open \\(name) once",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "aee96ee698668a50",
+      "formatKey": "Look at %@ in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.",
+      "pattern": "^Look\\ at\\ (LiveContainer\\d)\\ in\\ Settings,\\ under\\ Multiple\\ LiveContainers\\.\\ A\\ copy\\ from\\ an\\ earlier\\ version\\ can\\ disturb\\ automatic\\ refresh\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Look at \\($0) in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "3c17e6a8ecd561ed",
+      "formatKey": "Move %@ earlier",
+      "pattern": "^Move\\ (.+?)\\ earlier$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Move \\(provider) earlier",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "0eb87fb79467c080",
+      "formatKey": "Move %@ later",
+      "pattern": "^Move\\ (.+?)\\ later$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Move \\(provider) later",
       "integerArguments": [
         false
       ]
@@ -999,6 +1167,62 @@
       "provenance": "app-owned backend format; separately reviewed opaque arguments"
     },
     {
+      "id": "a50c5ee4da5b7f0e",
+      "formatKey": "%@ comes with %lld extension(s), for example a widget or a share button.\n\nIf you do not need them, tap Remove All. The app itself is still installed.\n\nTo keep them, tap one of the Keep All buttons. Keep All (Register Each Extension) needs one App ID for each of them, and a free Apple account gets only 10 App IDs in 7 days. The other button lets them share the App ID of the app. This is experimental and does not work with every extension.",
+      "pattern": "^(.+?)\\ contains\\ ([0-9]+)\\ extension\\(s\\)\\.\\ Experimental\\ ReuseMain\\ is\\ for\\ ordinary\\ apps\\ only,\\ not\\ host\\ self\\-install\\ or\\ self\\-refresh\\.\\ If\\ all\\ [0-9]+\\ extensions\\ pass\\ compatibility\\ checks,\\ ReuseMain\\ may\\ avoid\\ up\\ to\\ [0-9]+\\ additional\\ App\\ IDs\\.\\ If\\ any\\ extension\\ fails,\\ this\\ version\\ uses\\ separate\\ profiles\\ for\\ all\\ [0-9]+\\ extensions,\\ avoiding\\ 0\\ additional\\ App\\ IDs\\.\\ Existing\\ App\\ IDs\\ may\\ already\\ be\\ registered;\\ these\\ are\\ estimates,\\ not\\ measured\\ savings\\.\\ Separate\\ profiles\\ require\\ confirmation\\.\\ Extension\\ behavior\\ still\\ needs\\ device\\ validation\\.\\ You\\ can\\ also\\ register\\ each\\ extension\\ or\\ choose\\ which\\ to\\ remove\\.$",
+      "localizeArguments": [
+        false,
+        false
+      ],
+      "sourceTemplate": "AppDelegate.swift selectAppExtensionsToRemove with V3ReuseMainExplanation.offer",
+      "integerArguments": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "7d35e6aa0478fea6",
+      "formatKey": "\u2022 %@: %@",
+      "pattern": "^\u2022\\ ([A-Za-z0-9._-]+|\\[unrecognized\\ extension\\ identifier\\]):\\ (.+?)$",
+      "localizeArguments": [
+        false,
+        true
+      ],
+      "sourceTemplate": "V3ReuseMainExplanation.fallback, one extension",
+      "integerArguments": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "bc2453509bf972d0",
+      "formatKey": "%@; %@",
+      "pattern": "^(extension\\ identifier\\ is\\ outside\\ its\\ container|main\\ signing\\ identity\\ is\\ unavailable|extension\\ application\\ identifier\\ does\\ not\\ match|debug\\ capability\\ differs|keychain\\ groups\\ differ|app\\ groups\\ differ|required\\ capabilities\\ differ|main\\ profile\\ has\\ expired|custom\\ entitlement\\ overrides\\ require\\ separate\\ profiles|compatibility\\ could\\ not\\ be\\ established);\\ (.+?)$",
+      "localizeArguments": [
+        true,
+        true
+      ],
+      "sourceTemplate": "V3ReuseMainExplanation.reasonText",
+      "integerArguments": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "1fc0160679ed92ba",
+      "formatKey": "Each of the %lld extension(s) gets its own App ID instead. This can use up to %lld App ID(s). Nothing is removed. If you cancel, nothing is installed.",
+      "pattern": "^This\\ version\\ falls\\ back\\ as\\ a\\ group:\\ all\\ ([0-9]+)\\ extensions\\ stay\\ installed\\ and\\ use\\ separate\\ profiles\\.\\ This\\ fallback\\ avoids\\ 0\\ additional\\ App\\ IDs\\ and\\ may\\ require\\ up\\ to\\ ([0-9]+)\\ separate\\ App\\ IDs\\ \\(some\\ may\\ already\\ exist\\)\\.\\ No\\ extension\\ is\\ removed\\ and\\ no\\ required\\ capability\\ is\\ discarded\\.\\ Continue\\ with\\ separate\\ provisioning\\?$",
+      "localizeArguments": [
+        false,
+        false
+      ],
+      "sourceTemplate": "V3ReuseMainExplanation.fallback, last paragraph",
+      "integerArguments": [
+        true,
+        true
+      ]
+    },
+    {
       "id": "backend-display-79",
       "formatKey": "Remove %@",
       "pattern": "^Remove\\ (.+?)$",
@@ -1035,6 +1259,54 @@
         }
       ],
       "provenance": "app-owned backend format; separately reviewed opaque arguments"
+    },
+    {
+      "id": "f857eb3e05fa65d5",
+      "formatKey": "This device is running iOS %@, but %@ requires iOS %@ or later.",
+      "pattern": "^This\\ device\\ is\\ running\\ iOS\\ (.+?),\\ but\\ (.+?)\\ requires\\ iOS\\ (.+?)\\ or\\ later\\.$",
+      "localizeArguments": [
+        false,
+        false,
+        false
+      ],
+      "sourceTemplate": "VerificationError.iOSVersionNotSupported",
+      "integerArguments": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c1c27f555ece0b6b",
+      "formatKey": "This device is running iOS %@, but %@ requires iOS %@ or earlier.",
+      "pattern": "^This\\ device\\ is\\ running\\ iOS\\ (.+?),\\ but\\ (.+?)\\ requires\\ iOS\\ (.+?)\\ or\\ earlier\\.$",
+      "localizeArguments": [
+        false,
+        false,
+        false
+      ],
+      "sourceTemplate": "VerificationError.iOSVersionNotSupported",
+      "integerArguments": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "7aff059e97bf84fb",
+      "formatKey": "This device is running iOS %@, but %@ does not support iOS %@.",
+      "pattern": "^This\\ device\\ is\\ running\\ iOS\\ (.+?),\\ but\\ (.+?)\\ does\\ not\\ support\\ iOS\\ (.+?)\\.$",
+      "localizeArguments": [
+        false,
+        false,
+        false
+      ],
+      "sourceTemplate": "VerificationError.iOSVersionNotSupported",
+      "integerArguments": [
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "backend-display-81",

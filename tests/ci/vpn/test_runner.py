@@ -26,7 +26,7 @@ class Controls(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp).resolve();(root/'cold-vpn').mkdir();p=root/'cold-vpn-tests.json'
    for name in R.SUITES:(root/'cold-vpn'/(name+'.log')).write_text('Ran 2 tests\nOK\n')
-   for name in ['historical-vpn.log','historical-vpn-sources.json','historical-vpn-cases.json']:(root/'cold-vpn'/name).write_text('VPN_REFRESH_RECOVERY_PASS cases=105\n' if name.endswith('.log') else '{}')
+   for name in ['historical-vpn.log','historical-vpn-sources.json','historical-vpn-cases.json']:(root/'cold-vpn'/name).write_text('VPN_REFRESH_RECOVERY_PASS cases=110\n' if name.endswith('.log') else '{}')
    ident={'workflow_commit':'a'*40,'run_id':'1','run_attempt':'1'}
    data={'schema':'cold-vpn-source-regressions-v1','status':'PASS_SOURCE_EXECUTION_NOT_DEVICE_VPN','run_identity':ident,'source_graph':{'owner':['repo','a'*40]},'source_owner_inventory_sha256':{'owner':'b'*64},'physical_device_execution':False,'real_vpn_execution':False,'historical_vpn_sha256':{n:R.sha(root/'cold-vpn'/n) for n in ['historical-vpn.log','historical-vpn-sources.json','historical-vpn-cases.json']},'suite_log_sha256':{n:R.sha(root/'cold-vpn'/(n+'.log')) for n in R.SUITES}}
    with mock.patch.object(R,'load_candidate_graph',return_value={'owners':data['source_graph']}),mock.patch.object(R,'source_hashes',return_value=data['source_owner_inventory_sha256']),mock.patch.object(R,'validate_historical_vpn'):
@@ -40,26 +40,45 @@ class Controls(unittest.TestCase):
     with self.assertRaises(ValueError):R.verify_receipt(p,root,ident)
  def test_exact_truth_extension_preserves_all_prior_cases_and_rejects_drift(self):
   expected=R.grace_case_names()+[R.truth_flow.ADDED['vpn-refresh-recovery']]
-  report={'schema':'vpn-refresh-recovery-cases-v1','status':'pass','case_count':106,'cases':expected,'network_executed':False,'native_provider_executed':False}
+  report={'schema':'vpn-refresh-recovery-cases-v1','status':'pass','case_count':111,'cases':expected,'network_executed':False,'native_provider_executed':False}
   with mock.patch.object(R,'expected_vpn_names',return_value=expected):
-   R.validate_historical_vpn(Path('/unused'),report,{'expected_case_names':expected},'VPN_REFRESH_RECOVERY_PASS cases=106\n')
+   R.validate_historical_vpn(Path('/unused'),report,{'expected_case_names':expected},'VPN_REFRESH_RECOVERY_PASS cases=111\n')
    for changed in [expected[:-1],expected[:-2]+[expected[-1],expected[-2]],expected[:-1]+['unreviewed']]:
     with self.assertRaises(ValueError):R.validate_historical_vpn(Path('/unused'),{**report,'cases':changed,'case_count':len(changed)},{'expected_case_names':changed},f'VPN_REFRESH_RECOVERY_PASS cases={len(changed)}\n')
-   with self.assertRaises(ValueError):R.validate_historical_vpn(Path('/unused'),report,{'expected_case_names':expected},'VPN_REFRESH_RECOVERY_PASS cases=105\n')
+   with self.assertRaises(ValueError):R.validate_historical_vpn(Path('/unused'),report,{'expected_case_names':expected},'VPN_REFRESH_RECOVERY_PASS cases=110\n')
  def test_truth_extension_inputs_are_hash_bound(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp).resolve();p=root/'input';p.write_text('reviewed')
    extension={'candidate_inputs':{'input':R.sha(p)}}
    with mock.patch.object(R.truth_flow,'extension',return_value=(extension,'digest')):
-    self.assertEqual(len(R.expected_vpn_names(root)),106)
+    self.assertEqual(len(R.expected_vpn_names(root)),111)
     p.write_text('changed')
     with self.assertRaises(ValueError):R.expected_vpn_names(root)
+ def test_cold_harness_keeps_runtime_order_and_rejects_manifest_order(self):
+  from ci.diagnostics.verify_setup_state_recovery import VPN_RECOVERY, SSA_COLD_HARNESS_SHA
+  path=VPN_RECOVERY+'/cases.swift'
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp).resolve();fixture=root/path;fixture.parent.mkdir(parents=True);fixture.write_text('fixture')
+   extension={'candidate_inputs':{path:SSA_COLD_HARNESS_SHA}}
+   with mock.patch.object(R.truth_flow,'extension',return_value=(extension,'digest')),mock.patch.object(R,'sha',return_value=SSA_COLD_HARNESS_SHA):
+    expected=R.expected_vpn_names(root)
+    self.assertEqual(len(expected),111)
+    self.assertEqual(expected[0],'background_cold_vpn_defers_to_owned_probe')
+    self.assertEqual(expected[88],'cold_background_reaches_owned_probe_without_mutating')
+    stale=R.grace_case_names()+[R.truth_flow.ADDED['vpn-refresh-recovery']]
+    self.assertCountEqual(expected,stale)
+    report={'schema':'vpn-refresh-recovery-cases-v1','status':'pass','case_count':111,'cases':expected,'network_executed':False,'native_provider_executed':False}
+    log='VPN_REFRESH_RECOVERY_PASS cases=111\n'
+    R.validate_historical_vpn(root,report,{'expected_case_names':expected},log)
+    for runtime, definition in [(stale,expected),(expected,stale),(stale,stale)]:
+     with self.assertRaisesRegex(ValueError,'Historical VPN cases differ'):
+      R.validate_historical_vpn(root,{**report,'cases':runtime},{'expected_case_names':definition},log)
  def test_reviewed_direct_generator_requires_exact_inverse(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp).resolve();p=root/R.direct_refresh.PATH;p.parent.mkdir(parents=True);p.write_text('reviewed successor')
    extension={'candidate_inputs':{R.direct_refresh.PATH:R.direct_refresh.BEFORE}}
    with mock.patch.object(R.truth_flow,'extension',return_value=(extension,'digest')),mock.patch.object(R.direct_refresh,'AFTER',R.sha(p)),mock.patch.object(R.direct_refresh,'validate_source',return_value=True) as inverse:
-    self.assertEqual(len(R.expected_vpn_names(root)),106);inverse.assert_called_once_with(root)
+    self.assertEqual(len(R.expected_vpn_names(root)),111);inverse.assert_called_once_with(root)
     inverse.side_effect=ValueError('inverse failed')
     with self.assertRaisesRegex(ValueError,'inverse failed'):R.expected_vpn_names(root)
     p.write_text('unreviewed')

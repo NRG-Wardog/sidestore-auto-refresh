@@ -7,9 +7,9 @@ if _native_root is not None:
 import copy
 from ci.qualification.native import profile_transaction_cache_projection as prior
 PATH='SideStore/tests/cache_compatibility/reviewed-progress-owner-host-delta.json'
-SHA='f3dbe3109c02e709ce4b37b04f0f2fdbf6ed4b20298396a7e288157af052a55b'
+SHA='8ec9b6e75ca88a9ab49664797cee27f72886320c9728fd9c357117fcf6629f31'
 RUNNER=prior.RUNNER
-RUNNER_SHA='ca520c43ab89775f602ffe676405bb5df5aa65b14383cc736929342a6c5fa453'
+RUNNER_SHA='db13bd171a96a795dd028648f147152df0262952d4e28daecf742b4dc7e363ff'
 KEY='reviewed_progress_owner_cache_host_change'
 PROOF='reviewed_progress_owner_delta_sha256'
 require=prior.require

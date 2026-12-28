@@ -9,7 +9,7 @@ from pathlib import Path
 from ci.qualification.native import preservation_upstream_tests_projection as prior
 HERE=Path(__file__).resolve().parent
 MANIFEST='database-recovery-upstream-tests-extension.json'
-MANIFEST_SHA='e41a2caa9cfb63a0e73fee88187316e31990fe0ecd2af510f3c75c2e222f3520'
+MANIFEST_SHA='e97ab37ea59683c25ad3354ef0c53e0cfbccb97a51e1cfdf60bbaedd034f6950'
 TEST=prior.TEST
 OLD_CASE='test_maintenance_preservation.SwiftSourceContractTests.test_database_selection_never_copies_or_moves_database'
 NEW_CASE='test_maintenance_preservation.SwiftSourceContractTests.test_database_selection_delegates_to_preserving_recovery'

@@ -26,6 +26,8 @@ func v3AccountOperationFailure(_ error: Error, step: CommitStep) -> V3AccountOpe
 }
 // The injected Apple error is deliberately unclassified. Provider classification
 // has its own production tests; this fixture tests routing, never Apple's response.
+enum ServerError: Error { case underlyingError(code: Int, message: String) }
+func v3AccountUnderlyingError(_ error: Error) -> Error { (error as? V3AccountOperationError)?.underlying ?? error }
 enum FixtureFailureKind: String { case unknown, anisetteIdentityStateInvalid }
 func v3ClassifyAuthError(_ error: Error) -> FixtureFailureKind? {
     if error is CancellationError { return nil }

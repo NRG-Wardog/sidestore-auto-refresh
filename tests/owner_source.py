@@ -29,6 +29,7 @@ def owner_source(source_path, owner="LiveContainer"):
         raise ValueError(f'{owner} checkout is not the current pinned owner')
     committed = subprocess.check_output(['git', '-C', str(root), 'show', f'{expected}:{source_path}'])
     path = root/source_path
-    if path.is_symlink() or path.read_bytes() != committed:
+    actual_source = path.read_bytes() if not path.is_symlink() else None
+    if actual_source is None or actual_source.replace(b'\r\n', b'\n') != committed.replace(b'\r\n', b'\n'):
         raise ValueError(f'{owner} source differs from its pinned Git blob')
     return committed.decode('utf-8')

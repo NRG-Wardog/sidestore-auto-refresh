@@ -11,6 +11,7 @@ enum V3FailureGuidance {
     static func message(_ error: CombinedIPAFileError) -> String { "Safe staging failure" }
 }
 enum LCSharedUtils { static func appGroupID() -> String { "group.test" } }
+enum V3ContainerPlacement { nonisolated(unsafe) static var isSecondary = false }
 
 // An intentionally non-cancellable provider returns after UI ownership has
 // changed. Actual host methods must reject both its late success and failure.
@@ -138,6 +139,17 @@ struct V3OperationRequest {
         await provider.fail("chosen.ipa")
         try await Task.sleep(nanoseconds: 20_000_000)
         precondition(failedOld.installAttempt.attemptID == freshID && failedOld.error == nil)
+
+        // LiveContainer2 takes no file: nothing is copied, and the message names the first LiveContainer.
+        V3ContainerPlacement.isSecondary = true
+        let other = Store()
+        precondition(!other.stageSharedIPA(input, title: "Shared IPA"))
+        precondition(other.installAttempt.isIdle && other.presentation == nil)
+        precondition(other.error?.hasPrefix("This is done in LiveContainer, the one you installed first.") == true)
+        try await Task.sleep(nanoseconds: 20_000_000)
+        let copyStarted = await provider.isWaiting("chosen.ipa")
+        precondition(!copyStarted)
+        V3ContainerPlacement.isSecondary = false
 
         // A disappearing store also leaves no owner for a late token.
         var gone: Store? = Store(); weak var weakStore = gone

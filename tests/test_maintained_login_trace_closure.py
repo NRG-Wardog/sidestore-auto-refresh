@@ -68,14 +68,29 @@ class LoginTraceClosureTests(unittest.TestCase):
             self.assertIn(actual, self.sources['V3SignInView.swift'])
             self.assertEqual(self.hashes['V3SignInView.' + signature], hashlib.sha256(actual.encode()).hexdigest())
         store = renderer.declaration(self.shell_text, 'final class V3AuthStore')
-        for signature in ('static func failureMessage', 'static func failureDetails'):
-            self.assertIn(renderer.member(store, signature), self.sources['V3AuthStoreDiagnostics.swift'])
+        retained = self.sources['V3AuthStoreDiagnostics.swift']
+        copied = renderer.declaration(retained, 'extension V3AuthStore')
+        for signature in ('static func failureMessage', 'static func failureDetails', 'func diagnostics', 'private func nextStep'):
+            self.assertIn(renderer.member(store, signature), copied)
+        # The types the copied text reads are production's own as well.
+        report = self.live / renderer.SIGNIN_REPORT
+        self.assertIn(renderer.declaration(report.read_text(), 'struct V3SignInReport'), retained)
+        self.assertEqual(self.hashes['maintained-source/' + renderer.SIGNIN_REPORT], renderer.digest(report))
+        for signature in renderer.REPORT_DECLARATIONS:
+            self.assertIn(renderer.declaration(self.shell_text, signature), retained)
+        providers = self.live / renderer.PROVIDERS
+        self.assertEqual(self.hashes['maintained-source/' + renderer.PROVIDERS], renderer.digest(providers))
+        for signature in renderer.PROVIDER_DECLARATIONS:
+            self.assertIn(renderer.declaration(providers.read_text(), signature), retained)
         # Detect state dependencies introduced into a retained production member.
         # Do not "fix" such drift by deleting the member or inventing diagnostics.
         required = set(re.findall(r'\bauth\.([A-Za-z_]\w*)', self.sources['V3SignInView.swift']))
         fixture = renderer.declaration((ROOT / 'tests/fixtures/p0_signin_app.swift').read_text(),
                                        '@MainActor final class V3AuthStore')
+        self.assertNotRegex(fixture, r'\bfunc diagnostics\b')
         supplied = set(re.findall(r'\b(?:var|let|func)\s+([A-Za-z_]\w*)', fixture))
+        # Members taken from production into the same class are supplied by production.
+        supplied |= set(re.findall(r'^    func ([A-Za-z_]\w*)', copied, re.M))
         self.assertFalse(required - supplied, 'Unclosed production auth members: ' + str(sorted(required - supplied)))
         # The retained full-source record must include actual timeout state;
         # terminal/account layout remains outside this credentials fixture.
@@ -92,13 +107,40 @@ class LoginTraceClosureTests(unittest.TestCase):
         }
         for name, support_text in mutations.items():
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
-                live = Path(temporary)
-                shell = live / 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
-                support = live / 'SideStoreSupport/SideStore.swift'
-                shell.parent.mkdir(parents=True); support.parent.mkdir()
-                shell.write_text(self.shell_text); support.write_text(support_text)
+                shell, _, _ = self.partial_host(Path(temporary), support_text)
                 with self.assertRaisesRegex(ValueError, 'V3LoginDiagnosticSnapshot|login snapshot'):
                     renderer.extract_sources(shell, ROOT / 'scripts/templates')
+
+    def partial_host(self, live, support_text):
+        """A host tree with everything the extractor reads before localization."""
+        shell = live / 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
+        support = live / 'SideStoreSupport/SideStore.swift'
+        report, providers = live / renderer.SIGNIN_REPORT, live / renderer.PROVIDERS
+        for path in (shell, support, report, providers):
+            path.parent.mkdir(parents=True, exist_ok=True)
+        shell.write_text(self.shell_text); support.write_text(support_text)
+        for path, name in ((report, renderer.SIGNIN_REPORT), (providers, renderer.PROVIDERS)):
+            path.write_text((self.live / name).read_text())
+        return shell, report, providers
+
+    def test_missing_linked_or_duplicate_sign_in_report_fails_closed(self):
+        for index, source, kind in ((1, renderer.SIGNIN_REPORT, 'struct V3SignInReport'),
+                                    (2, renderer.PROVIDERS, 'struct V3DiagnosticProviderResult')):
+            actual = (self.live / source).read_text()
+            declared = renderer.declaration(actual, kind)
+            unusable = ('report' if index == 1 else 'provider') + ' dependency missing or linked'
+            for name, message in (('missing', unusable), ('linked', unusable), ('duplicate', kind), ('renamed', kind)):
+                with self.subTest(name=name, source=source), tempfile.TemporaryDirectory() as temporary:
+                    host = self.partial_host(Path(temporary) / 'host', self.support_text)
+                    shell, file = host[0], host[index]
+                    if name in ('missing', 'linked'): file.unlink()
+                    if name == 'linked':
+                        target = Path(temporary) / 'elsewhere.swift'; target.write_text(actual)
+                        file.symlink_to(target)
+                    if name == 'duplicate': file.write_text(actual + '\n' + declared)
+                    if name == 'renamed': file.write_text(actual.replace(kind, 'struct Other'))
+                    with self.assertRaisesRegex(ValueError, message):
+                        renderer.extract_sources(shell, ROOT / 'scripts/templates')
 
     def test_login_dependency_alone_cannot_borrow_historical_support(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -206,6 +248,61 @@ class LoginTraceClosureTests(unittest.TestCase):
             run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=30)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             self.assertIn('LOGIN_TIMEOUT_HOST_CONTRACT_PASS', run.stdout)
+
+    def test_copied_text_is_the_stores_own_function_on_the_fixture_store(self):
+        compiler = shutil.which('swiftc')
+        if compiler is None:
+            self.skipTest('Swift compiler unavailable; the copied sign-in report was NOT RUN')
+        names = ('CombinedFailure.swift', 'V3WireContract.swift', 'V3ServiceBridge.swift', 'V3AuthPromptFailurePolicy.swift',
+                 'V3AuthFailureDiagnosticsPolicy.swift', 'V3AuthStoreDiagnostics.swift')
+        production = '\n'.join('\n'.join(line for line in self.sources[name].splitlines()
+                                         if line not in ('import SwiftUI', 'import UIKit')) for name in names)
+        store = renderer.declaration((ROOT / 'tests/fixtures/p0_signin_app.swift').read_text(),
+                                     '@MainActor final class V3AuthStore')
+        silent = 'let signInReport: V3SignInReport? = nil\n'
+        self.assertEqual(store.count(silent), 1)
+        # The same store once a service has reported: the second of five steps, three tries.
+        reporting = store.replace(silent, 'let signInReport = V3SignInReport(["version": 1, "step": 2, "seconds": 7, '
+            '"tries": 3, "limit": 60, "refused": 3, "serverFailures": 0, "first": "new", "current": "new"])\n')
+        # And after Apple did not accept On-Device: the copied advice is the one on the page.
+        no_provider, unknown = 'let diagnosticProviderResults: [V3DiagnosticProviderResult] = []\n', '"kind": "unknown", "stage"'
+        self.assertEqual((reporting.count(no_provider), reporting.count(unknown)), (1, 1))
+        refused = reporting.replace(unknown, '"kind": "anisetteIdentityNotAccepted", "stage"').replace(no_provider,
+            'let diagnosticProviderResults = V3DiagnosticProviderResult.parse([["provider": "onDevice", "outcome": "stopped"]])\n')
+        platform = '''
+protocol ObservableObject: AnyObject {}
+@propertyWrapper struct Published<Value> { var wrappedValue: Value }
+@MainActor final class UIPasteboard { static let general = UIPasteboard(); var string: String? }
+@MainActor final class UIDevice { static let current = UIDevice(); let systemVersion = "15.0" }
+@main @MainActor struct CopiedText {
+    static func main() {
+        print(V3AuthStore().diagnostics(for: V3AuthStore.fixtureFailure))
+        print("=====\\n" + V3AuthStore.failureDetails(from: V3AuthStore.fixtureFailure))
+        print("=====\\n" + V3AuthStore.failureMessage(from: V3AuthStore.fixtureFailure))
+    }
+}
+'''
+        for name, fixture in (('silent', store), ('reporting', reporting), ('refused', refused)):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary); path = root / 'copied.swift'; binary = root / 'copied'
+                path.write_text(production + '\n' + fixture + platform)
+                built = subprocess.run([compiler, '-parse-as-library', str(path), '-o', str(binary)],
+                                       capture_output=True, text=True, timeout=180)
+                self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+                run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=30)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                copied, details, message = run.stdout.rstrip('\n').split('\n=====\n')
+                self.assertIn('00000000-0000-0000-0000-000000000025', details)
+                if name == 'silent':
+                    self.assertEqual(copied, details)
+                    continue
+                report, technical = copied.split('\n\nTECHNICAL DETAILS\n')
+                self.assertEqual(technical, details)
+                lines = report.splitlines()
+                self.assertEqual(lines[:2], ['SIGN-IN REPORT', 'Stopped at step 2 of 5: Apple lets the app in'])
+                self.assertIn('\nReason: ' + message + '\n', report)
+                self.assertIn('Tries: 3 of up to 60, turned away by Apple: 3, connection or server problems: 0', lines)
+                self.assertEqual("Use Remote Mac, the app's normal way to sign in." in report, name == 'refused')
 
 
 if __name__ == '__main__': unittest.main()

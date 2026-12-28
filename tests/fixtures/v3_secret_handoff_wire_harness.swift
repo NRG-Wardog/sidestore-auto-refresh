@@ -39,7 +39,9 @@ struct SecretHandoffWireHarness {
         precondition(legacyDefaults.object(forKey: "V3SharedFile.old-token") == nil &&
                      legacyDefaults.string(forKey: "V3SharedFileOther") == "unrelated",
             "upgrade cleanup removes only abandoned legacy staged payload keys")
-        let stagingNow = Date()
+        // Whole seconds: a file date is rounded when it is stored, sometimes upwards, and a file
+        // dated after `now` is swept. The app never sweeps in the instant it stages; this test does.
+        let stagingNow = Date(timeIntervalSinceReferenceDate: Date().timeIntervalSinceReferenceDate.rounded(.down))
         let pairingPayload = Data("pairing-record".utf8)
         let pairingToken = V3SharedFileRecord.stage(pairingPayload, purpose: "pairing",
             containerRoot: containerRoot, now: stagingNow)!

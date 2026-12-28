@@ -14,11 +14,11 @@
 <a id="verification-status"></a>
 ## 下载
 
-**[下载 v6.0.1 IPA](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.1/LiveContainer-SideStore-v6.0.1.ipa)** · [发行说明与限制](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.1)
+**[下载 v6.0.2 IPA](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.2/LiveContainer-SideStore-v6.0.2.ipa)** · [发行说明与限制](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.2)
 
-文件：`LiveContainer-SideStore-v6.0.1.ipa`
+文件：`LiveContainer-SideStore-v6.0.2.ipa`
 
-SHA-256：`eaca3f28b32b4a14acc0b1bf16237348f528de18a6eed37552b80d65fb9f84d3`
+SHA-256：`77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435`
 
 GitHub 源码压缩包不是可安装的 IPA。请核对文件名和校验值，不要只看应用内显示的版本。具体构建的验证范围和已知限制见发行说明；构建成功不代表所有真机流程均已通过验证。
 
@@ -79,7 +79,7 @@ SideStore 支持这种方式，但**尚未在装有本合并应用的真机上�
 
 #### 应用无法连接时
 
-6.0.1 之后的版本会显示这些信息。使用 6.0.1 时，请从上到下逐行检查。
+6.0.2 及更新的版本会显示这些信息。使用更旧的版本时，请从上到下逐行检查。
 
 | 应用显示 | 处理方法 |
 | --- | --- |
@@ -105,7 +105,7 @@ SideStore 支持这种方式，但**尚未在装有本合并应用的真机上�
 <a id="updating-without-losing-your-setup"></a>
 ## 安全升级
 
-- 先备份重要的客体应用数据，并阅读[升级说明](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.1)。
+- 先备份重要的客体应用数据，并阅读[升级说明](https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/tag/v6.0.2)。
 - 使用**相同的签名身份（Apple Account / Personal Team）和匹配的标识符**，覆盖安装到对应的现有 **LiveContainer** 应用。
 - 保留必需扩展，包括 **LiveProcess**。不要把卸载旧应用作为常规升级步骤。
 - 独立 SideStore IPA 不能代替合并版 LiveContainer IPA。
@@ -123,6 +123,41 @@ SideStore 支持这种方式，但**尚未在装有本合并应用的真机上�
 - 自动续签未运行时，先测试手动续签，并检查 iOS 后台 App 刷新设置。
 
 在 [Issues](https://github.com/NRG-Wardog/sidestore-auto-refresh/issues) 中提供构建版本、设备型号与 iOS 版本、失败操作及已脱敏的简短错误。不要包含配对记录、凭据、私钥或未脱敏的设备日志。
+
+### Apple 在检查密码之前就拒绝登录
+
+自 2026 年 12 月下旬起，无论由哪个应用生成，Apple 都会拒绝大多数新的登录数据。应用会显示 `-29004`，并在五分钟内自动尝试新的数据，最多 200 次。在此期间请保持应用打开。更换密码、换用其他账户或重置都没有帮助。
+
+如果 Windows 电脑上的 iLoader 仍能登录，本应用可以使用它的登录数据：
+
+1. 不要在 iLoader 中使用**重置 Anisette 状态**，否则会删除 Apple 接受的数据。iLoader 2.4.6 默认改用另一台服务器，可能会替换这些数据。使用该版本登录之前，请先在其设置中选择 **Jkcoxson**。
+2. 用 USB 连接 iPhone 并解锁，然后使用 [Python](https://www.python.org/downloads/) 3.9 或更高版本运行 [copy_iloader_sign_in.py](scripts/copy_iloader_sign_in.py)：`py copy_iloader_sign_in.py`
+3. 打开应用并照常登录。登录表单会显示来自电脑的数据已就绪。
+
+该程序只把这些数据复制到你的 iPhone，不包含 Apple Account、密码或证书，也不会通过互联网发送任何内容。请勿与他人分享这些数据。
+
+如果代码是 `-22410`，说明 Apple 没有接受应用使用的登录数据，问题不在密码。在**高级诊断**中选择 On-Device 时会出现这种情况。请改用常规方式登录：它使用 Remote Mac，之后的每次续签也是如此，无论**设备端 Anisette** 是否开启。如果常规登录两次都以 `-22410` 结束，请打开**设置 → Anisette 服务器**，轻点**重置 Remote Mac 身份**，然后再登录一次。
+
+### LiveContainer2 中没有应用
+
+LiveContainer2 只打开你共享给它的应用。这样可以同时打开两个应用：一个在 LiveContainer 中，另一个在 LiveContainer2 中。
+
+1. 在 LiveContainer 中打开**应用**。在 **LiveContainer 客体应用**下长按该应用，然后轻点**设置**。
+2. 轻点**转换为共享App**，然后轻点**移动**。该应用也会保留在 LiveContainer 中，数据不变。
+3. 打开 LiveContainer2。该应用位于其中的**应用**下。如果没有看到，请完全关闭 LiveContainer2，然后重新打开。
+
+登录、安装和续签仍在你最先安装的 LiveContainer 中进行。更新应用后，请在**设置 → 多LiveContainer** 中重新安装 LiveContainer2。
+
+### 自动续签没有运行
+
+何时开始续签由 iOS 决定，通常在夜间。届时需要同时满足以下条件：
+
+- 在 iOS“设置”中允许 LiveContainer 使用“后台 App 刷新”，并且低电量模式已关闭。
+- Wi-Fi 已打开，VPN 应用已连接。
+- 设备正在充电且无人使用。一旦有人使用设备，iOS 就会停止续签。
+- 你在 LiveContainer 中最后打开的是它自己的界面，并且没有在 App 切换器中关闭它。当 LiveContainer 中打开了其他应用时，无法开始续签。LiveContainer2 中的应用不会造成影响。
+
+在 6.0.2 及更新的版本中，**主页 → 打开“刷新管理器”**会显示自动刷新正在做什么以及在等待什么。如果出现问题，请在该页面轻点**复制刷新诊断信息**，并将文本附在报告中。
 
 <a id="build-it-yourself"></a>
 ## 开发

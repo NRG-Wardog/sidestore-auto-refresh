@@ -95,11 +95,29 @@ class RunnerTests(unittest.TestCase):
    self.assertLess(len(stream.getvalue()),16100)
    self.assertTrue(stream.getvalue().endswith('synthetic failure\n'))
    R.source_test_result(subprocess.CompletedProcess([],0),log,'synthetic')
+ def test_simctl_uses_bounded_file_backed_output_and_qualified_launch(self):
+  calls=[]
+  def run(args,stdout,stderr,timeout,check):
+   from pathlib import Path
+   calls.append((args,Path(stdout.name).name,stderr,timeout,check))
+   stdout.write(R.BUNDLE+': 42\n')
+  with tempfile.TemporaryDirectory() as tmp:
+   work=Path(tmp)
+   self.assertTrue(R.admitted_launch(R.simctl(work,'launch','launch','owned-uuid',R.BUNDLE,run=run)))
+   self.assertEqual(calls,[(['xcrun','simctl','launch','owned-uuid',R.BUNDLE],'launch.log',subprocess.STDOUT,180,True)])
+   with self.assertRaises(FileExistsError):R.simctl(work,'launch','launch','owned-uuid',R.BUNDLE,run=run)
+   for bad in ['wrong.bundle: 42',R.BUNDLE+': 0',R.BUNDLE+': 42\nextra']:
+    self.assertFalse(R.admitted_launch(bad))
  def test_counterfactual_observations_never_replace_default_qualification(self):
   runner=(R.HERE/'run_language_switch_tests.py').read_text()
-  self.assertIn("('--counterfactual-no-bridge','without')",runner)
-  self.assertIn("('--counterfactual-with-bridge','with')",runner)
-  self.assertIn("result=launch_result([],'language-switch-result.json',120)",runner)
+  fixture=(R.HERE/'SimulatorFixture.swift').read_text()
+  self.assertEqual(R.RESULTS,('counterfactual-without-bridge.json','counterfactual-with-bridge.json','language-switch-result.json'))
+  for item in ['(true, false, "counterfactual-without-bridge.json")',
+               '(true, true, "counterfactual-with-bridge.json")',
+               '(false, true, "language-switch-result.json")']:
+   self.assertIn(item,fixture)
+  self.assertEqual(runner.count("simctl(work,'launch','launch',udid,bundle)"),1)
+  self.assertNotIn('--terminate-running-process',runner)
   self.assertIn('validate_runtime_result(data,root)',runner)
   self.assertIn('OBSERVED_COUNTERFACTUAL_NOT_QUALIFICATION',runner)
   self.assertIn("report['counterfactual_sha256'][result.name]",runner)
@@ -140,7 +158,7 @@ class RunnerTests(unittest.TestCase):
   self.assertIn('language.select(selected)',fixture)
   self.assertIn('if bridgeEnabled { V3HostLanguageUIKitBridge(language: language.selected) }',fixture)
   self.assertIn('var bridgeEnabled = true',fixture)
-  self.assertIn('bridgeEnabled: !withoutBridge',fixture)
+  self.assertIn('bridgeEnabled: bridgeEnabled',fixture)
   self.assertIn('host.presentedViewController',fixture)
   self.assertIn('model.path=[]',fixture)
   self.assertNotIn('.id(language',fixture)

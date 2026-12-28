@@ -133,6 +133,23 @@ class ReleaseCoverageTests(unittest.TestCase):
         log = self.support_log().replace(b'/trusted/swiftc', b'"/trusted path/swiftc"')
         self.assertEqual(policy.build_log(log, True)['support_size_policy']['compiler_command_count'], 1)
 
+    def test_a_message_broken_across_lines_is_not_a_command(self):
+        # Native run 51831652080, job 160241640067: one clang note arrived in two pieces.
+        note = (b"/work/sources/LiveContainer/SideStoreSupport/XPCServer.h:40:14: note: insert '_Nullab\n"
+                b"le' if the pointer may be null\n")
+        clean = policy.build_log(self.support_log(), True)['support_size_policy']
+        self.assertEqual(policy.build_log(note + self.support_log(), True)['support_size_policy'], clean)
+        # The message cannot stand in for the command, or hide a wrong one.
+        with self.assertRaisesRegex(ValueError, 'Missing actual SideStoreSupport'):
+            policy.build_log(note + b'** BUILD SUCCEEDED **\n', True)
+        with self.assertRaisesRegex(ValueError, 'not -Osize'):
+            policy.build_log(note + self.support_log(options='-O'), True)
+        # A command that is itself broken still stops the build.
+        for broken in (b"/trusted/swiftc -module-name 'SideStoreSup\nport' -Osize\n",
+                       b"builtin-SwiftDriver -- /trusted/swiftc -module-name SideStoreSupport -Osize '-D\n"):
+            with self.assertRaisesRegex(ValueError, 'No closing quotation'):
+                policy.build_log(broken + self.support_log(), True)
+
     def test_support_all_commands_must_match(self):
         with self.assertRaises(ValueError):
             policy.build_log(self.support_log() + self.support_log('-O'), True)

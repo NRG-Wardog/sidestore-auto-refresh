@@ -140,13 +140,27 @@ class TestRefreshShortCircuitTests(unittest.TestCase):
 
     def test_verification_section_offers_pairing_recovery(self):
         text = shell()
-        start = text.index('Section("Verification")')
-        end = text.index("if setup.isComplete(status: status) {", start)
+        def unique_after(needle, offset):
+            first = text.index(needle, offset)
+            self.assertEqual(text.find(needle, first + len(needle)), -1, needle)
+            return first
+
+        # Settings also has a Verification section. Locate the actual Setup
+        # action by its status row, then verify the tap and the routed call.
+        row = unique_after('title: .testRefresh,', 0)
+        start = text.rindex('Section("Verification")', 0, row)
+        end = text.index('// V3_SETUP_COMPLETION_POLICY_V1:', row)
         section = text[start:end]
         self.assertIn("setup.failureStage == CombinedFailure.Stage.pairing.rawValue", section)
         self.assertIn('Label("Show Pairing Setup"', section)
         self.assertIn('Label("Re-check Pairing"', section)
-        self.assertIn("runTestRefresh(status: status)", section)
+        self.assertIn("startTestRefresh()", section)
+        action = unique_after("private func startTestRefresh()", end)
+        admission = text[action:text.index("private func coredeviceState()", action)]
+        self.assertIn("switch LiveContainerAutoRefreshScheduler.uncertaintyAdmission()", admission)
+        self.assertIn("setup.runTestRefresh(status: status)", admission)
+        self.assertLess(admission.index("case .proceed:"),
+                        admission.index("setup.runTestRefresh(status: status)"))
         # A structured prerequisite failure is shown for action-required too.
         self.assertIn('setup.verification.state == "actionRequired"', section)
 

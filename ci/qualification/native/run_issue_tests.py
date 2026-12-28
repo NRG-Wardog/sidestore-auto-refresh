@@ -80,6 +80,7 @@ INITIAL_REJECTION_INPUTS = {'SideStore/Dependencies/SideSign': ('.ci/auth-reques
                                      '.ci/auth-request-diagnostics/test_source.py',
                                      '.ci/initial-provider-rejection/RuntimeCases.swift',
                                      '.ci/initial-provider-rejection/authentication-projection.json',
+                                     'Sources/Anisette/OwnedODAAuthenticationContext.swift',
                                      'Sources/Constants.swift',
                                      'Sources/DeveloperPortal/Authentication.swift',
                                      'Sources/DeveloperPortal/DeveloperPortalAPI.swift',

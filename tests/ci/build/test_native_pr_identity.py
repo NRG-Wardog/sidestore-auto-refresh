@@ -9,10 +9,11 @@ ROOT=Path(__file__).resolve().parents[3]
 WORKFLOW=ROOT/'.github/workflows/native-build.yml'
 
 class NativePRIdentityTests(unittest.TestCase):
-    def test_only_workflow_changes_trigger_same_repository_pr_builds(self):
+    def test_only_workflow_and_pinned_graph_changes_trigger_same_repository_pr_builds(self):
         text=WORKFLOW.read_text()
         self.assertEqual(text.split('  pull_request:\n',1)[1].split('permissions:',1)[0],
-                         '    paths:\n      - .github/workflows/native-build.yml\n')
+                         '    paths:\n      - .github/workflows/native-build.yml\n'
+                         '      - ci/build/candidate-graph.json\n')
         self.assertNotIn('  push:',text)
         self.assertIn('github.event.pull_request.head.repo.full_name == github.repository',text)
         self.assertIn('cancel-in-progress: false',text)

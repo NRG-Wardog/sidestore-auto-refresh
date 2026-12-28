@@ -995,8 +995,10 @@ struct SetupAndSemanticUXHarness {
         let typed = CombinedFailure(operation: "source", stage: .source, code: .failed,
                                     id: UUID().uuidString, retryable: true,
                                     safeCause: .sourceNetworkFailure, sourceStep: .sourceDownload)
-        precondition(V3FailureGuidance.message(typed) == typed.recovery + "\n" + typed.diagnosticLabel,
-                     "a typed failure shows its own product recovery copy")
+        precondition(typed.safeMessage.hasSuffix("\n" + typed.diagnosticLabel))
+        precondition(V3FailureGuidance.message(typed).components(separatedBy: "\n") ==
+                        [String(typed.safeMessage.dropLast(typed.diagnosticLabel.count + 1)), typed.recovery, typed.diagnosticLabel],
+                     "a typed failure says what went wrong, then its own recovery copy, and its error ID once")
         precondition(V3FailureGuidance.diagnostics(typed) == typed.technicalDetails)
         precondition(!V3FailureGuidance.message(typed).contains("LiveContainer"),
                      "guidance must not leak the underlying error domain")

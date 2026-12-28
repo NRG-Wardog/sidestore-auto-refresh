@@ -131,8 +131,23 @@ class ErrorPresentationTests(unittest.TestCase):
   old='''        let alert = AlarmPresentation.Alert(
             title: "Automatic refresh needs checking",
             secondaryButton: AlarmButton(text: "Refresh Now", textColor: .white, systemImageName: "arrow.clockwise"),'''
-  self.assertEqual(source.count(new),1)
-  self.assertEqual(hashlib.sha256(source.replace(new,old).encode()).hexdigest(),'e67daa3dfcf257cb0256bf4f3dd6f69407c9d72368ba699e672b158eda75f004')
+  # Two more changes. Another LiveContainer takes back the alarm an earlier version planned for it.
+  withdraw='''
+    /// V3_SECONDARY_REFRESH_OWNERSHIP_V1: a second LiveContainer withdraws only
+    /// the alarm an earlier version scheduled for it. The shared alarm state
+    /// describes the primary's alarm, so nothing is written here. No alarm to
+    /// cancel is the normal case and is not an error.
+    static func withdrawInSecondaryContainer() {
+        try? AlarmManager.shared.cancel(id: alarmID)
+    }
+'''
+  without_alarms='    static func withdrawInSecondaryContainer() {}\n'
+  # The alarm rings when a refresh is missing for a whole day, so it is compared with that time.
+  warning=('LiveContainerAutoRefreshScheduler.warningDate() == deadline else {',
+           '(defaults.object(forKey: LiveContainerAutoRefreshScheduler.deadlineKey) as? Date) == deadline else {')
+  for part in (new,withdraw,without_alarms,warning[0]): self.assertEqual(source.count(part),1)
+  before=source.replace(new,old).replace(withdraw,'').replace(without_alarms,'').replace(*warning)
+  self.assertEqual(hashlib.sha256(before.encode()).hexdigest(),'e67daa3dfcf257cb0256bf4f3dd6f69407c9d72368ba699e672b158eda75f004')
  @unittest.skipUnless(shutil.which('swiftc'),'Swift compiler unavailable; native error switching not validated')
  def test_native_error_locale_switch_persistence_and_async_snapshots(self):
   with tempfile.TemporaryDirectory() as tmp:

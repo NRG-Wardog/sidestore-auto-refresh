@@ -107,7 +107,7 @@ class AsyncIPAStagingTests(unittest.TestCase):
                         declaration(model, "struct V3InstallAttemptState {")]
         methods = [declaration(self.host, signature) for signature in (
             "func cancelInstallPicker(", "func cancelIPAStaging()", "func stagePickerIPA(",
-            "func stageSharedIPA(", "private func stageIPA(", "private func failIPAStaging(",
+            "func stageSharedIPA(", "func explainFirstLiveContainer(", "private func stageIPA(", "private func failIPAStaging(",
             "private func drainInstallPresentation(", "func installPickerDidDisappear(",
             "func resetInstallUI(")]
         fixture = (ROOT / "tests/fixtures/v3_async_ipa_host_harness.swift").read_text()

@@ -143,6 +143,8 @@ SOURCES = {'anisette_legacy_recovery.swift': ('SideStore',
                             'import Foundation\nimport CoreFoundation\nimport CryptoKit')}
 
 SOURCES.update({
+    'v3_container_placement.swift': ('LiveContainer', 'LiveContainerSwiftUI/Utilities/Shared.swift',
+        'enum V3ContainerPlacement: String {', 'enum V3ContainerPlacement: String {', ''),
     'host_behavioral_primitives.swift': ('LiveContainer', 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift',
         'enum V3SetupSnapshotOutcome: String, Equatable {', 'enum V3SharedKeychainAccessGroupPolicy {', 'import Foundation'),
     'livecontainer_vpn_recovery.swift': ('LiveContainer', 'LiveContainerSwiftUI/App/AppDelegate.swift',
