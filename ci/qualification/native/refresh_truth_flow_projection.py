@@ -24,18 +24,19 @@ def names():
  return {'setup-connection-evidence':frozen,'vpn-refresh-recovery':grace.expected_names()}
 def normalize(contract):
  from ci.qualification.native.direct_refresh_projection import normalize as normalize_direct
+ original_contract=contract
  contract=normalize_direct(contract)
  if KEY not in contract:return contract
  v,digest=extension();require(contract[KEY]=={'manifest_sha256':digest},'Refresh flow extension identity differs')
- require(all(contract['input_sha256'].get(p)==h for p,h in v['candidate_inputs'].items()),'Refresh flow source hashes differ')
+ require(all(original_contract['input_sha256'].get(p)==h for p,h in v['candidate_inputs'].items()),'Refresh flow source hashes differ')
  result=copy.deepcopy(contract);result.pop(KEY)
  for suite,prior in names().items():
   require(contract['case_names'][suite]==prior+[ADDED[suite]],'Refresh flow old order or exact additional case differs')
   result['case_names'][suite]=list(prior)
- require(grace.count(result)==105,'Refresh flow requires exact grace predecessor')
+ require(grace.count(result)==110,'Refresh flow requires exact grace predecessor')
  return result
 def add(contract):
- require(KEY not in contract and grace.count(contract)==105,'Refresh flow cannot replace prior grace cases')
+ require(KEY not in contract and grace.count(contract)==110,'Refresh flow cannot replace prior grace cases')
  for suite,prior in names().items():require(contract['case_names'][suite]==prior,'Refresh flow prior case closure differs')
  v,digest=extension();result=copy.deepcopy(contract);result[KEY]={'manifest_sha256':digest}
  for suite in ADDED:result['case_names'][suite].append(ADDED[suite])
