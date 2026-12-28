@@ -915,7 +915,7 @@ published as PR #6).
 ### SSA-REL-1
 - **Severity / repository:** High; sidestore-auto-refresh.
 - **State:** the owner asked for a draft of release 6.0.2 on 2026-12-28. It exists (release ID `500844483`, tag name `v6.0.2`) with the unchanged IPA of `fcc42d1`, `release-provenance.json` and `SHA256SUMS`. It is not published.
-- **Missing:** the result of the night (SSA-AUTO-DEVICE) and the owner's yes to publish. The steps are in SSA_RELEASE_GATES.md.
+- **Missing:** the result of the night (SSA-AUTO-DEVICE) and the owner's yes to publish. The steps are in SSA_RELEASE_GATES.md. The owner agreed to merge #87 at that moment.
 - **Found on the way:** GitHub drops the tag name of a draft when its text is changed through the API without naming the tag again. It was restored and read back.
 - **Mission status:** BLOCKED by the two missing points.
 

@@ -2202,6 +2202,35 @@
         "links_that_work_only_after_it_is_published": 1
       },
       "interpretation": "A draft is visible to people who can write to the repository, not to the public. It is no statement that the release is ready."
+    },
+    {
+      "id": "EV-M32-DRAFTS-REMOVED",
+      "kind": "artifact",
+      "command": "delete the draft pre-releases named \"SSA experimental candidate ...\" and list the releases again",
+      "source_identity": "GitHub releases of the repository, 2026-12-28",
+      "result": {
+        "removed": 21,
+        "gone_before": 2,
+        "left_with_that_name": 0,
+        "draft_of_6_0_2_kept": true,
+        "public_releases_kept": 16,
+        "latest_public_release": "v6.0.1"
+      },
+      "interpretation": "Done at the owner's request. Entries above that name such a draft describe what was there at that time."
+    },
+    {
+      "id": "EV-M32-MERGE-REHEARSAL",
+      "kind": "artifact",
+      "command": "put the files of PR #87 on a temporary branch from main through GitHub's commit API, compare, remove the branch",
+      "source_identity": "SSA a84d0a2 on main 3a5397d",
+      "result": {
+        "one_commit_of_6_5_mb": "refused, HTTP 499",
+        "parts": 8,
+        "files": 178,
+        "same_tree_as_the_pull_request": true,
+        "all_commits_signed": true,
+        "merged": false
+      }
     }
   ],
   "limitations": [

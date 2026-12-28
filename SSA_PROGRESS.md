@@ -1112,6 +1112,11 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   (D34). The files were read back from GitHub and are the same.
 - Its notes say what is not confirmed: the night, apps with extensions (#84), #90, #91 and WireGuard.
 - What has to happen before it is published is in SSA_RELEASE_GATES.md.
+- The owner wants no co-author lines in commits. New commits have none, and the tag of 6.0.2 will go to
+  a new commit on `main` without one (D35).
+- The draft pre-releases with test builds ("SSA experimental candidate ...") were removed from GitHub at
+  the owner's request: 21 of them, two more were gone already. Where this file and SSA_EVIDENCE.json name
+  one of them, the numbers and checksums are history, and the file is no longer there.
 
 ## Current status
 - Candidate: `fcc42d1` on `fix/ssa-84-85-86`, also the draft of release 6.0.2. PR #87 is a draft and
