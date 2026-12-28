@@ -64,7 +64,7 @@ For example, only on a `192.168.1.x` network with mask `255.255.255.0`, unused `
 <a id="wireguard"></a>
 #### WireGuard, if you cannot get LocalDevVPN
 
-SideStore supports this way, but **it is not yet tested on a device with this combined app**. It does not work together with **Cellular Refresh**.
+SideStore supports this way, but **it is not yet tested on a device with this combined app**.
 
 1. Install [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store. It is free, but not offered in every country.
 2. On the device, download [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf), the tunnel file made by SideStore. In WireGuard, tap **+ → Create from file or archive**, choose the file, and allow the VPN configuration.
