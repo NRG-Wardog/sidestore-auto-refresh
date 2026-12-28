@@ -127,6 +127,7 @@ struct ProvisioningLoginWireHarness {
         self.compile_and_run(swift_source('import Combine', template('combined_failure.swift'),
             template('v3_wire_contract.swift'), template('v3_behavioral_primitives.swift'),
             owner_source('LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift'),
+            owner_source('LiveContainerSwiftUI/Models/V3SignInReport.swift'),
             helpers, store, harness), 'V3_AUTH_RECOVERY_STORE_PASS')
 
     def test_production_completion_evidence_cannot_be_inferred_from_rows(self):
