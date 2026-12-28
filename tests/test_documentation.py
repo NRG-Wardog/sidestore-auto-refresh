@@ -6,7 +6,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 # Update with a published release, never from an unqualified candidate.
-EXPECTED_RELEASE = "v6.0.1"
+EXPECTED_RELEASE = "v6.0.2"
 GUIDES = [ROOT / name for name in
           ('README.md', 'README.he.md', 'README.ru.md', 'README.zh-CN.md', 'README.zh-TW.md')]
 

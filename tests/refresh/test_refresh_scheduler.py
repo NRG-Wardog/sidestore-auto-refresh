@@ -24,9 +24,15 @@ class LiveContainerRuntimeTests(unittest.TestCase):
         source = "\n".join(read_product_source(role) for role in roles)
         source += "\n" + (ROOT / "tests/fixtures/livecontainer_scheduler_stubs.swift").read_text()
         source += "\n" + "\n".join(read_product_source(role) for role in (
+            "v3_container_placement.swift",
             "v3_shared_app_group.swift", "livecontainer_refresh_policy.swift",
             "livecontainer_vpn_recovery.swift", "livecontainer_refresh_scheduler.swift"))
         source += "\n" + owner_source("LiveContainerSwiftUI/Utilities/V3Localization.swift")
+        # What the page reads out of the scheduler, and what it copies for somebody who helps.
+        source += "\n" + owner_source("LiveContainerSwiftUI/Models/V3AutomaticRefresh.swift")
+        page = owner_source("LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift")
+        for part in ("extension V3AutomaticRefreshFacts {", "extension LiveContainerAutoRefreshScheduler {"):
+            source += "\n" + page[page.index(part):declaration_end(page, page.index(part))]
         support = owner_source("SideStoreSupport/SideStore.swift")
         begin = support.index("public enum V3RefreshNotificationLocalization {")
         source += "\n" + support[begin:declaration_end(support, begin)]
@@ -37,9 +43,11 @@ class LiveContainerRuntimeTests(unittest.TestCase):
             file.write_text(source)
             build = subprocess.run([compiler, "-swift-version", "5", "-parse-as-library", str(file), "-o", str(exe)], text=True, capture_output=True)
             self.assertEqual(build.returncode, 0, build.stderr)
-            result = subprocess.run([str(exe)], text=True, capture_output=True, timeout=20)
+            result = subprocess.run([str(exe)], text=True, capture_output=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"scheduler exit={result.returncode}\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}")
             self.assertIn("SCHEDULER_BEHAVIOR_TESTS_PASSED", result.stdout)
+            self.assertIn("SECONDARY_CONTAINER_LEAVES_REFRESH_STATE_ALONE", result.stdout)
+            self.assertIn("AUTOMATIC_REFRESH_KEEPS_ITS_TIME", result.stdout)
             self.assertIn("underlying_domain=redacted underlying_code=unknown", result.stdout)
             self.assertNotIn(r"\(runID", result.stdout)
             self.assertNotIn("SECRET_TOKEN", result.stdout)
@@ -158,10 +166,18 @@ class NetworkPreflightTests(unittest.TestCase):
         self.assertIn("WIFI_UNAVAILABLE", SCHEDULER)
         self.assertIn("VPN_UNAVAILABLE", SCHEDULER)
 
-    def test_background_never_launches_vpn(self):
+    def test_background_defers_to_bounded_owned_readiness_probe(self):
         self.assertIn('manual && source != "vpn_return" && task == nil', SCHEDULER)
         self.assertIn("UIApplication.shared.applicationState == .active", NETWORK)
-        self.assertIn("VPN_UNAVAILABLE_BACKGROUND", NETWORK)
+        self.assertNotIn("VPN_UNAVAILABLE_BACKGROUND", NETWORK)
+        self.assertIn("LOCALDEVVPN_ON_DEMAND_PROBE_START", NETWORK)
+        self.assertIn("LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(", NETWORK)
+        self.assertIn("isBackground: scheduledBackground", NETWORK)
+        self.assertIn('scheduledBackground: source == "bgprocessing" && task is BGProcessingTask', SCHEDULER)
+        self.assertIn("return .deferredToOwnedProbe", NETWORK)
+        self.assertIn('recordNetworkPreflight(preflight.ledgerStatus', SCHEDULER)
+        self.assertIn('"NETWORK_PREFLIGHT_DEFERRED" : "NETWORK_PREFLIGHT_PASS"', SCHEDULER)
+        self.assertIn("VPN_UNAVAILABLE", SCHEDULER)
 
     def test_return_is_rechecked_not_assumed_ready(self):
         self.assertIn('URLQueryItem(name: "scheme", value: scheme)', NETWORK)

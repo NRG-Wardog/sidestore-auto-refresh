@@ -152,6 +152,11 @@ def tearDownModule():
     _CACHE.clear()
 
 
+# Another LiveContainer has no SideStore. One notice stands there instead of the V3 sections.
+ACCOUNT_SECTIONS = re.compile(r"if V3ContainerPlacement\.isSecondary \{\s+Section \{ V3SecondaryContainerNotice\(\) \}\s+"
+                              r"\} else \{\s+V3AccountSettings\([^{}]*\)\s+\}")
+
+
 def settings_rows() -> list:
     """The rendered rows of the generated Settings Form, V3 sections spliced in."""
     generated = generate()
@@ -164,7 +169,7 @@ def settings_rows() -> list:
                in rows(masked_shell, struct_start + account_start, struct_start + account_end, shell)]
     result = []
     for _, _, fragment in rows(masked_settings, start, end, settings):
-        if fragment.strip().startswith("V3AccountSettings("):
+        if ACCOUNT_SECTIONS.fullmatch(fragment.strip()):
             result.extend(fragment for fragment in account
                           if section_name(fragment) is not None)
         else:

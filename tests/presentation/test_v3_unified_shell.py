@@ -551,8 +551,8 @@ class V3SetupAcceptanceTests(unittest.TestCase):
                          if not line.strip().startswith("//"))
         self.assertNotIn("nothing was changed", code)
         self.assertIn("whether it took effect is not known", code)
-        # A typed failure still keeps its own recovery copy.
-        self.assertIn("return combined.recovery", code)
+        # A typed failure still keeps its own words: what went wrong, then what to do.
+        self.assertIn('if let combined = error as? CombinedFailure { return text(combined.safeMessage, then: combined.recovery) }', code)
 
     def test_manifest_diagnostics_are_not_used_as_a_row_caption(self):
         # The manifest's "error" field is a newline-joined block of message,

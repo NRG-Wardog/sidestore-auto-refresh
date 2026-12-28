@@ -22,6 +22,7 @@ def members():
         '    private func v3WithOwnedODA<T>',
         '    private func v3ResolveAnisetteRouteAfterCredentials()',
         '    private func v3OwnedODASourceUnchanged()',
+        '    private var v3SignInHandler:',
     ))
 
 
@@ -32,6 +33,58 @@ def dependencies():
         'enum V3OwnedODASourceEligibility:', 'actor V3DiagnosticAttemptClock {',
     )) + '\n' + IO
 
+
+def retry_members():
+    """The real wrapper around signIn. A local route passes straight through it."""
+    operation = owner_source('SideStore/Core/Operations/StandaloneOperations/SignInOperation.swift', 'SideStore')
+    return '\n'.join(declaration(operation, anchor) for anchor in (
+        '    private func replacingRefusedIdentities<Value>(', '    private static func v3PrepareIdentity(',
+        '    private enum V3IdentityVerdict {', '    private func v3IdentityVerdict(',
+        '    private static func v3AnswerWasLost(', '    private func v3OpeningRecord()',
+        '    private func v3InstallRemoteIdentity(',
+    ))
+
+
+def retry_dependencies():
+    provider = owner_source('SideStore/Core/Anisette/AnisetteProvider.swift', 'SideStore')
+    transport = owner_source('Sources/Anisette/OwnedODAAuthenticationContext.swift',
+                             'SideStore/Dependencies/SideSign')
+    return '\n'.join(('#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif',
+                      declaration(provider, 'struct V3RemoteIdentityRetryBudget {'),
+                      declaration(transport, 'public final class GrandSlamOpeningRecord:'), RETRY_IO))
+
+
+# A local route holds no remote attempt, so it never reaches any of these.
+RETRY_IO = r'''
+typealias V3RemoteAnisetteAttempt = FixtureRemoteAttempt
+struct ILoaderRemoteProfile: Sendable {}
+struct V3PreparedRemoteIdentity: Sendable {
+    static func make(profile: ILoaderRemoteProfile?) async throws -> Self { fatalError("unexpected new remote identity") }
+}
+extension FixtureAttemptContext {
+    func identityState() async throws -> (profile: ILoaderRemoteProfile, adiPB: String?) { fatalError("unexpected remote identity") }
+}
+extension FixtureRemoteAttempt {
+    enum Identity { case saved(ILoaderRemoteProfile?), prepared(V3PreparedRemoteIdentity) }
+    enum Origin: String { case saved, kept, computer, new }
+    var origin: Origin { fatalError("unexpected remote identity") }
+    var isSpare: Bool { fatalError("unexpected remote identity") }
+    var previous: Never? { fatalError("unexpected remote identity") }
+    func replaced(by identity: Identity) throws -> FixtureRemoteAttempt { fatalError("unexpected new remote identity") }
+}
+extension V3RemoteIdentityContinuity {
+    static func profile(of saved: Never?) -> ILoaderRemoteProfile? { fatalError("unexpected remote identity") }
+    static func keepAccepted(_ attempt: FixtureRemoteAttempt) async { fatalError("unexpected remote identity write") }
+    static func dropKept(_ attempt: FixtureRemoteAttempt) { fatalError("unexpected remote identity write") }
+    static func sitOutOnce(_ attempt: FixtureRemoteAttempt) { fatalError("unexpected remote identity") }
+}
+extension V3HeadlessAuthHandler {
+    func signInStarted() async { fatalError("unexpected headless handler") }
+    func signInTries(identity: Int, limit: Int, origin: String) async { fatalError("unexpected remote identity retry") }
+    func signInIdentityRefused() async { fatalError("unexpected remote identity retry") }
+    func signInServerFailed() async { fatalError("unexpected remote identity retry") }
+}
+'''
 
 FIELDS = r'''
     let loginDiagnosticTrace = LoginDiagnosticTrace()
@@ -68,7 +121,7 @@ typealias ILoaderRemoteAuthenticationContext = FixtureAttemptContext
 typealias OwnedODAAuthenticationContext = FixtureAttemptContext
 enum ILoaderRemoteAuthentication { @TaskLocal static var current: FixtureAttemptContext? }
 enum OwnedODAAuthentication { @TaskLocal static var current: FixtureAttemptContext? }
-enum ILoaderRemoteError: Error { case consentRequired }
+enum ILoaderRemoteError: Error { case consentRequired, reprovisionRequired, invalidResponse, httpStatus(Int) }
 enum OwnedODAAuthenticationError: Error { case revoked }
 struct V3DiagnosticSequenceStopped: Error {}
 final class FixtureAuthorization {
@@ -93,8 +146,10 @@ enum V3RemoteIdentityContinuity {
     static func manualAttempt() throws -> FixtureRemoteAttempt { fatalError("unexpected remote route selection") }
 }
 struct V3DiagnosticProviderPlan {}
+enum FixtureSignInStep { case prepare, opening, password }
 class V3HeadlessAuthHandler {
     var diagnosticProviderPlan: V3DiagnosticProviderPlan? { get async { fatalError("unexpected diagnostic plan") } }
+    func signInReached(_ step: FixtureSignInStep) async { fatalError("unexpected headless handler") }
 }
 extension UserDefaults {
     var useOnDeviceAnisette: Bool { false }

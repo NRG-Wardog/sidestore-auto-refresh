@@ -10,7 +10,7 @@ CONTRACTS=R/'tests/fixtures/p2_localization_contracts'
 class DynamicDisplayPolicyTests(unittest.TestCase):
  def test_only_reviewed_anchored_templates_are_registered(self):
   contract=json.loads((CONTRACTS/'dynamic-format-contract.json').read_text())
-  self.assertEqual(len(contract['entries']),85)
+  self.assertEqual(len(contract['entries']),106)
   helper=(HOST/'LiveContainerSwiftUI/Utilities/V3Localization.swift').read_text()
   for line in helper.splitlines():
    if 'DisplayFormat(key:' in line:
