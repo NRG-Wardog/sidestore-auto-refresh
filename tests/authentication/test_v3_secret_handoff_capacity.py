@@ -55,10 +55,10 @@ class SecretHandoffCapacityContractTests(unittest.TestCase):
 
         consume_start = source.index("    private static func consume(_ token: String, kind: String, selectedGroup: String? = nil) throws -> Data {")
         consume_end = source.index("    private static func consumeLocked", consume_start)
-        self.assertIn("V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup)", source[consume_start:consume_end])
+        self.assertIn("V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded)", source[consume_start:consume_end])
         discard_start = source.index("    static func discard(_ token: String, selectedGroup: String? = nil) {")
         discard_end = source.index("    static func cleanupExpiredItems(selectedGroup: String? = nil)", discard_start)
-        self.assertIn("V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup)", source[discard_start:discard_end])
+        self.assertIn("V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded)", source[discard_start:discard_end])
 
     def test_concurrent_processes_share_capacity_and_consume_lock(self):
         if sys.platform != "darwin":

@@ -46,8 +46,8 @@ class BootReadinessTests(unittest.TestCase):
   with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(ValueError):action()
   self.assertEqual(json.loads((work/'boot-readiness.json').read_text())['status'],'FAILED')
   source=(R.HERE/'run_language_switch_tests.py').read_text()
-  self.assertLess(source.index('wait_owned_simulator_boot(udid,work)'),source.index("command(['xcrun','simctl','install'"))
-  self.assertEqual(source.count("result=launch_result([],'language-switch-result.json',120)"),1)
+  self.assertLess(source.index('wait_owned_simulator_boot(udid,work)'),source.index("simctl(work,'install','install'"))
+  self.assertEqual(source.count("simctl(work,'launch','launch',udid,bundle)"),1)
  def test_success_receipt_hash_bounds_and_attempt_order(self):
   work,clock,calls,action=self.execute([('timeout',180),('ready',20)])
   with contextlib.redirect_stderr(io.StringIO()):data=action()

@@ -3,7 +3,10 @@
 The v3 headless handler must preserve the real typed authentication failure
 instead of inferring "bad password" from a repeated credentials prompt.
 """
+from tests.owner_source import owner_source
+from tests.support.local_signin_owner_runtime import declaration
 from tests.support.product_sources import ProductSource
+import re
 import unittest
 from pathlib import Path
 
@@ -117,6 +120,55 @@ class V3AuthErrorTests(unittest.TestCase):
         text = runtime()
         for code in ("-22411", "-20102", "-21668"):
             self.assertIn(code, text)
+
+    def test_refusals_before_the_password_are_not_reported_as_unknown(self):
+        text = runtime()
+        classifier = text[text.index("func v3ClassifyAuthError("):text.index("// MARK: - Provisioning failure guidance")]
+        self.assertIn("if code == -20970 { return .signInRefusedBeforePassword }", classifier)
+        self.assertIn("if code == -29004 { return .anisetteIdentityRefused }", classifier)
+        self.assertIn("if code == -22410 || code == -80045 { return .anisetteIdentityNotAccepted }", classifier)
+        self.assertIn("if error is OwnedODAInitialProviderRejection { return .anisetteIdentityNotAccepted }", classifier)
+        # Apple has not looked at the password yet, so neither may blame it.
+        message = text[text.index("enum V3AuthFailureDisplay {"):text.index("enum V3TwoFactorPhoneSelectionPolicy")]
+        for source in (message, shell()):
+            self.assertIn('case "signInRefusedBeforePassword": return "Apple refused this sign-in before checking your password."', source)
+            self.assertIn('case "anisetteIdentityRefused": return "Apple turned this sign-in away before checking your account or password."', source)
+            self.assertIn('case "anisetteIdentityNotAccepted": return "Apple did not accept the sign-in data the app used. Your password is not the problem."', source)
+
+    def test_every_copy_of_the_sign_in_advice_says_the_same(self):
+        # The app and the service both carry these rules, so a new kind of failure belongs in all three files.
+        app, support, service = (owner_source('LiveContainerSwiftUI/Views/V3UnifiedShell.swift'),
+                                 owner_source('SideStoreSupport/SideStore.swift'), owner_source('AltStore/AppDelegate.swift', 'SideStore'))
+        for rules in ('enum V3AuthFailureDiagnosticsPolicy {', 'enum V3AnisetteFailureGuidance {'):
+            self.assertEqual(len({declaration(source, rules) for source in (app, support, service)}), 1, rules)
+        advice = 'enum V3AuthTerminalFailureActionPolicy {'
+        self.assertEqual(declaration(support, advice), declaration(service, advice))
+        # The service answers for damaged Remote Mac data itself. The app shows its words as they come.
+        rows = declaration(service, advice).split('\n')
+        own = [row for row in rows if 'remoteIdentity' in row]
+        self.assertEqual(len(own), 3)
+        self.assertEqual([row for row in rows if row not in own], declaration(app, advice).split('\n'))
+
+    def test_the_page_learns_how_every_provider_ended(self):
+        # An outcome that one side does not know is dropped, and the row goes on saying "Signing in".
+        sequence = owner_source('SideStore/Core/Anisette/V3DiagnosticProviderSequence.swift', 'SideStore')
+        goes_on = re.search(r'!\[Failure\.([^\]]+)\]\.contains\(reason\)', sequence)[1].replace('.', '').split(', ')
+        self.assertIn('providerRejectedInit', goes_on)
+        row = declaration(owner_source('LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift'),
+                          'struct V3DiagnosticProviderResult: Equatable {')
+        told, read = (re.findall(r'"(\w+)"', re.search(r'let allowed = \[([^\]]+)\]', code)[1]) for code in (
+            declaration(owner_source('AltStore/AppDelegate.swift', 'SideStore'), 'func recordDiagnosticProvider('),
+            declaration(row, 'static func parse(')))
+        self.assertEqual(sorted(told), sorted(['working', 'succeeded', 'cleanupPending', 'stopped', *goes_on]))
+        self.assertEqual(told, read)
+        named = re.findall(r'case "(\w+)": return', declaration(row, 'var title: String {'))
+        self.assertEqual(sorted([*named, 'stopped']), sorted(told))
+
+    def test_both_on_device_switches_say_what_a_normal_sign_in_uses(self):
+        switch = 'V3ToggleRow(store: store, title: "On-Device Anisette", key: "useOnDeviceAnisette")'
+        note = 'V3LocalizedText(V3SignInAnisettePresentation.switchNote).font(.caption).foregroundColor(.secondary)'
+        self.assertEqual(shell().count('title: "On-Device Anisette"'), 2)
+        self.assertEqual(len(re.findall(re.escape(switch) + r'\n +' + re.escape(note) + '\n', shell())), 2)
 
     def test_attempt_markers_are_safe(self):
         text = runtime()
