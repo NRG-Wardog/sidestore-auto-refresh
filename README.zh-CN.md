@@ -64,7 +64,7 @@ SideStore 通过设备上的一个小型 VPN 应用连接本机。没有这个�
 <a id="wireguard"></a>
 #### 无法获取 LocalDevVPN 时使用 WireGuard
 
-SideStore 支持这种方式，但**尚未在装有本合并应用的真机上测试**。它不能与**通过蜂窝网络刷新**（Cellular Refresh）同时使用。
+SideStore 支持这种方式，但**尚未在装有本合并应用的真机上测试**。
 
 1. 从 App Store 安装 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。它是免费的，但并非所有国家或地区都提供。中国大陆的 App Store 没有它；如果你也从未下载过 LocalDevVPN，本指南目前没有适合你的方法。
 2. 在设备上下载 [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf)，这是 SideStore 提供的隧道文件。在 WireGuard 中轻点 **+ → 导入配置或压缩包**，选择该文件，并允许添加 VPN 配置。

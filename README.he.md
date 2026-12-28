@@ -64,7 +64,7 @@ SideStore מתחבר למכשיר דרך אפליקציית VPN קטנה שפו�
 <a id="wireguard"></a>
 #### WireGuard, אם אי אפשר להשיג את LocalDevVPN
 
-SideStore תומך בדרך הזו, אבל **היא עדיין לא נבדקה על מכשיר עם האפליקציה המשולבת הזו**. היא לא עובדת יחד עם **רענון דרך רשת סלולרית (Cellular Refresh)**.
+SideStore תומך בדרך הזו, אבל **היא עדיין לא נבדקה על מכשיר עם האפליקציה המשולבת הזו**.
 
 1. התקינו את [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) מה-App Store. האפליקציה חינמית, אבל לא זמינה בכל מדינה.
 2. במכשיר, הורידו את [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf), קובץ המנהרה של SideStore. ב-WireGuard הקישו **+ → Create from file or archive**, בחרו את הקובץ ואשרו את הוספת תצורת ה-VPN.
