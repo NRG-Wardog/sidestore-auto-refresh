@@ -35,6 +35,10 @@ longer offers it to new users.
 | 9 | If step 8 is different: tap "Copy Refresh Diagnostics" there | Send the whole text. It says whether iOS started the refresh, how long it ran and where it stopped |
 | 10 | Open your apps | Data is intact |
 
+**Result so far (2026-12-28, by the owner's report):** steps 1 to 5 work. Steps 6 to 10 are open. The
+report has no diagnostics and names no build; step 1 was the installation of this one. The same file is
+in the draft of release 6.0.2.
+
 Step 6 comes in the evening because the app waits six hours after a confirmed refresh. The next one is
 possible two to four hours after bedtime then, and most of the night is left for it. Without step 6, or
 when it was more than six hours ago, a refresh is already due at bedtime and starts ten seconds after

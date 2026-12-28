@@ -104,6 +104,7 @@ published as PR #6).
 | SSA-CI-8 | Low | SSA tests | Two checks depended on the speed of the test machine or on how it rounds file dates | TEST_VERIFIED | - |
 | SSA-CI-9 | Medium | SSA tests | The local checks missed a missing import and new test cases that the native build's list did not name | BUILD_VERIFIED | - |
 | SSA-WIN-1 | Low | Audit host | Windows cannot run POSIX/native lanes | PLATFORM_LIMITATION | - |
+| SSA-REL-1 | High | SSA repository | Publish release 6.0.2 | BLOCKED | the result of the night, the owner's yes |
 
 ## Detail
 
@@ -170,6 +171,7 @@ published as PR #6).
 - **Device evidence, by the owner's reports:** LiveContainer3 opened on `c2c95ec`
   (2026-12-17), LiveContainer2 on 2026-12-27. The picture of LiveContainer2 shows
   its list of apps, not its build. It also shows SideStore's buttons, see SSA-MLC-9.
+  Installed again with `fcc42d1`, LiveContainer2 opened on 2026-12-28.
 - **Limit:** the LiveContainer repository's own Actions are disabled (HTTP 422), so
   its component workflows cannot run.
 
@@ -617,6 +619,7 @@ published as PR #6).
   - how long iOS lets LiveContainer run at night, and whether that is enough for all apps. The copied diagnostics show how long each run took.
 - **Seen in the simulator (2026-12-28, iOS 26.2, EV-AUTO-NIGHT):** iOS lets LiveContainer start the kind of process that SideStore runs in from the background. The half minute after which SideStore stops a refresh does not count while iOS gives LiveContainer time. Once that time is over, it counts and ends the refresh (D30, D33). The program that measured this was not SideStore itself, and a simulator is not an iPhone.
 - **Acceptance:** one night with the phone charging; the history says "Started by iOS" and "Refreshed and confirmed", and the expiry dates are new.
+- **So far (2026-12-28, candidate `fcc42d1`):** the owner reports that a refresh by hand works and that automatic refresh is turned on. The night is open.
 
 ### SSA-AUTH-9
 - **Severity / repositories:** High; NRG-Wardog/SideStore.
@@ -908,6 +911,13 @@ published as PR #6).
 - **Repair:** the import; 45 names and one text added to the two lists, with nothing removed, renamed or moved; the type check keeps each file's own imports; the local copy now judges each suite with the native build's own rule. `tests/test_native_build_lists.py` and `test_every_file_of_the_app_imports_the_shared_module_it_uses` find each of the three mistakes on every computer, without a compiler.
 - **Product impact:** none; no build was delivered.
 - **Mission status:** BUILD_VERIFIED at `b24be29` (native build `51985056514`).
+
+### SSA-REL-1
+- **Severity / repository:** High; sidestore-auto-refresh.
+- **State:** the owner asked for a draft of release 6.0.2 on 2026-12-28. It exists (release ID `500844483`, tag name `v6.0.2`) with the unchanged IPA of `fcc42d1`, `release-provenance.json` and `SHA256SUMS`. It is not published.
+- **Missing:** the result of the night (SSA-AUTO-DEVICE) and the owner's yes to publish. The steps are in SSA_RELEASE_GATES.md.
+- **Found on the way:** GitHub drops the tag name of a draft when its text is changed through the API without naming the tag again. It was restored and read back.
+- **Mission status:** BLOCKED by the two missing points.
 
 ### SSA-UI-ADVICE
 - **Severity / repositories:** Medium; NRG-Wardog/LiveContainer.

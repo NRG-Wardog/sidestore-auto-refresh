@@ -2161,6 +2161,47 @@
         "texts_of_earlier_versions_still_there": 2738,
         "device": false
       }
+    },
+    {
+      "id": "EV-M32-DEVICE",
+      "kind": "device",
+      "command": "report of the owner after the four daytime steps of the plan, 2026-12-28",
+      "source_identity": "most likely SSA fcc42d1, the file of step 1; the report names no build and has no diagnostics",
+      "result": {
+        "owner_statement": "i have check all 4 steps work!",
+        "steps": [
+          "installed over the earlier version with iLoader",
+          "Refresh All, every app gets a new expiry date",
+          "LiveContainer2 installed again and opened",
+          "automatic refresh turned on, every six hours, and the list of what it needs followed"
+        ],
+        "number_of_apps": "not mentioned",
+        "apps_with_extensions": "not mentioned",
+        "refresh_started_by_ios": "not reported yet"
+      },
+      "interpretation": "The first report of Refresh All and of an update with a build after 4ead90c. It is the owner's observation. It does not show each single repair, and it says nothing about the night."
+    },
+    {
+      "id": "EV-M32-DRAFT",
+      "kind": "artifact",
+      "command": "create the draft of release 6.0.2, read its fields and its text back, download its three files again and hash them",
+      "source_identity": "SSA fcc42d1e94a0e4fe7469b824e20c999b0dda7911; run 52205319400",
+      "result": {
+        "release_id": 500844483,
+        "tag_name": "v6.0.2",
+        "draft": true,
+        "published": false,
+        "tag_exists": false,
+        "latest_public_release": "v6.0.1",
+        "ipa_name": "LiveContainer-SideStore-v6.0.2.ipa",
+        "ipa_sha256": "77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435",
+        "ipa_bytes": 25689069,
+        "same_file_as_the_native_build": true,
+        "files_read_back_are_the_same": 3,
+        "links_in_the_notes_that_work": 15,
+        "links_that_work_only_after_it_is_published": 1
+      },
+      "interpretation": "A draft is visible to people who can write to the repository, not to the public. It is no statement that the release is ready."
     }
   ],
   "limitations": [

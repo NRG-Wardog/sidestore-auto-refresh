@@ -21,17 +21,17 @@ device required. A row is only qualified when every required column is met.
 | Source management | installation suite | yes | yes | yes | P partial; N/D pending |
 | App ID and certificate management | installation + authentication suites | yes | yes | yes | P partial; N/D pending |
 | Individual app refresh | `tests/refresh/*`, preservation projections | yes | yes | yes | D: a refresh gave new expiry dates (2026-12-27), by the owner's report; one app or all was not said |
-| Refresh All (per-app results) | `tests/refresh/*` | yes | yes | yes | P partial; N/D pending. A refresh worked, see the row above, but whether it was Refresh All was not said |
+| Refresh All (per-app results) | `tests/refresh/*` | yes | yes | yes | D: Refresh All gave new expiry dates with `fcc42d1` (2026-12-28), by the owner's report. One with a failing app was not tried |
 | Host self-refresh | `tests/refresh/test_refresh_scheduler.py` | yes | yes | yes | P partial; N/D pending |
 | Non-host app refresh | `tests/refresh/*`, `tests/installation/test_v3_provisioning_extension_identity.py` | yes | yes | yes | P partial; N/D pending |
 | Guest app signing | installation suite + SideSign native suite | yes | yes | yes | N/D pending |
-| Background refresh | `tests/refresh/test_refresh_scheduler.py`, `tests/refresh/test_automatic_refresh.py` | yes | yes | yes | P: the whole scheduler with doubles for iOS; N/D pending |
+| Background refresh | `tests/refresh/test_refresh_scheduler.py`, `tests/refresh/test_automatic_refresh.py` | yes | yes | yes | P: the whole scheduler with doubles for iOS. D: turned on with `fcc42d1` (2026-12-28); no refresh at night reported yet |
 | Expiration monitoring | maintenance/health contracts | yes | yes | yes | P partial; N/D pending |
 | Notifications | presentation suite | yes | yes | yes | P partial; N/D pending |
 | Recovery after interruption | `tests/ci/native/test_refresh_truth_receipt.py`, refresh suite | yes | yes | yes | P partial; N/D pending |
 | LiveContainer2/3 creation | `tests/test_clone_dependency_closure.py` (static closure) | yes | yes | yes | P passes; N/D pending |
-| Clone installation and launch | none | no | yes | yes | D: LC3 (`c2c95ec`) and LC2 (2026-12-27) opened, by the owner's reports |
-| Update existing installation | preservation suites | yes | yes | yes | P partial; N/D pending |
+| Clone installation and launch | none | no | yes | yes | D: LC3 (`c2c95ec`) and LC2 (2026-12-27, and again with `fcc42d1` on 2026-12-28) opened, by the owner's reports |
+| Update existing installation | preservation suites | yes | yes | yes | D: `fcc42d1` installed over an earlier version with iLoader (2026-12-28), by the owner's report. The step from v6.0.1 itself was not tried on its own |
 | Data and settings preservation | preservation suites (`tests/ci/native/test_preservation_*`) | yes | yes | yes | P partial; N/D pending |
 
 No physical device, simulator or Xcode is available in this environment, so no

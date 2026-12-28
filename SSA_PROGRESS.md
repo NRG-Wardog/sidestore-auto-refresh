@@ -1098,15 +1098,31 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   A night with `0cfa26b` counts as well.
 - Device state of `fcc42d1`: not verified.
 
+## M32 - The owner's result, and a draft of release 6.0.2 (2026-12-28)
+- The owner reports that the four daytime steps work, which are steps 1 to 5 of the plan in
+  SSA_OWNER_ACCEPTANCE.md: installed over the earlier version with iLoader, Refresh All,
+  LiveContainer2 installed again and opened, automatic refresh turned on.
+- The report names no build and has no diagnostics. The build follows from step 1, the installation
+  of `fcc42d1`. The evening, the night and the morning (steps 6 to 10) are open.
+- The owner asked for a draft of release 6.0.2. It exists as release ID `500844483`, tag name
+  `v6.0.2`, and it is not published. GitHub creates the tag only when it is published. The public
+  release is still `v6.0.1`.
+- Its IPA is the unchanged file of native build `52205319400`, under the name
+  `LiveContainer-SideStore-v6.0.2.ipa`. It points to `fcc42d1`, the commit that was built and tested
+  (D34). The files were read back from GitHub and are the same.
+- Its notes say what is not confirmed: the night, apps with extensions (#84), #90, #91 and WireGuard.
+- What has to happen before it is published is in SSA_RELEASE_GATES.md.
+
 ## Current status
-- Candidate: `fcc42d1` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result.
+- Candidate: `fcc42d1` on `fix/ssa-84-85-86`, also the draft of release 6.0.2. PR #87 is a draft and
+  unmerged.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
 - CI_VERIFIED: yes for `fcc42d1`. NATIVE_BUILD_VERIFIED: yes for `fcc42d1` (unsigned release
   build).
-- DEVICE_VALIDATION_PENDING: yes, for `fcc42d1`. DEVICE_VERIFIED: no for `fcc42d1`. By the owner's
-  statements these work with earlier versions: the sign-in with Remote Mac, the VPN step of an
-  install and a refresh with new expiry dates (`4ead90c`), the launch of LiveContainer3, and
-  LiveContainer2 with a shared app. RELEASE_READY: no.
-- Next: the owner runs the acceptance plan of `fcc42d1` in SSA_OWNER_ACCEPTANCE.md, with one night.
-  Never reported from a device: a refresh that starts by itself in the background.
+- DEVICE_VALIDATION_PENDING: yes, for `fcc42d1`. DEVICE_VERIFIED: in part. By the owner's statements
+  these work with `fcc42d1`: the installation over an earlier version, Refresh All with new expiry
+  dates, LiveContainer2, and turning on automatic refresh. With earlier versions: the sign-in with
+  Remote Mac and the VPN step of an install (`4ead90c`), and the launch of LiveContainer3.
+- RELEASE_READY: no. The night and the owner's yes to publish are missing.
+- Next: the evening, the night and the morning of the plan in SSA_OWNER_ACCEPTANCE.md. Never reported
+  from a device: a refresh that starts by itself in the background.

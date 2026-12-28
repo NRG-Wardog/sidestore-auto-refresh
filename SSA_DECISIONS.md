@@ -35,6 +35,7 @@
 | D31 | 2026-12-28 | A LiveContainer2 that never said which build it is from has to be opened once before the app asks for a new installation | A new copy and one from before M30 look the same until then | After this update the notice appears for every copy. For an older one it stays after it was opened, until it is installed again |
 | D32 | 2026-12-28 | `ff9ec9c` is not given to the owner, although its build is verified | Its simulator run failed three times in one check, and M30 was nearly ready. One night is a long test, so it is asked for once | M30 contains `ff9ec9c`. The file stays as a draft pre-release |
 | D33 | 2026-12-28 | D30 is confirmed: SideStore's time limit in the background stays | Measured in the simulator: it does not count while iOS gives LiveContainer time, and after that it stops SideStore before iOS can suspend it in the middle of something | A refresh at night has as long as iOS gives LiveContainer. The first night on a device shows how long that is |
+| D34 | 2026-12-28 | Release 6.0.2 takes the unchanged file of the native build and points to `fcc42d1` | The owner tested exactly this file. A second compression as in v6.0.1 would save about 0.7 MB, but the result would be another file. A commit on `main` did not build it | The download is 1.28 MB larger than v6.0.1. The tag names the exact source, whether PR #87 is merged first or not |
 
 ## Rejected alternatives
 
