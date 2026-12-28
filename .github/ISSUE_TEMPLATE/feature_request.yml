@@ -1,6 +1,5 @@
 name: Feature request
-description: Propose a focused improvement to the builder, transport, verification, or UX
-title: "[Feature]: "
+description: Propose something new, or a better version of something that exists
 body:
   - type: dropdown
     id: product_line

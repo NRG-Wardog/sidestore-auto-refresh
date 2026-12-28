@@ -31,6 +31,33 @@ state merely to collect diagnostics.
 Never post credentials, pairing files, private keys, signing material, full
 personal logs or unnecessary device/network identifiers. See [security reporting](SECURITY.md).
 
+## Issue types and labels
+
+Every issue has exactly one **type**, which says what it is. It is set
+[automatically](.github/workflows/issue-type.yml) for an issue written with a
+form, and by hand for every other issue:
+
+- **Bug:** something that exists does not work as it should.
+- **Feature:** something new.
+- **Improvement:** something that exists gets better.
+- **Task:** engineering, maintenance or operational work.
+- **Research:** finding out whether or how something is possible.
+- **Question:** a request for an explanation.
+
+Labels add what the type does not say. Never use one to repeat the type.
+
+| What | Where it is kept |
+| --- | --- |
+| Part of the app or project | `area: ...` labels, one or two for each issue |
+| Priority | `priority: ...` labels |
+| What an issue waits for | `blocked` and the `needs ...` labels |
+| Result | close as completed, not planned or duplicate; `cannot reproduce`, `invalid` and `wontfix` can say more |
+| Who works on it | assignee |
+
+No project board is in use. If one with its own Priority or Status field is
+started, that field replaces the labels for it. `simulator-preview` is no
+classification: setting it on a pull request starts a workflow of that name.
+
 ## License
 
 Repository-authored code uses the [MIT License](LICENSE) unless stated otherwise.

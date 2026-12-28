@@ -1,6 +1,6 @@
 name: Device verification
 description: Report a successful or failed real-device CoreDevice / refresh compatibility test
-title: "[Device]: "
+labels: ["area: testing"]
 body:
   - type: markdown
     attributes:
@@ -103,8 +103,8 @@ body:
     attributes:
       label: Was the PC/USB disconnected during the scheduled test?
       options:
-        - Yes
-        - No
+        - "Yes"
+        - "No"
         - Scheduled execution not tested
     validations:
       required: true

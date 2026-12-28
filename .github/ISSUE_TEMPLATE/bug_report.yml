@@ -1,6 +1,5 @@
 name: Bug report
-description: Report a reproducible build, transport, refresh, or installation problem
-title: "[Bug]: "
+description: Report something that does not work as it should
 body:
   - type: markdown
     attributes:
@@ -64,16 +63,19 @@ body:
     id: area
     attributes:
       label: Failure area
+      description: Choose what you were doing when it happened.
       options:
-        - GitHub Actions build
-        - Initial installation
-        - LocalDevVPN / route discovery
-        - CoreDevice transport
-        - Manual Refresh All
-        - Background scheduling
-        - Scheduled background execution
-        - Refresh history / UI
-        - Other
+        - Signing in with an Apple account
+        - Installing or updating an app, or the pairing file
+        - Refreshing apps, by hand or automatically
+        - Certificates, profiles or App IDs
+        - VPN or the connection to the device
+        - Apps inside LiveContainer, LiveContainer2 or LiveContainer3
+        - App sources and updates from them
+        - Starting the app, or its database
+        - Screens, texts or languages
+        - Builds and GitHub Actions
+        - Something else, or not sure
     validations:
       required: true
 
