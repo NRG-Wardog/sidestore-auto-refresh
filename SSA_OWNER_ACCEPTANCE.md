@@ -4,17 +4,17 @@ One pass for the experimental candidate. Record the IPA SHA-256, device model,
 iOS version and LocalDevVPN version with every result. Never attach pairing
 records, credentials, private keys or raw logs.
 
-## Current candidate `0cfa26b` (2026-12-28)
+## Current candidate `fcc42d1` (2026-12-28)
 
-- IPA: `%USERPROFILE%\Downloads\SSA-0cfa26b.ipa`
-- SHA-256: `98685bbdd84373c2a749e7fd81a8c0f514bc513afebdc5fc48a40752fa40e1c8`
+- IPA: `%USERPROFILE%\Downloads\SSA-fcc42d1.ipa`
+- SHA-256: `77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435`
 - Diagnostics from it show
-  `builder_commit=6d5068bbed1b44e33d924129c5f31da7217865e8`.
-- It replaces `44886f0`, and it contains `ff9ec9c`, which was not delivered. The added changes are
+  `builder_commit=dda108728df2719d4f1bd4217d324724d555f14b`.
+- It replaces `44886f0`. The added changes since then are
   SSA-AUTO-1 to SSA-AUTO-5 (automatic refresh can finish its work at night, an app that opens no
   longer cuts it off, and the refresh page says in plain words what it is doing), SSA-FB-16 to
-  SSA-FB-19 (every page says what went wrong and then what to do) and SSA-MLC-10 (the app tells
-  when LiveContainer2 has to be installed again).
+  SSA-FB-20 (every page says what went wrong and then what to do, in plain words) and SSA-MLC-10
+  (the app tells when LiveContainer2 has to be installed again).
 
 **Safety:** install over the current app with the same Apple Account that signed it.
 Do not delete LiveContainer, do not sign out, and do not use "Reset Remote Mac Identity" or
@@ -29,17 +29,32 @@ longer offers it to new users.
 | 3 | Settings, Multiple LiveContainers: install LiveContainer2 again, and open it once | Its first page says "This LiveContainer opens shared apps". Back in LiveContainer, the notice about LiveContainer2 on this page is gone |
 | 4 | Home, Open Refresh Manager: turn on "Refresh automatically" and choose "Every six hours" | The page says "Automatic refresh is on", and from when the next refresh is possible |
 | 5 | Read "What automatic refresh needs" on the same page, and do it | Background App Refresh is on, Low Power Mode is off, notifications are allowed |
-| 6 | Evening: Wi-Fi and LocalDevVPN stay on, the phone charges. Open LiveContainer's own screen last, lock the phone, and leave it alone until the morning | - |
-| 7 | Morning: open LiveContainer, Home, Open Refresh Manager | The history says "Started by iOS - Refreshed and confirmed", with a time in the night, and the apps have new expiry dates |
-| 8 | If step 7 is different: tap "Copy Refresh Diagnostics" there | Send the whole text. It says whether iOS started the refresh, how long it ran and where it stopped |
-| 9 | Open your apps | Data is intact |
+| 6 | Evening, two to four hours before you go to bed: tap Refresh All once more | It is confirmed, and "Next refresh possible from" on the page of automatic refresh shows a time six hours later |
+| 7 | Bedtime: Wi-Fi and LocalDevVPN stay on, the phone charges. Open LiveContainer's own screen last, lock the phone, and leave it alone until the morning | - |
+| 8 | Morning: open LiveContainer, Home, Open Refresh Manager | The history says "Started by iOS - Refreshed and confirmed", with a time in the night, and the apps have new expiry dates |
+| 9 | If step 8 is different: tap "Copy Refresh Diagnostics" there | Send the whole text. It says whether iOS started the refresh, how long it ran and where it stopped |
+| 10 | Open your apps | Data is intact |
+
+Step 6 comes in the evening because the app waits six hours after a confirmed refresh. The next one is
+possible two to four hours after bedtime then, and most of the night is left for it. Without step 6, or
+when it was more than six hours ago, a refresh is already due at bedtime and starts ten seconds after
+LiveContainer's own screen is opened, and only the last hours of the night are left.
 
 Step 3 comes before the night because LiveContainer2 is a copy that an update does not change:
 a copy from before `44886f0` writes into the same plan and can disturb it (SSA-MLC-8). An app that
 is open in LiveContainer2 does not get in the way at night. One that is open in LiveContainer does.
 
-Steps 6 and 7 have never been done on a device, so this night can also end without a refresh. The
+Steps 7 and 8 have never been done on a device, so this night can also end without a refresh. The
 copied text then says why, and nothing is lost: Refresh All still works.
+
+## Previous candidate `0cfa26b` (2026-12-28)
+
+- IPA: `%USERPROFILE%\Downloads\SSA-0cfa26b.ipa`
+- SHA-256: `98685bbdd84373c2a749e7fd81a8c0f514bc513afebdc5fc48a40752fa40e1c8`
+- Diagnostics from it show
+  `builder_commit=6d5068bbed1b44e33d924129c5f31da7217865e8`.
+- The plan above applies to it too. It differs from `fcc42d1` only in the words of 84 sentences
+  (SSA-FB-20), so a night with it counts as well.
 
 ## Previous candidate `44886f0` (2026-12-27)
 

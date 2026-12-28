@@ -1081,18 +1081,32 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - Local checks on Linux with Swift 6.0.3: 1,577 tests ran against the exact commits, no new
   failing one. The 51 that need macOS and the 22 skips are the same as before. Deliberate faults:
   5 of 5 noticed.
-- The owner tries `0cfa26b` first. This version is for after that night.
 - CI, native build and device state: not verified at this commit.
+- Qualification of `fcc42d1`: documentation `52205319374`, custom integration
+  `52205319321`, contracts `52205319351` (1,581 required tests, 0 skips), native
+  build `52205319400` and simulator run `52205323511`, all successful.
+- Artifact: IPA `77b71309…9435` (25,689,069 bytes), preserved as draft pre-release ID
+  `500277073` (`ssa-supervisor-fcc42d1e`) and delivered to
+  `%USERPROFILE%\Downloads\SSA-fcc42d1.ipa`. The `0cfa26b` file and the older ones are
+  unchanged. All 188 new texts since `44886f0` have four translations in it.
+- In that simulator run the process of SideStore needed 8.8 seconds to start, and 8.74 of them passed
+  in the system. This is the first long one that has a log of the system. The setup page showed the
+  state of the VPN all the same (SSA-FB-18).
+- The plan for the owner has one step more: a refresh by hand in the evening, so that the next
+  automatic one falls into the middle of the night.
+- It was ready before the owner had reported on `0cfa26b`, so the night is planned with this one.
+  A night with `0cfa26b` counts as well.
+- Device state of `fcc42d1`: not verified.
 
 ## Current status
-- Candidate: `0cfa26b` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
+- Candidate: `fcc42d1` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
   with a device result.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes for `0cfa26b`. NATIVE_BUILD_VERIFIED: yes for `0cfa26b` (unsigned release
+- CI_VERIFIED: yes for `fcc42d1`. NATIVE_BUILD_VERIFIED: yes for `fcc42d1` (unsigned release
   build).
-- DEVICE_VALIDATION_PENDING: yes, for `0cfa26b`. DEVICE_VERIFIED: no for `0cfa26b`. By the owner's
+- DEVICE_VALIDATION_PENDING: yes, for `fcc42d1`. DEVICE_VERIFIED: no for `fcc42d1`. By the owner's
   statements these work with earlier versions: the sign-in with Remote Mac, the VPN step of an
   install and a refresh with new expiry dates (`4ead90c`), the launch of LiveContainer3, and
   LiveContainer2 with a shared app. RELEASE_READY: no.
-- Next: the owner runs the acceptance plan of `0cfa26b` in SSA_OWNER_ACCEPTANCE.md, with one night.
+- Next: the owner runs the acceptance plan of `fcc42d1` in SSA_OWNER_ACCEPTANCE.md, with one night.
   Never reported from a device: a refresh that starts by itself in the background.

@@ -82,7 +82,7 @@ published as PR #6).
 | SSA-FB-17 | Medium | LiveContainer, SideStore | Many pages showed only the advice for a failure, not what went wrong | BUILD_VERIFIED | device run |
 | SSA-FB-18 | Low | LiveContainer | The setup page showed the state of the VPN only after SideStore had answered | BUILD_VERIFIED | device run |
 | SSA-FB-19 | Low | LiveContainer | People with a paid Apple account always read that they had 0 active apps | BUILD_VERIFIED | device run |
-| SSA-FB-20 | Medium | LiveContainer | 84 sentences about signing in, storage, sources and App IDs still used technical words | TEST_VERIFIED | native build, device run |
+| SSA-FB-20 | Medium | LiveContainer | 84 sentences about signing in, storage, sources and App IDs still used technical words | BUILD_VERIFIED | device run |
 | SSA-AUTO-1 | High | LiveContainer | iOS was told "finished" while its automatic refresh was still running | BUILD_VERIFIED | device run |
 | SSA-AUTO-2 | High | LiveContainer | Opening an app cut off a refresh that had just started by itself, and automatic refresh then stayed paused | BUILD_VERIFIED | device run |
 | SSA-AUTO-3 | Medium | LiveContainer | The plan of automatic refresh: a warning in every cycle, no night before a morning target, and nothing more after three failed tries | BUILD_VERIFIED | device run |
@@ -851,7 +851,7 @@ published as PR #6).
 - **Left as they are:** the names of steps ("preparing the service response") and of Apple's services, and the labels "Provisioning needs attention" and "Retry Provisioning" (SSA-FB-15).
 - **Tests:** `tests/presentation/test_on_screen_text.py`; a failure may not use these words any more, nor begin in the middle of a sentence. Deliberate faults: 5 of 5 noticed.
 - **Rollback:** restore the LiveContainer pin to `cc58a5ec`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `fcc42d1`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-12
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer.

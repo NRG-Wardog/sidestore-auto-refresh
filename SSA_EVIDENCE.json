@@ -2123,6 +2123,44 @@
         "deliberate_faults": "5 of 5 noticed"
       },
       "interpretation": "Linux failures are not passes. The words were not read by other native speakers."
+    },
+    {
+      "id": "EV-M31-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and the manual simulator preview",
+      "source_identity": "SSA fcc42d1e94a0e4fe7469b824e20c999b0dda7911",
+      "result": {
+        "documentation": 52205319374,
+        "custom_integration": 52205319321,
+        "contracts": 52205319351,
+        "required_tests": 1581,
+        "required_tests_skipped": 0,
+        "native_build": 52205319400,
+        "simulator_preview": 52205323511,
+        "conclusion": "success",
+        "seconds_until_the_process_of_sidestore_runs_in_the_simulator": 8.8,
+        "of_these_inside_the_system": 8.74,
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M31-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and look for the new parts and texts",
+      "source_identity": "run 52205319400",
+      "result": {
+        "ipa_sha256": "77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435",
+        "ipa_bytes": 25689069,
+        "builder_commit": "dda108728df2719d4f1bd4217d324724d555f14b",
+        "owners_match_graph": 11,
+        "draft_release_id": 500277073,
+        "delivered": true,
+        "new_texts_looked_for": 188,
+        "new_texts_found_with_four_translations": 188,
+        "texts_of_earlier_versions_looked_for": 2746,
+        "texts_of_earlier_versions_still_there": 2738,
+        "device": false
+      }
     }
   ],
   "limitations": [
