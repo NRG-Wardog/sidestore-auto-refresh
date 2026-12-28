@@ -64,7 +64,7 @@
     "LiveContainer/.ci/comprehensive-diagnostics/generate_pairing_recovery_fixture.py": "b21d547a1c8fd3abd615801d2596e6558f4e082847b68b277c3cd504d846e99e",
     "LiveContainer/.ci/comprehensive-diagnostics/generate_refresh_failure_fixture.py": "8c9162f016a01edb25300855d3297a6b651fbf695c33cb5517a1303740fe2752",
     "LiveContainer/.ci/comprehensive-diagnostics/generate_setup_localization_fixture.py": "e34274d6e137ee4cdac11ea7c7ee7890f6660f135285a21e0e7b7057ed67a2a3",
-    "LiveContainer/.ci/comprehensive-diagnostics/generate_wire_fixture.py": "eae2b298aa9c4a23b4aa8bacc0e72a0645ec6acdcae8d38c3391c7dc468c4683",
+    "LiveContainer/.ci/comprehensive-diagnostics/generate_wire_fixture.py": "047b709528dec206d2ff3e1c958ae2f33101ea89508c950e077bb2b02c38f531",
     "LiveContainer/.ci/comprehensive-diagnostics/host_harness.swift": "a78b6be3cb0d2494f750bf1c1313f62f39164942c94ed1fb83f607562b3fda1f",
     "LiveContainer/.ci/comprehensive-diagnostics/pairing_recovery_harness.swift": "894e33d965582853fd988ec0c82209b2abe0fc2ef7fd84f73fea5337acd6fa20",
     "LiveContainer/.ci/comprehensive-diagnostics/refresh_completed_baseline.swift": "ee3b15d62a73e64e22c3c472bd2e592e68339b2f806474b4936ffb28aea40773",
@@ -184,7 +184,7 @@
     "SideStore/tests/refresh_failure/boundary_cases.swift": "2f79d48a1667b7329fbdecd04a1ca4ba9af71f74db684eb66cdcc5cb066c0f4b",
     "SideStore/tests/refresh_failure/certificate_cases.swift": "ffc022ecef1371fd3fc83202be8490f8c9364738ef1d61092f1969ef7c1c38ee",
     "SideStore/tests/refresh_failure/pipeline_harness.swift": "5fd5b3c4af23f49806a06bb40e464b1518ca79f267ca42f8d4d4d3d11cb54875",
-    "SideStore/tests/refresh_failure/test_contract.py": "cff440727b910c11f9e0af07d1f9e2f4d59d458fce71d19e394d680853a9cd96",
+    "SideStore/tests/refresh_failure/test_contract.py": "24c81131adcb83e75c14c8c4c08130756800b916627ebf271cee143cd3e7b145",
     "SideStore/tests/upstream_sync/test_auth_upstream_adaptation.py": "9939de9d79f298a1517df63d0f3b67c48cc54b6f7a08974de2e138fe110b1313",
     "SideStore/tests/upstream_sync/test_iloader_submit_route.py": "464b2e2ad07c24d5b0f8f5f78a039252bd02df4bdea32e798dcb9fad5c2e46b0"
   },
