@@ -6,7 +6,7 @@
     ],
     "LiveContainer": [
       "NRG-Wardog/LiveContainer",
-      "2694f0ac1db2b9515268b8332214b94147d6c7ce"
+      "cc58a5ec7741f36333ca1687f0f85d49a57df423"
     ],
     "LiveContainer/OpenSSL": [
       "krzyzanowskim/OpenSSL",
@@ -22,7 +22,7 @@
     ],
     "SideStore": [
       "NRG-Wardog/SideStore",
-      "b2a4eadb1f8010d5f21cce586223c51bc438b816"
+      "0493ed8acaa99e52739037f3d1a9009894c13635"
     ],
     "SideStore/Dependencies/SideSign": [
       "NRG-Wardog/SideSign",
@@ -102,7 +102,7 @@
         ".ci/comprehensive-diagnostics/test_pairing_recovery_contract.py": "b1e1ff62080b80eb0ac343581b0b682d11956000",
         ".ci/comprehensive-diagnostics/test_preservation_localization_inventory.py": "56988d326fd7e4cd356019791f135498b634684f",
         ".ci/comprehensive-diagnostics/test_refresh_failure_contract.py": "870a7dc7dfbbfe022017e43baaf91ca9bcdc921e",
-        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "411e1e7674b2481b25465239236fe678a9f14611",
+        ".ci/comprehensive-diagnostics/test_setup_localization_contract.py": "647db1af2e7bd2af76bed7bad41994d969766189",
         ".ci/early-refresh-boundaries/PROFILE-PRECONDITIONS.md": "3dd0e316ef6de9b81a8bb2c2e307970118246dd6",
         ".ci/early-refresh-boundaries/README.md": "27654d3b5e4db0b7f8df896c6438b8c3cd6471fe",
         ".ci/early-refresh-boundaries/early_cases.swift": "9f19ce41ab56d53618a69b22e2314ee534ce732b",
@@ -145,14 +145,14 @@
         ".github/workflows/scheduler-preflight-regression.yml": "b1acb621318d11e31b1210926dc0c289c04802b3",
         "LiveContainer.xcodeproj/project.pbxproj": "78888fa7541d86b2c547b9e4b62ac7a25701a8f6",
         "LiveContainer/Localization.m": "de9b74a6e6d7b5d93b19021e9d18cbdd6b7892b5",
-        "LiveContainerSwiftUI/App/AppDelegate.swift": "e91dd0cb745773165aa8a6e0274b68b510ac934b",
+        "LiveContainerSwiftUI/App/AppDelegate.swift": "b51f434698c97ffb9ea25040c7b65f081b7eaab8",
         "LiveContainerSwiftUI/Models/LCAppModel.swift": "0ab910bd17d8dd69818dce397e5c0cfc20ae8eac",
         "LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift": "efef56a67f3d9e8f77cc9d499847f1912570dbe7",
         "LiveContainerSwiftUI/Utilities/LCUtils.h": "f82918ca85707d68d220fc9dce411ce9c03b698d",
         "LiveContainerSwiftUI/Utilities/LCUtils.m": "fa4677923e14315338a88345de2c45155bb03bb3",
         "LiveContainerSwiftUI/Utilities/V3LanguageSettings.swift": "d01cf221a0c6ba0e49ae2ec030acac902988fd5c",
-        "LiveContainerSwiftUI/Utilities/V3Localization.swift": "024e9bbf7fd8b6284c2c1efceffa84d9bd23f8a8",
-        "LiveContainerSwiftUI/Utilities/V3SourceAppPresentation.swift": "48226d6e8e9b39fd5df90bca62910fb948d11565",
+        "LiveContainerSwiftUI/Utilities/V3Localization.swift": "3be379cea59222d108d2c6732f29868dd725d9cb",
+        "LiveContainerSwiftUI/Utilities/V3SourceAppPresentation.swift": "f769b048eabb283d4c43166cb8d28a56ffeda05f",
         "LiveContainerSwiftUI/Utilities/ViewExtensions.swift": "4f2f48264d99133aee7531591aaab9bb874f88bb",
         "LiveContainerSwiftUI/Views/AppList/AppSettings/LCSelectContainerView.swift": "a4fd2358f74bab75ea8e35b0b2509743550f2c2c",
         "LiveContainerSwiftUI/Views/AppList/LCAppBanner/LCAppBannerView.swift": "1b524fe334c09496985bb25849bffbcd3edeabc3",
@@ -160,10 +160,10 @@
         "LiveContainerSwiftUI/Views/AppList/Sorting/LCCustomSortView.swift": "833508119da6b76afe9bfcf319f2b41e345324ed",
         "LiveContainerSwiftUI/Views/Settings/DataManagement/LCStorageManagementSections.swift": "1dfa4d431136ff4bf3099264b3b9820c69a91ec9",
         "LiveContainerSwiftUI/Views/Settings/DataManagement/LCStorageManagementView.swift": "6e94b578d2572be2e2c7e73354d5e56443c6e28b",
-        "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "1a106d42b03558f87de928001e734e42aa299014",
-        "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "946b39fb30e56a78b9fd0340b6db390e8258e809",
+        "LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift": "c26dc947fc040db17d6d8774c60f5fd0be21303c",
+        "LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift": "c08ed2bd226e245f5c660a9954d4aa65872772ec",
         "LiveContainerSwiftUI/Views/Settings/LCMultitaskSettingView.swift": "4edfe376cf5264f31752c515d4c89d72a56174aa",
-        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "07b378627a517b41c8c38400a07f99b7d49b0b12",
+        "LiveContainerSwiftUI/Views/V3UnifiedShell.swift": "74191be5d36e6a115191b9dd8bf6b1ba8af4c957",
         "MultitaskSupport/AppSceneViewController.h": "ecc9927a4ebd256346429a6dd60a7ff4c227bb6e",
         "MultitaskSupport/AppSceneViewController.m": "7f03549ff88da7c1ccc019232680612b30054e32",
         "MultitaskSupport/DecoratedAppSceneViewController.h": "a6df0d79276542f27c09dda5ef27012854b8cdfa",
@@ -174,7 +174,7 @@
         "MultitaskSupport/UIKitHooks.m": "9def2e0164f2b3d9910461206bcfffcc18035688",
         "MultitaskSupport/VirtualWindowsHostView.h": "079cb3f2bf679a3a9e96f395920448ea4902e2b3",
         "MultitaskSupport/VirtualWindowsHostView.m": "4185db73b6a1f79447af283acdb51152b6ca4938",
-        "Resources/Localizable.xcstrings": "d204a7cbacf08de10a83486a5b9b55f80dbfd545",
+        "Resources/Localizable.xcstrings": "4bdab4e05a93bbcc3af5b5fefcd3b7ed7f668258",
         "Resources/ru.lproj/InfoPlist.strings": "2b181bbb36354e981df0f4746b95eee7b030ade4",
         "SideStoreSupport/SideStore.swift": "b8546bca74941b8fd8c3df4ceb094e0ab060e3fc",
         "SideStoreSupport/SideStoreClient.swift": "301bd88b19030bea17a0856f9bf00b7d4d94ce5b",
@@ -230,8 +230,8 @@
         "tests/test_v3_profile_selection_evidence.py": "50f1f13a146930a298b89228eddf31b030abfed8",
         "LiveContainer.xcodeproj/xcshareddata/xcschemes/LiveContainerUITests.xcscheme": "27c89c2e5dad9da65fd9c6be1b29e79f46c11e24",
         "LiveContainerUITests/LiveContainerUITests.swift": "0a357350bfa06965c9aca51d652b2aa091ae3e97",
-        "tests/fixtures/developer_capacity.swift": "cfce03b766ffb554a040cc13f0dfba13b365ca5e",
-        "tests/test_developer_capacity.py": "9b0f3a232cad7c5d449145a7f5250dacc6287822",
+        "tests/fixtures/developer_capacity.swift": "874df9d5ee40fe2e67b985def380b31a1ee558b3",
+        "tests/test_developer_capacity.py": "8a051c5a6d3e6e139fca346e8b7b11e997a7bb82",
         "tests/test_install_evidence.py": "e933bd26178eb1e1a677d9a4ad42e01eac7acea9",
         "LiveContainerSwiftUI/Utilities/Shared.swift": "5a85f632d5d66e06ea85884b8947e50219eb8d2b",
         "tests/test_container_placement.py": "0f2481a98253adf171024f8cd2ce4828a06a0ad3",
@@ -242,14 +242,16 @@
         "LiveContainerSwiftUI/Models/V3ConnectionGuide.swift": "86bc7be3c0bb11c03fce1f6f32b2f356ae6fc7e4",
         "LiveContainerSwiftUI/Views/V3ConnectionGuideView.swift": "c3e7c0190849dd27ce982b4e1f91765c76b9a510",
         "LiveContainerSwiftUI/App/LiveContainerAutoRefreshAlarm.swift": "59c696413895a57e3dcaa10de434e575cffa8151",
-        "LiveContainerSwiftUI/Models/V3SecondaryContainer.swift": "abda4c7d4d07af9bdc359523c9a8b0ee43a73e23",
+        "LiveContainerSwiftUI/Models/V3SecondaryContainer.swift": "ca5affc8b5c83d37894d330d9d7a7e4f1072b0c7",
         "LiveContainerSwiftUI/Views/AppList/LCAppListView.swift": "68d7b2a41b795561faa8ce1e7cd990632f3478b2",
-        "LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift": "c1d8428bf3a1d575296655ca572a0ca06b46a273",
-        "LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift": "b82348bd1fc7ba8ce2a8d4e8fddb28885d3a1ddd",
-        "LiveContainerSwiftUI/Models/V3AutomaticRefresh.swift": "c312960abd8305d0079c434e759ac4ba6db91633",
-        "LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift": "022a2e9b8574c5016629c9c56c495790369d23f3"
+        "LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift": "0dfa574030e069e79d2f90c4438e09f7093d4490",
+        "LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift": "9d14af8284b5a78ebee8afb201dd2fad493675cf",
+        "LiveContainerSwiftUI/Models/V3AutomaticRefresh.swift": "2eb71554a56a211a11eab872b4d75073893baddc",
+        "LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift": "851be29decbf52f9d12c53e466b39e87773f628f",
+        "LiveContainerSwiftUI/Views/AppList/AppSettings/LCAppSettingsView.swift": "ad9b85f528f01c0115579191c989c92e0d767dbc",
+        "LiveContainerSwiftUI/Views/AppList/AppSettings/LCContainerView.swift": "80b7bd5d7464ce0eaf974d6fa2150f9a7dcb861a"
       },
-      "tree": "f6c602c4e153734f2509f9f3e7280de09fc05278"
+      "tree": "af4fcbe76b4d368c3304da2a6799c0b5e95ed176"
     },
     "SideStore": {
       "baseline": "5afdedc3e50be60082ac1d405a456274920b8eab",
@@ -286,7 +288,7 @@
         "AGENTS.md": null,
         "AltStore.xcodeproj/project.pbxproj": "53a042b65192b1d6c2ed27926fdab69d4a09d51e",
         "AltStore.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4a24e9f29f0dac26f5c4c58d0984e0c533f6a2a9",
-        "AltStore/AppDelegate.swift": "debe0105c1be1c945a58ab6ffdafbd50823dcb93",
+        "AltStore/AppDelegate.swift": "d4d151e22b2463e55681acda4fa3b24fc984782c",
         "AltStore/Core/Model/DatabaseManager/DatabaseManager.swift": "b45f8b2b4bafc4951756b0dacb930b5c8d5f6e93",
         "AltStore/Core/Model/DatabaseManager/PersistentContainer.swift": "5c0b21210a81bb2d47cb484797eec686a33d7817",
         "AltStore/Core/Model/InstalledApp.swift": "563d41026d95e73d797dda1fb0902a930dbe6504",
@@ -456,7 +458,7 @@
         "SideStore/Core/Anisette/V3ComputerIdentityFile.swift": "9b547de8f07c7f24a263915501411cc8bb6d92a0",
         "tests/init_diagnostics/test_contract.py": "8dca8278f50d0f3f6b56458a1b2ed2830ef8ef3b"
       },
-      "tree": "24f614d9bbef9766c45c15886c3d4f4b90f8eefe"
+      "tree": "68275e0cd123a89b3aebd43c814341e4ffa3e1d4"
     },
     "SideStore/Dependencies/SideSign": {
       "baseline": "483c626d6e5004b45298518352307eb492fe1ccd",

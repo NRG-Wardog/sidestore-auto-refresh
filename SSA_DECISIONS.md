@@ -32,6 +32,8 @@
 | D28 | 2026-12-27 | An app that would end a running refresh asks first, unless the refresh started by itself and has sent nothing | A refresh that is cut off in the middle has an unknown result and pauses automatic refresh | One question more, only while a refresh is running |
 | D29 | 2026-12-27 | The signature of an app inside LiveContainer does not decide about a refresh | A refresh does not sign these apps; the evidence for its result is read from the device | Such an app is reported on its own, and LiveContainer signs it again when it is opened |
 | D30 | 2026-12-27 | SideStore's time limit in the background stays as it is | Nothing proves that it ends a refresh inside LiveContainer, and its file belongs to frozen evidence | The diagnostics show how long each run took; the first night on a device decides |
+| D31 | 2026-12-28 | A LiveContainer2 that never said which build it is from has to be opened once before the app asks for a new installation | A new copy and one from before M30 look the same until then | After this update the notice appears for every copy. For an older one it stays after it was opened, until it is installed again |
+| D32 | 2026-12-28 | `ff9ec9c` is not given to the owner, although its build is verified | Its simulator run failed three times in one check, and M30 was nearly ready. One night is a long test, so it is asked for once | M30 contains `ff9ec9c`. The file stays as a draft pre-release |
 
 ## Rejected alternatives
 

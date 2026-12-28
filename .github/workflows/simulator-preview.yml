@@ -237,6 +237,10 @@ jobs:
               sleep 5
               xcrun simctl spawn "$UDID" log show --start "$started" --style compact \
                 --predicate "process == '$EXECUTABLE'" > "evidence/runtime-$label.log" 2>&1 || true
+              # What the system did when the app asked for the process of SideStore. A start that takes long can
+              # then be told apart from an app that asked too late.
+              xcrun simctl spawn "$UDID" log show --start "$started" --style compact --info \
+                --predicate "process IN {'launchd_sim','pkd','runningboardd'}" > "evidence/system-$label.log" 2>&1 || true
               if [ "$expect_setup" = yes ]; then
                 if ! grep -q '\[V3_SETUP\] OPEN source=deep-link' "evidence/runtime-$label.log"; then
                   echo "FAILED: $label did not reach the production setup deep-link route" >&2

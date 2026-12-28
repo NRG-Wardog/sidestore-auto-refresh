@@ -83,7 +83,7 @@
     }
   ],
   "reviewed_owner_variant": {
-    "source_commit": "2694f0ac1db2b9515268b8332214b94147d6c7ce",
+    "source_commit": "cc58a5ec7741f36333ca1687f0f85d49a57df423",
     "source_path": ".github/build_github.sh",
     "source_sha256": "de3b76fc8f19e6afd4e02d9c96872347fda092128a09bb8a9ca9140a87ada341",
     "rules": [

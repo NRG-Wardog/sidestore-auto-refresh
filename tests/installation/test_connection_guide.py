@@ -316,6 +316,18 @@ class ConnectionGuideTests(unittest.TestCase):
                       declaration(shell, 'struct V3ConnectionView: View {'))
         self.assertEqual(shell.count('V3WireGuardTipView()') + views.count('V3WireGuardTipView()'), 5)
 
+    def test_the_row_of_the_vpn_does_not_wait_for_sidestore(self):
+        shell = owner_source(SHELL)
+        reload = declaration(shell, 'func reloadAndRecalculate(status: V3SideStoreStatusStore) async -> Bool {')
+        before, wait, after = reload.partition('await status.reloadAndWait()')
+        self.assertTrue(wait)
+        self.assertEqual(re.findall('.*refreshConnectionEvidence.*', before), ['        if tunnel.state != "unavailable" { refreshConnectionEvidence() }'])
+        # Without Wi-Fi the row asks for that, and only another look at Wi-Fi ends it. The VPN itself never has this state.
+        self.assertEqual(re.findall(r'\btunnel = V3SetupStepState\(state: "(\w+)", detail: "([^"]+)"\)', shell), [('unavailable', 'Needs Wi-Fi first')])
+        self.assertNotIn('"unavailable"', declaration(shell, 'enum V3SetupConnectionEvidencePolicy {'))
+        self.assertRegex(declaration(shell, 'func recalculate(status: V3SideStoreStatusStore) async {'),
+                         r'network = V3SetupStepState\(state: "complete", detail: "Wi-Fi available"\)\n[^\n]+\n\s+refreshConnectionEvidence\(\)')
+
     def test_the_app_can_tell_whether_localdevvpn_is_installed(self):
         info = plistlib.loads(owner_source('LiveContainer/Info.plist').encode('utf-8'))
         self.assertIn('localdevvpn', info['LSApplicationQueriesSchemes'])

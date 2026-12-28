@@ -1,9 +1,9 @@
 {
   "files": {
     "LiveContainer/LiveContainerSwiftUI/App/AppDelegate.swift": {
-      "after_blob": "e91dd0cb745773165aa8a6e0274b68b510ac934b",
-      "after_commit": "2694f0ac1db2b9515268b8332214b94147d6c7ce",
-      "after_sha256": "078e1fbddbe3e2af4a5fd373ed618dc430a4a68ad7ab757fa8e84704694cbc23",
+      "after_blob": "b51f434698c97ffb9ea25040c7b65f081b7eaab8",
+      "after_commit": "cc58a5ec7741f36333ca1687f0f85d49a57df423",
+      "after_sha256": "62bae8f3f95447fe6f4e4de2b6b78ebe6d22a650f33d40856df5a24659eb10dc",
       "before_blob": "d0db7e811591386eec23e70ab6b9b6bacdc1fb51",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
       "before_sha256": "acaa7ae52234ea311f13d70573f8c2202873ca43d4daaa3a2cae03c6bd495440",
@@ -991,12 +991,20 @@
             2515
           ],
           "before": "        let frequency = defaults.string(forKey: frequencyKey) ?? \"interval\"\n"
+        },
+        {
+          "after": "        // V3_CONTAINER_BUILDS_V1\n        if V3ContainerPlacement.isSecondary {\n            V3ContainerBuilds.remember(V3ContainerBuilds.own, for: LCUtils.appUrlScheme(), in: LCUtils.appGroupUserDefault)\n        }\n",
+          "after_lines": [
+            24,
+            28
+          ],
+          "before": ""
         }
       ]
     },
     "LiveContainer/SideStoreSupport/SideStore.swift": {
       "after_blob": "b8546bca74941b8fd8c3df4ceb094e0ab060e3fc",
-      "after_commit": "2694f0ac1db2b9515268b8332214b94147d6c7ce",
+      "after_commit": "cc58a5ec7741f36333ca1687f0f85d49a57df423",
       "after_sha256": "6e58f0cd4d84a37dab4be702b51812c852a1f42e6ed9250cc95f9c2a6d46eed7",
       "before_blob": "bc3ac9abcf06da62d40ec72c1e71016b249154ff",
       "before_commit": "5d2498d4dfffa14c031ca1481ab9f3417bfccc3f",
@@ -2077,9 +2085,9 @@
       ]
     },
     "SideStore/AltStore/AppDelegate.swift": {
-      "after_blob": "debe0105c1be1c945a58ab6ffdafbd50823dcb93",
-      "after_commit": "b2a4eadb1f8010d5f21cce586223c51bc438b816",
-      "after_sha256": "75e868daea70086319ca449093e50e61e3ebb9280d3b8f21d2e9640b7f28ab2c",
+      "after_blob": "d4d151e22b2463e55681acda4fa3b24fc984782c",
+      "after_commit": "0493ed8acaa99e52739037f3d1a9009894c13635",
+      "after_sha256": "4237bf1a9032b9c8c180e9ec844913477358b82e4cd6a26a82f4a8677cfd97b5",
       "before_blob": "94f3b54ac67fac7d22126673e475436c1aabd571",
       "before_commit": "dc3f5d7ffc8a21e8ee0fbc1137572e782f0bd223",
       "before_sha256": "820f1008de6b1ee34e943beab1d3c62c988498a89b55ef3034d4680ac104ac68",
@@ -3451,6 +3459,38 @@
             13208
           ],
           "before": "        let allowed = [\"working\", \"succeeded\", \"providerUnavailable\", \"transientNetwork\", \"timedOut\", \"cleanupPending\", \"stopped\"]\n"
+        },
+        {
+          "after": "        if let failure = error as? CombinedFailure { return V3FailureGuidance.message(failure) }\n",
+          "after_lines": [
+            2970,
+            2971
+          ],
+          "before": "        if let failure = error as? CombinedFailure {\n            return \"\\(failure.safeMessage) \\(failure.recovery)\"\n        }\n"
+        },
+        {
+          "after": "        // What went wrong comes first. The advice alone, for example \"Reload the current status\", does not say\n        // what the problem is.\n        if let combined = error as? CombinedFailure { return text(combined.safeMessage, then: combined.recovery) }\n",
+          "after_lines": [
+            4654,
+            4657
+          ],
+          "before": "        if let combined = error as? CombinedFailure {\n            return combined.recovery + \"\\n\" + combined.diagnosticLabel\n        }\n"
+        },
+        {
+          "after": "    }\n\n    /// What happened, then what to do. The error ID is for somebody who helps, so it stands at the end.\n    static func text(_ whatHappened: String, then whatToDo: String) -> String {\n        let lines = (whatHappened + \"\\n\" + whatToDo).components(separatedBy: \"\\n\")\n        let isID = { (line: String) in line.hasPrefix(\"Error ID: \") }\n        return (lines.filter { !isID($0) } + lines.filter(isID)).joined(separator: \"\\n\")\n",
+          "after_lines": [
+            4665,
+            4672
+          ],
+          "before": ""
+        },
+        {
+          "after": "            ? V3FailureGuidance.text(safeMessage, then: recovery)\n",
+          "after_lines": [
+            6203,
+            6204
+          ],
+          "before": "            ? safeMessage + \" \" + recovery\n"
         }
       ]
     }

@@ -970,8 +970,8 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   down how long each run took.
 - Pictures of the new page in the five languages showed two flaws, which are repaired: entries of
   the history in two narrow columns, cut off in Russian, and a Hebrew sentence that ran from
-  left to right. The repaired places are in a second set, run
-  `52168495326`, which was not finished at this commit.
+  left to right. The repaired places were seen in a second
+  set of 68 pictures, run `52168495326`.
 - An independent reader checked the scheduler change and had twelve points. Two were faults of
   the change itself: a task that arrived after the other refresh had sent something still
   answered at once, and a result that had just arrived was thrown away when iOS took its time
@@ -991,13 +991,73 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   stayed "running" for ever. It is repaired. After the pictures, 8 of 8 in the page and its
   texts.
 - CI, native build and device state: not verified at this commit.
+- Qualification of `ff9ec9c`: documentation `52170257335`, custom integration
+  `52170257300`, contracts `52170257282` (1,577 required tests, 0 skips) and native
+  build `52170257317`, all successful.
+- The manual simulator run `52170265710` failed in all three attempts, each time in one check:
+  the setup page had not shown the state of the VPN when the log ended. Its eight UI tests passed
+  each time. The page waited for SideStore, and the process of SideStore started 10.5 seconds
+  after it was asked for, or had not started when the log ended 11 and 14 seconds after that.
+  - The same code passed this check in two more runs (`52182755152`, `52182763878`), with starts
+    of 0.2 seconds. The second run failed elsewhere: the test tool could not get hold of the app
+    in time.
+  - `44886f0` passed it three times (`52178258290`, `52182750650`, `52182759306`). In the last run
+    the start took 3.5 seconds, and a test failed because SideStore's alert came late.
+  - Four of these five runs kept the log of the system too. In the slow start, 3.44 of the 3.5
+    seconds passed after the system had created the process and before it ran. No code of the app
+    runs in that time. The three failed attempts have no such log.
+  - Two readings of the change, one of them independent, found no cause in the app. So few runs
+    cannot exclude an effect. M30 looks for the VPN before it waits for SideStore, and the
+    simulator run keeps the log of the system from now on.
+- Artifact: IPA `c71d6970…4638` (25,660,665 bytes), preserved as draft pre-release ID
+  `500061708` (`ssa-supervisor-ff9ec9c2`). The new parts are in the binaries, and their texts have
+  four translations.
+- `ff9ec9c` was not given to the owner. M30 replaces it, so that they install and test one version
+  (D32).
+- Device state of `ff9ec9c`: not verified.
+
+## M30 - What went wrong, on every page (2026-12-28)
+- While `ff9ec9c` was being built, the texts of failures were checked further, because the owner
+  had asked for feedback that is easy to understand.
+  - Many pages showed only the advice for a failure. They say first what went wrong now
+    (SSA-FB-17).
+  - A longer test found four messages of the sign-in page that no language had words for
+    (SSA-FB-16).
+  - The question before a second LiveContainer is installed was partly English in every language.
+    It says in plain words how many App IDs are needed and left (SSA-FB-11).
+  - A switch of the Anisette servers read like one for the screen, two buttons had only an English
+    name for VoiceOver, and four older Hebrew sentences ran from left to right (SSA-FB-15).
+- LiveContainer tells when LiveContainer2 may be from an earlier version (SSA-MLC-10).
+- The setup page shows the state of the VPN at once (SSA-FB-18).
+- An independent reader checked the change before it was built and found three faults and three
+  smaller points. All are repaired: a LiveContainer2 that nobody had opened yet was called an
+  older one, the refresh page named LiveContainer2 where LiveContainer3 was meant, people with a
+  paid account read "Active apps: 0" (SSA-FB-19), the row of the VPN changed for a moment without
+  Wi-Fi, one failure was told twice on the sign-in page, and some error IDs stood between the
+  problem and the advice.
+- Nothing changed in signing in, signing, installing or the refresh itself.
+- Pins: LiveContainer `cc58a5ec`, SideStore `0493ed8a`. SideSign is unchanged.
+- Local checks on Linux with Swift 6.0.3: 1,577 tests ran against the exact
+  commits, no new failing one. The 51 that need macOS and the 22 skips are the same as before. The
+  component's own tests, the 16 refresh truth suites and the portable steps of the native
+  workflow end as at `ff9ec9c`.
+- Deliberate faults: 17 of 17 noticed before the review, 21 of 21 after its repairs.
+- A temporary version of the simulator preview took 65 pictures of the changed pages in the five
+  languages and with very large text (run `52176418762`; its branches are deleted). They show what
+  they should. They also showed the same message twice on the page of the Anisette servers;
+  it is shown once now. The pictures are from before the review.
+- The new rule for messages of several lines was compared with the old one: the 1,318 messages
+  that existed before look the same in the five languages. Without the rule, 390 of the new ones
+  would have lost their words.
+- CI, native build and device state: not verified at this commit.
 
 ## Current status
 - Candidate: `44886f0` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
-  with a device result. The replacement of `44886f0` (M29) is not built yet.
+  with a device result. `ff9ec9c` (M29) is built and was not delivered. Its replacement (M30)
+  is not built yet.
 - ENGINEERING_READY: yes for the repairs above; the open items are in SSA_TASKS.
-- CI_VERIFIED: yes for `44886f0`. NATIVE_BUILD_VERIFIED: yes for `44886f0` (unsigned release
-  build).
+- CI_VERIFIED: yes for `44886f0` and `ff9ec9c`. NATIVE_BUILD_VERIFIED: yes for both (unsigned
+  release builds).
 - DEVICE_VALIDATION_PENDING: yes, for `44886f0`. DEVICE_VERIFIED: no for `44886f0`. By the owner's
   statements these work with earlier versions: the sign-in with Remote Mac, the VPN step of an
   install and a refresh with new expiry dates (`4ead90c`), the launch of LiveContainer3, and

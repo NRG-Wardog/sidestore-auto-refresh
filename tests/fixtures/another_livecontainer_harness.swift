@@ -207,9 +207,40 @@ struct Harness {
         }
     }
 
+    /// An update of LiveContainer does not change its copies, so each one says which build it is from.
+    static func noticesAnOlderCopy() {
+        let name = "test.another-livecontainer.\(UUID().uuidString)", store = UserDefaults(suiteName: name)!
+        defer { store.removePersistentDomain(forName: name) }
+        let both = ["livecontainer", "livecontainer2", "livecontainer3"]
+        typealias Copy = V3ContainerBuilds.Copy
+        func older(_ build: String? = "new") -> [Copy] { V3ContainerBuilds.older(than: build, installed: both, in: store) }
+        // Nobody has opened these yet, or they are from before copies said it. Opening them tells which.
+        let two = Copy(name: "LiveContainer2", isFromAnotherBuild: false)
+        expect(older() == [two, Copy(name: "LiveContainer3", isFromAnotherBuild: false)], "\(older())")
+        expect(two.title == "Open LiveContainer2 once" && two.advice.contains("If this notice stays, install it again above"), two.advice)
+        V3ContainerBuilds.remember("old", for: "livecontainer2", in: store)
+        V3ContainerBuilds.remember("new", for: "LiveContainer3", in: store)
+        let old = Copy(name: "LiveContainer2", isFromAnotherBuild: true)
+        expect(older() == [old], "\(older())")
+        expect(old.title == "LiveContainer2 may be from an earlier version" && old.advice.contains("Install it again above, then open it once."), old.advice)
+        expect(V3ContainerBuilds.older(than: "new", installed: ["livecontainer", "livecontainer3"], in: store).isEmpty, "only installed ones")
+        V3ContainerBuilds.remember("new", for: "livecontainer2", in: store)
+        expect(older().isEmpty, "installed again and opened")
+        // Without a number of its own build, nothing can be compared.
+        for build in [nil, ""] {
+            expect(older(build).isEmpty, "unknown build")
+            V3ContainerBuilds.remember(build, for: "livecontainer2", in: store)
+        }
+        V3ContainerBuilds.remember("new", for: nil, in: store)
+        V3ContainerBuilds.remember("new", for: "livecontainer", in: store)
+        expect(store.dictionary(forKey: V3ContainerBuilds.key) as? [String: String]
+            == ["livecontainer2": "new", "livecontainer3": "new"], "nothing else is written")
+    }
+
     @MainActor
     static func main() throws {
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
+        noticesAnOlderCopy()
         try followsTheFolder(root)
         try keepsTheData()
         answersLinks()

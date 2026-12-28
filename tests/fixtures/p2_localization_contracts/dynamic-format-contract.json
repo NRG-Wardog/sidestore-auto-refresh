@@ -801,6 +801,142 @@
       ]
     },
     {
+      "id": "1d9f803381599bf7",
+      "formatKey": "This needs %lld new App IDs.",
+      "pattern": "^This\\ needs\\ (\\d+)\\ new\\ App\\ IDs\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "This needs \\(needed) new App IDs.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "647bfedf593cbf66",
+      "formatKey": "Your Apple account has %lld left.",
+      "pattern": "^Your\\ Apple\\ account\\ has\\ (\\d+)\\ left\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Your Apple account has \\(left) left.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "0d22d0ffe671d6fa",
+      "formatKey": "Your Apple account has at most %lld left.",
+      "pattern": "^Your\\ Apple\\ account\\ has\\ at\\ most\\ (\\d+)\\ left\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Your Apple account has at most \\(left) left.",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "04ad785401fdd3be",
+      "formatKey": "Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days.",
+      "pattern": "^Not\\ enough\\ App\\ IDs:\\ (\\d+)\\ needed,\\ (\\d+)\\ left\\.\\ With\\ a\\ free\\ Apple\\ account,\\ each\\ one\\ is\\ free\\ again\\ after\\ 7\\ days\\.$",
+      "localizeArguments": [
+        false,
+        false
+      ],
+      "sourceTemplate": "Not enough App IDs: \\(required) needed, \\(available) left. With a free Apple account, each one is free again after 7 days.",
+      "integerArguments": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "eac939ee6c20a5b5",
+      "formatKey": "Active apps: %lld of %lld",
+      "pattern": "^Active\\ apps:\\ (\\d+)\\ of\\ (\\d+)$",
+      "localizeArguments": [
+        false,
+        false
+      ],
+      "sourceTemplate": "Active apps: \\(usage) of \\(limit)",
+      "integerArguments": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "33c07f364aea2dc8",
+      "formatKey": "Active apps: %lld",
+      "pattern": "^Active\\ apps:\\ (\\d+)$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Active apps: \\(usage)",
+      "integerArguments": [
+        true
+      ]
+    },
+    {
+      "id": "e752cbf93f77b122",
+      "formatKey": "%@ may be from an earlier version",
+      "pattern": "^(LiveContainer\\d)\\ may\\ be\\ from\\ an\\ earlier\\ version$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "\\(name) may be from an earlier version",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "23dbbe66e7c1dae4",
+      "formatKey": "Open %@ once",
+      "pattern": "^Open\\ (LiveContainer\\d)\\ once$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Open \\(name) once",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "aee96ee698668a50",
+      "formatKey": "Look at %@ in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.",
+      "pattern": "^Look\\ at\\ (LiveContainer\\d)\\ in\\ Settings,\\ under\\ Multiple\\ LiveContainers\\.\\ A\\ copy\\ from\\ an\\ earlier\\ version\\ can\\ disturb\\ automatic\\ refresh\\.$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Look at \\($0) in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "3c17e6a8ecd561ed",
+      "formatKey": "Move %@ earlier",
+      "pattern": "^Move\\ (.+?)\\ earlier$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Move \\(provider) earlier",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
+      "id": "0eb87fb79467c080",
+      "formatKey": "Move %@ later",
+      "pattern": "^Move\\ (.+?)\\ later$",
+      "localizeArguments": [
+        false
+      ],
+      "sourceTemplate": "Move \\(provider) later",
+      "integerArguments": [
+        false
+      ]
+    },
+    {
       "id": "a48a5ee672232396",
       "formatKey": "%lld selected",
       "pattern": "^(\\d+)\\ selected$",

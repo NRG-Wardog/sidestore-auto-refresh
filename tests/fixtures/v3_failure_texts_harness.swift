@@ -23,6 +23,10 @@ import Foundation
         attempts.beginRetry()
         attempts.recordStartFailure(failure)
         told += [attempts.whatHappened, attempts.whatToDo]
+        // The pages of certificates, settings, backups and others say all of it in one text.
+        let page = V3FailureGuidance.message(failure)
+        told.append(page)
+        if failure.operation == "signIn" { told += signIn(failure, page) }
         // The page of the Anisette servers has its own words for some of them.
         if let guidance = V3AnisetteFailureGuidance.message(failure) { told.append(guidance); guided += 1 }
         for text in told {
@@ -32,9 +36,42 @@ import Foundation
         }
     }
 
+    /// The sign-in page puts what it knows before a failure.
+    static func signIn(_ failure: CombinedFailure, _ page: String) -> [String] {
+        var told = provisioning.map { $0 + page }
+        // A retry that did not start, an answer that got lost, and a sign-in that SideStore no longer knows.
+        let retry = V3AuthProvisioningRetryDispatchPolicy.whatHappened(failure)
+        told += [V3FailureGuidance.text(retry, then: failure.recovery), V3AuthPromptResponsePolicy.failureMessage(failure),
+                 V3AuthSessionUnavailablePolicy.resolve(authenticated: false, provisioningIncomplete: false, snapshotConfirmed: true,
+                     safeMessage: failure.safeMessage, recovery: failure.recovery).message]
+        for text in told {
+            let ids = text.components(separatedBy: "\n").enumerated().filter { $0.element.contains("Error ID:") }
+            // One of the sentences about a retry has no ID.
+            guard !ids.isEmpty || !retry.contains("Error ID:") else { preconditionFailure(text) }
+            guard ids.allSatisfy({ $0.offset == text.components(separatedBy: "\n").count - 1 && $0.element.hasPrefix("Error ID: SS-")
+                && !$0.element.dropFirst(10).contains(" ") }) else { preconditionFailure(text) }
+        }
+        for (signedIn, confirmed) in [(true, true), (false, true), (false, false)] {
+            var notice = V3AuthAttemptFailureNotice()
+            notice.record(snapshotConfirmed: confirmed, authenticated: signedIn, failureMessage: page, technicalDetails: "")
+            // The page looks at the end of this text to find out whether the failure is already told.
+            precondition(notice.message.hasSuffix(page), notice.message)
+            told.append(notice.message)
+        }
+        for signedIn in [true, false] {
+            told.append(V3AuthOtherSessionReconciliationPolicy.resolve(
+                reportedState: "working", authenticated: signedIn, anotherSessionActive: true)!.message)
+            told.append(V3AuthReconciliationPresentationPolicy.resolve(reportedState: "failed", authenticated: true,
+                provisioningIncomplete: signedIn, previousFailureMessage: failure.safeMessage).message)
+        }
+        return told
+    }
+    static var provisioning: [String] = []
+
     static func main() throws {
         let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]))
         let names = try JSONSerialization.jsonObject(with: data) as! [String: [String]]
+        provisioning = names["provisioning"]!
         for operation in names["operations"]! {
             for stage in CombinedFailure.Stage.allCases {
                 for code in CombinedFailure.Code.allCases {

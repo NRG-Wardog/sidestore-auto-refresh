@@ -59,11 +59,7 @@ NOT_FOR_THE_SCREEN = {
     # The screen says what V3ConnectionProblem makes of the failure instead.
     'Open LiveContainer in the foreground, then enable LocalDevVPN and retry refresh.', 'The LocalDevVPN activation link is unavailable.',
     'LiveContainer could not open LocalDevVPN. Open it, enable the connection, then retry refresh.',
-    'No tunnel interface appeared after enabling LocalDevVPN. Open LocalDevVPN and retry refresh.',
-    # Shown in English before a second LiveContainer is installed. SSA_TASKS.md has it as an open point.
-    'App ID capacity is unavailable. Refresh the inventory before installing.',
-    "Capacity is unknown; Apple's response at install time remains authoritative.",
-    "Capacity is an upper bound; Apple's response at install time remains authoritative."}
+    'No tunnel interface appeared after enabling LocalDevVPN. Open LocalDevVPN and retry refresh.'}
 
 
 def literal(code, start, values=None):
@@ -302,6 +298,19 @@ class OnScreenTextTests(unittest.TestCase):
         names['sentences'] += [text for text, inserted in examples(declaration(
             scheduler, 'static func acknowledgeUncertaintyAfterUserDeviceCheck(')) if inserted]
         self.assertEqual(len(names['sentences']), 38)
+        # The pages of LiveContainer use its own copy of the code that this program runs.
+        for shared in ('enum V3FailureGuidance {', 'enum V3AuthProvisioningRetryDispatchPolicy {', 'struct V3AuthAttemptFailureNotice: Equatable {',
+                       'enum V3AuthPromptResponsePolicy {', 'enum V3AuthSessionUnavailablePolicy {'):
+            self.assertEqual(declaration(shell, shared), declaration(owner_source(ASKING, 'SideStore'), shared), shared)
+        # What the sign-in page knows, on a line of its own before the failure. In one line with it, both were lost.
+        names['provisioning'] = [json.loads(f'"{text}"') for text in re.findall(
+            r'"([^"]+could not confirm the provisioning result\.\\n)" \+\s+V3FailureGuidance\.message\(', shell)]
+        self.assertEqual(len(names['provisioning']), 2)
+        self.assertEqual(len(re.findall(r'essage = V3FailureGuidance\.text\(\s+V3AuthProvisioningRetryDispatchPolicy'
+                                        r'\.whatHappened\(notDispatched\), then: notDispatched\.recovery\)\n', shell)), 3)
+        self.assertEqual(shell.count('message = V3FailureGuidance.message(notDispatched)\n'), 1)
+        # Nothing else puts a failure and its advice together, where the error ID could end up between them.
+        self.assertNotRegex(shell, r'afeMessage(?: \+ "|\) \\\()')
         # SideStore asks, and LiveContainer shows the question.
         texts, names['questions'] = self.questions()
         self.assertGreater(len(texts), 150)
@@ -430,6 +439,22 @@ class OnScreenTextTests(unittest.TestCase):
                                      ('unverified', 'onlyReported(expires', 'orange'), ('unavailable', 'onlyBefore(previous', 'secondary')):
             self.assertRegex(dates, rf'case \.{state}:\s+guard let [^\n]+\s+return \(V3RefreshResultText\.{re.escape(words)}, language: language\), \.{colour}\)')
 
+    def test_the_same_failure_is_said_once(self):
+        # A page that shows two messages leaves the second one out when it says the same.
+        shell = owner_source(SHELL)
+        pages = [name for name in re.findall(r'^(?:private )?struct (\w+): View \{$', shell, re.M)
+                 if all(shown in (page := declaration(shell, f'struct {name}: View {{')) for shown in ('V3LocalizedText(message)', 'V3LocalizedText(store.message)'))]
+        self.assertEqual(pages, ['V3AnisetteView'])
+        for name in pages:
+            self.assertRegex(declaration(shell, f'struct {name}: View {{'),
+                             r'if !store\.message\.isEmpty, store\.message != message \{\s+Section \{ V3LocalizedText\(store\.message\)')
+        # The sign-in page tells a failure of the attempt, and below it what is wrong with the provisioning.
+        self.assertEqual(shell.count('V3LocalizedText(auth.provisioningMessage)'), 1)
+        below = declaration(shell, 'if auth.hasProvisioningProblem {')
+        self.assertIn('let isToldAbove = !auth.provisioningMessage.isEmpty && auth.currentAttemptFailure.message.hasSuffix(auth.provisioningMessage)\n', below)
+        self.assertRegex(below, r'if !isToldAbove \{\s+V3LocalizedText\(auth\.provisioningMessage\)')
+        self.assertIn('if !isToldAbove, !auth.provisioningTechnical.isEmpty {', below)
+
     def test_an_alert_has_one_text(self):
         # iOS shows only the first text of an alert or a dialog. Everything after it would be missing.
         root, messages = owner_root('LiveContainer'), 0
@@ -489,7 +514,7 @@ class OnScreenTextTests(unittest.TestCase):
             self.assertIn('V3LocalizedText(title)', declaration(shell, f'struct {row}: View {{'))
         for path in sorted((root / 'LiveContainerSwiftUI').rglob('*.swift')):
             name = path.relative_to(root).as_posix()
-            code = owner_source(name)
+            code = owner_source(name).replace('V3OnScreenText.of("', 'V3OnScreenText.of(verbatim: "')  # Sets it too.
             for call in SHOWS.finditer(code):
                 if call[0].startswith(('V3Localized', *rows)):
                     continue
@@ -497,9 +522,7 @@ class OnScreenTextTests(unittest.TestCase):
                     letters = re.sub(r'[^A-Za-z\u05d0-\u05ea]', '', re.sub(r'%(?:\d\$)?(?:@|l*d)', '', hebrew.get(text, '')))
                     if re.match('[A-Za-z]', letters) and re.search('[\u05d0-\u05ea]', letters):
                         wrong[text] = name
-        # Four older explanations on the pages of LiveContainer itself. SSA_TASKS.md has them as an open point.
-        self.assertEqual(set(wrong), {'lc.appSettings.launchWithJitDesc', 'lc.container.defaultContainerDesc',
-                                      'lc.settings.dontSignDesc', 'lc.settings.multiLCInstallAlertDesc %@'}, wrong)
+        self.assertEqual(wrong, {})
 
     def test_arrows_and_large_text(self):
         for path in SCREENS:

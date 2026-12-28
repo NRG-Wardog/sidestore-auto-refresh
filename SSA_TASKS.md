@@ -50,6 +50,7 @@ published as PR #6).
 | SSA-MLC-7 | High | SideStore | Pre-dispatch install failures lost their typed source step and safe cause | TEST_VERIFIED | native build |
 | SSA-MLC-8 | High | LiveContainer | LiveContainer2 ran the refresh scheduler on the store that it shares with the first LiveContainer | BUILD_VERIFIED | device run |
 | SSA-MLC-9 | Medium | LiveContainer | LiveContainer2 was empty, did not say why, and showed buttons that cannot work there | BUILD_VERIFIED | device run |
+| SSA-MLC-10 | Medium | LiveContainer | The app did not say that LiveContainer2 has to be installed again after an update | TEST_VERIFIED | native build, device run |
 | SSA-AUTH-1 | High | SideStore, LiveContainer | Saved Remote Mac identity could not be reset, and refresh depends on it | DEVICE_VERIFIED | by the owner's statements |
 | SSA-AUTH-2 | High | SideStore, LiveContainer | Refresh Anisette failure reported as a certificate failure (#89) | DEVICE_VERIFIED | by the owner's diagnostics and statements |
 | SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | DEVICE_VERIFIED | the refresh works again; the cause stays inferred, SSA-AUTH-8 |
@@ -72,16 +73,20 @@ published as PR #6).
 | SSA-FB-8 | Low | LiveContainer | Direction of Hebrew lines, arrows, and line breaks at very large text | BUILD_VERIFIED | device run |
 | SSA-FB-9 | High | LiveContainer | Error alerts never showed their advice | BUILD_VERIFIED | device run |
 | SSA-FB-10 | High | LiveContainer | The question about the extensions of an app was shown as "Some details are unavailable in the selected language." | BUILD_VERIFIED | device run |
-| SSA-FB-11 | Low | LiveContainer | The alert before a second LiveContainer is installed is English only | DISCOVERED | words for its lines |
+| SSA-FB-11 | Low | LiveContainer | The alert before a second LiveContainer is installed is English only | TEST_VERIFIED | native build, device run |
 | SSA-FB-12 | Medium | LiveContainer | "Stopped here" could stand at a step before the one that failed | BUILD_VERIFIED | device run |
 | SSA-FB-13 | Low | LiveContainer | An action cancelled right at the start said "Tap Retry" without a Retry button | BUILD_VERIFIED | device run |
 | SSA-FB-14 | Low | LiveContainer | In Hebrew, pages that open over another one ran from left to right on a phone in another language | BUILD_VERIFIED | device run |
-| SSA-FB-15 | Low | LiveContainer | Older texts: two name the wrong thing (a button on the Sign In page, a switch for the Anisette servers), and four Hebrew ones run from left to right | DISCOVERED | new words |
-| SSA-AUTO-1 | High | LiveContainer | iOS was told "finished" while its automatic refresh was still running | TEST_VERIFIED | native build, device run |
-| SSA-AUTO-2 | High | LiveContainer | Opening an app cut off a refresh that had just started by itself, and automatic refresh then stayed paused | TEST_VERIFIED | native build, device run |
-| SSA-AUTO-3 | Medium | LiveContainer | The plan of automatic refresh: a warning in every cycle, no night before a morning target, and nothing more after three failed tries | TEST_VERIFIED | native build, device run |
-| SSA-AUTO-4 | High | LiveContainer | One app inside LiveContainer with an invalid signature made every refresh count as failed, and it could start again at once | TEST_VERIFIED | native build, device run |
-| SSA-AUTO-5 | Medium | LiveContainer | The refresh page, Home and the history said in technical words what automatic refresh does | TEST_VERIFIED | native build, device run |
+| SSA-FB-15 | Low | LiveContainer | Older texts: one names a button of the Sign In page that is called differently there; a switch and four Hebrew sentences are repaired | DISCOVERED | one name for the button |
+| SSA-FB-16 | High | LiveContainer | Four messages of the sign-in page were shown as "Some details are unavailable in the selected language.", in English too | TEST_VERIFIED | native build, device run |
+| SSA-FB-17 | Medium | LiveContainer, SideStore | Many pages showed only the advice for a failure, not what went wrong | TEST_VERIFIED | native build, device run |
+| SSA-FB-18 | Low | LiveContainer | The setup page showed the state of the VPN only after SideStore had answered | TEST_VERIFIED | native build, device run |
+| SSA-FB-19 | Low | LiveContainer | People with a paid Apple account always read that they had 0 active apps | TEST_VERIFIED | native build, device run |
+| SSA-AUTO-1 | High | LiveContainer | iOS was told "finished" while its automatic refresh was still running | BUILD_VERIFIED | device run |
+| SSA-AUTO-2 | High | LiveContainer | Opening an app cut off a refresh that had just started by itself, and automatic refresh then stayed paused | BUILD_VERIFIED | device run |
+| SSA-AUTO-3 | Medium | LiveContainer | The plan of automatic refresh: a warning in every cycle, no night before a morning target, and nothing more after three failed tries | BUILD_VERIFIED | device run |
+| SSA-AUTO-4 | High | LiveContainer | One app inside LiveContainer with an invalid signature made every refresh count as failed, and it could start again at once | BUILD_VERIFIED | device run |
+| SSA-AUTO-5 | Medium | LiveContainer | The refresh page, Home and the history said in technical words what automatic refresh does | BUILD_VERIFIED | device run |
 | SSA-AUTO-DEVICE | High | Device | A refresh that iOS starts by itself at night, with new expiry dates | BLOCKED | physical device, one night |
 | SSA-AUTH-9 | High | SideStore | An install reported a failed Anisette request as an unknown signing cause | BUILD_VERIFIED | device run |
 | SSA-AUTH-10 | Critical | SideSign, SideStore, LiveContainer | Apple refuses most new sign-ins before it looks at the account since 2026-12-25 (#92) | DEVICE_VERIFIED | Remote Mac only; On-Device Anisette is refused, SSA-AUTH-11 |
@@ -91,7 +96,7 @@ published as PR #6).
 | SSA-SIGN-1 | Medium | LiveContainer | App transport rules block cleartext OCSP requests | DISCOVERED | design review |
 | SSA-SIGN-2 | Low | SideStore | A failed intermediate certificate fetch stays cached | DISCOVERED | - |
 | SSA-SIGN-3 | Low | SideStore | Diagnostic certificate digest records the Active certificate, not the verified signer | DISCOVERED | - |
-| SSA-SIGN-4 | Medium | LiveContainer | Process death during the VPN round trip blocks resume | TEST_VERIFIED | native build, device run; repaired in SSA-AUTO-2 |
+| SSA-SIGN-4 | Medium | LiveContainer | Process death during the VPN round trip blocks resume | BUILD_VERIFIED | device run; repaired in SSA-AUTO-2 |
 | SSA-SIGN-5 | Low | SideStore | Certificate selection requires profiles that contain the verified signer | DISCOVERED | device |
 | SSA-SIGN-6 | Low | Apple | Free team App ID limit (10) | PLATFORM_LIMITATION | - |
 | SSA-CI-7 | Low | SideStore | `init_diagnostics` and `adi_consumption` component harnesses fail and SSA CI does not run them | DISCOVERED | - |
@@ -409,6 +414,16 @@ published as PR #6).
 - **Rollback:** restore the LiveContainer pin to `26d3c912`.
 - **Mission status:** BUILD_VERIFIED at `44886f0`; DEVICE_VERIFICATION_REQUIRED.
 
+### SSA-MLC-10
+- **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
+- **Finding:** LiveContainer2 is a copy of the app. An update of LiveContainer does not change it, and only the project page said so. A copy from before `44886f0` writes into the plan of automatic refresh each time it is opened (SSA-MLC-8).
+- **Repair:** LiveContainer `cc58a5ec`, `V3_CONTAINER_BUILDS_V1`. A copy writes down which build it is from, each time it starts, in the store that all LiveContainers share. The first one compares that with its own build. "Multiple LiveContainers" says when a copy may be from an earlier version and has to be installed again. The refresh page names that copy and points there.
+- A copy that never said anything is either new or from before M30, and both look the same until it is opened. The app asks for that first, and for a new installation only if the notice stays (D31).
+- **Limits:** a copy that was installed again says so only after it was opened once; the notice asks for that too.
+- **Tests:** `tests/host/test_another_livecontainer.py`, `tests/refresh/test_automatic_refresh.py`.
+- **Rollback:** restore the LiveContainer pin to `2694f0ac`.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
 ### SSA-MLC-9
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
 - **Evidence (owner device, 2026-12-27):** LiveContainer2 was installed and opens. The owner asks why it shows none of the apps of the first LiveContainer, and how to check that it works. The picture shows an empty list and SideStore's buttons.
@@ -555,7 +570,7 @@ published as PR #6).
   - A second request stands by during a refresh, in case iOS ends the whole app.
 - **Tests:** `tests/refresh/test_refresh_scheduler.py` runs the production scheduler through these cases.
 - **Rollback:** restore the LiveContainer pin to `98e825fa`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `ff9ec9c`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTO-2
 - **Severity / repository:** High; NRG-Wardog/LiveContainer. May be a cause of reports like #86; this is not proven.
@@ -568,14 +583,14 @@ published as PR #6).
 - **Limits:** the extra time is about half a minute, given by iOS. On iOS 17.0 to 17.3 an app that needs JIT also replaces LiveContainer when a window was chosen; there the app does not ask.
 - **Tests:** `tests/refresh/test_refresh_scheduler.py`, `tests/refresh/test_automatic_refresh.py`.
 - **Rollback:** as SSA-AUTO-1.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `ff9ec9c`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTO-3
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
 - **Finding (reading the source):** with "Every six hours" the deadline was the first moment at which a refresh was allowed, so the warning came in every cycle. A daily or weekly target opened one hour before its time, so a morning target left out the night. After three failed tries nothing was requested until somebody opened LiveContainer. The next task was requested only after iOS had its answer.
 - **Repair:** LiveContainer `2694f0ac`. A daily target opens 12 hours before its time, a weekly one 24 hours. A refresh before the target counts for it. A refresh is missing after a whole day, and the message and the optional alarm come between 9:00 and 21:00, once a day. When the tries are used up, the next target is planned at once. Tries on an open screen do not count for the night. What happens by itself makes no sound.
 - **Tests:** `tests/refresh/test_refresh_scheduler.py`, with fixed dates and time zones for the warnings.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `ff9ec9c`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTO-4
 - **Severity / repository:** High; NRG-Wardog/LiveContainer. Found by an independent review of this version; older than it (`888e9b6`).
@@ -583,7 +598,7 @@ published as PR #6).
 - **Repair:** LiveContainer `2694f0ac`. A result that this device confirmed stays confirmed. A signature that does not pass is a message and a history entry of its own: LiveContainer signs the app again when it is opened. Apps that LiveContainer does not sign are left out.
 - **Not weakened:** the evidence for the refresh itself (profiles and certificate read back from the device) is unchanged.
 - **Tests:** `tests/refresh/test_refresh_scheduler.py`.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `ff9ec9c`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTO-5
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer, project pages.
@@ -591,7 +606,7 @@ published as PR #6).
 - **Repair:** LiveContainer `2694f0ac`, `V3_AUTOMATIC_REFRESH_V1`. The page and Home show one state in plain words with what to do about it: running, paused, off, not allowed by iOS, Low Power Mode, missing, or on. Below are the last confirmed refresh, the last one that iOS started, and from when the next one is possible. The page lists what automatic refresh needs at night. The history and the messages use the same words, in the five languages. The copied text has the plan, what iOS allows and the last six runs with their duration, and no names of accounts, devices or apps. The five project pages have the same list under Troubleshooting.
 - **From the pictures (run `52162122705`):** an entry of the history stood in two narrow columns, and long ones were cut off in Russian; a Hebrew sentence that begins with "iOS" ran from left to right. Both are repaired, with four older places of the same kind (a switch, two labels and a heading). A new test finds such Hebrew lines in the whole app.
 - **Tests:** `tests/refresh/test_automatic_refresh.py`, `tests/presentation/test_on_screen_text.py`, the setup localization contract of the component.
-- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+- **Mission status:** BUILD_VERIFIED at `ff9ec9c`; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-AUTO-DEVICE
 - **Never seen on a device:** a refresh that iOS starts by itself.
@@ -792,8 +807,41 @@ published as PR #6).
 ### SSA-FB-11
 - **Severity / repository:** Low; NRG-Wardog/LiveContainer.
 - **Finding:** `LCMultiLCManagementView` shows `V3CloneInstallPreflight.summary` and "The install could not be started." before a second LiveContainer is installed. Both are plain strings, so they are English in every language. They can be read, and nobody loses a message, so this was left out of M27.
-- **Next:** words for its lines, and `V3LocalizedText` in the three alerts.
-- **Mission status:** DISCOVERED.
+- **Repair:** LiveContainer `cc58a5ec`. The question says whether a new App ID is needed, how many the Apple account has left, and for a free account how many apps are active. When none is left, it says when one is free again. The errors of this page are translated too.
+- **Tests:** `tests/host/test_another_livecontainer.py`, `tests/test_developer_capacity.py` of the component.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-16
+- **Severity / repository:** High; NRG-Wardog/LiveContainer.
+- **Finding, from an extended test:** the sign-in page put four messages together from two sentences in one line: another sign-in is active, a retry of the device setup could not start for that reason, and twice that its result could not be confirmed. No screen has words for such a line, so it read "Some details are unavailable in the selected language.", in English too. Every version so far has this. Nobody reported it.
+- **Repair:** LiveContainer `cc58a5ec`. Each sentence stands on a line of its own, and the one that was made of two halves has its own translation. A text whose lines all have words is translated line by line before a longer pattern can take two lines together.
+- **Tests:** `test_every_failure_and_question_can_be_read` in `tests/presentation/test_on_screen_text.py` puts the messages of the sign-in page together as the page does, for every failure of a sign-in and in the five languages.
+- **Rollback:** as SSA-MLC-10.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-17
+- **Severity / repository:** Medium; NRG-Wardog/LiveContainer, NRG-Wardog/SideStore.
+- **Finding (reading the source):** on the pages of certificates, developer data, pairing, settings, Anisette servers, SideSign, backups, logs and health, a failure showed only its advice and its error ID. When SideStore could not start, the page said "Reload the current status to check the result", but not that SideStore could not start.
+- **Repair:** LiveContainer `cc58a5ec` and SideStore `0493ed8a`: what went wrong comes first, then what to do, and the error ID once at the end. On the sign-in page the ID stood between the two in six messages. The operation screen and the alerts had the right order already.
+- A failure of a sign-in attempt that is also the one of the device setup is told once on that page.
+- **Tests:** the same test goes through every failure of every action; `test_the_same_failure_is_said_once`; `tests/fixtures/v3_setup_and_semantic_ux_harness.swift`.
+- **Rollback:** as SSA-MLC-10, and the SideStore pin to `b2a4eadb`.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-18
+- **Severity / repository:** Low; NRG-Wardog/LiveContainer.
+- **Finding, from the simulator run of `ff9ec9c`:** the setup page looked for the VPN only after SideStore had answered or had failed to start. In the simulator SideStore once needed more than 14 seconds (EV-M29-START), and the row said "Checking" for that long.
+- **Repair:** LiveContainer `cc58a5ec`. The page looks for the VPN first, which needs no SideStore. Without Wi-Fi the row keeps asking for that until Wi-Fi was looked at again.
+- **Limits:** the check of this row in the simulator run no longer notices a slow start of SideStore. The run keeps the log of the system instead.
+- **Tests:** `test_the_row_of_the_vpn_does_not_wait_for_sidestore` in `tests/installation/test_connection_guide.py`.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
+
+### SSA-FB-19
+- **Severity / repository:** Low; NRG-Wardog/LiveContainer.
+- **Finding, from the review of M30:** SideStore counts active apps for free accounts only and sends 0 for the others. The page Developer Services showed "0 active (no limit reported)" to people with a paid account.
+- **Repair:** LiveContainer `cc58a5ec`. The number is shown for free accounts only, there and in the question before a second LiveContainer is installed.
+- **Tests:** `tests/test_developer_capacity.py` of the component.
+- **Mission status:** TEST_VERIFIED; NATIVE_BUILD_REQUIRED; DEVICE_VERIFICATION_REQUIRED.
 
 ### SSA-FB-12
 - **Severity / repository:** Medium; NRG-Wardog/LiveContainer.
@@ -830,7 +878,8 @@ published as PR #6).
   - "Disable Rotation" on the page of the Anisette servers means that only one server is used. The Hebrew text says that the screen does not turn, and the other languages can be read that way.
 - Both are older than M28 and hide nothing, so they were left out of it.
 - **Finding, from a new test in M29:** four explanations on the pages of LiveContainer itself begin with its name, so the Hebrew sentence runs from left to right and its full stop stands at the wrong end: JIT, the default container, "Don't Sign", and the alert before a second LiveContainer. They can be read. One of these files belongs to frozen evidence, so they were left out of M29; `tests/presentation/test_on_screen_text.py` names them.
-- **Next:** one name for the button, and words that name the servers.
+- **Repaired in M30**, LiveContainer `cc58a5ec`: the switch is called "Use Only One Server", and the four Hebrew sentences run from right to left. The test of the Hebrew lines has no exception any more.
+- **Next:** one name for the button. Recorded contracts of the sign-in page name it, so it was left out of M30.
 - **Mission status:** DISCOVERED.
 
 ### SSA-CI-8

@@ -64,6 +64,13 @@ STATES = r'''
         precondition(State.allCases.filter(\.needsAttention).count == 8)
         let needs = V3AutomaticRefreshNeeds.steps(hasAnotherLiveContainer: false)
         precondition(needs.count == 4 && V3AutomaticRefreshNeeds.steps(hasAnotherLiveContainer: true).count == 5)
+        // An older copy writes into the same plan. Each one that may be old has a step with its own name.
+        let copies = ["LiveContainer2", "LiveContainer3"]
+        precondition(V3AutomaticRefreshNeeds.steps(hasAnotherLiveContainer: true, copies: copies).count == 7)
+        for copy in copies {
+            let steps = V3AutomaticRefreshNeeds.steps(hasAnotherLiveContainer: false, copies: [copy])
+            precondition(steps.count == 5 && steps[4].hasPrefix("Look at \(copy) in Settings, under Multiple LiveContainers."), steps[4])
+        }
         for word in ["Background App Refresh", "Low Power Mode", "Wi-Fi", "LocalDevVPN", "WireGuard", "charge", "app switcher"] {
             precondition(needs.contains { $0.contains(word) }, word)
         }

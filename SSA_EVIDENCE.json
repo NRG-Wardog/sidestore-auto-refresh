@@ -1876,6 +1876,155 @@
         "device": false
       },
       "interpretation": "The states were put in by the preview. No refresh ran, and iOS started nothing."
+    },
+    {
+      "id": "EV-M29-CI",
+      "kind": "ci",
+      "command": "four pull request workflows and one manual simulator preview with three attempts",
+      "source_identity": "SSA ff9ec9c2efc8372e007423765961e3b8ee354a8d",
+      "result": {
+        "documentation": 52170257335,
+        "custom_integration": 52170257300,
+        "contracts": 52170257282,
+        "required_tests": 1577,
+        "required_tests_skipped": 0,
+        "native_build": 52170257317,
+        "conclusion_of_the_four": "success",
+        "simulator_preview": 52170265710,
+        "simulator_conclusion": "failure in all three attempts, each time in the check of the VPN state on the setup page; 8 of 8 UI tests passed each time",
+        "device": false
+      }
+    },
+    {
+      "id": "EV-M29-START",
+      "kind": "simulator",
+      "command": "the simulator preview of ff9ec9c twice more and of 44886f0 three times, four of the five with the log of the system",
+      "source_identity": "SSA ff9ec9c and 44886f0; workflow-only commits on top that keep more logs",
+      "result": {
+        "seconds_until_the_process_of_sidestore_runs": {
+          "ff9ec9c, run 52170265710": [
+            "more than 14",
+            "more than 11",
+            10.5
+          ],
+          "ff9ec9c, runs 52182755152 and 52182763878": [
+            0.2,
+            0.2
+          ],
+          "44886f0, runs 52178258290, 52182750650 and 52182759306": [
+            0.1,
+            0.2,
+            3.5
+          ]
+        },
+        "slow_start_of_52182759306_inside_the_system": 3.44,
+        "check_of_the_vpn_state": "failed in the three attempts of 52170265710, passed in the five other runs",
+        "other_failures": {
+          "52182759306": "an alert came later than a test expects",
+          "52182763878": "the test tool timed out while it took hold of the app"
+        },
+        "device": false
+      },
+      "interpretation": "Slow starts happen with both versions, and the one that has a system log was spent before any code of the app ran. The number of runs is too small to exclude an effect of the version."
+    },
+    {
+      "id": "EV-M29-PICTURES-2",
+      "kind": "simulator",
+      "command": "the temporary preview once more, only with the repaired places, one page of switches and very large text in English and Hebrew",
+      "source_identity": "LiveContainer 2694f0ac with a preview-only commit on top; run 52168495326",
+      "result": {
+        "conclusion": "success",
+        "pictures": 68,
+        "history_entries_are_one_text": true,
+        "hebrew_lines_run_from_right_to_left": true,
+        "times_below_their_names_at_very_large_text": true,
+        "device": false
+      },
+      "interpretation": "Looked at in English, Hebrew, Russian and Simplified Chinese. The states were put in by the preview."
+    },
+    {
+      "id": "EV-M29-ARTIFACT",
+      "kind": "artifact",
+      "command": "download, re-hash, compare provenance with ci/build/candidate-graph.json and look for the new parts and texts",
+      "source_identity": "run 52170257317",
+      "result": {
+        "ipa_sha256": "c71d69706f2f3a46af3c39246b6035f3ed75d52d6129fe53942344c2628a4638",
+        "ipa_bytes": 25660665,
+        "builder_commit": "6883dffbfdd2136773490670ec53bddea8d039fe",
+        "owners_match_graph": 11,
+        "draft_release_id": 500061708,
+        "delivered": false,
+        "new_parts_in_binaries": true,
+        "new_texts_looked_for": 98,
+        "new_texts_found_with_four_translations": 98,
+        "texts_of_earlier_versions_looked_for": 2746,
+        "texts_of_earlier_versions_still_there": 2738,
+        "device": false
+      },
+      "interpretation": "The 8 others are plural texts, which the check does not find in 44886f0 either."
+    },
+    {
+      "id": "EV-M30-FOUND",
+      "kind": "local_test",
+      "command": "the texts that the sign-in page puts together, looked up in the texts of ff9ec9c with the code of the app, in English and Hebrew",
+      "source_identity": "LiveContainer 2694f0ac",
+      "result": {
+        "messages_put_together": 12,
+        "shown_as_some_details_are_unavailable": 4,
+        "device": false
+      },
+      "interpretation": "Read from the code and its texts. No person reported one of these messages."
+    },
+    {
+      "id": "EV-M30-REVIEW",
+      "kind": "review",
+      "command": "an independent reader of the change of both components, with the code and the logs of the simulator runs, without compiling",
+      "source_identity": "LiveContainer 9aefe3f1, SideStore 06febe3c",
+      "result": {
+        "faults": 3,
+        "smaller_points": 3,
+        "repaired": 6,
+        "repaired_in": "LiveContainer cc58a5ec, SideStore 0493ed8a",
+        "left": [
+          "the third copy of the failure texts in SideStoreSupport/SideStore.swift, which nothing calls"
+        ],
+        "cause_of_the_slow_start_found_in_the_app": false
+      },
+      "interpretation": "The repairs themselves were checked by tests and deliberate faults, not by a second reader."
+    },
+    {
+      "id": "EV-M30-LOCAL",
+      "kind": "local_test",
+      "command": "every product test module, refresh truth suites with the native build's own rule, portable workflow steps, the component's own tests, a type check of the changed screens against stand-ins, and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer cc58a5ec, SideStore 0493ed8a, SideSign 9a7aee9f",
+      "result": {
+        "full_suite": "1577 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before",
+        "component_tests": "same result as at ff9ec9c",
+        "text_contract": "all texts of the setup and all new texts in five languages",
+        "type_check_of_the_screens": "no new error in the changed screens against stand-ins",
+        "messages_compared_with_the_old_rule": 1318,
+        "changed_by_the_new_rule": 0,
+        "deliberate_faults": "17 of 17 noticed before the review, 21 of 21 after its repairs"
+      },
+      "interpretation": "Linux failures are not passes, and stand-ins are not a build. The native build must pass on macOS."
+    },
+    {
+      "id": "EV-M30-PICTURES",
+      "kind": "simulator",
+      "command": "a temporary version of the simulator preview with the changed pages and a made-up account",
+      "source_identity": "LiveContainer 42df9c84 with preview-only commits on top; run 52176418762",
+      "result": {
+        "conclusion": "success",
+        "pictures": 65,
+        "languages": 5,
+        "very_large_text": true,
+        "found": [
+          "the same message twice on the page of the Anisette servers"
+        ],
+        "repaired_in": "LiveContainer 9aefe3f1",
+        "device": false
+      },
+      "interpretation": "The older LiveContainer2 and the numbers of the account were put in by the preview. The pictures are from before the review and its repairs."
     }
   ],
   "limitations": [

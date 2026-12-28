@@ -147,11 +147,50 @@ class AnotherLiveContainerTests(unittest.TestCase):
 
     def test_every_text_is_translated(self):
         rules = owner_source(RULES)
-        texts = {text for text in re.findall(r'"([^"\n]*)"', rules) if ' ' in text}
+        title = declaration(rules, 'var title: String { isFromAnotherBuild')
+        self.assertIn('? "\\(name) may be from an earlier version" : "Open \\(name) once" }', title)
+        texts = {text for text in re.findall(r'"([^"\n]*)"', rules.replace(title, '')) if ' ' in text}
+        texts |= {'%@ may be from an earlier version', 'Open %@ once'}
         texts |= set(re.findall(r'error = "([^"]+)" \+ "\\nError ID: SS-MULTI-D001"', owner_source(SHELL)))
-        self.assertEqual(len(texts), 14, texts)
+        self.assertEqual(len(texts), 18, texts)
         strings = catalog()
         self.assertEqual([text for text in texts if not translated(text, strings)], [])
+
+    def test_the_first_livecontainer_notices_an_older_copy(self):
+        # Only a copy writes down its build, at every start, in the store that all of them share.
+        start = declaration(owner_source('LiveContainerSwiftUI/App/AppDelegate.swift'),
+                            'func application(_ application: UIApplication, didFinishLaunchingWithOptions')
+        self.assertRegex(start, r'if V3ContainerPlacement\.isSecondary \{\s+V3ContainerBuilds\.remember\(V3ContainerBuilds\.own, '
+                                r'for: LCUtils\.appUrlScheme\(\), in: LCUtils\.appGroupUserDefault\)\s+\}')
+        page, rules = owner_source(OTHERS), owner_source(RULES)
+        self.assertEqual(page.count('if !olderCopies.isEmpty {\n                Section { ForEach(olderCopies) { V3OlderCopyNotice(copy: $0) } }'), 1)
+        # The same look that finds the installed ones, so the notice goes away after the next return to the page.
+        self.assertIn('olderCopies = V3ContainerBuilds.older(than: V3ContainerBuilds.own, installed: installedSchemes.sorted(),',
+                      declaration(page, 'private func refreshInstallationObservations() {'))
+        # A copy that only has to be opened comes without the colour and the sign of a warning.
+        notice = declaration(owner_source(PAGES), 'struct V3OlderCopyNotice: View {')
+        for shown in ('V3LocalizedLabel(copy.title, systemImage: copy.isFromAnotherBuild ? "exclamationmark.triangle.fill" : "info.circle.fill")',
+                      '.foregroundColor(copy.isFromAnotherBuild ? .orange : .primary)', 'V3LocalizedText(copy.advice)'):
+            self.assertEqual(notice.count(shown), 1, shown)
+        self.assertEqual(rules.count('LCBuilderCommit'), 1)
+        # The page of automatic refresh names the one that is meant, which can be LiveContainer3 alone.
+        self.assertIn('copies: V3AutomaticRefreshNeeds.copiesToLookAt))',
+                      owner_source('LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift'))
+        named = declaration(owner_source('LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift'), 'static var copiesToLookAt: [String] {')
+        self.assertIn('let installed = ["livecontainer2", "livecontainer3"].filter {', named)
+        self.assertIn('return V3ContainerBuilds.older(than: V3ContainerBuilds.own, installed: installed, in: LCUtils.appGroupUserDefault).map(\\.name)', named)
+
+    def test_the_question_before_the_installation_can_be_read(self):
+        # It was put together from English parts, and iOS showed them in every language.
+        page = owner_source(OTHERS)
+        self.assertIn('V3Localization.prose($0.summary)', page)
+        self.assertIn('errorInfo = V3Localization.prose(preflight.summary)', page)
+        self.assertIn('errorInfo = V3Localization.prose(v3Status.error ?? "The install could not be started.")', page)
+        summary = declaration(owner_source('LiveContainerSwiftUI/Utilities/V3SourceAppPresentation.swift'), 'var summary: String {')
+        texts = {re.sub(r'\\\([^()]*\)', '%lld', text) for text in re.findall(r'"((?:[^"\\]|\\[^n])*)"', summary)}
+        texts = {text for text in texts if len(text) > 6} - {' of %lld'} | {'Active apps: %lld of %lld', 'The install could not be started.'}
+        self.assertEqual(len(texts), 11, texts)
+        self.assertEqual([text for text in sorted(texts) if not translated(text, catalog())], [])
 
     def test_no_sidestore_part_is_offered(self):
         self.assertEqual(shown_in_another(self.sources()), [])
