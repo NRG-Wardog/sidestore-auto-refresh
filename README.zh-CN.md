@@ -7,7 +7,7 @@
 
 独立的 LiveContainer + SideStore 构建，在统一界面中管理客体应用、签名、安装和设备端续签。
 
-日常操作使用 **Home / Apps / Sources / Refresh / Settings**。首次安装和配对需要电脑。受支持的续签方式使用 **Wi-Fi + 官方 LocalDevVPN**，不承诺仅使用蜂窝网络即可续签。
+日常操作使用 **Home / Apps / Sources / Refresh / Settings**。首次安装和配对需要电脑。续签需要 **Wi-Fi 和一个小型 VPN 应用**（请参阅[设置 VPN](#vpn)），不承诺仅使用蜂窝网络即可续签。
 
 这不是 [LiveContainer](https://github.com/LiveContainer/LiveContainer) 或 [SideStore](https://github.com/SideStore/SideStore) 的官方发行版。
 
@@ -35,9 +35,21 @@ GitHub 源码压缩包不是可安装的 IPA。请核对文件名和校验值，
 
 **配对文件包含私密的设备访问凭据。不要将其放入问题报告、公开日志或截图。**
 
-### 配置 LocalDevVPN
+<a id="vpn"></a>
+### 设置 VPN
 
-安装 **Coxson Engineering LLC** 开发的官方 **[LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044)**。此方式不需要额外的 IKEv2/IPsec VPN。
+SideStore 通过设备上的一个小型 VPN 应用连接本机。没有这个应用，或没有 Wi-Fi，就无法安装或续签应用。同一时间只能开启一个 VPN，请关闭所有其他 VPN。
+
+**Apple 已于 2026 年 12 月将 LocalDevVPN 从 App Store 下架**（[项目页面](https://github.com/jkcoxson/LocalDevVPN#download)）。
+
+- **已经安装：** 请保留它。不要删除，并在 iOS 的 App Store 设置中关闭自动卸载未使用应用的功能（**Offload Unused Apps**）。
+- **以前下载过：** 在 App Store 中轻点你的照片，然后打开 **App 和购买记录 → 你的 App → 不在此 iPhone 上**，重新下载。
+- **新用户，或无法获取：** 请使用 [WireGuard](#wireguard)。自行为 LocalDevVPN 签名需要付费的 Apple Developer 账户。
+
+<a id="localdevvpn"></a>
+#### LocalDevVPN
+
+官方应用由 **Coxson Engineering LLC** 开发。此方式不需要额外的 IKEv2/IPsec VPN。
 
 1. 在 iOS **设置 → Wi-Fi → ⓘ** 中查看当前 **IP 地址**和**子网掩码**。
 2. 选择**当前 Wi-Fi 同一子网内两个不同且未使用的 IPv4 地址**。不要使用手机、路由器、电脑或其他设备的地址。请查看路由器的 DHCP 租约或客户端列表；ping 无响应不能单独证明地址空闲。
@@ -49,17 +61,46 @@ GitHub 源码压缩包不是可安装的 IPA。请核对文件名和校验值，
 
 **切换到不同的 Wi-Fi 子网后，请先更新两个地址，再续签。**
 
+<a id="wireguard"></a>
+#### 无法获取 LocalDevVPN 时使用 WireGuard
+
+SideStore 支持这种方式，但**尚未在装有本合并应用的真机上测试**。它不能与**通过蜂窝网络刷新**（Cellular Refresh）同时使用。
+
+1. 从 App Store 安装 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。它是免费的，但并非所有国家或地区都提供。中国大陆的 App Store 没有它；如果你也从未下载过 LocalDevVPN，本指南目前没有适合你的方法。
+2. 在设备上下载 [SideStore.conf](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf)，这是 SideStore 提供的隧道文件。在 WireGuard 中轻点 **+ → 导入配置或压缩包**，选择该文件，并允许添加 VPN 配置。
+3. 在 WireGuard 中打开该隧道并轻点**编辑（Edit）**。在**按需启动**下开启 **Wi-Fi**，然后保存。之后，只要设备连接 Wi-Fi，隧道就会自动开启，安装或续签前无需再打开 WireGuard。
+4. 在 iOS 26.4 或更新版本上，还需要修改地址。按照 [LocalDevVPN](#localdevvpn) 的第 1 步和第 2 步选择两个空闲地址。在 WireGuard 中打开该隧道并轻点**编辑（Edit）**。在**接口 → 局域网 IP 地址**中填写第一个地址，在**节点 → 路由的 IP 地址（段）** 中填写第二个地址，两者都使用 **`/32`**。不要更改其他内容，然后保存。
+5. 在本应用中打开**设置 → 安装与签名选项（Settings → Installation and Signing Options）**，开启 **WireGuard EMP**。
+6. 在 WireGuard 中开启一次该隧道。然后完全关闭本应用，再重新打开。
+
+该隧道只传输 SideStore 在本机内部的连接，不传输你的互联网流量。同一时间只能开启一个 VPN：使用其他 VPN 之前，请先在 WireGuard 中关闭该隧道，用完后再重新开启。
+
+如果长时间未使用后连接失效，请完全关闭本应用，再重新打开。这是 [SideStore 的已知问题](https://github.com/SideStore/SideStore/issues/1839)。
+
+#### 应用无法连接时
+
+6.0.1 之后的版本会显示这些信息。使用 6.0.1 时，请从上到下逐行检查。
+
+| 应用显示 | 处理方法 |
+| --- | --- |
+| **没有 Wi-Fi** | 将设备连接到 Wi-Fi。仅有蜂窝网络不够。 |
+| **需要 VPN 应用** | 按上文设置 LocalDevVPN 或 WireGuard。如果已设置过 WireGuard，请打开它并开启其中的隧道。 |
+| **LocalDevVPN 未开启** | 打开 LocalDevVPN，轻点 **Connect**。 |
+| **VPN 已开启，但无法正常工作** | 关闭所有其他 VPN。将两个地址与上述步骤进行比对。在 LocalDevVPN 中，以及在 iOS 26.4 或更新版本的 WireGuard 中，两个地址必须属于当前使用的 Wi-Fi、以 `/32` 结尾、互不相同且空闲。在 LocalDevVPN 中开启 **Allow Intermediate Addresses**，点击 **Save & Apply**，然后断开并重新连接。使用 WireGuard 时，请确认已开启 **WireGuard EMP**，然后完全关闭本应用，再重新打开。 |
+| **SideStore 尚未就绪** | 完全关闭本应用，重新打开，然后再次开始安装或续签。 |
+| **配对文件未加载**、**配对文件未被接受** | 按照[安装](#installation)第 5 步，重新放置此设备的配对文件。 |
+
 ### 登录并续签
 
 认证使用外部 Mac anisette 服务 `mac-ani.jkcoxson.com`，并在 Keychain 中保留其身份信息。这涉及对第三方的网络与隐私信任，并非完全本地认证。登录前请评估这项依赖，不要公开服务提供方的身份数据。
 
-1. 连接 Wi-Fi 和 LocalDevVPN 后，在应用中打开 **Settings → Account and Signing → Sign In / Authenticate**。
+1. 连接 Wi-Fi 和 VPN 后，在应用中打开 **Settings → Account and Signing → Sign In / Authenticate**。
 2. 打开 **Refresh**，先执行一次手动续签。
 3. 在续签历史和验证结果中确认最终成功。任务开始或控制权交接并不代表续签成功。
 4. 手动续签成功后，再在 **Refresh** 中开启自动续签，选择可用的每六小时、每天或每周计划。
 5. 在 iOS 中开启后台 App 刷新；如需续签和到期提醒，请允许通知。
 
-完成首次设置后，受支持的续签方式通常无需保持电脑连接。**后台执行尽力而为，不保证准时运行：**实际运行时间由 iOS 决定。请在签名到期前检查最近一次已验证的续签结果，设定时间不是精确闹钟。
+完成首次设置后，受支持的续签方式通常无需保持电脑连接。**后台执行尽力而为，不保证准时运行**：实际运行时间由 iOS 决定。请在签名到期前检查最近一次已验证的续签结果，设定时间不是精确闹钟。
 
 <a id="updating-without-losing-your-setup"></a>
 ## 安全升级
@@ -76,7 +117,7 @@ GitHub 源码压缩包不是可安装的 IPA。请核对文件名和校验值，
 修改数据前，请先检查：
 
 - 准确的 IPA 和构建版本、开发者信任、开发者模式及必需扩展。
-- 官方 LocalDevVPN 已连接，使用同一子网内两个空闲的 `/32` 地址，并已开启 **Allow Intermediate Addresses**、执行 **Save & Apply**。
+- Wi-Fi 和 VPN 已开启。官方 LocalDevVPN 需要使用同一子网内两个空闲的 `/32` 地址，并开启 **Allow Intermediate Addresses**、执行 **Save & Apply**。请参阅[设置 VPN](#vpn)。
 - 配对数据属于当前设备，且 **Account and Signing** 已完成登录认证。
 - 报错所指的阶段：网络/VPN、CoreDevice/RSD、配对、认证、签名或安装。
 - 自动续签未运行时，先测试手动续签，并检查 iOS 后台 App 刷新设置。
