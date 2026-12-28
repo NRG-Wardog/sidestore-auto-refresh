@@ -61,6 +61,9 @@ final class P0FixtureFocusObserver: ObservableObject {
     @Published var cancelledWhileSubmitting = false
     @Published var answerCount = 0
     @Published var clipboard = ""
+    // No service runs here, so none has reported on a sign-in.
+    let signInReport: V3SignInReport? = nil
+    let diagnosticProviderResults: [V3DiagnosticProviderResult] = []
     let state = "awaitingPrompt"
     let promptResponseBlocked = false
     @Published var isCancelling = false

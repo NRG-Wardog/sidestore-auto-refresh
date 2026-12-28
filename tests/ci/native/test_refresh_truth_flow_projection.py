@@ -7,6 +7,7 @@ import copy,json,unittest
 from unittest.mock import patch
 from ci.qualification.native import refresh_truth_flow_projection as r
 from ci.qualification.native import grace_recovery_projection as g
+from ci.qualification.native import direct_refresh_projection as d
 from ci.diagnostics import verify_setup_state_recovery as gate
 class FlowTruthProjection(unittest.TestCase):
  def setUp(self):
@@ -14,17 +15,17 @@ class FlowTruthProjection(unittest.TestCase):
   original=json.loads((r.HERE/'setup-state-recovery-contract.json').read_text());original['input_sha256'].update(g.FILES)
   self.prior=g.add(original)
   self.prior['input_sha256'].update(self.ext['candidate_inputs'])
-  files=dict(g.FILES);files.update({p:h for p,h in self.ext['candidate_inputs'].items() if p in files})
+  files=dict(g.FILES);files.update({p:h for p,h in self.ext['candidate_inputs'].items() if p in files and p!=d.PATH})
   self.patch=patch.object(g,'FILES',files);self.patch.start();self.prior[g.KEY]['source_sha256']=files
  def tearDown(self):self.patch.stop()
  def test_exact_two_cases_preserve_all_prefixes(self):
   old=copy.deepcopy(self.prior);new=r.add(old);self.assertEqual(old,self.prior)
   for suite in r.ADDED:self.assertEqual(new['case_names'][suite][:-1],old['case_names'][suite])
-  self.assertEqual(r.vpn_count(new),106);self.assertEqual(r.connection_count(new),26)
-  self.assertEqual(gate.markers(new)['vpn-recovery-run'],'VPN_REFRESH_RECOVERY_PASS cases=106')
+  self.assertEqual(r.vpn_count(new),111);self.assertEqual(r.connection_count(new),26)
+  self.assertEqual(gate.markers(new)['vpn-recovery-run'],'VPN_REFRESH_RECOVERY_PASS cases=111')
   self.assertEqual(gate.markers(new)['connection-run'],'SETUP_CONNECTION_EVIDENCE_PASS cases=26')
  def test_previous_counts_unchanged(self):
-  self.assertEqual(r.vpn_count(self.prior),105);self.assertEqual(r.connection_count(self.prior),25)
+  self.assertEqual(r.vpn_count(self.prior),110);self.assertEqual(r.connection_count(self.prior),25)
  def test_drop_reorder_or_unreviewed_case_rejected(self):
   for suite in r.ADDED:
    for action in ('drop','reorder','unexpected'):

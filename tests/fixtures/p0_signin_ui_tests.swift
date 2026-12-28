@@ -19,8 +19,11 @@ enum P0FixtureLanguageExpectation {
         let key = "Sign-in failed before completion. Copy Details to help identify the cause."
         let identifier = "SS-AUTH-C11-S01-T31-A00"
         let displayed = language == "he" ? "\u{2066}\(identifier)\u{2069}" : identifier
-        return text(key, language: language) + "\n" + text("Error ID:", language: language) + " " + displayed
+        return mark(language) + text(key, language: language) + "\n"
+            + mark(language) + text("Error ID:", language: language) + " " + displayed
     }
+    /// The screen gives a Hebrew line its direction, also when the line starts with an English name.
+    static func mark(_ language: String) -> String { language == "he" ? "\u{200F}" : "" }
     static func plurals(language: String) -> String {
         let counts = [0, 1, 2, 5]
         let apps = counts.map { n -> String in
@@ -483,7 +486,8 @@ final class P0SignInUITests: XCTestCase {
         require(!app.staticTexts["signin.prompt.previous-error-body"].exists,
                 "Technical details unexpectedly expanded at launch")
         let error = app.staticTexts["signin.prompt.previous-error"]
-        require(error.exists && error.label.hasPrefix(localized("Sign-in failed before completion. Copy Details to help identify the cause.")),
+        require(error.exists && error.label.hasPrefix(P0FixtureLanguageExpectation.mark(language)
+                    + localized("Sign-in failed before completion. Copy Details to help identify the cause.")),
                 "Unknown failure guidance is absent from the credentials panel")
         #if P2_LOCALIZATION
         require(error.label == P0FixtureLanguageExpectation.error(language: language),
