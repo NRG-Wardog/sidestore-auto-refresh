@@ -34,5 +34,9 @@ failure evidence; none packages an app or replaces full native qualification.
 manifests and reviewed source snapshots are evidence, not current build inputs.
 Never substitute a newer artifact or rewrite historical hashes to make it pass.
 
+`issue-type.yml` is not a check. It sets the type of a new issue that was written
+with a form, and it can change nothing except issues. See
+[issue types and labels](../CONTRIBUTING.md#issue-types-and-labels).
+
 Passing synthetic fixtures is not device qualification. Keep credentials,
 pairing records, private keys and personal logs out of the repository.

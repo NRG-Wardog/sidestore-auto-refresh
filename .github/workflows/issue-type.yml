@@ -1,0 +1,49 @@
+name: Set the type of a new issue
+
+# The forms cannot do this themselves. GitHub accepts their `type:` key only in
+# repositories of an organization, and this one belongs to a personal account.
+# Every form asks one question that no other form asks, and its heading in the
+# text of the issue says which form was used. An issue without such a heading,
+# or with a type already, stays as it is.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Number of the issue
+        required: true
+
+permissions: {}
+
+jobs:
+  type:
+    if: github.repository == 'NRG-Wardog/sidestore-auto-refresh'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Find the form in the text of the issue and set the type
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || inputs.number }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[0-9]+$ ]] || { echo "This is not the number of an issue."; exit 1; }
+          issue="repos/$GITHUB_REPOSITORY/issues/$NUMBER"
+          type=$(gh api "$issue" --jq '.type.name // ""')
+          if [ -n "$type" ]; then
+            echo "#$NUMBER has the type $type already."
+            exit 0
+          fi
+          text=$(gh api "$issue" --jq '.body // ""')
+          case "$text" in
+            *'### Reproduction steps'*) type=Bug ;;
+            *'### Proposed change'*) type=Feature ;;
+            *'### Native scheduled refresh result'*) type=Task ;;
+            *)
+              echo "#$NUMBER was not written with a form. Set its type by hand."
+              exit 0 ;;
+          esac
+          gh api --method PATCH "$issue" -f type="$type" --jq '"#\(.number) has the type \(.type.name) now."'
