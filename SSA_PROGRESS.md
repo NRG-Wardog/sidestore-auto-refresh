@@ -1074,6 +1074,16 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
   unchanged. The new parts are in the binaries, and their texts have four translations.
 - Device state of `0cfa26b`: not verified.
 
+## M31 - Plain words for signing in (2026-12-28)
+- The pictures of M30 showed that the sign-in page says first what went wrong, but still in
+  technical words. The app has 68 plain sentences for 84 of these now (SSA-FB-20).
+- Nothing else changed. The pin is LiveContainer `3a56f3be`.
+- Local checks on Linux with Swift 6.0.3: 1,577 tests ran against the exact commits, no new
+  failing one. The 51 that need macOS and the 22 skips are the same as before. Deliberate faults:
+  5 of 5 noticed.
+- The owner tries `0cfa26b` first. This version is for after that night.
+- CI, native build and device state: not verified at this commit.
+
 ## Current status
 - Candidate: `0cfa26b` on `fix/ssa-84-85-86`; PR #87 draft and unmerged. `4ead90c` is the one
   with a device result.

@@ -152,7 +152,7 @@ class OnScreenTextTests(unittest.TestCase):
         """Texts that the app says in other words."""
         source = re.search(r'displayAliases: \[String: String\] = \[\n(.*?)\n    \]\n', owner_source(TEXTS), re.S).group(1)
         found = dict(re.findall(r'"([^"]+)":\s+"([^"]+)",\n', source + '\n'))
-        self.assertEqual(len(found), 176)
+        self.assertEqual(len(found), 176 + 84)
         self.assertEqual([text for text in found.values() if not self.complete(text)], [])
         return found
 

@@ -2109,6 +2109,20 @@
         "texts_of_earlier_versions_still_there": 2738,
         "device": false
       }
+    },
+    {
+      "id": "EV-M31-LOCAL",
+      "kind": "local_test",
+      "command": "every sentence that a failure can show, in English; every product test module, the text contract of the component and deliberate faults, on Linux with Swift 6.0.3",
+      "source_identity": "LiveContainer 3a56f3be, SideStore 0493ed8a, SideSign 9a7aee9f",
+      "result": {
+        "sentences_with_technical_words": 84,
+        "plain_sentences_instead": 68,
+        "languages": 5,
+        "full_suite": "1577 tests against the exact commits, no new failing one; 51 known ones need macOS, 22 skips as before",
+        "deliberate_faults": "5 of 5 noticed"
+      },
+      "interpretation": "Linux failures are not passes. The words were not read by other native speakers."
     }
   ],
   "limitations": [

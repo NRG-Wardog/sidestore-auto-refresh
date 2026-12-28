@@ -156,8 +156,12 @@ import Foundation
                 let technical = language == .english
                     && shown.range(of: "underlying cause|authoritative app|explicitly|need reconciliation|not marked safe|not acknowledged"
                         + "|transport|lockdownd|RSD|CoreDevice|heartbeat|LiveProcess|provisioning (service|data)|staged|pipeline"
-                        + "|host container|retryability|backend|dispatch|scheduler|stale ", options: .regularExpression) != nil
-                if shown.contains(unavailable) || shown.contains("DEBUG") || half || technical
+                        + "|host container|retryability|backend|dispatch|scheduler|stale "
+                        + "|prerequisite|response slot|provisioning (?:retry|result|session|attempt|is incomplete)|bookmark|encode|App Group"
+                        + "|safety list|credential|state-changing|embedded SideStore|sign-in session", options: .regularExpression) != nil
+                // The second half of a sentence never stands alone. A question can begin with the name of an app.
+                let torn = language == .english && origin != "question" && shown.first?.isLowercase == true
+                if shown.contains(unavailable) || shown.contains("DEBUG") || half || technical || torn
                     || words.range(of: "\\b[a-z]+[A-Z]", options: .regularExpression) != nil {
                     unreadable.append("\(language) [\(origin)] \(text) -> \(shown)".replacingOccurrences(of: "\n", with: " / "))
                 }
