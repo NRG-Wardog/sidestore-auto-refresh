@@ -40,6 +40,7 @@ from ci.qualification.native.refresh_truth_host_bundle_projection import PATH as
 from ci.qualification.native.refresh_truth_flow_projection import add as add_truth_flow
 from ci.build.verify_candidate_graph import HERE, load_candidate_graph, require, valid_path, git
 
+SSA_ACK_UI = 'LiveContainer/LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift'
 CONTRACTS = ('comprehensive-diagnostics-contract.json', 'setup-state-recovery-contract.json')
 CLASSIFIER_DEPENDENCY_TEST = 'LiveContainer/.ci/vpn-refresh-recovery/test_classifier_dependency.py'
 LEGACY_RISK_KEY_MANIFEST = 'LiveContainer/.ci/legacy-replacement/localization_keys.json'
@@ -105,7 +106,7 @@ def project(contract, graph, sources, additional_inputs=()):
     result = copy.deepcopy(contract)
     changes = {}
     allowed = set().union(*map(set, ADDITIONAL_INPUTS.values())) | {RUSSIAN_REVIEWED_INPUT, COLD_VPN_CACHE_INPUT, LOCAL_WIFI_FIXTURE_INPUT, TRUTH_KEY_MANIFEST, OBSERVATION_KEY_MANIFEST, TRUTH_CACHE_INPUT, OBSERVATION_CACHE_INPUT, CLASSIFIER_DEPENDENCY_TEST, LEGACY_RISK_KEY_MANIFEST, LEGACY_CACHE_INPUT, LEGACY_STAGE_INPUT, PRESERVATION_CACHE_INPUT, PRESERVATION_INSTALL_INPUT, TRANSACTION_CACHE_INPUT, PROGRESS_CACHE_INPUT, preservation_localization.INVENTORY_TEST}
-    allowed |= set(initial_provider_rejection.NEW_INPUTS)
+    allowed |= set(initial_provider_rejection.NEW_INPUTS) | {SSA_ACK_UI}
     require(set(additional_inputs) <= allowed, 'unreviewed additive contract input')
     inputs = dict(contract['input_sha256'])
     for path in additional_inputs:
@@ -212,6 +213,8 @@ def contracts(sources, output, verify=False):
         if cold_cache and name == 'setup-state-recovery-contract.json': additional_inputs = additional_inputs + (COLD_VPN_CACHE_INPUT, LOCAL_WIFI_FIXTURE_INPUT)
         if name == 'setup-state-recovery-contract.json' and TRUTH_CACHE_INPUT.removeprefix('SideStore/') in graph['reviewed_deltas'].get('SideStore', {}).get('files', {}):
             additional_inputs = additional_inputs + (TRUTH_CACHE_INPUT,)
+        if name == 'setup-state-recovery-contract.json' and SSA_ACK_UI.removeprefix('LiveContainer/') in graph['reviewed_deltas'].get('LiveContainer', {}).get('files', {}):
+            additional_inputs = additional_inputs + (SSA_ACK_UI,)
         projected, changes = project(json.loads(original.read_text()), graph, sources, additional_inputs)
         if name == 'setup-state-recovery-contract.json':
             if normalize_direct_fixture(projected)['input_sha256'][EARLY_READINESS_GENERATOR] in (EARLY_READINESS_SHA, EARLY_PROGRESS_SHA): projected = add_early_readiness(projected)

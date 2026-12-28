@@ -1,3 +1,7 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
+# Canonical source bytes are LF in Git. Force LF in every working tree so a
+# Windows checkout with core.autocrlf=true hashes identically to macOS/Linux.
+# Binary files are still detected by content and keep their bytes.
+* text=auto eol=lf

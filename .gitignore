@@ -17,3 +17,9 @@ __pycache__/
 # Local editor and image-transfer leftovers
 .DS_Store
 *.b64tmp
+
+# Pinned owner checkouts and generated CI evidence
+/sources/
+/historical-parity-sources/
+/evidence/historical-source-parity.json
+/evidence/candidate-source-delta.json
