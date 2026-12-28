@@ -477,7 +477,7 @@ class CatalogViewValidationTests(unittest.TestCase):
         view = catalog_view()
         self.assertIn("V3CatalogRetryPresentationPolicy.action", view)
         self.assertIn('Button("Retry Catalog")', view)
-        self.assertIn('Button("Try Catalog Again (retryability unknown)")', view)
+        self.assertIn('Button { Task { await load() } } label: { V3LocalizedText("Try Catalog Again (retryability unknown)") }', view)
         self.assertIn("case .prerequisite, .blocked: return .noRetry", read_product_source('v3_behavioral_primitives.swift'))
 
     def test_cancellation_is_not_presented_as_a_catalog_failure(self):
