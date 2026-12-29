@@ -11,6 +11,8 @@
 
 Это не официальный выпуск [LiveContainer](https://github.com/LiveContainer/LiveContainer) или [SideStore](https://github.com/SideStore/SideStore).
 
+**Частые ошибки и ответы: [Q&A](FAQ.ru.md)**
+
 <a id="verification-status"></a>
 ## Скачать
 

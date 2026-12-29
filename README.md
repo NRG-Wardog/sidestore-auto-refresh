@@ -11,6 +11,8 @@ Normal use stays in **Home / Apps / Sources / Refresh / Settings**. A computer i
 
 This is not an official [LiveContainer](https://github.com/LiveContainer/LiveContainer) or [SideStore](https://github.com/SideStore/SideStore) release.
 
+**Common errors and answers: [Q&A](FAQ.md)**
+
 <a id="verification-status"></a>
 ## Download
 

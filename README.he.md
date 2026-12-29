@@ -11,6 +11,8 @@
 
 זו אינה גרסה רשמית של [LiveContainer](https://github.com/LiveContainer/LiveContainer) או [SideStore](https://github.com/SideStore/SideStore).
 
+**שגיאות נפוצות ותשובות: [שאלות ותשובות (Q&A)](FAQ.he.md)**
+
 <a id="verification-status"></a>
 ## הורדה
 
