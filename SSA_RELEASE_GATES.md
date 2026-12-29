@@ -12,7 +12,7 @@ with evidence that corresponds to the exact candidate source tree.
 | NATIVE_BUILD_VERIFIED | **MET** | `52205319400` compiled the pinned graph, ran the native suites and packaged the IPA. |
 | ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-v6.0.2.ipa`, 25,689,069 bytes, `sha256 77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435`, unchanged from the native build, provenance equal to the pins. In release `v6.0.2` (ID `500844483`). |
 | DEVICE_VALIDATION_PENDING | **YES** | A refresh that iOS starts at night; an app with extensions (#84); recovery after an interrupted installation (#86); WireGuard. |
-| DEVICE_VERIFIED | **IN PART** | By the owner's report of 2026-12-28: installation over an earlier version, Refresh All with new expiry dates, LiveContainer2, automatic refresh turned on. The sign-in with Remote Mac with `4ead90c`. One device, one account. |
+| DEVICE_VERIFIED | **IN PART** | By the owner's report of 2026-12-28: installation over an earlier version, Refresh All with new expiry dates, LiveContainer2, automatic refresh turned on. The sign-in with Remote Mac with `4ead90c`. One device, one account. Since 2026-12-29 also a sign-in with the public 6.0.2 on a second device, by the statement of the reporter of #90. |
 | RELEASE_READY | **BY THE OWNER'S DECISION** | G1 and G4 are met only in part. On 2026-12-28 the owner decided to publish without the result of a night (D36). The notes of the release name what is not confirmed. |
 
 Rollback reference: the public release `v6.0.1`.
@@ -65,8 +65,8 @@ Rollback reference: the public release `v6.0.1`.
    the workflow `issue-type.yml` and its test, and the list of reviewed files, which names the two new
    ones.
 6. Answers in #84, #86, #88, #90, #91 and #92, and closing any of them: only with the owner's yes. It came on
-   2026-12-28 for the answers and on 2026-12-29 for closing. #85, #86, #88, #91 and #92 are closed. #90 is open
-   again, because its reporter still cannot sign in.
+   2026-12-28 for the answers and on 2026-12-29 for closing. #85, #86, #88, #90, #91 and #92 are
+   closed. The reporter of #90 has confirmed the sign-in with the public 6.0.2.
 
 When the text of a draft is changed through the API, name the tag again (`tag_name=v6.0.2`). Without it
 GitHub drops the tag name.

@@ -2306,9 +2306,10 @@
         "server_code": -45061,
         "stopped_at": "step 1 of 5, prepare the sign-in",
         "sign_in_data": "saved on this device",
-        "tries": 1
+        "tries": 1,
+        "after_reset_remote_mac_identity": "the reporter says that the sign-in succeeded (#90, 2026-12-29)"
       },
-      "interpretation": "The server no longer takes the saved Remote Mac identity of this device. For #91 the same is likely. Whether the reset helps the reporter is not known yet."
+      "interpretation": "The server no longer takes the saved Remote Mac identity of this device. The reset helped there. For #91 the same cause is likely, and there is no answer yet."
     }
   ],
   "limitations": [

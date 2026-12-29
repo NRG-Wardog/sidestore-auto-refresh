@@ -483,9 +483,9 @@ published as PR #6).
 - **Needed:** a sanitized diagnostic from the candidate build.
 - **SSA-AUTH-3, device result (2026-12-27):** the refresh works again since the rejected identity was replaced, with new expiry dates. That fits SSA-AUTH-8. The server's answer to the old identity was never captured from the device, so the cause stays inferred.
 - **SSA-AUTH-4, cause of #90 (2026-12-29, public 6.0.2):** the reporter's diagnostics say `SS-AUTH-C11-S02-T55-A06`, `typed_error=anisetteRemoteReprovisionRequired`, `server_code=-45061`, stopped at step 1, with data saved on this device. The server no longer takes the saved Remote Mac identity, as in SSA-AUTH-8. 6.0.1 showed the same step as `T13`, without the reason. For #91, also `T13`, the same cause is likely and not proven.
-- **SSA-AUTH-4, way out today:** Settings, Services, Anisette Servers, "Reset Remote Mac Identity", then sign in again. By the source this needs no signed-in account. It was written in #90 and #91 on 2026-12-29. No result is known yet.
+- **SSA-AUTH-4, way out today:** Settings, Services, Anisette Servers, "Reset Remote Mac Identity", then sign in again. By the source this needs no signed-in account. It was written in #90 and #91 on 2026-12-29. The reporter of #90 answered the same day that it works and the sign-in succeeded (iPhone 15, iOS 27.0, public 6.0.2). From #91 there is no answer yet.
 - **SSA-AUTH-4, what is missing in the app:** the Sign In page says only "Check Anisette Servers in Settings, then start a new sign-in.", and every new sign-in fails in the same way. After a failed refresh the app does name the button.
-- **Mission status:** SSA-AUTH-3 DEVICE_VERIFIED for the refresh, by the owner's statement. SSA-AUTH-4 ROOT_CAUSE_CONFIRMED for #90; nothing is repaired in the app.
+- **Mission status:** SSA-AUTH-3 DEVICE_VERIFIED for the refresh, by the owner's statement. SSA-AUTH-4 ROOT_CAUSE_CONFIRMED for #90, and the way out by hand works there, by the reporter's statement. Nothing is repaired in the app.
 
 ### TODO for SSA-AUTH-4
 Not started. On 2026-12-29 the owner wanted this written down and not built (D38). Ask the owner before starting, because it changes D22.
