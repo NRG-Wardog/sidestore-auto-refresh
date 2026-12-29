@@ -2294,6 +2294,22 @@
         "issue_without_a_type": "Feature was set, from the form it was written with",
         "started_by_a_new_issue": "not seen yet"
       }
+    },
+    {
+      "id": "EV-M34-ISSUE-90",
+      "kind": "public_report",
+      "command": "read the diagnostics that the reporter of #90 posted in #84 on 2026-12-29, and compare them with the source of the release",
+      "source_identity": "public release 6.0.2, builder commit dda108728df2719d4f1bd4217d324724d555f14b (merge of fcc42d1), iOS 27.0",
+      "result": {
+        "diagnostic_code": "SS-AUTH-C11-S02-T55-A06",
+        "typed_error": "anisetteRemoteReprovisionRequired",
+        "server_code": -45061,
+        "stopped_at": "step 1 of 5, prepare the sign-in",
+        "sign_in_data": "saved on this device",
+        "tries": 1,
+        "after_reset_remote_mac_identity": "the reporter says that the sign-in succeeded (#90, 2026-12-29)"
+      },
+      "interpretation": "The server no longer takes the saved Remote Mac identity of this device. The reset helped there. For #91 the same cause is likely, and there is no answer yet."
     }
   ],
   "limitations": [
