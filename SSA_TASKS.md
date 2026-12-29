@@ -8,6 +8,11 @@ Source of record: `fix/ssa-84-85-86` @ `6d2be16` + component branch
 `fix/ssa-88-clone-framework-closure` @ `c815cd8` (NRG-Wardog/LiveContainer,
 published as PR #6).
 
+## TODO
+
+- **SSA-AUTH-4:** when the server no longer takes the saved sign-in data, the app should make new data and go on
+  by itself. Not started. What to change, and where: [TODO for SSA-AUTH-4](#todo-for-ssa-auth-4).
+
 ## Inventory
 
 | ID | Severity | Component | Task | State | Depends on |
@@ -54,7 +59,7 @@ published as PR #6).
 | SSA-AUTH-1 | High | SideStore, LiveContainer | Saved Remote Mac identity could not be reset, and refresh depends on it | DEVICE_VERIFIED | by the owner's statements |
 | SSA-AUTH-2 | High | SideStore, LiveContainer | Refresh Anisette failure reported as a certificate failure (#89) | DEVICE_VERIFIED | by the owner's diagnostics and statements |
 | SSA-AUTH-3 | High | Device | Cause of the owner's refresh failure is not identified | DEVICE_VERIFIED | the refresh works again; the cause stays inferred, SSA-AUTH-8 |
-| SSA-AUTH-4 | High | SideStore | Sign-in fails at Anisette fetch (#90, #91) | DISCOVERED | reporter diagnostic from a new build |
+| SSA-AUTH-4 | High | SideStore, LiveContainer | **TODO:** a sign-in fails every time when the server no longer takes the saved sign-in data, and the Sign In page does not name the way out (#90, probably #91) | ROOT_CAUSE_CONFIRMED | not started, by the owner's decision (D38) |
 | SSA-AUTH-5 | Medium | LiveContainer, SideStore | On-Device Anisette setting does not apply to normal sign-in or its refresh | ROOT_CAUSE_CONFIRMED | owner decision |
 | SSA-AUTH-6 | High | SideSign | Apple's sign-in endpoint rejects the `macOS;` client identity the app sends | DEVICE_VERIFIED | by the owner's statements |
 | SSA-AUTH-7 | Low | SideStore | "Reset adi.pb" keeps the device identifier | DISCOVERED | owner decision |
@@ -477,7 +482,20 @@ published as PR #6).
 - **Not known:** why. A rejected Remote Mac provisioning or the `macOS;` identity are hypotheses.
 - **Needed:** a sanitized diagnostic from the candidate build.
 - **SSA-AUTH-3, device result (2026-12-27):** the refresh works again since the rejected identity was replaced, with new expiry dates. That fits SSA-AUTH-8. The server's answer to the old identity was never captured from the device, so the cause stays inferred.
-- **Mission status:** SSA-AUTH-3 DEVICE_VERIFIED for the refresh, by the owner's statement. SSA-AUTH-4 ROOT_CAUSE_UNCONFIRMED; DEVICE_VERIFICATION_REQUIRED.
+- **SSA-AUTH-4, cause of #90 (2026-12-29, public 6.0.2):** the reporter's diagnostics say `SS-AUTH-C11-S02-T55-A06`, `typed_error=anisetteRemoteReprovisionRequired`, `server_code=-45061`, stopped at step 1, with data saved on this device. The server no longer takes the saved Remote Mac identity, as in SSA-AUTH-8. 6.0.1 showed the same step as `T13`, without the reason. For #91, also `T13`, the same cause is likely and not proven.
+- **SSA-AUTH-4, way out today:** Settings, Services, Anisette Servers, "Reset Remote Mac Identity", then sign in again. By the source this needs no signed-in account. It was written in #90 and #91 on 2026-12-29. No result is known yet.
+- **SSA-AUTH-4, what is missing in the app:** the Sign In page says only "Check Anisette Servers in Settings, then start a new sign-in.", and every new sign-in fails in the same way. After a failed refresh the app does name the button.
+- **Mission status:** SSA-AUTH-3 DEVICE_VERIFIED for the refresh, by the owner's statement. SSA-AUTH-4 ROOT_CAUSE_CONFIRMED for #90; nothing is repaired in the app.
+
+### TODO for SSA-AUTH-4
+Not started. On 2026-12-29 the owner wanted this written down and not built (D38). Ask the owner before starting, because it changes D22.
+
+1. **Go on by itself.** `v3IdentityVerdict` in SideStore `SignInOperation.swift` returns `.nothing` when the server refuses a *saved* identity with `-45061` (`ILoaderRemoteError.reprovisionRequired`), so the sign-in ends. It should return `.unknownToServer` there, as it does for a spare one. `replacingRefusedIdentities` then goes on with new identities within its present limits, as after `-29004`. The comment above the function has to change with it.
+2. **Keep what protects people.** Only in a sign-in that the person started, and only before the password proof was sent. Never in a refresh or in the background. The saved identity is replaced only when the new sign-in is complete; `V3RemoteAnisetteAttempt.replaced(by:)` works that way already.
+3. **Name the way out if it still fails.** The Sign In page has to say "Reset Remote Mac Identity". `V3AuthTerminalFailureActionPolicy.guidance` sees only the kind `anisette`, not the reason. It exists twice, in SideStore `AppDelegate.swift` and in LiveContainer `V3UnifiedShell.swift`. The text is needed in all five languages.
+4. **Prove it.** A test for each point above, new pins, and a try on a device whose saved identity the server refuses.
+
+The names are those of SideStore `0493ed8a` and LiveContainer `3a56f3be`, the sources of 6.0.2. iLoader makes new data by itself in this case since 2.4.0, see [SSA_UPSTREAM_REVIEW.md](SSA_UPSTREAM_REVIEW.md).
 
 ### SSA-AUTH-5
 - **Files:** `V3UnifiedShell.swift` (`usesRemoteMacAnisetteForSubmit`), `SignInOperation.swift` (`v3ResolveAnisetteRouteAfterCredentials`).

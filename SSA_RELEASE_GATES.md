@@ -7,7 +7,7 @@ with evidence that corresponds to the exact candidate source tree.
 
 | Verdict | Status | Basis |
 |---|---|---|
-| ENGINEERING_READY | **PARTIAL** | The repairs in it are complete and reviewed. The cause of #90 and #91 is not known. The notes of the release say so. |
+| ENGINEERING_READY | **PARTIAL** | The repairs in it are complete and reviewed. The cause of #90 and #91 was not known when it was published, and the notes of the release say so. Since 2026-12-29 it is known for #90 and not repaired: SSA-AUTH-4. |
 | CI_VERIFIED | **MET** | Documentation (`52205319374`), custom integration (`52205319321`), contracts (`52205319351`, 1,581 required tests, 0 skips), the native build (`52205319400`) and the simulator run (`52205323511`) passed at the exact commit. |
 | NATIVE_BUILD_VERIFIED | **MET** | `52205319400` compiled the pinned graph, ran the native suites and packaged the IPA. |
 | ARTIFACT_AVAILABLE | **MET** | `LiveContainer-SideStore-v6.0.2.ipa`, 25,689,069 bytes, `sha256 77b713097ea6d3194e8421b589cf825a4096f567fbd1056130324e83d9d79435`, unchanged from the native build, provenance equal to the pins. In release `v6.0.2` (ID `500844483`). |
@@ -64,7 +64,9 @@ Rollback reference: the public release `v6.0.1`.
    records (`SSA_*`), the front pages and their test, `CONTRIBUTING.md`, `ci/README.md`, the issue forms,
    the workflow `issue-type.yml` and its test, and the list of reviewed files, which names the two new
    ones.
-6. Answers in #84, #86, #88, #90, #91 and #92, and closing any of them: only with the owner's yes.
+6. Answers in #84, #86, #88, #90, #91 and #92, and closing any of them: only with the owner's yes. It came on
+   2026-12-28 for the answers and on 2026-12-29 for closing. #85, #86, #88, #91 and #92 are closed. #90 is open
+   again, because its reporter still cannot sign in.
 
 When the text of a draft is changed through the API, name the tag again (`tag_name=v6.0.2`). Without it
 GitHub drops the tag name.

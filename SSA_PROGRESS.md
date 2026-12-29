@@ -1136,6 +1136,16 @@ Component branches: NRG-Wardog/LiveContainer `fix/ssa-ui-feedback-diagnostics`
 - The newest commit on `main` of that morning had a co-author line. With the owner's yes it was replaced by
   one with the same files and without the line.
 
+## M34 - After the release (2026-12-29)
+- The guide says now that LocalDevVPN puts its own addresses back when they are changed for the first time (#97).
+- With the owner's yes, #85, #86, #88, #90, #91 and #92 were closed. Each got a note that says what nobody has
+  confirmed yet. #1, #3 and #84 stay open.
+- The reporter of #90 still cannot sign in with 6.0.2 and sent the diagnostics. They show the cause: the server no
+  longer takes the sign-in data saved on that iPhone (`-45061`). The way out is written in #90, which is open
+  again, and in #91.
+- The app could do this by itself. The owner wanted it written down and not built: "TODO for SSA-AUTH-4" in
+  SSA_TASKS.md, D38. No source of the app has changed since 6.0.2.
+
 ## Current status
 - Candidate: `fcc42d1`, the source of the file in release 6.0.2. The work of PR #87 is in `main` with this
   commit.
