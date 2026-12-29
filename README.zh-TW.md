@@ -11,6 +11,8 @@
 
 這不是 [LiveContainer](https://github.com/LiveContainer/LiveContainer) 或 [SideStore](https://github.com/SideStore/SideStore) 的官方版本。
 
+**常見錯誤與解答：[Q&A](FAQ.zh-TW.md)**
+
 <a id="verification-status"></a>
 ## 下載
 

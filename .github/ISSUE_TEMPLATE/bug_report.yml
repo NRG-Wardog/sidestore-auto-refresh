@@ -6,6 +6,15 @@ body:
       value: |
         Thanks for reporting a problem. Do not upload pairing files, private keys, Apple credentials, signed personal IPAs, or unredacted private device logs.
 
+  - type: checkboxes
+    id: qa
+    attributes:
+      label: Q&A
+      description: "Many problems are solved there already. Please look there first: [English](https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/main/FAQ.md) · [简体中文](https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/main/FAQ.zh-CN.md) · [繁體中文](https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/main/FAQ.zh-TW.md) · [Русский](https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/main/FAQ.ru.md) · [עברית](https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/main/FAQ.he.md)"
+      options:
+        - label: I went through the whole Q&A. My problem is not in it, or the answer did not help.
+          required: true
+
   - type: dropdown
     id: product_line
     attributes:
